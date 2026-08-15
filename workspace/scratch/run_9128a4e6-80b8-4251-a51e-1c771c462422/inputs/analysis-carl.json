@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_7a8eb999-2c53-4faa-864b-f43262d8398e",
+  "summary": "CARL：段级信用分配（SMDP option 视角，2026-05）。把工具使用轨迹按结构性边界分解为 invoke/assimilate/commit 三段（调用=推理+代码块，消化=读工具输出并写 <context> 蒸馏，提交=最终答案）；在 SMDP Bellman 方程下（终态奖励、γ=1、有限时域）段优势简化为段边界处价值函数之差：A(invoke)=V(transient)−V(s_k)（查询质量）、A(assimilate)=V(persistent)−V(transient)（抽取质量）、A(commit)=R−V（答案承诺）——一次工具交互从单个二元结果产生三个独立优势，且望远镜求和=R−V(s_0) 保持总信用不变。批评者是共享骨干的 MLP 值头（MC 目标、热身必需）。核心能力：学到『何时该问』——参数记忆内的 GSM8K（97% Tier2）学会跳过工具。",
+  "relevance_to_run": "路线 3 的批评者路线代表：与免批评者家族（TEMPO/RTMC/TRACE）形成对立面——论证学到的价值函数在段边界处仍有效（只要用 MC 目标+热身），并给出『查询质量 vs 抽取质量』分离信用这一精细分工；其与 Search-R1-GRPO/PPO 的同数据同骨干配对对比（粒度谱 coarse→fine→boundary）是『细粒度信用是否带来增益』的最干净证据之一。",
+  "contributions": [
+    "SMDP option 形式化：段优势从 Bellman 方程直接导出，逐段信用与总信用守恒（望远镜性质）",
+    "transient/persistent 双状态设计：单次工具调用分离查询质量与抽取质量两个信用通道",
+    "选择性学习：Tier2 主导的 GSM8K 学会跳过工具调用（87.2% 且 token 从 823→384），2Wiki 43% Tier2 学会选择性检索",
+    "粒度谱对照：段级（CARL）> token 级 PPO > 轨迹级 GRPO，同骨干同数据配对差异全部显著"
+  ],
+  "key_results": [
+    "7B：HotpotQA 47.9（SR1-PPO 42.8，+5.1±0.3）、2Wiki 48.3（+6.6±0.5）、Musique 30.4（+8.3±0.4）、FinQA 59.3、GSM8K 91.5",
+    "3B：HotpotQA 40.4（+10.2±0.4）、2Wiki 44.7（+12.6±0.4）、Musique 21.1（+9.0±0.3）",
+    "效率：7B HotpotQA token 1193 vs SR1-PPO 1837（↓35%）；全部基准 token 显著下降",
+    "批评者校准：学到的 V 与『基础能力边界』对齐（Tier1/Tier2 判别），热身缺失时早期随机梯度破坏稳定性"
+  ],
+  "limitations": [
+    "critic 需热身数据与 MC 目标训练；价值头梯度共享骨干（10× 小学习率）——批评者-策略耦合未完全消除",
+    "段边界依赖工具接口结构（代码块/上下文标记）：任意工具的边界不可观察时退化为轨迹级",
+    "EM 度量 + BM25 检索域；多轮 web 搜索（长于 2-4 hop）未覆盖",
+    "无与 2026 步级方法（PiCA/BiCAA/STAMP/TRACE）的横评（基线为 Search-R1 家族）"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "价值/批评者步级信用（额外价值源）",
+  "core_idea": "通过独立于结果奖励的价值来源构造步级/段级信用：CriticSearch 用冻结批评者事后做轮级判断 + 份额归一化 A^a=r/Σr + α 加权；TRACE 用冻结参考模型的 log-ratio 定义值 V(S_k)=log(d_0/d_k) 并在工具边界做 TD；CARL 用 SMDP option 段级优势（invoke/assimilate/commit）+ transient/persistent 双状态，学『何时问』。三者都为多轮搜索补上『当前状态价值』，绕开 GRPO 无 critic 的局限。",
+  "representative_paper_refs": [
+    "paper_422d81ea-b65a-40d6-a5d3-13d5cc1cf26a",
+    "paper_6f94d276-d17b-44d3-a739-cb41942342bc",
+    "paper_7a8eb999-2c53-4faa-864b-f43262d8398e"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_5f9293cf-23c9-4375-a10c-cdaa4e4201af",
+  "summary": "TreePS-RAG：面向 agentic RAG 的在线树构建 + 过程监督，无需中间标注或额外奖励/价值模型。树建模：把 ReAct 式 rollout 建模为树，每步 (r_i,a_i,o_i) 是节点，answer 动作是叶子，轨迹即根到叶路径——树的核心论证：『中间动作质量在只有结果监督时不可直接观察，把到该步的路径作为共享前缀、从该点扩展多条后续，步效用可由后代轨迹结果经验估计』（MC 视角）。在线构建用 generate-then-prune：目标 rollout 预算 N（与 Search-R1 等常规方法 token 成本对齐）、最大深度 D、本地保留预算 N_retain，并对兄弟 search 子节点做相似度聚类剪枝保多样性。过程优势 = 后代叶子结果 MC 平均，步内 token 均匀分配、观察 token 掩码。",
+  "relevance_to_run": "路线 2 的 agentic RAG 实例：与 TEMPO/RTMC 共享『树=共享前缀+多分支探索』思想，但把树从『推理响应』扩展到『搜索-工具交互』，且显式对比 GiGPO（anchor 分组的步级信用）——树结构监督优于基于分组的步级信号。它是 Search-R1 的直接演进对照（同预算下过程优势 vs 结果优势）。",
+  "contributions": [
+    "在线树构建的三参数控制（N/D/N_retain）+ 相似度聚类剪枝：使树探索的 rollout 成本与传统结果监督方法可比",
+    "无标注过程监督：仅由结果奖励经 MC 树传播派生步级优势，免去 ReasonRAG（离线数据）/StepSearch（GPT-4o 预标注）的标注成本",
+    "跨 4 个骨干模型、7 基准一致优于结果监督（Search-R1-GRPO/PPO）与过程监督（ReasonRAG/StepSearch）及 GiGPO"
+  ],
+  "key_results": [
+    "平均 49.0/44.9/48.7/49.0%（Qwen2.5-3B/7B、Qwen3-8B、Qwen3-4B-2507），ID 与 OOD 均稳定",
+    "同预算同配置下树过程优势 vs 结果优势的增益归因干净（仅 supervision 不同）",
+    "超越 GiGPO：显式树建模 + MC 步效用估计比 anchor 分组给出更可靠的过程信号"
+  ],
+  "limitations": [
+    "QA/RAG 域限定；观察 token 掩码意味着检索结果本身不参与学习",
+    "树规模受 N/D/N_retain 手工权衡约束；聚类剪枝依赖相似度度量选择",
+    "与 Search-R1 的对比在『预算对齐』假设下成立，未报告树构建额外开销的细粒度分解"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Main Results"}
+  ]
+}

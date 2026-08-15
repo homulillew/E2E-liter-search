@@ -2,3 +2,7 @@
 .claude/skills/literature-research/.venv/
 __pycache__/
 *.pyc
+
+# Archived skill runtime environment (see workspace/archive/literature-research-runtime/)
+workspace/archive/literature-research-runtime/venv/
+workspace/archive/literature-research-runtime/bytecode/

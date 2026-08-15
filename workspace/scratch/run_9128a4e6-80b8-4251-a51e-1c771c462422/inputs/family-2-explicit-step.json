@@ -1,0 +1,11 @@
+{
+  "name": "显式步级信用（judge/PRM 归因与门控）",
+  "core_idea": "用外部验证器把均匀的结果信用改写到步级：SGPO 用 judge 定位首个实质性错误、以 RTS 的 sigmoid 差异化负样本奖励；PRPO 用熵尖峰分段 + 先验统计标准化对齐过程与结果优势；PURE 主张 min-form（最差步决定价值）并给出误差界 ε vs ε/(1-γ)；VeriGate 在组内全零奖励时门控切换到 PRM 步级信号；PRISM 则揭示此类信号自身的 FP 偏见——pointwise 训练的 PRM 系统性高估正确步，FP 在 BoN 中造成硬天花板，须用配对损失+硬负例纠偏。",
+  "representative_paper_refs": [
+    "paper_0211e791-5d6d-49d4-ac7d-578c98fe774b",
+    "paper_35fc65a8-1b75-42fe-9a20-4ae6049ad31c",
+    "paper_f9e41719-c7d2-4b15-ad7d-039679fb2e82",
+    "paper_a7ff96ef-390d-45a3-b670-7af455c1319a",
+    "paper_db4baea5-906c-4fd2-bfd4-2c88b2b6a5c6"
+  ]
+}

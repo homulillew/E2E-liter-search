@@ -1,0 +1,7 @@
+{
+  "name": "熵内在信号步级信用（免外部标注）",
+  "core_idea": "不引入 judge/PRM，用策略自身熵作为『关键决策点』启发式：GTPO/GRPO-S 对成功序列的高熵 token 加熵奖励（奖励有价值探索）、对失败序列的低熵 token 用反熵加重惩罚（抑制自信错误），正负集分别归一化；并证明 token 级均值基线方差严格不高于序列级。",
+  "representative_paper_refs": [
+    "paper_39f81c69-e1ba-4c3c-9ca2-f99a47aa401f"
+  ]
+}

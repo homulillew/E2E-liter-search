@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_75fa1b67-a38a-494f-a750-a8d9b4e54d60",
+  "summary": "Search-R1：搜索增强 RL 的奠基工作。把 RL 目标扩展到与搜索引擎多轮交互相交织的 rollout：π(·|x;R)，PPO 用 GAE+学到的价值函数，GRPO 用组内相对奖励优势，两者都做检索 token 损失掩码（只优化 LLM 生成 token，检索内容不参与梯度与 KL）。关键信用分配证据在附录 F：搜索场景下 GRPO 收敛更快（PPO critic 需要热身期），但长训练后 GRPO 出现奖励坍缩而 PPO 稳定，最终两者性能相当——说明搜索智能体的组级优势在长时域异质轨迹下不稳定。",
+  "relevance_to_run": "路线 3 的坐标原点：定义『搜索 RL』训练范式与信用分配的默认设置（结果级组内归一化 + 掩码），后续所有搜索智能体信用方法（R1-Searcher/PiCA/BiCAA/TRACE 等）都以它为基线；其 PPO vs GRPO 附录是『GRPO 组级信用在搜索场景的稳定性缺陷』的直接证据，构成路线 3 的问题定义。",
+  "contributions": [
+    "首个把 PPO/GRPO 系统扩展到搜索引擎交织 rollout 的框架，定义搜索 RL 范式",
+    "检索 token 损失掩码：防止外部内容参与策略优化（稳定训练的关键工程决策）",
+    "多基准基准化：7 个 QA 基准上搜索 RL >> 无搜索 RL（R1）与 rejection sampling"
+  ],
+  "key_results": [
+    "Qwen2.5-7B-base：Search-R1-PPO 平均 0.431 EM vs R1-base 0.276、Rejection Sampling 0.348、RAG 0.304",
+    "GRPO 收敛更快但训练后期 reward 坍缩；PPO 稳定但需 critic 热身；最终性能相当",
+    "检索 token 掩码消融（附录 D）证实掩码必要性"
+  ],
+  "limitations": [
+    "信用分配停留在结果级：组内归一化优势，无法区分搜索行为质量与推理质量",
+    "检索 token 掩码避免优化外部内容，但也不学习『如何检索』（查询质量无法直接优化）",
+    "PPO critic 在长时域轨迹上的价值估计误差未讨论；基准限于知识 QA，未覆盖工具/代码场景"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Search-R1"},
+    {"kind": "section", "value": "Main Results"},
+    {"kind": "section", "value": "Appendix F Comparison of PPO and GRPO in Search-R1"}
+  ]
+}

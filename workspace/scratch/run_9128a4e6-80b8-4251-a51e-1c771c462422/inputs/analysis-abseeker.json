@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_47300afc-8702-498b-befb-84d952f75c47",
+  "summary": "ABSeeker：面向长时域（≤200 步）搜索智能体的『答案回溯线索信用分配』。两阶段：(1) Answer-Backtracked Clue Recovery——给定查询+已验证答案，用 LLM 以 ReAct 循环从答案向查询回溯证据链，恢复一组中间证据线索（实体/事实/属性/关系），每一条线索都在真实网页内容中验证存活；(2) Clue-Anchored Step Scoring——每条 rollout 的每一步对线索集打分，产生稠密步级奖励，直接作为策略优化信号。动机是结果奖励的两类信用失败：错误轨迹含有效中间步（发现/验证/过滤证据）却被给零分；正确轨迹含错误中间结论却被给满分——结果级监督无法区分。",
+  "relevance_to_run": "路线 3 的长时域（deep research）前沿代表：把『可验证答案』的验证能力回溯扩展为『中间线索』的自动构造，使步级信用不需要逐条人工标注（对比 PiCA 的 pivot 标注、CriticSearch 的批评者），是 2026 年『答案条件化过程监督』家族的重要成员（与 BiCAA 的 HSC 特权条件化同源）。",
+  "contributions": [
+    "答案回溯线索恢复：利用唯一可验证答案把证据链重构为固定锚点，线索经真实网页验证而非纯生成",
+    "双失败模式诊断：错误轨迹的正步无信号、正确轨迹的负步无惩罚——结果级监督的双向盲区",
+    "4B 模型在五基准全面最优：BrowseComp 55.3、BrowseComp-ZH 52.9、xbench-2505 77.0、xbench-2510 46.0、GAIA-text 81.6"
+  ],
+  "key_results": [
+    "ABSeeker-4B：BrowseComp 55.3 vs 30B 级 OpenSeeker 29.5、Tongyi 43.4、MiroThinker 67.9（30B 仍领先，但 4B 内全胜）",
+    "GAIA-text 81.6 超 GPT-5 High 76.4、Gemini-3.1-Pro 80.6（仅逊于/并列前沿）",
+    "xbench-2505 77.0 与 QUEST-4B 40.0（BrowseComp）对比显著；上下文管理开启后 +18 点（37.3→55.3）",
+    "1000 问题×8 rollout 的 RL 预算即达此水平（Qwen3.5-4B 骨干 + DeepSeek-V4-Flash 线索恢复/打分）"
+  ],
+  "limitations": [
+    "依赖『唯一可验证答案』基准性质（BrowseComp 类）；开放答案任务线索回溯退化",
+    "线索恢复与步打分都由外部 LLM 完成——上游错误沿线索链传播；未报打分器误差分析",
+    "200 步上限内的长时域；步奖励与最终答案奖励的融合权重未详述",
+    "训练数据来自 OpenSeeker 轨迹（可能含噪声）；无与 PiCA/BiCAA 的直接对比"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

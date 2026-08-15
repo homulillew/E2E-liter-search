@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_83622499-de71-4ac7-b60e-e0f5cf79a98e",
+  "summary": "PG Foundations of GRPO：把 GRPO 的信用分配结构从梯度公式推到完整理论。Theorem 3.1（均匀 token 级信用）：输出级奖励 + γ=1 时，轨迹内每个 token 位置的优势都是同一个标量 Â_i——GRPO 只提供 rollout 间信用（哪些轨迹好），不提供 rollout 内信用（哪些 token 负责），梯度可因式分解为标量×轨迹得分向量（ĝ=1/R·ΣÂ_i·ψ_i）。Theorem 4.1：优势向量零和、Var=(R−1)/R·σ_r²、负相关 Cov=−σ_r²/R、ε-有效 rollout 比例 ≤(R−1)σ_r²/(Rε²)。Corollary 4.2：σ_r→0 时优势全部消失，GRPO 只能从奖励多样化的 prompt 学习——自动形成能力边界的课程。Rank collapse：零和+均匀信用使梯度集中到低维子空间，实测有效秩≈2。多轮缺陷：组均值基线只估计 v(s_0)，多步奖励下优势把已发生的过去奖励与可影响的未来奖励混在一起，偏差随步数线性增长。",
+  "relevance_to_run": "路线 4 的核心理论：『GRPO 的信用是什么、缺什么』的形式化答案。均匀 token 信用定理是对全部步级方法（SGPO/GTPO/PRPO/PURE）动机的精确刻画；秩塌缩给出『加大 G 收益递减』的机制解释；多轮偏差定理直接框定 Route 3 全部搜索智能体方法的问题域（Search-R1/TEMPO/CARL 等都在修复这个偏差）。",
+  "contributions": [
+    "Theorem 3.1：输出级奖励下 GRPO 信用完全均匀的严格证明（inter-rollout 无 intra-rollout）",
+    "Theorem 4.1 + Corollary 4.2：优势零和/方差/负相关/ε-有效 rollout 界与梯度信号衰减",
+    "秩塌缩：理论+实测（有效秩≈2）统一，解释组大小收益递减",
+    "多轮偏差公式：Bias_h=Σ_{h'<h}r_{h'}+v(s_h)−v(s_0) 随阶段线性增长——GRPO 本质单轮方法"
+  ],
+  "key_results": [
+    "Nemotron-4B GSM8K：R∈{2,4,8} 全部有效秩≈2（最大秩 2/3/7），Top-1 方差占比 0.5–0.8",
+    "R=4 Top-1 分数最高（0.7–0.8），R=8 能量扩散到更多分量",
+    "大组仍加速学习（更优的 Â 方向估计），但梯度信息维度不增加"
+  ],
+  "limitations": [
+    "实证仅在 Nemotron-4B/GSM8K 单任务、二元奖励上验证",
+    "秩塌缩的轨迹得分聚类为假设性解释（零和+均匀信用是证明的，聚类是推测的）",
+    "未提出修复方案本身——是多轮方法（TEMPO/CARL）的问题定义者"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Credit Assignment Failure"},
+    {"kind": "section", "value": "Structural Constraints on Advantages"},
+    {"kind": "section", "value": "Sparse Gradient Updates and Rank Collapse"},
+    {"kind": "section", "value": "Multi-Turn Limitation"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

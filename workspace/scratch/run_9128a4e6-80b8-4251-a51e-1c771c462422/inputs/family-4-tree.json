@@ -1,0 +1,10 @@
+{
+  "name": "树级信用（前缀树/rollout 树/生成后剪枝）",
+  "core_idea": "把 rollout 集合结构化为树，把信用粒度从轨迹降到分支/子序列：TEMPO 用前缀树 V 定义分支感知 TD（δ=V(s_{t+1})−V(s_t) 仅在分支点非零）；DeepSearch 用 MCTS 训练期探索 + 熵引导的最自信负例选择 + 带符号约束的深度衰减 q 回溯；RTMC 用 rollout 树 first-visit MC + state-action 签名 + 先验平滑 n_prior；TreePS-RAG 用 generate-then-prune 树构建 + 后代 MC 过程优势。全部无需外部 PRM/judge。",
+  "representative_paper_refs": [
+    "paper_99fe081d-3972-45be-b0c6-5252916f0d04",
+    "paper_e42bd390-908d-489c-9ec5-7398937c38d9",
+    "paper_f603d3f5-6d19-4673-9d56-c0b5de7e74e1",
+    "paper_5f9293cf-23c9-4375-a10c-cdaa4e4201af"
+  ]
+}

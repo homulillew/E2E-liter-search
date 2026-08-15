@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_0211e791-5d6d-49d4-ac7d-578c98fe774b",
+  "summary": "SGPO（Dr. GRPO）：步级引导策略优化。用步级 judge 模型（o4-mini/Claude3.7/DeepSeek-V3 等）事后定位错误轨迹中的『第一个实质性错误』，以有效推理段长度占比定义 Reasoning Trajectory Score（RTS），再用 sigmoid 将 RTS 映射为负样本的差异化结果奖励：r_SGPO(y)=1（正确）或 1/(1+exp(β(RTS-γ)))（错误）。与 PRM 的关键区别：不做前缀级价值预测或搜索引导，只做事后错误定位；全负样本组中仍提供稳定信用信号。简化 H=2 设置下证明 SGPO 加速 GRPO 学习动力学。",
+  "relevance_to_run": "路线 1 的代表性方法：把『结果奖励的信用分配』转化为『对失败轨迹的步级归因』，是显式步级信用分配的经典实现，也是后续步级 GRPO 变体的对标点。与隐式路线（GRPO-is-PRM）形成对比。",
+  "contributions": [
+    "提出 RTS + sigmoid 的负样本差异化奖励，量化『部分正确』程度而非二值惩罚",
+    "明确与 PRM 的机制边界：无前缀价值预测、无搜索引导、judge 只需定位首个错误而非求解",
+    "理论：简化二步设置下证明 SGPO 在学到首步好动作上快于 GRPO",
+    "实证：仅用全负样本组离线训练即可超越只用正样本的基线"
+  ],
+  "key_results": [
+    "在线训练 R1-Distill-Qwen-7B 九基准平均：基线 62.85 → GRPO 63.72 → SGPO+DeepSeek-V3-0324 66.19（最佳 judge 组合）",
+    "离线实验（Qwen2.5-14B）中负样本训练在 4 个基准上优于正样本基线",
+    "与多种 judge 模型兼容（封闭/开放），对 judge 规模鲁棒"
+  ],
+  "limitations": [
+    "依赖 judge 模型的错误定位质量；judge 自身能力不足时（Remark 3.2 的 AIME 例子）仍能提供超越蒸馏的信号",
+    "实验限于数学推理基准，未覆盖搜索/工具智能体",
+    "RTS 是长度比近似，不含错误类型/严重程度信息"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Main Results"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

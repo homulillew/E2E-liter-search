@@ -1,0 +1,507 @@
+{
+ "hits": [
+  {
+   "title": "Stepwise Guided Policy Optimization: Coloring your Incorrect Reasoning in GRPO",
+   "authors": [
+    "Peter Chen",
+    "Xiaopeng Li",
+    "Ziniu Li",
+    "Xi Chen",
+    "Tianyi Lin"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-05-16",
+   "arxiv_id": "2505.11595",
+   "canonical_url": "https://arxiv.org/abs/2505.11595",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "PiCA: Pivot-Based Credit Assignment for Search Agentic Reinforcement Learning",
+   "authors": [
+    "Dongyi Liu",
+    "Yifan Niu",
+    "Qinwen Wang",
+    "Han Xiao",
+    "Jia Li"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-05-10",
+   "arxiv_id": "2605.09287",
+   "canonical_url": "https://arxiv.org/abs/2605.09287",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "BiCAA: Bidirectional Credit Assignment for Search-Augmented Agent",
+   "authors": [
+    "Yibin Huang",
+    "Bin Xu",
+    "Hailong Cao",
+    "Conghui Zhu"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-08-02",
+   "arxiv_id": "2608.01321",
+   "canonical_url": "https://arxiv.org/abs/2608.01321",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "PRPO: Aligning Process Reward with Outcome Reward in Policy Optimization",
+   "authors": [
+    "Ruiyi Ding",
+    "Yongxuan Lv",
+    "Xianhui Meng",
+    "Jiahe Song",
+    "Chao Wang",
+    "Chen Jiang",
+    "Yuan Cheng"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-01-12",
+   "arxiv_id": "2601.07182",
+   "canonical_url": "https://arxiv.org/abs/2601.07182",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "GTPO and GRPO-S: Token and Sequence-Level Reward Shaping with Policy Entropy",
+   "authors": [
+    "Hongze Tan",
+    "Zihan Wang",
+    "Jianfei Pan",
+    "Jinghao Lin",
+    "Hao Wang",
+    "Yifan Wu",
+    "Tao Chen",
+    "Zhihang Zheng",
+    "Zhihao Tang",
+    "Haihua Yang"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-08-06",
+   "arxiv_id": "2508.04349",
+   "canonical_url": "https://arxiv.org/abs/2508.04349",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "CriticSearch: Fine-Grained Credit Assignment for Search Agents via a Retrospective Critic",
+   "authors": [
+    "Yaocheng Zhang",
+    "Haohuan Huang",
+    "Zijun Song",
+    "Yuanheng Zhu",
+    "Qichao Zhang",
+    "Zijie Zhao",
+    "Dongbin Zhao"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-11-15",
+   "arxiv_id": "2511.12159",
+   "canonical_url": "https://arxiv.org/abs/2511.12159",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "ABSeeker: Training Long-Horizon Search Agents via Answer-Backtracked Credit Assignment",
+   "authors": [
+    "Yijun Lu",
+    "Rui Ye",
+    "Jiajun Wang",
+    "Yuwen Du",
+    "Tian Jin",
+    "Songhua Liu",
+    "Siheng Chen"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-08-05",
+   "arxiv_id": "2608.05102",
+   "canonical_url": "https://arxiv.org/abs/2608.05102",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs",
+   "authors": [
+    "Xumeng Wen",
+    "Zihan Liu",
+    "Shun Zheng",
+    "Shengyu Ye",
+    "Zhirong Wu",
+    "Yang Wang",
+    "Zhijian Xu",
+    "Xiao Liang",
+    "Junjie Li",
+    "Ziming Miao",
+    "Jiang Bian",
+    "Mao Yang"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-06-17",
+   "arxiv_id": "2506.14245",
+   "canonical_url": "https://arxiv.org/abs/2506.14245",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Counterfactual Shapley Credit Assignment",
+   "authors": [
+    "Mingxuan Li",
+    "Kai-Zhan Lee",
+    "Elias Bareinboim"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-07-18",
+   "arxiv_id": "2607.16999",
+   "canonical_url": "https://arxiv.org/abs/2607.16999",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "TreePS-RAG: Tree-based Process Supervision for Reinforcement Learning in Agentic RAG",
+   "authors": [
+    "Tianhua Zhang",
+    "Kun Li",
+    "Junan Li",
+    "Yunxiang Li",
+    "Hongyin Luo",
+    "Xixin Wu",
+    "James Glass",
+    "Helen Meng"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-01-11",
+   "arxiv_id": "2601.06922",
+   "canonical_url": "https://arxiv.org/abs/2601.06922",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "TRACE: Turn-level Reward Assignment via Credit Estimation for Long-Horizon Agents",
+   "authors": [
+    "Leitian Tao",
+    "Baolin Peng",
+    "Wenlin Yao",
+    "Tao Ge",
+    "Hao Cheng",
+    "Mike Hang Wang",
+    "Jianfeng Gao",
+    "Sharon Li"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-07-15",
+   "arxiv_id": "2607.13988",
+   "canonical_url": "https://arxiv.org/abs/2607.13988",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning",
+   "authors": [
+    "Bowen Jin",
+    "Hansi Zeng",
+    "Zhenrui Yue",
+    "Jinsung Yoon",
+    "Sercan Arik",
+    "Dong Wang",
+    "Hamed Zamani",
+    "Jiawei Han"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-03-12",
+   "arxiv_id": "2503.09516",
+   "canonical_url": "https://arxiv.org/abs/2503.09516",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Knowing When to Ask: Segment-Level Credit Assignment for LLM Tool Use",
+   "authors": [
+    "Abhijit Kumar",
+    "Zoey Wu",
+    "Mohit Suley"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-05-27",
+   "arxiv_id": "2605.27788",
+   "canonical_url": "https://arxiv.org/abs/2605.27788",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "IG-Search: Step-Level Information Gain Rewards for Search-Augmented Reasoning",
+   "authors": [
+    "Zihan Liang",
+    "Yufei Ma",
+    "Ben Chen",
+    "Zhipeng Qian",
+    "Huangyu Dai",
+    "Lingtao Mao",
+    "Xuxin Zhang",
+    "Chenyi Lei",
+    "Wenwu Ou"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-04-16",
+   "arxiv_id": "2604.15148",
+   "canonical_url": "https://arxiv.org/abs/2604.15148",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "On the Policy Gradient Foundations of Group Relative Policy Optimization: Credit Assignment, Gradient Sparsity, and Rank Collapse",
+   "authors": [
+    "Amritansh Mishra",
+    "Supriyo Chakraborty",
+    "Berkcan Kapusuzoglu"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-06-28",
+   "arxiv_id": "2606.29238",
+   "canonical_url": "https://arxiv.org/abs/2606.29238",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "GRPO is Secretly a Process Reward Model",
+   "authors": [
+    "Michael Sullivan",
+    "Alexander Koller"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-09-25",
+   "arxiv_id": "2509.21154",
+   "canonical_url": "https://arxiv.org/abs/2509.21154",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Exploiting Tree Structure for Credit Assignment in RL Training of LLMs",
+   "authors": [
+    "Hieu Tran",
+    "Zonghai Yao",
+    "Hong Yu"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-09-22",
+   "arxiv_id": "2509.18314",
+   "canonical_url": "https://arxiv.org/abs/2509.18314",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "STAMP: Provenance-Guided Credit Assignment for Deep Search Agents",
+   "authors": [
+    "Ke Xu",
+    "Han Xu",
+    "Xinran Chen",
+    "Yuqian Wang",
+    "Zhixuan Li",
+    "Xiaojian Liu",
+    "Changwo Wu",
+    "Jianqiang Xia",
+    "Yuchen Li"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-07-13",
+   "arxiv_id": "2607.11172",
+   "canonical_url": "https://arxiv.org/abs/2607.11172",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Stop Summation: Min-Form Credit Assignment Is All Process Reward Model Needs for Reasoning",
+   "authors": [
+    "Jie Cheng",
+    "Gang Xiong",
+    "Ruixi Qiao",
+    "Lijun Li",
+    "Chao Guo",
+    "Junle Wang",
+    "Yisheng Lv",
+    "Fei-Yue Wang"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-04-21",
+   "arxiv_id": "2504.15275",
+   "canonical_url": "https://arxiv.org/abs/2504.15275",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "ProRAG: Process-Supervised Reinforcement Learning for Retrieval-Augmented Generation",
+   "authors": [
+    "Zhao Wang",
+    "Ziliang Zhao",
+    "Zhicheng Dou"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-01-29",
+   "arxiv_id": "2601.21912",
+   "canonical_url": "https://arxiv.org/abs/2601.21912",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "From Reasoning to Agentic: Credit Assignment in Reinforcement Learning for Large Language Models",
+   "authors": [
+    "Chenchen Zhang"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-04-10",
+   "arxiv_id": "2604.09459",
+   "canonical_url": "https://arxiv.org/abs/2604.09459",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "Rewarding Beliefs, Not Actions: Consistency-Guided Credit Assignment for Long-Horizon Agents",
+   "authors": [
+    "Wenjie Tang",
+    "Minne Li",
+    "Sijie Huang",
+    "Liquan Xiao",
+    "Yuan Zhou"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-05-19",
+   "arxiv_id": "2605.20061",
+   "canonical_url": "https://arxiv.org/abs/2605.20061",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "The Hidden Bias of Process Reward Models: PRISM for Rewarding the Right Reasoning",
+   "authors": [
+    "Aakriti Agrawal",
+    "Souradip Chakraborty",
+    "Armin Saghafian",
+    "Nihal Sharma",
+    "Rizal Fathony",
+    "Nam H Nguyen",
+    "C. Bayan Bruss",
+    "Amrit Singh Bedi",
+    "Furong Huang"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-06-08",
+   "arxiv_id": "2606.09078",
+   "canonical_url": "https://arxiv.org/abs/2606.09078",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "R1-Searcher: Incentivizing the Search Capability in LLMs via Reinforcement Learning",
+   "authors": [
+    "Huatong Song",
+    "Jinhao Jiang",
+    "Yingqian Min",
+    "Jie Chen",
+    "Zhipeng Chen",
+    "Wayne Xin Zhao",
+    "Lei Fang",
+    "Ji-Rong Wen"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-03-07",
+   "arxiv_id": "2503.05592",
+   "canonical_url": "https://arxiv.org/abs/2503.05592",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "HiPER: Hierarchical Reinforcement Learning with Explicit Credit Assignment for Large Language Model Agents",
+   "authors": [
+    "Jiangweizhi Peng",
+    "Yuanxin Liu",
+    "Ruida Zhou",
+    "Charles Fleming",
+    "Zhaoran Wang",
+    "Alfredo Garcia",
+    "Mingyi Hong"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-02-18",
+   "arxiv_id": "2602.16165",
+   "canonical_url": "https://arxiv.org/abs/2602.16165",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search",
+   "authors": [
+    "Fang Wu",
+    "Weihao Xuan",
+    "Heli Qi",
+    "Ximing Lu",
+    "Aaron Tu",
+    "Li Erran Li",
+    "Yejin Choi"
+   ],
+   "publication_year": 2025,
+   "publication_date": "2025-09-29",
+   "arxiv_id": "2509.25454",
+   "canonical_url": "https://arxiv.org/abs/2509.25454",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "RTMC: Step-Level Credit Assignment via Rollout Trees",
+   "authors": [
+    "Tao Wang",
+    "Suhang Zheng",
+    "Xiaoxiao Xu"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-04-13",
+   "arxiv_id": "2604.11037",
+   "canonical_url": "https://arxiv.org/abs/2604.11037",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  },
+  {
+   "title": "VeriGate: Verifier-Gated Step-Level Supervision for GRPO",
+   "authors": [
+    "Aakriti Agrawal",
+    "Minghui Liu",
+    "Furong Huang"
+   ],
+   "publication_year": 2026,
+   "publication_date": "2026-05-28",
+   "arxiv_id": "2605.30451",
+   "canonical_url": "https://arxiv.org/abs/2605.30451",
+   "doi": null,
+   "other_identifiers": {},
+   "categories": []
+  }
+ ]
+}

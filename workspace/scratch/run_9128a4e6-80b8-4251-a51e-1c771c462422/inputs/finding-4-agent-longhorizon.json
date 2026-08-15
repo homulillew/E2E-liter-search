@@ -1,0 +1,12 @@
+{
+  "statement": "搜索智能体的信用分配必须处理三个结果级奖励不具备的性质：工具边界的值跳变（TRACE 用冻结参考模型 log-ratio 定义 V(S_k)=log(d_0/d_k) 并在工具边界做 TD；CARL 用 SMDP option 段级优势把 invoke/assimilate/commit 分开）、长时域延迟（STAMP 定位最早暴露步 credit_t 并做符号保留调制；ReBel 用信念一致性防 credit drift）、以及结果级方法的多轮结构偏差（PG Foundations 的 Bias_h 随步数线性增长）。HiPER 的层级分解（switch/subgoal/action 三层优势）给出第三种轴：按决策类型而非时间切分信用。",
+  "approach_refs": [],
+  "sources": [
+    {"paper_ref": "paper_6f94d276-d17b-44d3-a739-cb41942342bc", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_7a8eb999-2c53-4faa-864b-f43262d8398e", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_9e46625e-49ba-4c87-bdc1-96cc76473d1b", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_c9ed07b5-dfad-4c2d-9828-16e68a182386", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_e32c4c8d-294b-4b99-a4fa-705c954e3fe4", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_83622499-de71-4ac7-b60e-e0f5cf79a98e", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Multi-Turn Limitation"}}
+  ]
+}

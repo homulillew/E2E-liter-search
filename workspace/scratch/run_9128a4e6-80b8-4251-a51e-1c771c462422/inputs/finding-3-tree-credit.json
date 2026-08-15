@@ -1,0 +1,10 @@
+{
+  "statement": "树级信用把信用粒度从轨迹降到分支/子序列，且全部免外部验证器：前缀树 TD 仅在分支点产生非零优势（TEMPO δ=V(s_{t+1})−V(s_t)）、rollout 树 first-visit MC + 先验平滑（RTMC）、MCTS 熵引导负例 + 深度衰减回溯（DeepSearch）、generate-then-prune 树后代 MC（TreePS-RAG）。RTMC 在 SearchBench 报 72.3 分（结果级基线 66.8）等实证表明树结构本身可替代 PRM/judge 提供细粒度信号，代价是树构建/维护开销与实现复杂度。",
+  "approach_refs": [],
+  "sources": [
+    {"paper_ref": "paper_99fe081d-3972-45be-b0c6-5252916f0d04", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_f603d3f5-6d19-4673-9d56-c0b5de7e74e1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_e42bd390-908d-489c-9ec5-7398937c38d9", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_5f9293cf-23c9-4375-a10c-cdaa4e4201af", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Results"}}
+  ]
+}

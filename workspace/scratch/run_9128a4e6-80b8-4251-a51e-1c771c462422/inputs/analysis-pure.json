@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_a7ff96ef-390d-45a3-b670-7af455c1319a",
+  "summary": "PURE：min-form 信用分配。主张 PRM 在测试时（Best-of-N 排名）按 min 聚合选择答案，因此 RL 目标应是最大化 min(r_1..r_n)（最差步决定整条响应价值），而非 sum-form 的期望和。实现：softmin 加权变换（T→0 时仅最差步得分非零）+ 步末 token 奖励分配，可直接接入 token 级 PPO。Theorem 1：min-form 的 Q 值估计误差界为 ε，而 sum-form 随时域放大至 ε/(1-γ)——min-form 抑制 PRM 误差传播。",
+  "relevance_to_run": "路线 1 的关键理论对照：PRM 步级信用的『min vs sum』聚合之争。其误差界论证支持用最差步决定信用；VeriGate 的实验显示 PRM-as-ORM（min/乘积聚合）直接优化会崩溃，PURE 的 min-form 是更安全的聚合形式。",
+  "contributions": [
+    "提出 min-form 信用分配目标并给出三步解释（最差步决定价值、其前缀诱导最差步、其后缀不贡献）",
+    "Theorem 1：min-form Q 值误差界 ε vs sum-form ε/(1-γ)，形式化 PRM 误差抑制",
+    "实现简洁：softmin 温度变换 + 步末 token 分配，兼容 token 级 PPO 与可验证奖励"
+  ],
+  "key_results": [
+    "Qwen2.5-7B 五基准平均：Base 38.6 → PURE-PRM 45.6 → PURE-VR 43.8 → PURE-PRM+VR 47.6（SimpleRL-Zoo 43.1）",
+    "Qwen2.5-Math-7B：PURE-PRM+VR 平均 49.3+ 超过 Eurus-2-7B-PRIME 48.9 与 SimpleRL-Zoo 48.0",
+    "PURE-PRM7B：BoN@1024 MATH 62.6（Deepseek-PRM-7B 58.1）；ProcessBench F1 57.5 SOTA"
+  ],
+  "limitations": [
+    "min-form 假设『最差步』是唯一决定性信息，忽略多个错误步骤的累积影响",
+    "依赖自训 PRM（PURE-PRM7B，PRM800K 两阶段训练）",
+    "数学推理基准限定；min-form 在搜索/工具场景（中间状态无明确对错）的可迁移性未验证"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "PURE: Process Supervised Reinforcement Learning"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

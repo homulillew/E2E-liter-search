@@ -1,0 +1,7 @@
+{
+  "statement": "过程级信用信号（PRM/judge/验证器）的 FP 偏见在 OOD 分布下被放大（PRISM 的 OOD 生成器实验增益最大，说明 OOD 是 FP 的重灾区），而搜索智能体的步分布相对训练分布天然 OOD（搜索轨迹的中间步不被数学 PRM 覆盖）。如何在缺少领域标注的情况下构建对策略漂移鲁棒的过程信用信号（门控、自训练 PRM、免标注信号如熵/树/反事实）仍是开放问题——目前各方案的 OOD 评估几乎全部缺失。",
+  "sources": [
+    {"paper_ref": "paper_db4baea5-906c-4fd2-bfd4-2c88b2b6a5c6", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments and Results"}},
+    {"paper_ref": "paper_f9e41719-c7d2-4b15-ad7d-039679fb2e82", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2. Performance on Reasoning Benchmarks"}}
+  ]
+}

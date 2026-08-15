@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_c2544e51-d896-4722-b299-5d07dbea1671",
+  "summary": "2026-04 发布的 LLM RL 信用分配领域综述（47 篇方法，41 核心 + 6 相邻，覆盖 2024 至 2026 初）。建立二维分类学：粒度轴（token/segment/step-turn/multi-agent）× 方法论轴（Monte Carlo / 时序差分 / LLM-as-Critic / 博弈论 / 信息论）。核心论断：推理 RL 的信用分配围绕过程奖励模型与免批判组比较趋于成熟，而智能体 RL（含搜索智能体）正在驱动无先例的新方法——事后反事实分析、特权非对称批判者、回合级 MDP 重表述。",
+  "relevance_to_run": "本 run 的锚点综述：提供领域坐标（推理 RL vs 智能体 RL 的六项结构性差异：随机环境转移、部分可观测、超长时域、异构动作、中间状态不可验证、分岔点问题）、GRPO 回合级信用的不足论证（梯度方差 O(T·Var[R])、echo trap）、经典信用分配方法到 LLM 的映射（TD/GAE→critic、RUDDER→奖励再分配、HCA→事后分析、反事实→leave-one-out/Shapley、LLM-as-Critic 无经典对应）。",
+  "contributions": [
+    "提出粒度×方法论二维分类学，并给出 47 篇方法的层级树与统一对比表",
+    "明确智能体 RL 使信用分配发生质性变化（六项挑战），并给出挑战→方法映射表",
+    "识别社区汇聚模式：2026 年 3 月一周内三篇独立的事后反事实工作（HCAPO/C3/CCPO），以及 LLM-as-Critic 作为 LLM 时代独特方法论轴",
+    "指出 RAGEN 的 echo trap 现象：回合级信用下智能体收敛到重复行为",
+    "开放问题：超长时域智能体、无验证奖励的开放世界、信用分配与探索的结合、统一 CA 基准缺失、CA 与记忆的耦合、计算-信号权衡"
+  ],
+  "key_results": [
+    "GRPO 回合级信用在智能体设置下每动作信噪比约为单回合推理的 1/T（T=100 回合时约 100 倍恶化）",
+    "CARL 报告 72% 更少的梯度更新无性能损失（聚焦高熵关键动作）",
+    "AgentPRM 用 TD+GAE 训练回合级 critic，相对 MC 式 PRM 有 8 倍样本效率（环境重执行昂贵时 TD 必要）",
+    "SWEET-RL 的特权 critic：训练时利用 ground truth 与完整未来轨迹提供回合级信号，规避中间状态不可验证",
+    "IGPO 用信息增益定义回合信用：c_t = log P(success|h_1:t) - log P(success|h_1:t-1)"
+  ],
+  "limitations": [
+    "综述自身声明：arXiv 预印本波动性、收录截止 2026 年 4 月、跨论文数字不具可比性、单一作者筛选",
+    "对搜索智能体专项方法的覆盖以检索-推理 agent 为主，未覆盖 2026 年 4 月之后出现的方法（如 PiCA/BiCAA/ABSeeker/STAMP 等本 run 留存的后续工作）",
+    "定量对比表为示意性而非受控实验"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Background and Problem Formulation"},
+    {"kind": "section", "value": "Credit Assignment in Reasoning RL"},
+    {"kind": "section", "value": "Why Agentic RL Fundamentally Reshapes Credit Assignment"},
+    {"kind": "section", "value": "Credit Assignment in Agentic RL"},
+    {"kind": "section", "value": "Open Problems and Future Directions"}
+  ]
+}

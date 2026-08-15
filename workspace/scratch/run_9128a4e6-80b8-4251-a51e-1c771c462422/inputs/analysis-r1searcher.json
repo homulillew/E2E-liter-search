@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_de709fb1-38c6-4a5e-a5f1-dc21a416ecd7",
+  "summary": "R1-Searcher：两阶段结果级 RL（REINFORCE++ 变体）教搜索智能体。Stage-1 只学『调用检索』：检索奖励（n≥1 时 +0.5）+ 格式奖励，无答案奖励；Stage-2 引入答案 F1 奖励与格式惩罚（-2）。数据按难度分级（按正确回答所需 rollout 数分 easy/medium/difficult）渐进课程；RAG rollout（<begin_of_query> 标记暂停生成、注入检索结果）+ 检索 token 损失掩码。信用分配仍是轨迹级：γ=1 的累计回报均匀分配到所有生成 token，唯一显式的搜索信用是 Stage-1 的二元调用奖励。",
+  "relevance_to_run": "路线 3 的对照基线：证明『无需步级信用，光靠结果级两阶段课程』也能显著超过测试时 MCTS 方法（ReARTeR）与闭源模型——是『结果级是否足够』争论的一方证据；其检索掩码与 Search-R1 一致，显示领域共识。后续步级方法（PiCA/BiCAA 等）都以它为或 Search-R1 为基线。",
+  "contributions": [
+    "两阶段结果级课程：先学调用、后学答案整合，避免联合训练的信号混叠",
+    "难度分层数据选择（rollout 数代理难度），针对检索环境查询越界的训练效率问题",
+    "从 base 模型冷启动 RL 即达 SOTA（超过 GPT-4o-mini），无需 SFT 冷启动"
+  ],
+  "key_results": [
+    "Qwen-2.5-7B-Base（RL-Zero）：HotpotQA 0.750 / 2Wiki 0.650 / Bamboogle 0.544 / Musique 0.314（ACC_L）",
+    "Llama-3.1-8B：0.746 / 0.628 / 0.544 / 0.282；较 ReARTeR 提升 48.2%（HotpotQA）、21.7%（2Wiki）",
+    "仅 8148 训练样本，OOD（Musique/Bamboogle）与在线搜索均泛化",
+    "对比测试时 MCTS（CR-Planner/ReARTeR）：训练期 RL 而非推理期搜索树，零推理开销"
+  ],
+  "limitations": [
+    "信用分配粗粒度：搜索调用只按『调用与否』奖励，查询质量、检索时机、文档利用均无直接信号",
+    "两阶段设计依赖任务可分解为『调用+作答』；工具链复杂的 agent 场景（SWE/WebAgent）不适用",
+    "γ=1 使所有 token 共享最终回报，无时间折扣偏好；F1 答案奖励对开放任务失效"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

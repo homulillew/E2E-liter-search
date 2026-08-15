@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_4b40cb19-e681-45d2-92bf-fdb8949218c8",
+  "summary": "RLVR Implicit：为『结果级 GRPO 隐式完成步级信用分配』给出第一个机制级定理。将响应分解为 CoT 与答案 token，设 Logic Prior 假设 α=P(答案对|CoT 对)>β=P(答案对|CoT 错)；Theorem 1 证明在此假设下 GRPO 组内均值标准化优势 E[Â|CoT 正确]>0 且 E[Â|CoT 错误]<0——仅靠答案可验证奖励的组内相对优势，隐式地按 CoT 正确性分配信用，无需任何过程监督。α−β 间隙放大正负优势差异并随训练扩大；p_c→1 时优势趋于 0 保证收敛。失败模式：Logic Prior 失效（错误 CoT 碰巧得到正确答案）时 GRPO 会无意强化错误 CoT——作者怀疑这正是 R1-Zero 可读性差、多语言行为的根因。",
+  "relevance_to_run": "路线 4 的理论锚点：直接形式化『答案级奖励如何隐式地产生步级（CoT 级）信用』，支撑结论『outcome-only RLVR 不是没有信用分配，而是把 CoT 信用委托给组内相对优势 + 逻辑先验』；其失效模式与 R1-Searcher 的课程/结果级设计、SGPO 的显式步级归因形成对照。CoT-Pass@K 提供答案级 Pass@K 被猜测污染的证据，是全报告评估口径的关键方法学注记。",
+  "contributions": [
+    "Theorem 1：Logic Prior 下 GRPO 优势对 CoT 正确/错误符号分离，隐式 CoT 信用定理",
+    "CoT-Pass@K 新评估指标：LLM-as-CoT-Judge（DeepSeek-R1-0528-Qwen3-8B 多策略 any/all/majority 验证），区分『答案对』与『推理对』",
+    "Failure mode 分析：Logic Prior 失效 → 强化错误 CoT，归因 R1-Zero 的可读性/多语言退化",
+    "边界证据：AIME 2025（无污染）上 CoT-Pass@K 差距全 K 显著，而答案 Pass@K 会被 base LLM 追赶"
+  ],
+  "key_results": [
+    "Qwen2.5-32B vs DAPO-Qwen-32B：答案 Pass@K 随 K 增大 base 追平甚至反超，但 CoT-Pass@K 在 AIME24/25 全 K≤1024 维持显著差距",
+    "Minerva 无提升（物理/自由文本答案域不匹配）、MATH-500/AMC23 差异小（基准太简单或污染）——评估口径敏感性",
+    "代码：AceReason-Nemotron-7B vs R1-Distill-Qwen-7B LiveCodeBench 全版本 Pass@K 提升，中/难题决定差异（Skywork-OR1 复现一致）"
+  ],
+  "limitations": [
+    "定理在二元答案奖励 + 组均值/方差标准化 + 大 G 假设下成立，未覆盖连续奖励与 token 级优势",
+    "CoT 正确性由 LLM judge 主观判定，三种策略给出区间而非定值",
+    "搜索/智能体场景（无单一答案、可验证性弱）不在该理论框架内"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "A Theoretical Understanding of RLVR for LLMs"},
+    {"kind": "section", "value": "Extended Reasoning Capability Boundary After RLVR"}
+  ]
+}

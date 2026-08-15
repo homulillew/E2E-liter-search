@@ -1,0 +1,9 @@
+{
+  "name": "结构化状态信用（信念/层级/溯源）",
+  "core_idea": "把智能体的中间状态结构化以定义信用锚：ReBel 用信念一致性监督（信念锚定分组 + 防 credit drift）；HiPER 用 Plan-Execute 层级策略分解把梯度拆成 switch/subgoal/action 三层优势；STAMP 用引文溯源定位最早暴露步 credit_t，并以符号保留调制 M_c(A)=A(1+sign(A)·c) 避免步内抵消，证据图预算有界。",
+  "representative_paper_refs": [
+    "paper_c9ed07b5-dfad-4c2d-9828-16e68a182386",
+    "paper_e32c4c8d-294b-4b99-a4fa-705c954e3fe4",
+    "paper_9e46625e-49ba-4c87-bdc1-96cc76473d1b"
+  ]
+}

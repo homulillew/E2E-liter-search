@@ -1,0 +1,8 @@
+{
+  "statement": "绝大多数步级信用方法的实验证据集中在数学推理（AIME/MATH/GSM8K）与受限文本交互域（ALFWorld/WebShop/Web 搜索），其机制结论向真实 Agent 域（长工具链、代码执行、多模态检索）迁移的系统性量化缺失；GTPO/SGPO/PRPO 的局限部分自述了这一点，PG Foundations 的秩塌缩实证也仅在单一任务（GSM8K/Nemotron-4B）上验证。步级信用在数学域的一致性收益能否泛化到搜索智能体是当前最大的未决问题。",
+  "sources": [
+    {"paper_ref": "paper_83622499-de71-4ac7-b60e-e0f5cf79a98e", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_39f81c69-e1ba-4c3c-9ca2-f99a47aa401f", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_0211e791-5d6d-49d4-ac7d-578c98fe774b", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

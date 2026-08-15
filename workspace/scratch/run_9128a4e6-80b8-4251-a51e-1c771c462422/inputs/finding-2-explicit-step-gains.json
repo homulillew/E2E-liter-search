@@ -1,0 +1,11 @@
+{
+  "statement": "显式步级信用在数学推理上一致带来增益（SGPO 九基准 +3.3、PRPO MATH +3.2、PURE 五基准 +7.0、VeriGate AIME 6.67→10.00、GTPO 7B AIME2025 Pass@32 相对 +60%），但存在两种已实证的崩溃模式：纯过程奖励训练坍缩（PRPO Hypothesis 1：早期负优势乘性累积、单个后期正优势无法补偿）与 PRM-as-ORM 直接优化崩溃（VeriGate：1.5B 下 AMC 3.61 vs GRPO 71.11）。后者根因是 PRM 的 FP 偏见：pointwise 训练的 PRM 系统性高估正确步（Qwen-PRM-7B TPR 95.36/TNR 30.66），而 FP 在 BoN/搜索中对对齐造成硬天花板（PRISM Theorem 2.1），必须用门控（VeriGate）、min-form（PURE）或 PRM 重训（PRISM SC 损失 FPR −32%）缓解。",
+  "approach_refs": [],
+  "sources": [
+    {"paper_ref": "paper_0211e791-5d6d-49d4-ac7d-578c98fe774b", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_35fc65a8-1b75-42fe-9a20-4ae6049ad31c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_f9e41719-c7d2-4b15-ad7d-039679fb2e82", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2. Performance on Reasoning Benchmarks"}},
+    {"paper_ref": "paper_a7ff96ef-390d-45a3-b670-7af455c1319a", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_db4baea5-906c-4fd2-bfd4-2c88b2b6a5c6", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Problem Formulation: PRM Bias and Its Impact on Policy Learning"}}
+  ]
+}

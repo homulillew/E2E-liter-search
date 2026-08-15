@@ -1,0 +1,10 @@
+{
+  "statement": "输出级奖励 GRPO 的信用结构是『均匀 + 隐式』的：token 级优势在轨迹内完全均匀（Theorem 3.1，PG Foundations），因此 GRPO 只提供 rollout 间信用、不提供 rollout 内信用；但在 Logic Prior（正确 CoT 更可能诱导正确答案）假设下，组内相对优势的符号与 CoT 正确性相关（Theorem 1，RLVR Implicit），GRPO-is-PRM 进一步证明 GRPO 优势等价于轨迹级 PRM 估计。这一结构的两个边界：(1) 优势零和 + 负相关 + 梯度秩塌缩（有效秩≈2）使加大组规模收益递减，σ_r→0 时梯度信号消失；(2) 组均值基线只估计 v(s_0)，多轮/分步奖励场景下偏差随步数线性增长。",
+  "approach_refs": [],
+  "sources": [
+    {"paper_ref": "paper_83622499-de71-4ac7-b60e-e0f5cf79a98e", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Credit Assignment Failure"}},
+    {"paper_ref": "paper_4b40cb19-e681-45d2-92bf-fdb8949218c8", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "A Theoretical Understanding of RLVR for LLMs"}},
+    {"paper_ref": "paper_942d4c7c-a969-47aa-8905-e9e54844190f", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_83622499-de71-4ac7-b60e-e0f5cf79a98e", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Multi-Turn Limitation"}}
+  ]
+}

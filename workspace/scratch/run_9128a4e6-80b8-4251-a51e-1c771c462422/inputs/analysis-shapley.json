@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_527ace41-6f53-4394-93ce-aaf7b4c39c05",
+  "summary": "Counterfactual Shapley Credit Assignment：把信用分配形式化为因果推断问题（CAP），提出 φ-值（counterfactual Shapley values）作为满足四条因果公理的唯一解：D1 因果可允许性（非因果动作零信用）、D2 因果效力（因果动作非零信用）、D3 因果常态性（相对更可能基线的动作得更多信用）、D4 因果效应缩放（影响大的得更多）。φ-值基于反事实自然总效应（NTE），通过 coalition mask 干预仿真计算：在轨复用观测动作、脱轨从 π 采样、被干预步从基线 π_base 采样（训练用 self-baseline）。奖励重分配为 φ-MDP（r^φ=E[φ_t|s,x]），Theorem 3.7 保证最优策略等价——改奖励不改最优行为。估计：核函数摊还 O(TM)、Theorem 4.2 最优提议分布 Q*∝√c_k 集中在极端 coalition 尺寸（k≈1 或 T−1），公共随机数消环境噪声；λ-自助估计（TD-λ 插值），Theorem 4.4 偏差界 ≤2γ(1−λ)/(1−γλ)·|V−V_π|_∞。φ-PPO：φ-奖励 + 高|φ|子轨迹优先回放（PTR）。",
+  "relevance_to_run": "路线 4 的形式化因果理论：给出『什么算对的信用』的公理化答案，与 IG-Search（LLM 反事实 log-likelihood 近似）和 BiCAA（前向可解性+后见关键性）构成『反事实信用』谱系的锚点；φ-MDP 最优策略等价定理为一切过程级奖励重分配提供合法性——『改奖励不改变最优解』是整个步级信用路线（PRPO/PURE/STAMP）的隐含前提，此处首次被定理化。经典 RL 玩具 MDP 实验，未触及 LLM，是其边界。",
+  "contributions": [
+    "因果信用分配公理 D1–D4 + Theorem 3.2（φ-值满足全部公理）",
+    "反事实仿真 σ_z(t)（复用/采样/基线干预）与基线选择语义（uniform/π_0/self-baseline）",
+    "φ-MDP 奖励重分配 + Theorem 3.7 最优策略等价",
+    "高效估计：核摊还 O(TM)、Theorem 4.2 最优提议 Q*∝√c_k（极端 coalition 集中，O(1) 二阶矩 vs 均匀采样指数方差）、公共随机数+对偶采样、λ-自助 + Theorem 4.4 偏差界",
+    "φ-PPO：每步 φ-奖励 + 高|φ|子轨迹优先回放（PTR）"
+  ],
+  "key_results": [
+    "SkillLuck（T=100,γ=0.999）：σ=0 无噪声时基线与 φ-PPO 持平；σ=3 时 φ-PPO 反超全部基线（公共随机数抵消共享噪声），HCA/REINFORCE/PPO 失败——技能/运气分支共享终态观测使 HCA 无法区分",
+    "Combinatorial Lock（T=5…25）：φ-PPO+PTR 是唯一撑过 T=10 的方法，其余基线 T=15 全部崩溃；收敛 episode 数不随链长增长（O(1) 信用传播 vs TD 方法 O(T) 自举步）",
+    "PTR 与 φ-值缺一不可：单用优先回放（PPO+PTR/PER）或单用 φ 均失败",
+    "DoorKey：φ-值归因随基线选择改变（uniform vs 导航基线），self-baseline 在训练中隔离『具体动作是否重要』",
+    "大 T 退化：随机 coalition 交换指数级难以保持完整最优路径，估计方差上升"
+  ],
+  "limitations": [
+    "经典 RL 玩具 MDP（SkillLuck/Combinatorial Lock/DoorKey/Fork），无 LLM/搜索智能体实验",
+    "需要可仿真的环境（反事实轨迹仿真在 LLM 文本生成中无环境动力学），直接迁移性存疑",
+    "反事实独立性假设（跨步外生噪声独立）在部分可观测/长程相关环境中不成立",
+    "每 episode 需 (1+M)T 步仿真，M=16 时开销大"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Counterfactual Credit Assignment"},
+    {"kind": "section", "value": "Estimating Counterfactual credit for Policy Optimization"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

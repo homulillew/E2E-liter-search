@@ -1,0 +1,11 @@
+{
+  "statement": "反事实/信息增益信用——『该步是否改变了到达正确答案的概率』——在搜索智能体上一致有效（IG-Search：IG_t=黄金答案对数似然比 vs 随机反事实，配死区/非对称负缩放 λ=0.1/软裁剪；PiCA：pivot 步 + 成功概率 f(t) 塑形；BiCAA：前向可解性增益 × 后见关键性非对称融合；ABSeeker：答案回溯线索 + 锚定步打分），其共同设计约束是稳定化：纯反事实信号会被搜索规避利用（IG-Search 的非对称缩放）或受 coalition 抽样方差影响（Shapley 的最优提议 Q*∝√c_k）。Counterfactual Shapley 证明存在满足因果公理（D1–D4）的信用分配（φ-值）且奖励重分配保持最优策略等价，但需可仿真的环境——LLM 场景只能退化为模型自身似然的反事实近似。",
+  "approach_refs": [],
+  "sources": [
+    {"paper_ref": "paper_803d6564-7709-4618-9ea8-962f59575223", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_20a7a8aa-5f3e-4152-b51b-f831e6390632", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_23e3e902-4fa3-40f7-b310-fa4f9a6d46d6", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_47300afc-8702-498b-befb-84d952f75c47", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_527ace41-6f53-4394-93ce-aaf7b4c39c05", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Counterfactual Credit Assignment"}}
+  ]
+}
