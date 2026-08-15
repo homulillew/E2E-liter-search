@@ -1,0 +1,9 @@
+{
+  "name": "领域综述与演化坐标（Surveys & Landscape Positioning）",
+  "core_idea": "三篇综述为领域提供相互补充的坐标系：RL 智能体搜索综述按功能角色五维定位'上下文与记忆管理'（作为推理-检索集成子类，并明确指出分层记忆 + RL 选择性记忆 + 时间推理为未来方向）；Memory in the Age of AI Agents 给出记忆生命周期三过程（Formation/Evolution/Retrieval）与 RL 演化史观（RL-free → RL-assisted → fully RL-driven，且断言完全 RL-driven 记忆系统尚不存在）；Second Half 综述按学习信号（提示/SFT/RL）与时间尺度（步级/轨迹级/跨回合）双轴分类记忆策略，并指出提示式/SFT 式策略无显式信用分配的结构缺陷。三者共同把本调研保留的 2026 前沿方法（Mem-π/NapMem/AgeMem/DeferMem 等）定位为'综述滞后于前沿'的演进证据。",
+  "representative_paper_refs": [
+    "paper_dc29a144-0219-4d85-a70f-c5c9d1bf90f9",
+    "paper_2b202335-9629-452f-be63-c8588a150972",
+    "paper_cd1d362c-fa8d-4f3b-acea-a061600c24e7"
+  ]
+}

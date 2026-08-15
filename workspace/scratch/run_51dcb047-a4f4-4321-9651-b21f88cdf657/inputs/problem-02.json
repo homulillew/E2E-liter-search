@@ -1,0 +1,9 @@
+{
+  "statement": "写时压缩与查询时访问的最优折中缺乏统一理论框架：SUMER（目标导向搜索 J 66.79 ≈ 2× 压缩式 MemMachine）与 Infini Memory（FC-MH 81→35 的写时损失）支持保留原始细节，DeferMem（70.00 vs LightMem 68.64 + 3.1× 提速）支持查询时按需蒸馏，EvoMemBench 则显示执行状态任务上压缩有害。什么条件下写时压缩/巩固安全、什么条件下必须推迟到查询时，以及两者混合（如部分写时索引 + 查询时蒸馏）的最优切换条件，尚无理论刻画。",
+  "approach_refs": ["approach_3be40768-f8e2-4af9-8b13-e8e00310a6c3", "approach_407a820c-433b-4d28-aeab-442d4a112f7c", "approach_7e538498-52a6-43de-aa15-1438ae0d88f9"],
+  "sources": [
+    {"paper_ref": "paper_2e008dc3-8945-4794-8a85-8e522e9c5378", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_54430980-f3a3-4273-8a00-0a6f0e629ebd", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiment"}},
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

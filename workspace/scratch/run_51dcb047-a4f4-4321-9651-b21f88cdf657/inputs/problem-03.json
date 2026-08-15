@@ -1,0 +1,8 @@
+{
+  "statement": "搜索智能体轨迹的专门记忆基准缺失：MemoryAgentBench 聚焦对话/文档记忆四能力（AR/TTL/LRU/SF），EvoMemBench 的 Web 搜索子集仅 270 样本且以跨回合经验复用为主（xbench-DeepSearch + WebWalkerQA）；RL 训练的搜索记忆方法（MemSearcher/Harness-1/ZipRL/LongSeeker）各自在自有或通用数据集上评测，缺乏针对'检索-浏览-答案'轨迹记忆（查询历史、证据累积、候选取舍、验证状态）的标准化能力分解基准与跨方法对照。",
+  "approach_refs": ["approach_998c3a8e-5998-4574-a0ad-c7d178df1223", "approach_a4d191bf-2a0d-429d-8adb-5f511bd44816"],
+  "sources": [
+    {"paper_ref": "paper_2d475acb-0ca6-45c6-b953-0ea3cba342ee", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "MemoryAgentBench"}},
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Benchmark Construction"}}
+  ]
+}

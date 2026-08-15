@@ -1,0 +1,9 @@
+{
+  "statement": "记忆策略的跨环境迁移判别准则未知：EvoMemBench Finding 8 显示迁移取决于记忆是否匹配目标决策过程（工具域正迁移稳定、具身域中性或负向），SESA 的技能记忆在 4 数据集上迁移、Harness-1 的显式状态迁移比权重内化强 2.2 倍；但'何种记忆形式（程序/证据/状态）在何种决策结构间可迁移'缺乏先验判别准则——目前只能靠实验试错，无法在设计阶段判断一个记忆组件能否跨任务复用。",
+  "approach_refs": ["approach_3be40768-f8e2-4af9-8b13-e8e00310a6c3", "approach_998c3a8e-5998-4574-a0ad-c7d178df1223"],
+  "sources": [
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_0444f1af-2d36-477e-a080-f4e2b6af39b8", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_4f307e89-4a42-44c4-a8fa-20344dfa6cda", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

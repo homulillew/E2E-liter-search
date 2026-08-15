@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_2d475acb-0ca6-45c6-b953-0ea3cba342ee",
+  "summary": "MemoryAgentBench 是面向 LLM 智能体外部记忆机制的四能力基准：Accurate Retrieval（AR，长史实召回——SH/MH 文档 QA、LongMemEval 重构版 S*、自建 EventQA 时序事件推理）、Test-Time Learning（TTL，上下文内规则习得——5 个分类数据集重构 + 电影推荐）、Long-Range Understanding（LRU，长程叙事理解——∞-Bench 摘要 + Detective QA）、Selective Forgetting（SF，过时信息更新——自建 FactConsolidation，基于 MQUAKE 反事实编辑对构造 6K/32K/64K/262K 上下文，分单跳 FC-SH 与多跳 FC-MH，冲突时要求以新信息为准）。评测三类智能体：长上下文智能体（FIFO 缓冲）、RAG 智能体（简单/嵌入/结构增强三种）、智能体记忆智能体（迭代式记忆操作循环）。",
+  "relevance_to_run": "本调研最核心的记忆评估基准：Infini Memory、Mem-α 等被保留方法的直接评测场；其关键发现（长上下文智能体在 AR 上领先、FC-MH 全体方法崩溃、结构增强 RAG 的写时错误累积）构成多条 Finding 的证据来源，并定义了'记忆能力'的可操作分解（AR/TTL/LRU/SF）。",
+  "contributions": [
+    "四能力记忆评估框架（AR/TTL/LRU/SF）+ 两类自建数据（EventQA 自动化流水线、FactConsolidation 反事实更新）",
+    "三族记忆智能体（长上下文/RAG/智能体记忆）的统一评测协议，长上下文上下文 6K-262K 压力测试",
+    "提供记忆系统能力的可靠参考基线（GPT-4o-mini 等作为校准锚）"
+  ],
+  "key_results": [
+    "总体：长上下文智能体平均最强（Claude-3.7-Sonnet 49.6、GPT-4o 48.8），智能体记忆/结构增强 RAG 多数在 20-40 区间——更复杂的外部记忆架构未必超过简单全上下文",
+    "AR 子能力：GPT-4.1-mini 长上下文 71.8 平均分，显著高于嵌入 RAG（33.9-54.7）与结构增强 RAG（34.5-65.1）",
+    "SF 的 FC-SH/FC-MH 是全体方法崩溃点：长上下文智能体 FC-MH 仅 2-5 分，FC-SH 最高也只有 60（GPT-4o）；多跳选择性遗忘对所有架构都接近随机",
+    "SF 呈现反直觉的'上下文越长表现越差'（262K 时显著退化）——写时更新与跨文档一致性是所有记忆架构的结构性短板",
+    "结构增强 RAG（RAPTOR/GraphRAG/MemoRAG）整体弱于简单 RAG 与嵌入 RAG（23.4-30.9 vs 41.5），写时组织错误在查询时被放大"
+  ],
+  "limitations": [
+    "评测焦点为对话/文档记忆，无搜索智能体轨迹（检索-浏览-答案）的专门记忆基准",
+    "智能体记忆智能体多为商业系统（Mem0/Cognee/Zep）黑盒复现，实现差异可能混淆架构差异",
+    "chunk 大小对商业系统统一为 4096，与系统原生设定不一致",
+    "评测成本高（多系统 × 多上下文长度），部分系统仅部分子集有结果"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "MemoryAgentBench"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

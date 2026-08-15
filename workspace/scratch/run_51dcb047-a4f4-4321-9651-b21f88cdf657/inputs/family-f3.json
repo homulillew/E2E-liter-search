@@ -1,0 +1,13 @@
+{
+  "name": "情景与长期记忆的组织、检索与导航（Episodic & Long-Term Memory Organization and Navigation）",
+  "core_idea": "结构化长期记忆库的构建与访问机制：以层级金字塔、效用三元组、情境坐标、POS 记忆路径、主题文档等组织形式对抗记忆稀释（memory dilution）、情境坍缩（context collapse）与'相似≠有用'问题；检索/导航策略由 RL（GRPO 导航、Monte Carlo Q 更新）或效用信号（UCB/Memory MDP）驱动。代表机制：NapMem 的四级记忆金字塔（原始对话→记忆记录→主题轨道→用户画像）+ GRPO 训练的 5 粒度导航策略；MemRL 的 Intent-Experience-Utility 三元组记忆 + 两阶段检索 + 非参数 Monte Carlo Q 更新；RaMem 的情境复现（事件时间/会话时间分离 + 情境干扰项过滤）；MemSearch-o1 的 POS 记忆种子 + 记忆路径回溯（memory path retracing）；Infini Memory 的主题文档 + CURRENT 缓冲区；MemCon 的 Memory MDP（UCB 控制的记忆调用决策）；Episodic Memory 立场论文提供五性质组合与 CLS 理论框架（系统 1/2 交互）。",
+  "representative_paper_refs": [
+    "paper_a82deea5-39e3-4857-a862-27a13a8974c0",
+    "paper_8e89b190-f93f-4639-828e-53f0956373c0",
+    "paper_6c09c825-e140-43cf-b1c0-6c8fd815d984",
+    "paper_181375b4-80fc-4e2d-8337-8b1b5e8d172d",
+    "paper_a5f7744f-b296-4a47-94b0-7f470ae71ae1",
+    "paper_cdfd0832-a540-4b95-b027-3be9860f9aa6",
+    "paper_26837598-f2a1-4153-b527-49e099a91e6f"
+  ]
+}

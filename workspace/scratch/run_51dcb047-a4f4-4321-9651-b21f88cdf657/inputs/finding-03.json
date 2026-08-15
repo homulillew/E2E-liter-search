@@ -1,0 +1,8 @@
+{
+  "statement": "把记忆外化为显式可编辑状态比内化在模型权重中的策略迁移性更强、训练更高效：Harness-1 的保留策略（held-out）在新场景提升 17.0 分，约为同策略内化训练的 7.9 分的 2.2 倍，且仅用 4,352 个训练项即达 Search-R1 需 221,328 项才能取得的水平——外部化记忆状态让搜索策略从具体的浏览器界面中解耦，可直接跨环境迁移。",
+  "approach_refs": ["approach_a4d191bf-2a0d-429d-8adb-5f511bd44816"],
+  "sources": [
+    {"paper_ref": "paper_0444f1af-2d36-477e-a080-f4e2b6af39b8", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_55929ecc-ea8e-4952-a591-cff1cf4c33c7", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

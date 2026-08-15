@@ -1,0 +1,15 @@
+{"hits": [
+ {"title":"Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning","arxiv_id":"2508.19828","canonical_url":"https://arxiv.org/abs/2508.19828","publication_year":2025,"publication_date":"2025-08-27"},
+ {"title":"IterResearch: Rethinking Long-Horizon Agents with Interaction Scaling","arxiv_id":"2511.07327","canonical_url":"https://arxiv.org/abs/2511.07327","publication_year":2025,"publication_date":"2025-11-10"},
+ {"title":"Harness-1: Reinforcement Learning for Search Agents with State-Externalizing Harnesses","arxiv_id":"2606.02373","canonical_url":"https://arxiv.org/abs/2606.02373","publication_year":2026,"publication_date":"2026-06-01"},
+ {"title":"Self-Play Meets Skill Evolution: Self-Evolving Search Agents that Pose, Solve, and Remember","arxiv_id":"2607.29468","canonical_url":"https://arxiv.org/abs/2607.29468","publication_year":2026,"publication_date":"2026-07-31"},
+ {"title":"R^2-Mem: Reflective Experience for Memory Search","arxiv_id":"2605.13486","canonical_url":"https://arxiv.org/abs/2605.13486","publication_year":2026,"publication_date":"2026-05-13"},
+ {"title":"MemSearch-o1: Empowering Large Language Models with Reasoning-Aligned Memory Growth in Agentic Search","arxiv_id":"2604.17265","canonical_url":"https://arxiv.org/abs/2604.17265","publication_year":2026,"publication_date":"2026-04-19"},
+ {"title":"Learning Agent-Compatible Context Management for Long-Horizon Tasks","arxiv_id":"2605.30785","canonical_url":"https://arxiv.org/abs/2605.30785","publication_year":2026,"publication_date":"2026-05-29"},
+ {"title":"ContextBudget: Budget-Aware Context Management for Long-Horizon Search Agents","arxiv_id":"2604.01664","canonical_url":"https://arxiv.org/abs/2604.01664","publication_year":2026,"publication_date":"2026-04-02"},
+ {"title":"ZipRL: Adaptive Multi-Turn Context Compression with Hindsight Response Replay","arxiv_id":"2605.28069","canonical_url":"https://arxiv.org/abs/2605.28069","publication_year":2026,"publication_date":"2026-05-27"},
+ {"title":"Mem-π: Adaptive Memory through Learning When and What to Generate","arxiv_id":"2605.21463","canonical_url":"https://arxiv.org/abs/2605.21463","publication_year":2026,"publication_date":"2026-05-20"},
+ {"title":"Learning How and What to Memorize: Cognition-Inspired Two-Stage Optimization for Evolving Memory","arxiv_id":"2605.00702","canonical_url":"https://arxiv.org/abs/2605.00702","publication_year":2026,"publication_date":"2026-05-01"},
+ {"title":"Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning","arxiv_id":"2503.09516","canonical_url":"https://arxiv.org/abs/2503.09516","publication_year":2025,"publication_date":"2025-03-13"},
+ {"title":"Memory in the Age of AI Agents: A Survey — Forms, Functions and Dynamics","arxiv_id":"2512.13564","canonical_url":"https://arxiv.org/abs/2512.13564","publication_year":2025,"publication_date":"2025-12-15"}
+]}

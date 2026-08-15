@@ -1,0 +1,9 @@
+{
+  "statement": "常数级（O(1)）工作记忆对长程搜索是可行且高效的：MemSearcher 每轮只接收 (问题, 记忆) 两输入、记忆覆写上限 1024 token，实现 O(1) 上下文并优于以原始交互历史为上下文的方法；IterResearch 以 O(1) 工作区（问题+演化报告+上一轮交互）显著超越；Harness-1 的显式记忆状态编辑同样实现紧凑上下文。上下文增长与性能脱钩，全历史保留既非必要也非最优。",
+  "approach_refs": ["approach_a4d191bf-2a0d-429d-8adb-5f511bd44816"],
+  "sources": [
+    {"paper_ref": "paper_ba3ae134-9b78-41f4-8850-f2a007d95727", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_13d00c7f-2514-4a45-8c0e-2479ee01d439", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_0444f1af-2d36-477e-a080-f4e2b6af39b8", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

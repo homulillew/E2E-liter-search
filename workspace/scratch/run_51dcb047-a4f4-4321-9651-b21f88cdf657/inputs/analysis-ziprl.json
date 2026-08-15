@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_fb566b88-e6b0-4dc4-b708-25bc0985e680",
+  "summary": "ZipRL 用 RL 训练搜索智能体的自适应多轮上下文压缩：冷启动 SFT（1155 条 GPT-4o 合成轨迹）后进入 RL 阶段。多粒度机制让模型按检索文本与查询的相关性选择 5 档压缩粒度（相关文本保留更多、弱相关文本激进压缩）；压缩质量用免人工标注的启发式四维打分（压缩比、粒度策略一致性、关键词信息保留、连贯性）；提出 Hindsight Response Replay（HRR）——将 hindsight 回放适配到文本压缩任务，把『压缩后能否答对』的事后信息回灌为监督信号，缓解长程稀疏奖励。",
+  "relevance_to_run": "工作记忆/上下文压缩路线中把压缩动作本身作为 RL 学习对象的代表（2026-05），与 IterResearch 的『报告即记忆』互补：ZipRL 学习显式压缩动作与粒度选择，并给出理论分析（相关性感知分配的效用优势）。",
+  "contributions": [
+    "多粒度自适应压缩：按文档相关性选择压缩档位并分配长度区间，显著保留关键信息同时滤除噪声",
+    "免人工/免奖励模型的四维压缩质量打分，作为稠密过程奖励",
+    "HRR：把 hindsight experience replay 适配到文本压缩，缓解 RLVR 长程稀疏奖励问题",
+    "理论：证明相关性感知的上下文分配在效用上优于均匀分配（Theorem 4.1）"
+  ],
+  "key_results": [
+    "五数据集（BrowseComp/MusiQue/SQuAD-开放域/Frames/Bamboogle）上 ZipRL-8B 平均 41.2，超过 Search-R1-7B（14.7）、WebSailor-7B（22.6）、ASearcher-7B（32.7）与同规模 NestBrowse/AgentFold；ZipRL-14B 平均 42.5 超过 ASearcher-14B（39.0）",
+    "相对大规模闭源基线：Qwen3-235B-ReAct 平均 43.3、GPT-4o-ReAct 34.6、Gemini-3-Pro-Summary 33.7——ZipRL-8B（41.2）接近 235B ReAct 并超过多数闭源摘要基线；ZipRL-14B 达到 42.5",
+    "学习到的压缩策略优于静态摘要基线约 8 EM 点；在更难的多跳数据集上增益更大",
+    "实验条件：BrowseComp + 多跳 QA；冷启动 SFT 1155 条轨迹；3B/4B/7B/8B/14B 多规模验证"
+  ],
+  "limitations": [
+    "压缩质量打分依赖关键词重叠与句法启发式，对语义保留的度量有偏差（附录 T 讨论对抗评分行为）",
+    "256 轮后性能平台期（附录 B 专门诊断），超长程退化机制未完全解决",
+    "检索环境含 BrowseComp 动态网页与 Wikipedia 类语料，未覆盖登录态/多模态页面"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

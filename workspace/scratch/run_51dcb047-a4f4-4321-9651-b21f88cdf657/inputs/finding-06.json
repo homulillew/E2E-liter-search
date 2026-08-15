@@ -1,0 +1,9 @@
+{
+  "statement": "语义检索的结构性失败模式是情境（context）维度缺失：RaMem 诊断显示最强基线在 43-54% 的样本中把情境干扰项（语义相似但情境不兼容的记忆）排第一；MemSearch-o1 识别长轨迹中的记忆稀释（memory dilution）并用 POS 记忆种子+路径回溯修复；SUMER 的目标导向搜索实质是把'与当前目标相关的利用'重新放回检索中心。相似性检索不足以支撑长期记忆访问，情境坐标/记忆路径等结构信号是必要补充。",
+  "approach_refs": ["approach_7e538498-52a6-43de-aa15-1438ae0d88f9"],
+  "sources": [
+    {"paper_ref": "paper_6c09c825-e140-43cf-b1c0-6c8fd815d984", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_181375b4-80fc-4e2d-8337-8b1b5e8d172d", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_2e008dc3-8945-4794-8a85-8e522e9c5378", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

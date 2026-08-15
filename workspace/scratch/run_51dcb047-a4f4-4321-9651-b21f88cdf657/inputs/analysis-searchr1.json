@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_55929ecc-ea8e-4952-a591-cff1cf4c33c7",
+  "summary": "Search-R1 把搜索引擎交互纳入 RL 训练循环：策略定义为 π_θ(·|x;R)——LLM 生成与外部检索结果交错（interleaved retrieval-and-reasoning）的 rollout，用 PPO（GAE + 值函数）或 GRPO（组相对优势 + KL 正则）优化，训练目标限定在 LLM 生成 token 上（retrieved-token loss masking），即只学'如何查询与如何基于检索结果推理'，不学检索内容本身。奖励为基于答案正确性的 outcome 奖励（EM 判定）。训练数据为 NQ+HotpotQA 合并训练集，E5 检索器 + Wikipedia 2018 转储（top-3 段落），基座 Qwen2.5-3B/7B（Base/Instruct），推理期使用多轮搜索交互。",
+  "relevance_to_run": "2025 年 3 月的奠基性工作，定义了'RL 训练搜索智能体'基线：rollout 中的检索历史以 append-only 方式构成上下文（无任何记忆管理），是后续 MemSearcher、Memory-R1、AgeMem 等'记忆增强的搜索 RL'工作的直接对照与出发点。其 retrieved-token masking 也是全部后续工作的技术前提。",
+  "contributions": [
+    "首次把带搜索引擎的多轮交互 RL（PPO/GRPO）形式化，检索与推理交错生成",
+    "retrieved-token loss masking：策略梯度只作用于 LLM 生成 token，稳定训练",
+    "7 个 QA 基准（域内 NQ/HotpotQA + 域外 5 个）上与推理式（Direct/CoT/IRCoT/Search-o1/RAG）与微调式（SFT/R1/拒绝采样）基线全谱对比"
+  ],
+  "key_results": [
+    "Qwen2.5-7B-Base：平均 EM 0.431，相对基线平均提升 24%；Qwen2.5-3B：0.303（+20%）；域内域外一致",
+    "超过带搜索引擎的拒绝采样（7B：0.348）与无搜索引擎的 R1（7B-base 0.276）——搜索 RL > 蒸馏搜索轨迹 > 纯推理 RL",
+    "PPO 与 GRPO 均可收敛（默认 PPO），Base 与 Instruct 均有效；7B 上 Base 优于 Instruct（0.431 vs 0.385），3B 上反转（0.303 vs 0.325）",
+    "检索 token 掩码消融验证其必要性；group size、检索段落数（3 段最优附近）有附录研究"
+  ],
+  "limitations": [
+    "rollout 上下文为 append-only 检索历史，无记忆管理/压缩——长轨迹下上下文膨胀，是后续记忆工作要解决的核心缺陷",
+    "奖励为终端 EM 二元信号，无过程奖励；多轮搜索中的中间状态无监督",
+    "训练与评测均为 QA 检索任务（Wikipedia），非浏览器/多工具 Web 搜索",
+    "域外多跳任务（Musique 0.196、2Wiki 0.382）增益明显小于单跳事实任务，复杂多跳搜索仍有上限"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Search-R1"},
+    {"kind": "section", "value": "Main Results"}
+  ]
+}

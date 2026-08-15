@@ -1,0 +1,8 @@
+{
+  "statement": "记忆形式的有效性是域相关的，且 Web 搜索域的证据指向长期记忆而非检索式复用：EvoMemBench Finding 7 显示 Tool Using 域最佳记忆家族是检索增强记忆（相似 API 模式复用）、Web Search 域最佳是通用长期记忆（证据与验证习惯的累积）、Embodied 域最佳是程序性记忆（动作例程）；DeepResearcher 在浏览子智能体中用查询级短期记忆承载搜索证据链。搜索智能体的记忆设计需要区分'证据累积'（长期）与'当前查询状态'（短期）两类不同机制，一刀切的记忆架构假设不成立。",
+  "approach_refs": ["approach_998c3a8e-5998-4574-a0ad-c7d178df1223", "approach_a4d191bf-2a0d-429d-8adb-5f511bd44816"],
+  "sources": [
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_fc539358-30f4-429f-82f4-afcc3b75faf5", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

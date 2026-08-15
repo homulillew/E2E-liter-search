@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_f8ca5185-8d3c-4eda-829b-5294e7e4860e",
+  "summary": "Mem-α 把记忆构建（memory construction）形式化为 RL：智能体逐块处理对话流，每块可发出多个写操作（insert/update/delete）维护 core/episodic/semantic 三类记忆；奖励由四部分组成——最终记忆经固定 RAG 管线回答下游问题的正确性、工具调用格式成功率、压缩率（1-l_m/l_c）与语义有效性（Qwen3-32B 判定），用 GRPO 优化写策略（检索与生成组件冻结）。",
+  "relevance_to_run": "「RL 学习记忆管理」路线的先行代表（2025-09，19 引用），提出记忆正确性只能通过下游 QA 间接评估的设计，以及多成分奖励缓解稀疏信号，直接启发了后续搜索智能体记忆工作。",
+  "contributions": [
+    "首个把记忆写操作策略完全交给 RL 学习、并以解耦 RAG QA 管线作为记忆质量评估器的框架",
+    "四成分奖励：全局正确性+全局压缩+动作级工具格式+动作级内容有效性，缓解长序列上的信用分配问题",
+    "训练序列最长 30k token，泛化到 400k+ token（13 倍）序列，展示学习到的是记忆原则而非模式记忆"
+  ],
+  "key_results": [
+    "在 MemoryAgentBench 三类能力（准确检索/测试时学习/长程理解）上显著优于 Long-Context、RAG-Top2、MemAgent、MEM1 基线",
+    "训练配置：Qwen3-4B 骨干（8B 反而不如 4B，附录 C.1）、32×H100、3 天、205 步、GRPO rollout_n=8",
+    "长序列泛化：仅在 ≤30k token 训练样本上训练，评估序列超 400k token 仍保持性能"
+  ],
+  "limitations": [
+    "记忆评估依赖固定 BM25 检索器与冻结生成器，写策略与检索器的联合优化未解决（后续工作如 CoEvo-Mem 才做协同演化）",
+    "评估任务为对话流记忆而非搜索轨迹；工具空间不含检索/搜索动作",
+    "奖励组件 β/γ 需调参；8B 骨干性能反低于 4B 的原因未充分解释"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

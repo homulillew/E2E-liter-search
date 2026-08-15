@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_181375b4-80fc-4e2d-8337-8b1b5e8d172d",
+  "summary": "MemSearch-o1 是推理对齐的记忆增长与回溯框架，解决 agentic search 长轨迹中的记忆稀释（memory dilution）问题。流程：把每轮新提出的查询按词性（spaCy）切分为记忆种子（subjects 主体 / temporal markers 时间标记 / actions 动作 / degree modifiers 程度修饰）→ 用最新查询检索文档，种子 token 引导信息抽取生成细粒度记忆片段（fragments）→ 片段回喂 LLM 进行下一轮推理 → 所有片段经贡献函数（α=0.6 与原查询相关性 + β=0.4 与其他片段的桥接潜力）筛选后，用贪心搜索构造语义平滑的记忆路径（K=10 片段、λ=1 平滑惩罚）供最终生成。全程推理期方法，无训练。",
+  "relevance_to_run": "代表'查询引导的细粒度记忆组织'路线：与压缩式记忆（MemoryBank/A-Mem 摘要式）对照，主张按词性种子做 token 级记忆生长比摘要更少信息损失。为工作记忆组织提供非学习基线的证据：在复杂多跳任务上大幅领先摘要式方法，但在证据局部化任务上标准 RAG 已具竞争力——映射出'记忆组织方法的收益取决于任务推理结构'这一边界条件。",
+  "contributions": [
+    "推理对齐的记忆种子切分：按词性（主体/时间/动作/程度）把查询分解为语义角色种子，引导文档信息抽取",
+    "记忆片段生长 + 记忆路径回溯：贡献函数平衡原查询相关性与片段间桥接潜力，贪心搜索构造平滑记忆路径",
+    "在 8 个 LongBench 数据集 + LongBench v2 + LongBook QA 上与 RAG 及 4 种深度搜索记忆方法对比，两个 72B 级基座验证"
+  ],
+  "key_results": [
+    "LongBench 多/单文档 QA 全面 SOTA：DeepSeek V3.1 上较最强基线 HotpotQA +21.93%、2WikiMQA +16.53%、MuSiQue +17.38%；Qwen2.5-72B-Instruct 结论一致",
+    "范式层级：深度搜索+记忆管理 > 标准 RAG（多文档 QA 上迭代检索支持多跳）；摘要式方法（Search-o1 Refined/MemoryBank/A-Mem）常丢关键证据；Amber 的分块/句子级精炼仍难捕捉深层逻辑连接",
+    "边界条件：证据局部化任务（Qasper、MultiFieldQA-en）上标准 RAG 具有竞争力，深度搜索方法普遍过度搜索导致不稳定；MemSearch-o1 因种子引导的记忆生长避免该问题",
+    "系统记忆 token 数测量显示记忆路径简洁（附录 A.5），缓解记忆稀释"
+  ],
+  "limitations": [
+    "纯推理期框架，无 RL 或任何训练——记忆组织规则（阈值 τ=0.3、α/β 权重、K=10）为手工设定，未学习自适应",
+    "词性种子切分依赖 spaCy，对非英文/低资源语言与领域术语的鲁棒性未验证",
+    "评测为长文档 QA 检索（LongBench 系），非 Web 搜索智能体的多工具交互轨迹",
+    "贡献函数与贪心路径构造的消融在附录，正文未给出各组件独立贡献的系统对比",
+    "两个 72B 基座的成本与延迟未与轻量方案对比"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

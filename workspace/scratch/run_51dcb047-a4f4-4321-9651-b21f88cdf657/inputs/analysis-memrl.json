@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_8e89b190-f93f-4639-828e-53f0956373c0",
+  "summary": "MemRL 在 M-MDP 形式化下让冻结 LLM 通过非参数 RL 在记忆空间自我演化：不修改模型权重，只优化检索策略 μ(m|s,M)。三组件：(1) Intent-Experience-Utility 三元组记忆库（z 意图嵌入、e 原始经验轨迹、Q 学习到的效用估计，Q 充当 critic）；(2) 两阶段检索——Phase A 语义召回（余弦相似度 + 稀疏阈值 δ，取 top-k1，空候选则注入零记忆）、Phase B 价值感知选择（score=(1-λ)·sim+λ·Q̂，池内 z-score 归一化，取 top-k2），过滤'语义相似但历史低收益'的干扰记忆；(3) 运行时效用更新——注入的记忆按 Monte Carlo 规则 Q←Q+α(r−Q) 更新，每条轨迹经 LLM 摘要后作为新三元组写回。认知对应：类比迁移（Phase A）、心智预演（Phase B）、记忆再巩固（式 8），实现冻结 LLM 的稳定性 + 演化记忆效用的可塑性平衡。",
+  "relevance_to_run": "代表'非参数记忆 RL'路线：RL 不更新权重而更新记忆效用值，为 MemCon（表格记忆 MDP + UCB 包装器）、AgeMem（RL 学 CRUD）提供理论对照——展示价值感知检索如何过滤干扰记忆并随运行时间自我演化，且收益与任务结构复杂性正相关。其两阶段'语义召回→价值选择'解耦是检索式记忆的一个关键设计坐标。",
+  "contributions": [
+    "M-MDP 形式化：把记忆管理表述为马尔可夫记忆决策过程，检索策略作为非参数 RL 对象",
+    "两阶段检索：语义召回与价值感知选择解耦，z-score 归一化 + 相似度阈值的必要性经消融验证",
+    "运行时 Monte Carlo 效用更新 + 轨迹摘要写回，记忆库持续扩张而权重不变",
+    "运行时学习（10 epoch Last/CSR）与迁移（30% held-out）双协议，跨代码/具身/终身/推理四域验证"
+  ],
+  "key_results": [
+    "ALFWorld 运行时：last-epoch 0.507，相对 MemP（0.324）+56%、No Memory（0.278）+82%；CSR 0.697——RL 组件使智能体解出相似度检索解不出的任务",
+    "HLE：last 0.573 vs MemP 0.528，CSR 61.3%；迁移：BigCodeBench 0.508、LifelongAgentBench-OS 0.746、ALFWorld 0.479，全部超过 RAG/Self-RAG/Mem0/MemP",
+    "收益与任务结构复杂性正相关：深度探索 + 高程序性可迁移环境（ALFWorld）收益最大，低结构复用任务（BigCodeBench 单轮）差距窄",
+    "消融：去掉运行时 RL（MemP vs MemRL）初期差异小、随训练显著分化；λ=0.5 平衡配置在稳定性与峰值上优于极端配置",
+    "理论分析：常步长效用更新的收敛性经变分推断框架证明（附录 A/B）"
+  ],
+  "limitations": [
+    "评测域为代码/具身/OS/推理，无 Web 搜索智能体基准——搜索轨迹（多轮检索 + 浏览）上的效用估计未验证",
+    "Q 值更新只作用于注入的记忆（credit assignment 粗粒度），单次任务的失败原因无法细分到经验片段",
+    "λ、δ、k1/k2 等超参需按域调节；λ=0.5 的最优性仅在 OS 环境展示",
+    "冻结 LLM 假设排除了与参数化 RL（如 Memory-R1/GRPO 类）的联合优化"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Memrl"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

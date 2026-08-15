@@ -1,0 +1,10 @@
+{
+  "statement": "预算感知（budget-conditioned）的上下文管理优于无条件压缩：ContextBudget 把剩余预算显式暴露给策略并延迟加载观察内容，取得优于无预算感知基线的结果；ZipRL 按相关性选择 5 档压缩粒度（相关保留、弱相关激进）；LongSeeker 用 Skip/Compress/Rollback/Snippet/Delete 元动作按需编排。EvoMemBench Finding 3 从评测侧印证：预算受限时记忆增益最大（16K 时 +14.5 分），而 128K 时若干记忆方法低于无记忆基线——压缩动作的价值随预算状态变化，策略必须感知预算而非固定压缩率。",
+  "approach_refs": ["approach_a4d191bf-2a0d-429d-8adb-5f511bd44816"],
+  "sources": [
+    {"paper_ref": "paper_0aec31c1-1840-4665-9fe4-197ac2867d51", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_fb566b88-e6b0-4dc4-b708-25bc0985e680", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_f033e43d-2d85-41fd-ba9b-2d012fa05618", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

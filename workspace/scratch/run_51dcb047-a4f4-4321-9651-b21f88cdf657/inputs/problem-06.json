@@ -1,0 +1,9 @@
+{
+  "statement": "记忆写/删动作的长期效用估计仍依赖启发式：MemRL 用蒙特卡洛 Q 更新、MemImpact 用历史平均效用阈值、AgeMem/Mem-α 用任务奖励回传——但写入/删除的正确性往往在数十步或数回合之后才显现（错误传播时滞），且 Agentic Transformers 的证明仅覆盖搜索策略而非记忆动作。记忆动作的信用分配（把远期结果归因到具体写/删决策）尚无理论保证或系统性消融，是'完全 RL 驱动记忆'（见另一开放问题）的核心技术障碍。",
+  "approach_refs": ["approach_407a820c-433b-4d28-aeab-442d4a112f7c", "approach_7e538498-52a6-43de-aa15-1438ae0d88f9"],
+  "sources": [
+    {"paper_ref": "paper_8e89b190-f93f-4639-828e-53f0956373c0", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Memrl"}},
+    {"paper_ref": "paper_ce66be70-ea31-49bf-b3a9-f8a458f0a986", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Deletion of Memory"}},
+    {"paper_ref": "paper_9c59b9b0-b05e-45a2-ae77-d41983a19fb1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Main Results"}}
+  ]
+}

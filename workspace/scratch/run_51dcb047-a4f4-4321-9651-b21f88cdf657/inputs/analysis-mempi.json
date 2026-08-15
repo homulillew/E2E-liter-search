@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_3fbdb162-390f-4593-8a0f-1ac13023c7cf",
+  "summary": "Mem-π 把自适应记忆建模为与下游智能体分离的生成式策略 π_mem：一个专用语言/视觉语言模型根据任务上下文 (q,o) 生成注入智能体上下文的文本引导。训练分两阶段：(1) 经验蒸馏（experience distillation）——用离线经验库（JEF-Hinter 蒸馏的轨迹提示）以 SFT 学习 (q,o)→m 映射，把检索式记忆转化为参数化生成式记忆；(2) 适应蒸馏（adaptation distillation）——用 GRPO 以智能体任务成功率为奖励对齐记忆生成，并引入 [GENERATE]/[ABSTAIN] 决策 token 显式学习'何时生成'。针对决策 token 短、内容序列长导致的梯度不平衡，提出 decision-content decoupled 目标（结构化 roll-out 采样成对 generate-abstain 分支 + Δ-gating 融合两层 advantage），外加长度正则 R_m 抑制冗长记忆。",
+  "relevance_to_run": "代表'生成式外部记忆策略'路线（把记忆从检索/CRUD 操作升级为端到端生成 + 显式弃权决策），在 WebArena/WorkArena/ALFWorld/LifelongAgentBench 上与 Memory-R1、MemRL、RAG、Mem0 直接对比，为'记忆策略 RL 训练'路线提供关键对照证据：SFT 经验蒸馏即可超过 RL 基线、RL 阶段再大幅增益，且跨智能体（Qwen→GPT-5.4-mini）可迁移。",
+  "contributions": [
+    "生成式记忆策略框架：独立 Mem-π 模型直接生成记忆引导而非检索或编辑操作，附带显式 [GENERATE]/[ABSTAIN] 决策",
+    "两阶段训练范式：离线经验 SFT 蒸馏 + GRPO 适应蒸馏，用任务成功率作为奖励",
+    "decision-content decoupled 策略优化：结构化 roll-out（成对 generate/abstain 分支）+ Δ-gating，解决决策-内容梯度不平衡",
+    "长度感知奖励 R_m 控制记忆冗长度；视觉记忆变体（Qwen2.5-VL）利用截图提升视觉锚定任务的记忆质量"
+  ],
+  "key_results": [
+    "主结果（gpt-5.4-mini 为下游智能体）：Mem-π 四基准平均 55.4% SR，超过 Memory-R1 49.2%、MemRL 50.0%、RAG 47.4%、Mem0 48.4%、无记忆基线 45.3%",
+    "两阶段必要性：仅 Stage-1 经验蒸馏在 WebArena 已达 35.0%（≈Memory-R1 33.2%、MemRL 34.0%）；RL 阶段再加 +8.1pp 至 43.1%",
+    "消融：去掉 Stage-1 初始化 -5.2pp（WebArena）；单阶段联合训练（加 BERTScore 模仿奖励 R_sim）-6.8pp——模仿与任务奖励梯度冲突；去掉结构化 roll-out -4.8pp（最关键 RL 目标组件）",
+    "自适应弃权与任务难度强相关：最容易 bin（基座 SR 80-100%）弃权率约 71%，最难 bin 仅约 13%；SR 提升从最难 bin +9.7pp 递减到最易 bin +1.3pp——校准式而非保守式弃权",
+    "跨智能体迁移：Mem-π 对训练期智能体 Qwen2.5-7B WebArena +18.2pp（RAG +4.2pp），对未见过的 GPT-5.4-mini +16.0pp——无需重训；收益随基座能力增强而收窄（ALFWorld +6.3pp）",
+    "视觉输入在 WebArena 全部子域一致提升（总体 +2.7pp），CMS（+3.8pp）、Shopping（+3.3pp）收益最大，GitLab（+0.9pp）最小"
+  ],
+  "limitations": [
+    "收益随下游智能体能力增强而收窄（GPT-5.4-mini 在高基线任务上仅 +6.3pp），对最强前沿智能体的增量价值有限",
+    "记忆为一次性任务开头注入的静态引导，不随轨迹动态更新（与 AdaCoM 每步上下文管理不同）",
+    "奖励仅用二元任务成功率，无过程奖励；长程搜索任务的中间状态信号未利用",
+    "经验蒸馏依赖 JEF-Hinter 质量，离线经验库的覆盖范围限制生成记忆的边界"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Design of Mem-π"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

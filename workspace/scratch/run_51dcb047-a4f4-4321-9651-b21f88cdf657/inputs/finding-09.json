@@ -1,0 +1,9 @@
+{
+  "statement": "选择性遗忘/记忆修订是当前所有记忆架构的系统性崩溃点：MemoryAgentBench 的多跳选择性遗忘（FC-MH）使长上下文智能体降至 2-7 分、全体方法接近随机；EvoMemBench Finding 2 确认记忆方法擅长保留、不擅长修订（冲突更新时骤降）；Infini Memory 的写时巩固在 FC-MH 上从 81% 降至 35%。瓶颈不在检索，而在'何时更新/压制/替换冲突信息'的决策——这正指向 RL 训练更新策略（AgeMem/Mem-α/Mem-π）的动机。",
+  "approach_refs": ["approach_998c3a8e-5998-4574-a0ad-c7d178df1223", "approach_407a820c-433b-4d28-aeab-442d4a112f7c"],
+  "sources": [
+    {"paper_ref": "paper_2d475acb-0ca6-45c6-b953-0ea3cba342ee", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_a5f7744f-b296-4a47-94b0-7f470ae71ae1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

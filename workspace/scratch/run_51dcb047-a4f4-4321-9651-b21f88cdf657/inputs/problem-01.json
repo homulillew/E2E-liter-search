@@ -1,0 +1,8 @@
+{
+  "statement": "完全 RL 驱动的记忆系统尚不存在：现有 RL 记忆方法只覆盖记忆生命周期的一个子集——Mem-α/Memory-R1 学写、MemSearcher/IterResearch 学压缩式工作记忆、NapMem 学导航、DeferMem 学查询时蒸馏；两篇综述一致断言'端到端联合学习记忆形成-演化-检索全周期、且最小化人类先验架构'的系统缺失。全周期端到端 RL（形成、演化、检索作为同一策略的动作空间）在技术上是否可行、其稀疏奖励下的信用分配如何解决，是领域级开放问题。",
+  "approach_refs": ["approach_407a820c-433b-4d28-aeab-442d4a112f7c", "approach_ffbacce7-6555-4ae5-8a19-3811175a2db9"],
+  "sources": [
+    {"paper_ref": "paper_2b202335-9629-452f-be63-c8588a150972", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Positions and Frontiers"}},
+    {"paper_ref": "paper_cd1d362c-fa8d-4f3b-acea-a061600c24e7", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Memory Learning Policy"}}
+  ]
+}

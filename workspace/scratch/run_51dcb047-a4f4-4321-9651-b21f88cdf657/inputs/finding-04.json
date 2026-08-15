@@ -1,0 +1,7 @@
+{
+  "statement": "记忆导航/管理策略的价值可以超过 40 倍以上的模型规模差距：NapMem 用 RL 训练 9B 模型的四级金字塔导航策略（62.74 平均分）超过未训练的 397B 变体（59.85），说明'何时访问哪一层记忆'的策略本身是比参数规模更重要的性能杠杆——也意味着记忆策略训练可大幅降低部署成本。",
+  "approach_refs": ["approach_7e538498-52a6-43de-aa15-1438ae0d88f9"],
+  "sources": [
+    {"paper_ref": "paper_a82deea5-39e3-4857-a862-27a13a8974c0", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

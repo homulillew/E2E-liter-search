@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_0444f1af-2d36-477e-a080-f4e2b6af39b8",
+  "summary": "Harness-1 把搜索智能体的记忆外部化为有状态检索界面（stateful harness）：策略的动作被定义为对工作记忆的编辑，而非自由文本追加。两段式记忆由候选池 P_t、全文库 D_t、以及带重要性标注（very high/high/fair/low，上限 M=30，最低重要性优先驱逐）的最终证据集 C_t 构成。五类动作：检索（fan-out 并行搜索/search corpus/grep corpus/read document）、记忆检查、curate 编辑、verify 验证（策略写声明+选文档，harness 做机械支持检查）、终止。辅助机制：首次搜索成功时自动播种（auto-seed）C_t（top-8 重排结果，fair 标注）、证据图（evidence graph）桥接实体注入观察、句子级 BM25 压缩、MinHash-LSH 内容去重。训练分工：SFT（GPT-5.4 教师 899 条轨迹，只教界面操作规范）→ RL（CISPO 在线策略、终端奖励、40 轮上限、无 KL 锚、同奖励组丢弃），共 4,352 个唯一训练项。奖励为集合质量 Fβ + 轨迹覆盖 + 答案证据 + 工具多样性奖金 + 轮次惩罚的复合终端奖励。",
+  "relevance_to_run": "代表'记忆外部化为状态界面'路线：主张把行为先验移入有状态接口而非模型权重——用约 1/50 于 Search-R1 的训练数据获得强迁移。其迁移模式（held-out 基准增益 2.2× 于源家族基准）直接支撑'结构化状态界面比领域特定权重模式更可迁移'这一跨方法命题，是理解搜索智能体记忆架构设计空间的关键对照。",
+  "contributions": [
+    "Harness-1 有状态检索界面：策略动作 = 对工作记忆（候选池/全文库/带重要性的证据集）的结构化编辑",
+    "训练分工原则：SFT 只教界面操作规范（curate 节奏、verify-before-promote 等），RL（CISPO）优化状态上的搜索决策",
+    "复合终端奖励：集合质量 + 轨迹覆盖 + 答案证据 + 工具多样性 + 轮次惩罚，全部为终端信号",
+    "机制级消融：逐个禁用界面机制（重要性标注/压缩/自动播种/证据图/verify/去重），给出各机制的行为失效模式"
+  ],
+  "key_results": [
+    "8 基准平均 curated recall 0.730，为最强开源检索子智能体，超 Tongyi DeepResearch 30B +11.4 分；平均 curated recall 高于 GPT-5.4、Sonnet-4.6、Kimi-K2.5、GPT-OSS-120B，仅 Opus-4.6 领先",
+    "迁移结构：held-out 4 基准（LongSealQA/Seal0QA/FRAMES/HotpotQA）平均增益 +17.0，源家族 4 基准平均 +7.9（2.2× 差距）——状态界面操作比领域权重模式更可迁移",
+    "数据规模对照：Harness-1 共 4,352 唯一训练项（SFT 899 + RL 3,453），Context-1 超 17K，Search-R1 221,328——把行为先验移入界面可大幅降低数据需求",
+    "推断期组件消融（BrowseComp+ 100 查询）：6/7 机制禁用产生 FA-recall 相对下降 −3.9%~−7.9%，且行为签名一致（search corpus 使用上升 3-7 分、read document/verify 下降 2-6×）——策略退化为宽而浅的搜索主导模式；最大下降来自重要性标注、句子压缩、自动播种、证据图",
+    "全部机制禁用：Recall 相对 −12.2%；内容去重是唯一名义上正向的消融（token 预算机制而非召回机制，且偶发合并 BC+ 近似重复 gold 文档）",
+    "空 curate 集轨迹短接惩罚 π∅=−0.2，缓解稀疏奖励下的无效终止"
+  ],
+  "limitations": [
+    "20B 模型（gpt-oss-20b）验证的机制是否随模型规模保持，未与 30B/更大开放模型对比",
+    "奖励为终端复合信号，无逐步过程奖励；轮次惩罚与工具多样性的权重需附录核对",
+    "去重机制在 BC+ 上偶发合并 gold 文档造成单个查询失分，qrels 近似重复的代价已量化但未修复",
+    "界面机制（M=30 上限、k=8 播种等超参）是否最优未系统扫描",
+    "结论基于检索召回指标（Recall/FA/Trajectory Recall），端到端答案质量提升幅度需结合下游评估"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "2.1 Policy actions as edits over working memory"},
+    {"kind": "section", "value": "2.3 Training: SFT and RL"},
+    {"kind": "section", "value": "3.2 Results"}
+  ]
+}

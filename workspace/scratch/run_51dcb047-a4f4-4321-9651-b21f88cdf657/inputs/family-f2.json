@@ -1,0 +1,13 @@
+{
+  "name": "RL 训练的记忆读写操作策略（Learned Memory Read/Write Operations via RL）",
+  "core_idea": "把记忆的写操作（提取、构建、CRUD、生成）与读操作（蒸馏、过滤）本身建模为可学习的决策问题，用 RL/偏好优化训练策略：写侧学习写什么、何时写、何时弃权（[ABSTAIN]）以及如何调和冲突；读侧学习把高噪声检索结果蒸馏为忠实、自包含的证据。奖励来自下游任务表现，显式解决提示式记忆'无信用分配'的结构缺陷。代表机制：Memory-R1 的 Memory Manager（ADD/UPDATE/DELETE/NOOP）+ Answer Agent 蒸馏；Mem-π 的生成式记忆策略（决策与内容解耦的 GRPO，[GENERATE]/[ABSTAIN] 决策 token）；Mem-α 的四分量奖励记忆构建（core/episodic/semantic 三类，RL 学习更新策略）；AgeMem 的 LTM/STM 统一 CRUD + 三阶段课程 RL；R²-Mem 的评分细则引导评估器 + 自反思学习者；MemCoE 的文本梯度准则归纳（学'如何'更新记忆）；DeferMem 的查询时证据蒸馏（DistillPO，写时保持原始、查询时按需蒸馏）。",
+  "representative_paper_refs": [
+    "paper_32a3bc55-11aa-413f-8844-e7404e57483a",
+    "paper_3fbdb162-390f-4593-8a0f-1ac13023c7cf",
+    "paper_f8ca5185-8d3c-4eda-829b-5294e7e4860e",
+    "paper_a5ce7a2b-4ff2-4a1f-83b4-ad47c98f68f4",
+    "paper_70e8a588-680c-4168-956d-07b5a95c9b25",
+    "paper_f313f49f-701d-4d82-b045-1518ad7e0c4a",
+    "paper_54430980-f3a3-4273-8a00-0a6f0e629ebd"
+  ]
+}

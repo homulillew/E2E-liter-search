@@ -1,0 +1,179 @@
+{
+  "audience": "从事 LLM 智能体、检索增强推理与强化学习训练的研究者与工程师；具备 RL 与搜索智能体基础，关心 2025-2026 年记忆机制的前沿设计选择、实验证据与未决问题",
+  "report_goal": "对 2025-01-01 至 2026-08-15 窗口内 Agent Search RL 与 Memory 交叉领域做中文技术路线综述：识别主要技术路线与代表方法，呈现机制级与实验级证据，明确处理相互冲突的结果，列出开放问题与本调研的已知边界",
+  "reader_takeaway": "读完本报告，读者能回答：这个领域有哪几条主要技术路线、每条路线的代表方法与核心证据数字、哪些结论已被多方证据支持（如 RL 记忆策略优于 SFT、O(1) 工作记忆可行、选择性遗忘是系统性崩溃点）、哪些结论相互冲突（写时压缩 vs 查询时蒸馏）、以及哪些问题尚未解决",
+  "narrative_logic": "先给出领域坐标（记忆在 Agent Search RL 中的位置与演化史观），再按记忆的作用域与生命周期展开四条技术路线（搜索工作记忆 → 记忆读写策略 → 情景与长期记忆 → 自进化经验管线），随后以评估基准与实证研究界定记忆何时有效、何时有害，最后集中处理冲突证据、列出开放问题、说明证据范围与边界",
+  "sections": [
+    {
+      "title": "引言：调研目标与范围",
+      "purpose": "界定调研对象（Agent Search RL 中的 Memory）、时间窗口、技术路线覆盖范围与证据纪律",
+      "reader_takeaway": "读者了解本报告覆盖什么、不覆盖什么，以及每条技术结论所依赖的证据类型",
+      "argument_flow": "从问题动机（长程搜索的记忆需求）出发 → 界定 Agent Search RL 与 Memory 的交叉范围 → 声明证据纪律（机制级与实验级结论须源于原始来源阅读）→ 概述报告结构",
+      "requirement_refs": ["requirement_7159ac7c-974d-4382-9284-c1276afdeff6"],
+      "research_refs": ["approach_ffbacce7-6555-4ae5-8a19-3811175a2db9"],
+      "material": [
+        {"content": "调研窗口为 2025-01-01 至 2026-08-15 的 arXiv/OpenReview/会议期刊一手文献，聚焦搜索智能体的 RL 训练与记忆机制的交叉：搜索历史与工具调用的状态管理、工作记忆与上下文压缩、情景/长时记忆检索、记忆增强的 RL 训练管线、记忆评估基准；排除与搜索智能体无关的通用 LLM 记忆研究，2024 年及以前工作仅作背景引用", "role": "scope"},
+        {"content": "领域正在经历从管线式到模型原生的记忆范式转移：三篇综述一致刻画了 RL-free（提示/启发式）→ RL-assisted（RL 覆盖记忆生命周期子集）→ fully RL-driven（尚未出现）的演化轨迹", "role": "context", "source_ref": "paper_2b202335-9629-452f-be63-c8588a150972", "locator": {"kind": "section", "value": "Positions and Frontiers"}},
+        {"content": "记忆策略按学习信号分为提示式、SFT 式、RL 式三范式；提示式与 SFT 式的结构性缺陷是无显式信用分配与训练后固定", "role": "context", "source_ref": "paper_cd1d362c-fa8d-4f3b-acea-a061600c24e7", "locator": {"kind": "section", "value": "Memory Learning Policy"}},
+        {"content": "所有机制级与实验级结论均来自对代表性论文原始来源（方法章节与实验章节）的定向阅读，而非摘要或检索元数据", "role": "evidence-discipline"}
+      ],
+      "evidence_boundary": "本报告不宣称覆盖领域全部工作；未保留的工作不代表不重要，只代表不在本调研的路线代表性与证据密度取舍之内"
+    },
+    {
+      "title": "领域坐标：Memory 在 Agent Search RL 中的位置",
+      "purpose": "用三篇综述建立坐标系，定位记忆管理在搜索智能体 RL 中的功能角色与演化阶段",
+      "reader_takeaway": "读者掌握记忆生命周期三过程（形成/演化/检索）、学习信号三范式（提示/SFT/RL）与 RL 演化的三阶段史观，能据此定位后续每条路线",
+      "argument_flow": "先给出记忆生命周期三过程的统一操作语言 → 再按学习信号区分记忆策略三范式 → 最后给出 RL 演化史观与'完全 RL 驱动尚不存在'的断言 → 引出本报告按作用域组织的四条技术路线",
+      "requirement_refs": ["requirement_7159ac7c-974d-4382-9284-c1276afdeff6"],
+      "research_refs": ["approach_ffbacce7-6555-4ae5-8a19-3811175a2db9"],
+      "material": [
+        {"content": "记忆生命周期解耦为三个基本过程：Memory Formation（从原始经验提取信息密集知识，五类操作：语义摘要/知识蒸馏/结构化构建/潜表示/参数内化）、Memory Evolution（巩固/更新/遗忘）、Memory Retrieval（时机与意图/查询构造/检索策略/检索后处理四步）", "role": "taxonomy", "source_ref": "paper_2b202335-9629-452f-be63-c8588a150972", "locator": {"kind": "section", "value": "Dynamics: How Memory Operates and Evolves?"}},
+        {"content": "RL 式记忆策略按时间尺度三分：步级记忆决策（Memory-R1 式 CRUD 动作）、轨迹级记忆表示（MemSearcher 式跨上下文优势传播）、跨回合与多智能体记忆（MCTR/Retroformer 式可迁移经验）", "role": "taxonomy", "source_ref": "paper_cd1d362c-fa8d-4f3b-acea-a061600c24e7", "locator": {"kind": "section", "value": "Memory Learning Policy"}},
+        {"content": "RL 智能体搜索综述把'上下文与记忆管理'定位为推理-检索集成功能角色下的子类，现有方法限于 ReSum/SFR-DeepResearch/RECON/WebSailor/ASearcher 等摘要-清理类早期工作，未来方向明确呼吁分层记忆（工作/情景/语义）、基于长期效用的 RL 选择性保留-压缩-丢弃与时间推理集成", "role": "taxonomy", "source_ref": "paper_dc29a144-0219-4d85-a70f-c5c9d1bf90f9", "locator": {"kind": "section", "value": "What RL is for: Functional Roles in Agentic Search"}},
+        {"content": "综述断言：现有 RL-assisted 方法仅覆盖生命周期子集（如 Mem-α 自动化写作但检索仍手工、MemSearcher 只覆盖短期工作记忆），完全 RL-driven 记忆系统尚不存在", "role": "position", "source_ref": "paper_2b202335-9629-452f-be63-c8588a150972", "locator": {"kind": "section", "value": "Positions and Frontiers"}},
+        {"content": "三篇综述的收录窗口均未覆盖 2026 年记忆 RL 集群（Mem-π/NapMem/AgeMem/DeferMem/RaMem 等），本报告第四至第七节的路线证据即构成'综述滞后于前沿'的演进记录", "role": "position"}
+      ],
+      "evidence_boundary": "综述性分类是叙述性组织而非机制验证；坐标体系用于定位，不用于裁决方法优劣"
+    },
+    {
+      "title": "路线 A：搜索工作记忆与上下文状态管理",
+      "purpose": "综述把工作记忆/上下文视为被策略显式管理的状态的方法簇：状态化检索界面、O(1) 工作区、预算感知压缩与外部上下文管理器",
+      "reader_takeaway": "读者掌握该路线的三个设计支柱（显式状态、O(1) 增长、预算感知）及其核心证据：常数级工作记忆可行、外化状态迁移性更强、预算感知压缩优于无条件压缩",
+      "argument_flow": "从问题（长程搜索的上下文线性增长与噪声累积）出发 → 介绍状态化界面与外化状态（Harness-1）→ O(1) 工作区（IterResearch/MemSearcher）→ 交错检索-推理与训练期记忆处理（Search-R1/DeepResearcher）→ 压缩与预算感知（ZipRL/ContextBudget/LongSeeker）→ 外部化上下文管理组件（AdaCoM）→ 三条 Finding 收束",
+      "requirement_refs": ["requirement_7159ac7c-974d-4382-9284-c1276afdeff6", "requirement_811ea222-8dc2-4754-bcf2-d8eb621520ba", "requirement_c423bcce-4e25-4d67-99df-29cc6644870a"],
+      "research_refs": ["approach_a4d191bf-2a0d-429d-8adb-5f511bd44816", "finding_4d6cbe75-a0db-4b9a-812c-43f34f8c1b9b", "finding_6d1a4ad7-82f0-43ab-bdb4-954815975c5a", "finding_67ece389-e34f-46c5-8522-20579327ced7"],
+      "material": [
+        {"content": "Harness-1 把记忆外部化为有状态检索界面：策略动作被定义为对工作记忆的编辑（候选池/全文库/重要性标注），而非自由文本追加；其保留策略在 held-out 新场景提升 17.0 分，约为同策略权重内化训练的 7.9 分的 2.2 倍，且仅用 4,352 个训练项即达到 Search-R1 需 221,328 项的水平", "role": "route-evidence", "source_ref": "paper_0444f1af-2d36-477e-a080-f4e2b6af39b8", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "IterResearch 每轮状态只含（问题, 演化报告, 上一轮交互）实现 O(1) 工作区，报告作为压缩记忆由模型在结构化决策中重构，实验显著优于长上下文方法", "role": "route-evidence", "source_ref": "paper_13d00c7f-2514-4a45-8c0e-2479ee01d439", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "MemSearcher 第 i 轮只接收（问题, 记忆 m_{i-1}），读完工具观察后覆写记忆（≤1024 token），实现 O(1) 上下文并优于以原始交互历史为上下文的方法", "role": "route-evidence", "source_ref": "paper_ba3ae134-9b78-41f4-8850-f2a007d95727", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "Search-R1 用 PPO 训练与检索结果交错的 rollout，以 retrieved-token 损失掩码防止模型仅靠记忆检索内容而不推理", "role": "route-evidence", "source_ref": "paper_55929ecc-ea8e-4952-a591-cff1cf4c33c7", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "DeepResearcher 在真实动态 Web 环境中用 GRPO 训练深度研究智能体，浏览子智能体承载查询级短期记忆（当前查询的证据链状态）", "role": "route-evidence", "source_ref": "paper_fc539358-30f4-429f-82f4-afcc3b75faf5", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "ZipRL 按检索文本与查询的相关性选择 5 档压缩粒度（相关保留、弱相关激进压缩），并用 Hindsight Response Replay 缓解稀疏奖励下的压缩动作信用分配问题", "role": "route-evidence", "source_ref": "paper_fb566b88-e6b0-4dc4-b708-25bc0985e680", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "ContextBudget 把剩余预算显式暴露给策略并延迟加载观察内容（先整理上下文再见观察），结果优于无预算感知基线", "role": "route-evidence", "source_ref": "paper_0aec31c1-1840-4665-9fe4-197ac2867d51", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "LongSeeker 在推理与工具调用之间插入 Context-ReAct 元动作层（Skip/Compress/Rollback/Snippet/Delete 五种原子元操作），按需编排上下文", "role": "route-evidence", "source_ref": "paper_f033e43d-2d85-41fd-ba9b-2d012fa05618", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "AdaCoM 把上下文管理剥离为外部可学习组件：冻结 ReAct 智能体 + 小型外部上下文管理器（SFT+GRPO），去掉 GRPO 训练仅靠 SFT 时性能下降 8.9%", "role": "route-evidence", "source_ref": "paper_c10cd623-99c1-401e-8ab2-8fda20fe01bc", "locator": {"kind": "section", "value": "Experiments"}}
+      ],
+      "evidence_boundary": "各方法的评测基准与主干模型不统一（自有环境/GAIA/BrowseComp 等），横向数字仅作同方法内部证据，跨方法比较以机制对比为准"
+    },
+    {
+      "title": "路线 B：RL 训练的记忆读写操作策略",
+      "purpose": "综述把记忆写操作（CRUD/生成/构建）与读操作（蒸馏/过滤）建模为可学习决策的方法簇",
+      "reader_takeaway": "读者掌握该路线的共同机制（决策与内容解耦、写入门控、下游奖励校准）与核心证据：RL 记忆策略优于 SFT 蒸馏、无门控写入是负收益、查询时蒸馏可超过写时压缩",
+      "argument_flow": "从写入门控的必要性（实证）出发 → CRUD 动作空间（Memory-R1/AgeMem）→ 生成式记忆策略与弃权决策（Mem-π）→ 奖励设计的精细化（Mem-α 四分量、R²-Mem 评分细则）→ 文本梯度式策略优化（MemCoE）→ 查询时证据蒸馏（DeferMem）→ Finding 收束（RL > SFT；门控必要性）",
+      "requirement_refs": ["requirement_811ea222-8dc2-4754-bcf2-d8eb621520ba", "requirement_c423bcce-4e25-4d67-99df-29cc6644870a"],
+      "research_refs": ["approach_407a820c-433b-4d28-aeab-442d4a112f7c", "finding_eb38fdde-71f9-4e76-9f0e-8acddf6dc4bd", "finding_0e6a213e-ab9e-411d-9510-f9171fc8657d", "finding_dd74f3cc-4294-40f5-9425-110cc9b8b192"],
+      "material": [
+        {"content": "Memory-R1 用 RL 训练 Memory Manager（对提取信息选择 ADD/UPDATE/DELETE/NOOP）与 Answer Agent（对检索记忆做 distillation 过滤噪声）两个策略", "role": "route-evidence", "source_ref": "paper_32a3bc55-11aa-413f-8844-e7404e57483a", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "Mem-π 把自适应记忆建模为与下游智能体分离的生成式策略：决策（[GENERATE]/[ABSTAIN] 决策 token）与内容解耦训练，阶段一经验蒸馏（无 RL）即与 Memory-R1/MemRL 相当，阶段二 GRPO 进一步拉开差距；消融显示去掉各组件损失 5.2/6.8/4.8 个百分点", "role": "route-evidence", "source_ref": "paper_3fbdb162-390f-4593-8a0f-1ac13023c7cf", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "Mem-α 把记忆构建形式化为 RL：逐块处理对话流，每块可发出多个写操作维护 core/episodic/semantic 三类记忆，奖励由四部分组成（含信息增益与一致性），学到何时、如何、是否更新的动态权衡", "role": "route-evidence", "source_ref": "paper_f8ca5185-8d3c-4eda-829b-5294e7e4860e", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "AgeMem 统一 LTM（ADD/UPDATE/DELETE）与 STM（RETRIEVE/SUMMARY/FILTER）工具化记忆操作，三阶段课程 RL 训练；在 EvoMemBench 的 CrossEp 与 LoCoMo 等评测上全面超越基线", "role": "route-evidence", "source_ref": "paper_a5ce7a2b-4ff2-4a1f-83b4-ad47c98f68f4", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "R²-Mem 用多维度评分细则引导的评估器 + 自反思学习者做深度记忆搜索之上的经验优化", "role": "route-evidence", "source_ref": "paper_70e8a588-680c-4168-956d-07b5a95c9b25", "locator": {"kind": "section", "value": "Methodology"}},
+        {"content": "MemCoE 把记忆更新规则当作可优化的自然语言参数，用对比轨迹生成文本梯度迭代精化 guideline（学'如何'更新记忆）", "role": "route-evidence", "source_ref": "paper_f313f49f-701d-4d82-b045-1518ad7e0c4a", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "DeferMem 把蒸馏推迟到查询时刻：高召回 segment-link 检索器保持原始消息，DistillPO（RL 偏好优化）训练查询条件证据蒸馏器把噪声候选集转化为忠实自包含证据；LongMemEval-S 70.00 超过写时压缩的 LightMem 68.64 且运行时 3.1× 更快、记忆操作零商业 API token", "role": "route-evidence", "source_ref": "paper_54430980-f3a3-4273-8a00-0a6f0e629ebd", "locator": {"kind": "section", "value": "Experiment"}},
+        {"content": "写入门控的实证必要性：MemImpact 在四个智能体上显示全量写入（add-all）全面劣于固定记忆（如 CIC-IoT 59.90 vs 71.50），错误记录随检索-执行-再写入循环自我传播；仅 300 条轨迹微调评估器（C3）即逼近人工严格评估水平", "role": "finding-evidence", "source_ref": "paper_ce66be70-ea31-49bf-b3a9-f8a458f0a986", "locator": {"kind": "section", "value": "Addition of Memory"}}
+      ],
+      "evidence_boundary": "本路线各方法主要评测于对话/任务记忆（LoCoMo/LongMemEval/EvoMemBench），在搜索轨迹上的读写策略尚未系统验证"
+    },
+    {
+      "title": "路线 C：情景与长期记忆的组织、检索与导航",
+      "purpose": "综述结构化长期记忆库的构建与访问机制：层级金字塔、效用三元组、情境坐标、记忆路径、主题文档与记忆 MDP",
+      "reader_takeaway": "读者掌握对抗记忆稀释与情境坍缩的主要机制设计，以及核心证据：语义检索的系统性失败模式、导航策略价值超过模型规模、写时巩固的选择性遗忘损失",
+      "argument_flow": "从诊断（语义检索为何不够：情境干扰项 43-54% 排第一）出发 → 情境坐标与复现（RaMem）→ 记忆路径与回溯（MemSearch-o1）→ 层级金字塔与导航策略（NapMem）→ 效用三元组与蒙特卡洛 Q（MemRL）→ 主题文档与写时限制（Infini Memory）→ 记忆 MDP 控制（MemCon）→ 认知科学理论框架（Episodic Memory 立场）",
+      "requirement_refs": ["requirement_811ea222-8dc2-4754-bcf2-d8eb621520ba", "requirement_c423bcce-4e25-4d67-99df-29cc6644870a"],
+      "research_refs": ["approach_7e538498-52a6-43de-aa15-1438ae0d88f9", "finding_a7030321-0ee2-4e67-82c9-592d56f27527", "finding_cd8b3108-6dd0-4960-96d5-11f5b9603815", "finding_4949c319-9d41-4cee-a1bc-eef2fa323301"],
+      "material": [
+        {"content": "RaMem 诊断：最强基线在 43.66%（GPT-4.1-mini）/45.88%（Qwen3-8B）/54.14%（Qwen2.5-3B）的样本中把情境干扰项（语义相似但情境不兼容的记忆）排第一；其情境复现（事件时间/会话时间分离 + 召回条件归纳 + 选择性情境重激活）使 LoCoMo F1 从 39.06 升至 51.66（GPT-4o）", "role": "route-evidence", "source_ref": "paper_6c09c825-e140-43cf-b1c0-6c8fd815d984", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "MemSearch-o1 用 POS 切分的记忆种子（主体/谓词/宾语）与记忆路径回溯（memory path retracing）修复长轨迹中的记忆稀释", "role": "route-evidence", "source_ref": "paper_181375b4-80fc-4e2d-8337-8b1b5e8d172d", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "NapMem 构建四级记忆金字塔（原始对话→记忆记录→主题轨道→用户画像，溯源链接），GRPO 训练 5 粒度记忆导航策略（4 步预算）；RL 训练的 9B 模型 62.74 平均分超过未训练的 397B 变体 59.85，且大幅领先 AgeMem 基线 40.18 与传统系统 Mem0 59.25/Zep 53.96/MemOS 49.24", "role": "route-evidence", "source_ref": "paper_a82deea5-39e3-4857-a862-27a13a8974c0", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "MemRL 在 M-MDP 形式化下让冻结 LLM 经非参数 RL 自我演化：Intent-Experience-Utility 三元组记忆 + 两阶段检索 + 蒙特卡洛 Q 更新，不修改模型权重", "role": "route-evidence", "source_ref": "paper_8e89b190-f93f-4639-828e-53f0956373c0", "locator": {"kind": "section", "value": "Memrl"}},
+        {"content": "Infini Memory 用主题文档 + CURRENT 缓冲区的写时巩固维护持久记忆；其写时巩固在选择性遗忘多跳任务（FC-MH）上从 81% 骤降至 35%，暴露写时信息损失的结构性限制", "role": "route-evidence", "source_ref": "paper_a5f7744f-b296-4a47-94b0-7f470ae71ae1", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "MemCon 把记忆调用决策建模为 Memory MDP：状态融合任务进度与记忆状态信号，动作是带参数的记忆操作（Retrieve/PlanIn 等），UCB 平衡探索-利用", "role": "route-evidence", "source_ref": "paper_cdfd0832-a540-4b95-b027-3be9860f9aa6", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "Episodic Memory 立场论文主张把认知科学情景记忆的五性质组合（长期存储/显式推理/单次学习/实例级内容/时间结构）系统化迁移到 LLM 智能体，并用系统 1/2 交互（CLS）理论框架组织记忆与推理的交互", "role": "route-evidence", "source_ref": "paper_26837598-f2a1-4153-b527-49e099a91e6f", "locator": {"kind": "section", "value": "Position"}},
+        {"content": "选择性遗忘/修订的系统性崩溃点：MemoryAgentBench 的 FC-MH 使长上下文智能体降至 2-7 分、全体方法接近随机；EvoMemBench Finding 2 确认记忆方法擅长保留、不擅长修订", "role": "finding-evidence", "source_ref": "paper_2d475acb-0ca6-45c6-b953-0ea3cba342ee", "locator": {"kind": "section", "value": "Experiments"}}
+      ],
+      "evidence_boundary": "本路线评测以对话用户记忆为主（LoCoMo/PersonaMem/LongMemEval），情境坐标与记忆路径在搜索轨迹上的定义方式尚属空白（见开放问题）"
+    },
+    {
+      "title": "路线 D：自进化搜索智能体的经验记忆管线",
+      "purpose": "综述经验/技能记忆与 RL 训练闭环的方法：自对弈技能记忆、目标导向记忆搜索、以及稀疏奖励下搜索策略可学习性的理论基础",
+      "reader_takeaway": "读者掌握该路线的核心矛盾（压缩式管理 vs 目标导向搜索）与理论基础（稀疏终端奖励 + 课程可证明诱导搜索策略），以及目标导向搜索约为压缩式管理 2 倍的对照证据",
+      "argument_flow": "从经验记忆的训练闭环问题出发 → 自对弈 + 技能记忆演化（SESA）→ 目标导向记忆搜索 vs 压缩（SUMER 对照实验）→ 理论保证（Agentic Transformers 的可证明 DFS 诱导）→ 收束到压缩-搜索张力的 Finding",
+      "requirement_refs": ["requirement_811ea222-8dc2-4754-bcf2-d8eb621520ba", "requirement_c423bcce-4e25-4d67-99df-29cc6644870a"],
+      "research_refs": ["approach_3be40768-f8e2-4af9-8b13-e8e00310a6c3", "finding_6ee443b9-35c9-4be6-928e-e9b8f97f04ee", "finding_dd74f3cc-4294-40f5-9425-110cc9b8b192"],
+      "material": [
+        {"content": "SESA 在零外部问题集的自对弈框架上叠加非参数技能记忆：proposer 生成搜索问题、solver 用固定检索工具作答，frontier shaping 引导挑战者生成难度匹配的问题；三阶段训练（solver→skills→transfer）使技能记忆在 4 个数据集上迁移", "role": "route-evidence", "source_ref": "paper_4f307e89-4a42-44c4-a8fa-20344dfa6cda", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "SUMER 用 RL 训练智能体在多会话对话记忆库上做目标导向记忆搜索（search_memory 多轮交互 + submit_answer），不做显式 CRUD；目标导向搜索 J 66.79 约为压缩式管理 MemMachine 33.70 的 2 倍，构成压缩-搜索张力的核心证据", "role": "route-evidence", "source_ref": "paper_2e008dc3-8945-4794-8a85-8e522e9c5378", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "Agentic Transformers 证明在隐藏 k 叉树的风格化交互搜索环境中（仅在到达目标时获得正奖励），策略梯度 + 深度课程可以证明性地诱导 Transformer 学习 DFS 搜索策略；token 间互信息与 Transformer 表达能力是充分条件", "role": "route-evidence", "source_ref": "paper_9c59b9b0-b05e-45a2-ae77-d41983a19fb1", "locator": {"kind": "section", "value": "Main Results"}}
+      ],
+      "evidence_boundary": "理论结果限定于风格化树搜索环境；SESA/SUMER 的评测为对话记忆与检索任务，自进化管线在真实 Web 搜索上的规模化验证仍缺"
+    },
+    {
+      "title": "评估与实证：记忆何时有效、何时有害",
+      "purpose": "用两个基准与一个控制变量实证研究界定记忆机制的经验边界：能力分解、预算效应、难度效应、域特异性与错误传播",
+      "reader_takeaway": "读者掌握'记忆何时有效'的可操作边界条件：预算受限时、难题上、且记忆形式匹配目标决策过程时有效；反之（上下文充足、易题、压缩执行状态、跨环境迁移不匹配）可能有害",
+      "argument_flow": "先给出能力分解基准（MemoryAgentBench 四能力与 FC-MH 崩溃）→ 自进化双轴基准（EvoMemBench 八条 Finding 的选择性呈现）→ 控制变量实证（MemImpact 的添加/删除/错误传播）→ 收束到三条 Finding（FC-MH 崩溃点、域相关记忆形式、预算感知）",
+      "requirement_refs": ["requirement_7159ac7c-974d-4382-9284-c1276afdeff6", "requirement_c423bcce-4e25-4d67-99df-29cc6644870a"],
+      "research_refs": ["approach_998c3a8e-5998-4574-a0ad-c7d178df1223", "finding_4949c319-9d41-4cee-a1bc-eef2fa323301", "finding_c5691129-2112-4d2e-8b4b-57d3e57caf75", "finding_67ece389-e34f-46c5-8522-20579327ced7"],
+      "material": [
+        {"content": "MemoryAgentBench 定义四能力：Accurate Retrieval（AR）、Test-Time Learning（TTL）、Long-Range Understanding（LRU）、Selective Forgetting（SF，基于 MQUAKE 反事实编辑对的 6K-262K 上下文单跳/多跳）；长上下文智能体总体最强（Claude-3.7-Sonnet 49.6/GPT-4o 48.8），商业记忆系统 Mem0 21.1/Cognee 20.6/Zep 24.0，结构增强 RAG（RAPTOR/GraphRAG/MemoRAG 23.4-30.9）整体弱于简单 RAG（BM25 41.5）", "role": "benchmark-fact", "source_ref": "paper_2d475acb-0ca6-45c6-b953-0ea3cba342ee", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "EvoMemBench 六数据集双轴矩阵（回合内/跨回合 × 知识/执行）的 8 条 Finding 中：预算受限时记忆增益最大（16K 时最佳记忆方法相对无记忆基线 +14.5 分，128K 时若干方法低于基线）；记忆帮助难题、损害易题（CrossEp-Know Easy 无记忆 52.1 > 最佳记忆 50.0，Hard 0.0 → ACE 13.0）；执行状态压缩有风险（MemAgent/MemoBrain 低于基线）；瓶颈是形成可复用知识而非存储更多信息", "role": "benchmark-fact", "source_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "EvoMemBench Finding 7：记忆形式有效性域相关——Tool Using 最佳是检索增强记忆、Web Search 最佳是通用长期记忆（证据与验证习惯的累积）、Embodied 最佳是程序性记忆；Finding 8：跨环境迁移取决于记忆是否匹配目标决策过程", "role": "benchmark-fact", "source_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "MemImpact 删除策略实证：严格评估器下的历史式删除（按过去检索的平均未来执行效用删除低质记录）提升性能（EHRAgent 38.67→42.06、CIC-IoT 85.40→89.60）甚至超过误差自由基线；周期性删除以小代价大幅压缩记忆；并刻画经验跟随属性与错位经验回放（misaligned experience replay）", "role": "benchmark-fact", "source_ref": "paper_ce66be70-ea31-49bf-b3a9-f8a458f0a986", "locator": {"kind": "section", "value": "Deletion of Memory"}}
+      ],
+      "evidence_boundary": "两个基准的评测对象以对话/文档/任务执行记忆为主，搜索智能体轨迹的专门基准缺失（见开放问题）；基准基线不含 RL 训练的记忆策略方法，'最佳记忆家族'结论限于非学习式方法"
+    },
+    {
+      "title": "冲突证据与未决问题",
+      "purpose": "集中处理相互冲突的结果并列出开放问题：写时压缩 vs 查询时蒸馏、RL vs SFT、训练小模型 vs 未训练大模型、以及六个领域级开放问题",
+      "reader_takeaway": "读者获得冲突结论的精确表述与条件化理解（而非被压平的伪共识），以及六个开放问题的可操作陈述",
+      "argument_flow": "逐项给出冲突证据的两面与条件 → 说明本调研采取的处理方式（条件化表述而非裁决）→ 列出六个开放问题（全周期 RL 驱动、写时-查询时折中理论、搜索轨迹基准、情境结构迁移、跨环境迁移准则、记忆动作信用分配）→ 声明本调研无未解决的过程性缺口",
+      "requirement_refs": ["requirement_c423bcce-4e25-4d67-99df-29cc6644870a", "requirement_a3f9cdc0-ae56-4513-971e-bc69a342d1a6"],
+      "research_refs": ["finding_dd74f3cc-4294-40f5-9425-110cc9b8b192", "finding_eb38fdde-71f9-4e76-9f0e-8acddf6dc4bd", "finding_cd8b3108-6dd0-4960-96d5-11f5b9603815", "problem_f66c5cff-3f1a-4910-8209-1dac3231ae85", "problem_db5e67ff-a6b5-4e1b-b4ce-59cf865a1020", "problem_b77d1144-eff4-4f5e-a5ea-a150f90b770c", "problem_1a51ac8f-8daa-4970-8b68-cf67b4298b64", "problem_88a31fab-212d-4300-9732-d5f6f57b881b", "problem_fc5a73b1-5b80-4299-bea3-08cacb0c9f82"],
+      "material": [
+        {"content": "冲突一（写时压缩 vs 查询时蒸馏）：SUMER（目标导向搜索 66.79 ≈ 2× 压缩式 33.70）与 Infini Memory（FC-MH 81→35）支持保留原始细节；DeferMem（70.00 vs LightMem 68.64 + 3.1× 提速）支持查询时按需蒸馏；EvoMemBench 显示执行状态任务上压缩有害、程序性记忆有益。处理方式：不以任何一方为裁决，按任务类型条件化表述——证据密集型任务与执行状态追踪宜保留细节，访问成本敏感且可再访问的任务宜推迟蒸馏", "role": "conflict-handling", "source_ref": "paper_2e008dc3-8945-4794-8a85-8e522e9c5378", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "冲突二（RL vs SFT 蒸馏）的边界：AdaCoM 与 Mem-π 的消融显示 RL 增益显著（8.9%；5.2-6.8 个百分点），但 Mem-π 阶段一（纯蒸馏）已与 Memory-R1/MemRL 相当——RL 的增益大小依赖基线的提示/SFT 强度，两派证据在'蒸馏是 RL 的有效冷启动'上一致", "role": "conflict-handling", "source_ref": "paper_3fbdb162-390f-4593-8a0f-1ac13023c7cf", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "冲突三（训练小模型 vs 未训练大模型）：NapMem-9B（RL 导航）62.74 > NapMem-397B 59.85 支持训练策略优先；但 EvoMemBench 与 MemoryAgentBench 显示强长上下文模型（Gemini-3-Flash/GPT-5-mini/Claude-3.7）在预算充足时保持竞争力。处理方式：条件化表述——预算受限与结构化管理需求强时训练策略优先，预算充足时原生长上下文是强基线", "role": "conflict-handling", "source_ref": "paper_a82deea5-39e3-4857-a862-27a13a8974c0", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "开放问题一：完全 RL 驱动的记忆系统尚不存在——现有方法只覆盖生命周期子集，端到端联合学习形成-演化-检索全周期是否可行未知", "role": "open-problem", "source_ref": "paper_2b202335-9629-452f-be63-c8588a150972", "locator": {"kind": "section", "value": "Positions and Frontiers"}},
+        {"content": "开放问题二：写时压缩与查询时访问的最优折中缺乏统一理论框架", "role": "open-problem", "source_ref": "paper_54430980-f3a3-4273-8a00-0a6f0e629ebd", "locator": {"kind": "section", "value": "Experiment"}},
+        {"content": "开放问题三：搜索智能体轨迹的专门记忆基准缺失——现有基准以对话/任务执行为主，检索-浏览-答案轨迹的记忆能力分解无标准化评测", "role": "open-problem", "source_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "locator": {"kind": "section", "value": "Benchmark Construction"}},
+        {"content": "开放问题四：情境坍缩与记忆稀释的解法（情境坐标/记忆路径）尚未推广到搜索轨迹", "role": "open-problem", "source_ref": "paper_6c09c825-e140-43cf-b1c0-6c8fd815d984", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "开放问题五：记忆策略的跨环境迁移判别准则未知——迁移取决于记忆是否匹配目标决策过程，但可迁移性的先验判据缺失", "role": "open-problem", "source_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "locator": {"kind": "section", "value": "Experiments"}},
+        {"content": "开放问题六：记忆写/删动作的长期效用估计仍依赖启发式（Monte Carlo Q/历史平均效用），记忆动作的信用分配无理论保证", "role": "open-problem", "source_ref": "paper_8e89b190-f93f-4639-828e-53f0956373c0", "locator": {"kind": "section", "value": "Memrl"}},
+        {"content": "本调研在完成时无未解决的过程性缺口：所有保留论文均已深度阅读并分析，Web 独立反查已执行且发现的身份错误已纠正", "role": "gap-statement"}
+      ],
+      "evidence_boundary": "冲突处理采用条件化表述；在缺乏同条件可比实验时，不强行排序方法"
+    },
+    {
+      "title": "证据范围、方法与边界",
+      "purpose": "说明本调研的证据纪律、前沿窗口核验方式与已知覆盖边界，使报告可核对",
+      "reader_takeaway": "读者了解本报告结论的证据基础（原始来源定向阅读）、时间窗口的核验方式（独立 Web 反查）与已知边界（arXiv 预印本状态、基准域覆盖）",
+      "argument_flow": "证据纪律（inspect→定向阅读方法/实验章节→分析）→ 前沿窗口核验（DeepXiv 检索 + 独立 Web 反查 + 身份核验）→ 已知边界（预印本状态、评测域、非英语文献）",
+      "requirement_refs": ["requirement_a50845b5-4240-40df-b1e5-664d0450f783", "requirement_a3f9cdc0-ae56-4513-971e-bc69a342d1a6"],
+      "material": [
+        {"content": "所有代表性方法的机制级与实验级结论均来自对原始来源方法章节与实验章节的定向阅读，数字与条件（模型/基线/数据/预算）随文保留", "role": "method"},
+        {"content": "前沿窗口核验：除 DeepXiv 检索外，以原生 Web 独立反查通道对 2025-2026 前沿窗口做交叉核验，并对 DeepXiv 未覆盖的候选做身份核验（如 Search-R1 的 arXiv 身份 2503.09516 经独立核验确认，纠正了检索元数据中的错误身份）", "role": "method"},
+        {"content": "保留语料的最晚出版日期为 2026-07 至 2026-08 区间（如 SESA 2026-07-31、MemCon 2026-07-15、NapMem 2026-07-07、RaMem 2026-06-22），覆盖调研窗口末段", "role": "method"},
+        {"content": "已知边界一：多数 2026 年工作为 arXiv 预印本，未经同行评审；跨方法比较受各自评测协议差异限制", "role": "boundary"},
+        {"content": "已知边界二：基准评测域以对话/文档/任务执行为主，搜索轨迹记忆的评测证据薄弱（见开放问题三）；非英语文献与工业闭源系统不在本调研范围", "role": "boundary"}
+      ],
+      "evidence_boundary": "本报告不提供超出所读原始来源的新实验；所有判断以保留文献的一手证据为界"
+    }
+  ],
+  "terminology": [
+    ["工作记忆/上下文记忆", "搜索过程中承载当前查询状态、检索证据与推理轨迹的短期状态；本报告路线 A 的核心对象"],
+    ["情景记忆（episodic memory）", "按实例/事件组织、保留时间结构与适用情境的长期记忆，区别于语义化的抽象知识"],
+    ["记忆稀释（memory dilution）", "长轨迹中早期关键信息被后期检索内容淹没、无法在需要时被召回的现象"],
+    ["情境坍缩（context collapse）", "记忆保留内容但丢失适用情境（何时可作为证据），导致语义相似但情境不兼容的记忆被错误召回"],
+    ["写时压缩", "在写入记忆时即做摘要/巩固/蒸馏，换取访问效率，代价是细节损失"],
+    ["查询时蒸馏", "写时保持原始信息，在查询时刻按需蒸馏证据（如 DeferMem 的 DistillPO）"],
+    ["写入门控", "对记忆写入的决策机制：写入前判断价值，必要时弃权（ABSTAIN/NOOP）"],
+    ["信用分配（credit assignment）", "把远期任务结果归因到具体上游决策（搜索动作、记忆写删）的问题"],
+    ["O(1) 上下文", "工作记忆大小不随交互轮数增长的常数级上下文设计"],
+    ["GRPO", "Group Relative Policy Optimization，2025-2026 记忆 RL 方法最常用的策略优化算法"]
+  ],
+  "intentional_omissions": [
+    "与本调研范围无关的通用 LLM 记忆研究（2024 年及以前工作仅作背景）",
+    "多模态/具身记忆的深入展开（EvoMemBench 的 CrossEp-Emb 仅作为域特异性证据使用）",
+    "记忆安全（投毒/隐私）的专章讨论"
+  ]
+}

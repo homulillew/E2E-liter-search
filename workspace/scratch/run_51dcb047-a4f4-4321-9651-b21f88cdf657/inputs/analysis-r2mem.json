@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_70e8a588-680c-4168-956d-07b5a95c9b25",
+  "summary": "R²-Mem 是深度记忆搜索（deep memory search）之上的反思性经验优化框架，由两个组件构成：(1) Rubric-guided Evaluator——用多维度评分细则（planning 与 reflection 两个维度族）对历史搜索轨迹逐步打分，生成 score/reason/actionable advice；(2) self-Reflection Learner——从高质量（score>K_high）与低质量（score<K_low）轨迹中自反思蒸馏可复用经验，按质量（good/bad）与功能（planning P / reflection R）双重索引存入两个经验库。检索时先把当前条件抽象为高层情境表示（LLM_σ），BGE-M3 嵌入后 Top-K 相似检索；planning 经验辅助问题分解与工具动作生成，reflection 经验辅助充分性判断与下一步请求生成。用 10%（LoCoMo）或 20%（HotpotQA/NarrativeQA）历史轨迹构建经验库，其余数据上带经验增强执行深度搜索。",
+  "relevance_to_run": "代表'反思性记忆'路线（与 MemCoE 的文本梯度归纳互补：R²-Mem 用评分细则显式诊断 + 好坏双向经验，MemCoE 用文本梯度从奖励信号归纳指南）：展示过程级诊断经验如何被跨任务复用、减少冗余探索并降低搜索迭代与 token 成本，且其对比证实 deep search > RL 记忆（Memory-R1）> 结构化记忆在长程记忆检索上的层级。",
+  "contributions": [
+    "Rubric-guided Evaluator + self-Reflection Learner 双组件框架，把过程级轨迹诊断（含失败轨迹）转化为可检索经验",
+    "经验按质量×功能四象限索引（good/bad × planning/reflection），planning 条件只含当前查询、reflection 条件含问题+临时记忆",
+    "情境抽象（situation abstraction）机制提升经验跨实例泛化",
+    "RQ 系列验证：规模性（3B→14B 均有效）、迭代与 token 成本下降、双库贡献分离、超参敏感度、昂贵 Evaluator 可蒸馏到小模型"
+  ],
+  "key_results": [
+    "LoCoMo 总体（Qwen2.5-7B）：F1 51.35 / BLEU-1 44.91，超过最强基线 GAM（45.77/39.42）、Memory-R1（36.07/27.49）、MemoryOS（31.45/23.59）、A-MEM（19.63/13.91）、RAG（10.10/8.17）；Llama3.1-8B 上结论一致",
+    "范式层级证据：deep search（GAM）系统性强于 Memory-R1 与结构化记忆（A-MEM/MemoryOS/LightMem/Mem0）；R²-Mem 在几乎所有设置下再超 GAM，LoCoMo 上增益最大（multi-hop 41.62、temporal 46.76、single-hop 59.03）",
+    "RQ2：模型规模扩大（3B/7B/14B）持续提升，同时搜索迭代与 token 成本下降——经验复用减少冗余探索",
+    "RQ3：planning 与 reflection 经验各有独立贡献（消融验证）",
+    "RQ5：移除 GPT-4o 评估器、蒸馏到小模型后仍保持竞争力——过程诊断可廉价化",
+    "Memory-R1 在 open-domain 类目最强但总体弱于 deep search，说明 RL 训练的检索行为与迭代式搜索互补而非替代"
+  ],
+  "limitations": [
+    "经验库构建依赖强评估器（GPT-4o）与历史轨迹质量，冷启动场景（无历史轨迹）下收益未知",
+    "LoCoMo/HotpotQA/NarrativeQA 均为问答检索任务，对 Web 搜索智能体的多工具长程轨迹的适用性未经验证",
+    "rubric 阈值 K_high/K_low 与 Top-K 检索数需调参（RQ4 显示敏感性）",
+    "与 GAM 相比的提升部分来自经验注入的通用性，但未与 RL 微调结合——经验是检索式注入而非参数化吸收"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

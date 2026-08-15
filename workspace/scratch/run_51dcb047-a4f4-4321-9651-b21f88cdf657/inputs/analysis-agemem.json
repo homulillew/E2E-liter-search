@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_a5ce7a2b-4ff2-4a1f-83b4-ad47c98f68f4",
+  "summary": "AgeMem 把 LTM 与 STM 管理统一进智能体的策略：通过工具化记忆操作（LTM: ADD/UPDATE/DELETE；STM: RETRIEVE/SUMMARY/FILTER）让 LLM 自主决定何时存取、更新、压缩、丢弃。训练用三阶段渐进 RL：Stage 1 在闲聊中构建 LTM，Stage 2 上下文重置后面对干扰内容学习 STM 控制，Stage 3 完成依赖 LTM+STM 协同的任务；采用 step-wise GRPO 做逐步信用分配，奖励含任务表现、记忆质量与冗余惩罚。",
+  "relevance_to_run": "「RL 学习记忆管理」路线中首个把 LTM+STM 统一进同一策略并以工具为动作空间的代表（2026-01），其三阶段课程与多成分奖励直接回应稀疏奖励问题，是搜索智能体记忆管理训练管线的重要参照。",
+  "contributions": [
+    "统一 LTM/STM 记忆管理为工具化动作空间，6 个记忆操作内化为策略的一部分，替代外部启发式管线",
+    "三阶段渐进 RL 课程设计（LTM 构建→STM 抗干扰→协同任务），Stage 2 重置上下文强制模型依赖 LTM 检索而非残存上下文",
+    "多成分奖励（任务+记忆质量+冗余/工具滥用/上下文膨胀惩罚）与 step-wise GRPO 信用分配，All-Returns 奖励优于 Answer-Only"
+  ],
+  "key_results": [
+    "仅在 HotpotQA 训练集 RL 微调，零样本迁移到 ALFWorld/SciWorld/PDDL/BabyAI 四个异构环境仍持续优于 LangMem、A-Mem、Mem0、Mem^g 与 AgeMem-noRL",
+    "奖励消融（Qwen3-4B, HotpotQA）：All-Returns vs Answer-Only —— Judge 0.555 vs 0.546，记忆质量 MQ 0.605 vs 0.415，工具调用 8.67 vs 7.21，token 仅微增（2191 vs 2164），说明显式奖励记忆行为提升记忆组织质量而非靠上下文膨胀",
+    "消融（Qwen2.5-7B 与 Qwen3-4B 一致）：Base < +LTM工具 < +RL < 全系统（LTM+STM+RL），三层组件均带来增益",
+    "实验条件：Qwen2.5-7B-Instruct / Qwen3-4B-Instruct 骨干，Agentscope + Trinity 框架，奖励权重全部为 1.0 未调参"
+  ],
+  "limitations": [
+    "训练域为 HotpotQA（知识型 QA），评估涵盖 ALFWorld/SciWorld/PDDL/BabyAI 但均为模拟环境，未在真实网页搜索/浏览器环境中验证",
+    "零样本迁移虽为正但增益幅度随域差异衰减；记忆质量指标依赖 LLM 评估器",
+    "轨迹按三阶段人为构造，真实搜索任务中的阶段划分方式未定义"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_2b202335-9629-452f-be63-c8588a150972",
+  "summary": "『Memory in the Age of AI Agents』（arXiv 2512.13564）是智能体记忆领域的大规模综述，以 Form（记忆载体：上下文/数据库/参数/潜空间）→ Functions（为何需要记忆：事实/经验/工作记忆等）→ Dynamics（记忆生命周期三过程）→ Positions and Frontiers（三个范式转移）组织。Dynamics 把记忆生命周期解耦为三个基本过程：Memory Formation（形成——从原始经验提取信息密集知识，五类操作：语义摘要、知识蒸馏、结构化构建、潜表示、参数内化）、Memory Evolution（演化——巩固/更新/遗忘三机制）、Memory Retrieval（检索——时机与意图/查询构造/检索策略/检索后处理四步）。Position 部分提出三个范式级转移：检索式记忆→生成式记忆（检索后生成 vs 直接生成，后者以 MemGen/VisMem 的潜记忆为代表）；手工设计→自动化记忆管理（把记忆构建/演化/检索直接并入决策循环的工具调用）；启发式管线→RL 驱动的记忆控制。",
+  "relevance_to_run": "为本调研提供记忆系统全局坐标系与演化史观：将保留方法映射到 2025-2026 记忆 RL 谱系——RL-free（Mem0/MemOS/ExpeL/EvolveR 等提示驱动）→ RL-assisted（RMM 排序、Mem-α 记忆构建、Memory-R1、工作记忆管理簇：Context Folding/Memory-as-Action/MemSearcher/IterResearch）→ 完全 RL-driven（综述预测的下一阶段）。其两个未来属性（最小化人类先验的架构、端到端覆盖形成-演化-检索全周期）直接对应本调研 OpenProblem 的表述，且其将 MemSearcher/IterResearch 归入'工作记忆管理'的定位验证了本调研路线划分。",
+  "contributions": [
+    "记忆生命周期三过程框架（Formation/Evolution/Retrieval），为记忆机制提供统一操作语言",
+    "形成操作五分类（语义摘要/知识蒸馏/结构化构建/潜表示/参数内化）+ 演化三机制（巩固/更新/遗忘）+ 检索四步（时机意图/查询构造/策略/后处理）的完整分类体系",
+    "RL 演化史观：RL-free → RL-assisted → 完全 RL-driven 三阶段 + 两个未来属性（最小化人构先验、全生命周期端到端控制）",
+    "把 RL 训练式摘要（Mem1-PPO、MemAgent-GRPO）、RL 记忆构建（Mem-α、Memory-R1）、RL 工作记忆管理（MemSearcher/IterResearch/Context Folding）系统化为同一趋势的不同介入点"
+  ],
+  "key_results": [
+    "综述性结论（无实验）：领域集体从'管线式'转向'模型原生'记忆范式——RL 逐渐接管记忆关键决策（形成、演化、检索）",
+    "定位判断：现有 RL-assisted 方法仅覆盖生命周期子集（Mem-α 自动写作但检索仍手工；MemSearcher 只覆盖短期工作记忆，不含长期巩固/演化）——完全 RL-driven 记忆系统尚不存在",
+    "检索时机的自主化趋势：从静态判断（MemGPT/MemTool）→ 快慢思考式触发（ComoRAG/PRIME）→ 潜空间可训练触发（MemGen），并指出'该检索未检索'的静默失败模式",
+    "更新机制演化链：硬替换（MemGPT）→ 时间标注软删除（Zep）→ 双阶段最终一致性（MOOM/LightMem）→ 学习的更新策略（Mem-α）——对应稳定性-可塑性困境",
+    "未来方向：生成式记忆应具备上下文自适应、跨异构信号集成、可学习自优化（RL/长程任务性能作为优化信号）三属性"
+  ],
+  "limitations": [
+    "综述截止收录范围未覆盖 2026 年最前沿记忆 RL 集群（Mem-π/NapMem/AgeMem/MemSearcher 之外的多篇保留论文不在其分类表中），其'完全 RL-driven 尚不存在'的判断需要按 2026 年新工作修正",
+    "无实验；所有判断为叙述性综述",
+    "对 Agent Search RL 领域的记忆（检索轨迹记忆、搜索工具调用状态）无专章讨论，工作记忆管理簇中 RL 方法列举（MemSearcher 等）未展开技术细节",
+    "生成式记忆（直接生成、无检索锚定）的证据链尚弱，主要为 MemGen/VisMem 等少数工作"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Dynamics: How Memory Operates and Evolves?"},
+    {"kind": "section", "value": "Positions and Frontiers"}
+  ]
+}

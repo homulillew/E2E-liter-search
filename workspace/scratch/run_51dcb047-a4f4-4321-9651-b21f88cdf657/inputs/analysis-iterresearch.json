@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_13d00c7f-2514-4a45-8c0e-2479ee01d439",
+  "summary": "IterResearch 把深度研究建模为带工作区重构（workspace reconstruction）的扩展 MDP：每轮状态只含 (问题 q, 演化报告 M_t, 上一轮交互)，报告作为压缩记忆由模型在结构化决策 (Think, Report, Action) 中自然生成，历史轨迹被主动丢弃（strategic forgetting），上下文从 O(t) 线性增长变为 O(1) 恒定。训练为 RFT + RL，并提出 Efficiency-Aware Policy Optimization（几何折扣奖励鼓励高效搜索）。",
+  "relevance_to_run": "工作记忆/上下文压缩路线的代表性工作（ICLR 2026），证明「报告即记忆」的马尔可夫工作区设计能在 40K 上下文下支持超长交互（报道 2048 轮）并在 BrowseComp 等真实搜索基准上大幅超过 mono-context 基线。",
+  "contributions": [
+    "Markovian workspace reconstruction：以演化报告作为压缩记忆，仅保留 (q, M_t, 最近交互)，实现 O(1) 上下文与无界轮数探索",
+    "EAPO（Efficiency-Aware Policy Optimization）：几何折扣奖励激励更高效的研究策略，减少 5.7% 交互轮数同时保持精度",
+    "跨范式对照：相同训练数据下迭代范式比 mono-context 平均高 12.6 点，且 mono 基线被给予更大上下文（64K vs 40K）仍落败"
+  ],
+  "key_results": [
+    "六基准（HLE/BrowseComp/BrowseComp-zh/GAIA/Xbench-DS/SEAL-0）平均超越全部开源基线 14.5 点；在 HLE 与 BrowseComp-zh 上超过 OpenAI DeepResearch，BrowseComp 与 GAIA 上与其相当",
+    "EAPO 平均 49.1 vs GSPO 48.3 vs SFT 45.5；EAPO 平均交互 18.04 轮 vs GSPO 19.13 轮（-5.7%）",
+    "范式消融：Iterative 49.1 vs Mono-Agent 36.5（Mono 获 64K 上下文仍落后）；BC 上 +11.8 点、BC-zh +10.6 点",
+    "实验条件：Qwen3-30B-A3B 骨干、40K 上下文、Google Search/Scholar/Web Browser/Python 工具"
+  ],
+  "limitations": [
+    "报告的压缩质量完全依赖模型生成，无显式验证机制防止关键信息在压缩中丢失（未与显式记忆读写系统对比）",
+    "效率奖励的折扣设计为启发式，未给出理论保证",
+    "以 30B MoE 单骨干验证，跨模型规模的稳健性未检验"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

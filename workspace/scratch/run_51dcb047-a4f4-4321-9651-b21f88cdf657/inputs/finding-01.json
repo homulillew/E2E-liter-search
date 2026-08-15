@@ -1,0 +1,9 @@
+{
+  "statement": "RL 训练的记忆策略系统性优于 SFT 蒸馏与提示式记忆：AdaCoM 去掉 GRPO 训练仅靠 SFT 下降 8.9%；Mem-π 仅用阶段一经验蒸馏（无 RL）即与 Memory-R1/MemRL 相当而第二阶段 GRPO 进一步拉开差距；Second Half 综述把'无显式信用分配'列为提示式与 SFT 式记忆策略相对 RL 的结构性缺陷。记忆策略质量的一阶决定因素是学习范式，而非记忆架构的复杂度。",
+  "approach_refs": ["approach_407a820c-433b-4d28-aeab-442d4a112f7c"],
+  "sources": [
+    {"paper_ref": "paper_c10cd623-99c1-401e-8ab2-8fda20fe01bc", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_3fbdb162-390f-4593-8a0f-1ac13023c7cf", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_cd1d362c-fa8d-4f3b-acea-a061600c24e7", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Memory Learning Policy"}}
+  ]
+}

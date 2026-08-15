@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c",
+  "summary": "EvoMemBench 是自进化视角的智能体记忆基准：按'记忆进化形式'重构六数据集——InEp-Know（回合内知识进化：MemoryAgentBench 的 AR/SF 子集，增量多轮信息注入）、InEp-Exec（回合内执行进化：BFCL-MultiTurn-LongContext 重构——显式指称改隐式指称、拆分子轮，强制依赖记忆恢复执行状态，16K-128K 四档上下文预算）、CrossEp-Know（跨回合知识进化：CL-Bench 按共享上下文分组的 120 上下文/884 样本，按难度三分）、CrossEp-Tool/Web/Emb（跨回合执行进化：BFCL-MultiTurn-Base、xbench-DeepSearch+WebWalkerQA 的搜索轨迹、ALFWorld 具身任务）。统一 DeepSeek-V3.2 主干评测五类记忆方法（检索增强/短期/通用长期/程序性长期/元进化 MemEvolve）+ 三无记忆基线，报告准确率/成功率 + token 效率 + 平均排名，含跨环境迁移（源子集建记忆、目标子集评估）。",
+  "relevance_to_run": "本调研最相关的记忆基准之一：其 CrossEp-Web（xbench-DeepSearch/WebWalkerQA）直接评测搜索轨迹记忆的跨回合复用，Finding 7 指出 Web Search 域最佳记忆家族是通用长期记忆（'证据与验证习惯需要累积'）——为搜索智能体记忆设计提供直接的评测证据；Finding 3（预算受限时记忆增益最大，128K 时部分方法低于基线）与 ContextBudget/LongSeeker 的预算感知路线互证；Finding 5（记忆帮助难题、损害易题）与 Finding 6（瓶颈是形成可复用知识而非存储）为报告的结构性矛盾分析提供素材。",
+  "contributions": [
+    "自进化双轴基准：回合内（知识/执行）× 跨回合（知识/工具/Web/具身）六数据集矩阵",
+    "执行状态追踪的专门重构（隐式指称 + 子轮拆分），把记忆评估从知识问答扩展到工具调用状态",
+    "四档上下文预算（16K-128K）+ token 效率 + 跨环境迁移协议",
+    "8 条编号 Finding，直接形成领域级可检验结论"
+  ],
+  "key_results": [
+    "Finding 1：强长上下文基线保持竞争力（Gemini-3-Flash 在 InEp-Know 保留与修订双第一）——预算充足时保留原始证据比外部记忆抽象更可靠",
+    "Finding 2：现有记忆方法擅长保留、不擅长修订——FC-MH 上全体骤降，瓶颈是'何时更新/压制/替换冲突信息'的决策而非检索",
+    "Finding 3：预算受限时记忆增益最大：最佳记忆方法相对无记忆基线 +14.5（16K）/ +14.0（32K）/ +7.8（64K）/ +8.5（128K）；128K 时若干方法低于基线——附加记忆引入噪声或挤占上下文",
+    "Finding 4：执行任务受益于程序性指导（ReasoningBank/AWM 最佳），但压缩有风险（MemAgent/MemoBrain 在 16K/32K/128K 均低于基线）——执行状态追踪需要精确工具参数、实体指称与中间结果",
+    "Finding 5：记忆帮助难题、损害易题（CrossEp-Know Easy：无记忆 52.1 > 最佳记忆 50.0；Hard：0.0 → ACE 13.0）——上下文已足够时记忆引入无关证据",
+    "Finding 6：瓶颈是形成可复用知识而非存储更多信息（ACE 在规则系统应用 Easy/Med/Hard 全面第一）",
+    "Finding 7：不同执行域偏好不同记忆形式——Tool Using 最佳是检索增强记忆（相似 API 模式复用）、Web Search 最佳是通用长期记忆（累积证据与验证习惯）、Embodied 最佳是程序性记忆（动作例程）",
+    "Finding 8：跨环境迁移取决于记忆是否匹配目标决策过程——工具域决策步骤相似、正迁移稳定；ALFWorld 子环境差异大、迁移中性或负向"
+  ],
+  "limitations": [
+    "CrossEp-Web 仅 270 样本（xbench 100 + WebWalkerQA 170），搜索域结论的统计功效有限",
+    "主干为 DeepSeek-V3.2 单模型，RL 训练的记忆策略方法（Mem-π/NapMem/AgeMem 等）不在评测范围——'最佳记忆家族'结论限于非学习式方法",
+    "重构过程依赖 GPT-5-mini 辅助 + 人工验证，重构偏差未量化",
+    "记忆方法基线多按统一 token 预算复现，与各方法原生实现的最优配置可能不一致"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Benchmark Construction"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

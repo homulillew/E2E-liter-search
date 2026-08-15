@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_f313f49f-701d-4d82-b045-1518ad7e0c4a",
+  "summary": "MemCoE 提出认知启发的两阶段记忆演化优化：第一阶段 Memory Guideline Induction 把记忆更新规则当作可优化的自然语言参数，用对比轨迹生成文本梯度迭代精化 guideline（学『如何』更新记忆）；第二阶段 Guideline-Aligned Memory Policy Optimization 固定该 guideline，用 guideline 对齐奖励 + 多轮 GRPO 优化记忆更新策略（学『存什么』）。",
+  "relevance_to_run": "回应 RL 记忆管理路线中的稀疏奖励与优化不稳定问题：用文本梯度先学更新规则、再学更新策略的两阶段设计，是 2026 年记忆 RL 训练管线的重要机制变体。",
+  "contributions": [
+    "把记忆更新指令视为可学习的自然语言参数，通过正负轨迹对比产生的文本梯度迭代诱导更新 guideline",
+    "guideline 对齐奖励：对每个记忆更新段用 LLM 打分是否遵循 induced guideline，缓解纯结果奖励的稀疏性与不稳定",
+    "两阶段解耦『如何更新』与『存什么』，比单一端到端 RL 更稳定"
+  ],
+  "key_results": [
+    "在 PersonaMem(32K/128K)、PrefEval(Explicit/Implicit)、PersonaBench(0/0.3/0.5/0.7 噪声) 八个设置上总体 52.02，超过 MemAgent 45.00、Mem-α 44.19、A-Mem 42.64、LightMem 41.21、Mem0 38.23、RAG 36.68、Long Context 26.90",
+    "在带噪声的 PersonaBench 设置下优势最大（0.7 噪声下 25.09 vs MemAgent 17.92），说明学到的更新规则对噪声更鲁棒",
+    "实验条件：个性化记忆基准 PersonaMem/PrefEval/PersonaBench，多会话历史演化设定"
+  ],
+  "limitations": [
+    "面向用户画像/个性化记忆，非搜索智能体工具调用场景；未验证在搜索轨迹记忆中的表现",
+    "第一阶段依赖对比轨迹与 LLM 反馈的迭代成本，训练开销高于单阶段 RL",
+    "收益主要体现于噪声注入的个性化基准，在真实搜索任务上的收益未验证"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

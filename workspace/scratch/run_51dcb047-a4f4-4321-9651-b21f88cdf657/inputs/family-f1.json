@@ -1,0 +1,15 @@
+{
+  "name": "搜索工作记忆与上下文状态管理（Search Working Memory & Context State Management）",
+  "core_idea": "把搜索智能体的工作记忆/上下文视为被策略显式管理的状态：动作空间扩展为对工作记忆的编辑、压缩、加载与覆写（而非自由文本追加），RL 训练使策略在稀疏终端奖励下学会保留检索证据的关键部分、丢弃噪声，实现 O(1) 或预算约束的上下文增长。代表机制：Harness-1 的状态化检索界面（策略动作=对工作记忆的编辑，外化状态跨模型迁移）；IterResearch 的 O(1) 工作区重构（每轮只保留演化报告）；MemSearcher 的紧凑记忆覆写（≤1024 token，O(1) 上下文）；Search-R1/DeepResearcher 的交错检索-推理与 retrieved-token 损失掩码/查询级短期记忆；ZipRL 的多粒度压缩 + Hindsight Response Replay；ContextBudget 的预算条件加载；LongSeeker 的 Context-ReAct 元动作层（Skip/Compress/Rollback/Snippet/Delete）；AdaCoM 的冻结智能体 + 外部上下文管理器（SFT+GRPO）。",
+  "representative_paper_refs": [
+    "paper_0444f1af-2d36-477e-a080-f4e2b6af39b8",
+    "paper_13d00c7f-2514-4a45-8c0e-2479ee01d439",
+    "paper_ba3ae134-9b78-41f4-8850-f2a007d95727",
+    "paper_55929ecc-ea8e-4952-a591-cff1cf4c33c7",
+    "paper_fc539358-30f4-429f-82f4-afcc3b75faf5",
+    "paper_fb566b88-e6b0-4dc4-b708-25bc0985e680",
+    "paper_0aec31c1-1840-4665-9fe4-197ac2867d51",
+    "paper_f033e43d-2d85-41fd-ba9b-2d012fa05618",
+    "paper_c10cd623-99c1-401e-8ab2-8fda20fe01bc"
+  ]
+}

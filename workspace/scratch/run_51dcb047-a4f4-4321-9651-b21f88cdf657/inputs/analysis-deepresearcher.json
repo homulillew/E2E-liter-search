@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_fc539358-30f4-429f-82f4-afcc3b75faf5",
+  "summary": "DeepResearcher 在真实动态 Web 环境（实时搜索 + 网页浏览）中用 GRPO 训练深度研究智能体。轨迹结构：<think> 推理 → JSON 工具调用 web_search（top-10 结构化结果：标题/URL/摘要）→ web_browse 浏览子智能体——每个查询维护一个短期记忆仓库（short-term memory repository），顺序处理网页分段，基于查询+历史记忆+新内容决定继续/停止并把相关信息增量追加到短期记忆，停止后把编译好的信息返回主智能体 → 最终 <answer>。训练解决三大工程挑战：50 节点分布式 CPU 集群处理 RL rollout 的高并发工具请求（4096 量级）、重试机制 + 7 天搜索缓存应对反爬与 API 限流、多智能体顺序阅读与提前跳过不相关页面。Qwen2.5-7B-Instruct + verl，256 prompt × 16 rollouts，最多 10 次工具调用，tool 输出从 loss 掩码。",
+  "relevance_to_run": "Search-R1 的真实 Web 环境扩展版：把'RL 训练的搜索智能体'从 Wikipedia 检索器推进到开放互联网，并引入分层记忆结构——浏览子智能体的查询级短期记忆（增量提取 + 编译返回）承担工作记忆消化，主智能体只见编译结果。为'RL 训练 × 记忆架构'提供环境真实性维度的证据：在更难、更真实的环境下 RL 仍然显著优于提示式与蒸馏式基线。",
+  "contributions": [
+    "真实 Web 环境（实时搜索 API + 任意 URL 浏览）中的 GRPO 训练管线，含分布式工具服务集群、缓存与重试",
+    "查询级短期记忆仓库：浏览子智能体增量提取、自主决定继续/停止，把信息编译后返回主智能体（分层记忆）",
+    "观察掩码（tool 输出不参与 loss）与 <think> 结构化推理轨迹",
+    "域内 4 + 域外 3 基准上以 F1 与 LLM-as-Judge（MBE）双指标对比提示式与训练式基线"
+  ],
+  "key_results": [
+    "域内（NQ/TQ/HotpotQA/2Wiki）MBE 全面最优：TQ 85.0、2Wiki 66.6、HotpotQA 64.3、NQ 61.9；F1 有竞争力（TQ 78.4、2Wiki 59.7 最高）",
+    "环境条件对比：Search-r1-base 在本地 RAG 环境（直接访问 Wikipedia 语料）训练评测，DeepResearcher 需在开放互联网上自主导航——更真实也更难，仍达最优 MBE",
+    "域外（MuSiQue/Bamboogle/PopQA）一致超越所有基线，泛化性显著",
+    "超过 Web 搜索环境的 R1-Searcher（Bing + site:en.wikipedia.org 强制摘要 top-3），关键差异是自主选 URL 而非强制摘要、不限制域"
+  ],
+  "limitations": [
+    "短期记忆为浏览子智能体的查询级仓库，主智能体的全局轨迹仍为 append-only，跨查询的记忆整合未建模",
+    "top-k=10 为固定值，作者自述未做 LLM 驱动的动态检索参数优化",
+    "F1 指标上在 NQ（39.6 vs Search-r1-base 45.4）等仍落后——环境难度与指标选择存在权衡",
+    "7 天缓存策略使实验依赖搜索结果的时变性假设；反爬限制下的页面覆盖率未报告",
+    "与 Search-r1 的环境不对齐使部分对比为跨环境比较，公平性需谨慎解读"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

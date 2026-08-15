@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_2e008dc3-8945-4794-8a85-8e522e9c5378",
+  "summary": "SUMER 用 RL 训练智能体在多会话对话记忆库上做目标导向的记忆搜索：不用显式 CRUD 记忆管理，而是让 LLM 智能体通过多轮工具交互（search_memory 语义/关键词检索 + submit_answer）自主发现、检索并利用相关记忆回答跨会话问题。记忆库由 LoCoMo 消息级条目 + Qwen3-Embedding-0.6B 预计算向量构成，检索支持按说话人与会话过滤，命中记忆附带前后各 2 条消息构成记忆组。训练用 GRPO（G=8、每条轨迹最多 20 轮工具调用、无 KL 正则、高 clipping、对 prompt 与工具响应做 loss masking），奖励是 gpt-oss-120b 判官的二元答案正确性。基座 Qwen-2.5-7B-Instruct，VERL 框架，8×H100。",
+  "relevance_to_run": "这是对'记忆管理 = 压缩'范式的最直接反题：以目标导向检索学习对抗压缩式记忆系统（Mem0/A-MEM/MemMachine 等），为调研提供核心冲突证据（compression vs. goal-directed search），并展示 GRPO 用于记忆检索策略的稀疏奖励处理（终端二元奖励 + 组归一化 advantage）。",
+  "contributions": [
+    "提出 SUMER：RL 训练智能体自主学会记忆搜索策略与过滤条件（语义 vs 关键词、说话人/会话过滤），替代显式 CRUD 或压缩式管理",
+    "在 LoCoMo 多会话对话基准上与 6 个记忆系统（RAG、Full Context、Langmem、A-MEM、Mem0、MemMachine）系统对比",
+    "证明 GRPO 对记忆检索策略的有效性：无 KL 正则、loss masking 只训练智能体生成 token",
+    "按问题类型分解评估（single-hop/multi-hop/open-domain/temporal），定位记忆搜索学习在哪些场景收益最大"
+  ],
+  "key_results": [
+    "SUMER-GRPO 总体 judge 正确率 J=66.79，约为最强压缩基线 MemMachine（33.70）的 2 倍（+33.09）；F1 48.65（+7.56）、BLEU-1 43.44（+9.67）",
+    "RL 增益显著：SUMER-Base（RL 前）J=48.55 → GRPO 后 66.79（+18.24，相对 +37.6%），400 训练步内平均奖励从 ~0 稳定升至 ~0.8",
+    "分题型：single-hop J=79.53（超最佳非 RL 基线 15+ 分）；temporal J=62.72 大幅领先；multi-hop J=44.83 最难但 judge 仍最优；open-domain 增幅较小",
+    "multi-hop 上存在 F1/B1 与 MemMachine 的轻微权衡——搜索型记忆在精确词面匹配上不如压缩记忆",
+    "仅 1 个会话作训练集、9 个作验证即获得大幅提升，说明检索策略（而非记忆内容本身）是主要可学习成分"
+  ],
+  "limitations": [
+    "任务为多会话对话 QA（LoCoMo），非 Web 搜索智能体轨迹；其结论向搜索智能体的可迁移性待验证",
+    "奖励为终端二元答案正确性，稀疏奖励下靠 G=8 组归一化缓解，但长程搜索中的中间信号未建模",
+    "训练数据仅 1 个会话，泛化证据来自同数据集 9 个会话，跨分布泛化未验证",
+    "memory bank 为预填充静态库，未考察记忆写入/更新/遗忘的动态管理"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

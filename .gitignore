@@ -1,0 +1,4 @@
+# Python venv / bytecode
+.claude/skills/literature-research/.venv/
+__pycache__/
+*.pyc

@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_cd1d362c-fa8d-4f3b-acea-a061600c24e7",
+  "summary": "Second Half 综述（Foundation Agent 记忆）以记忆学习信号为轴组织记忆策略三范式：Prompt-based（静态提示控制 vs 动态提示控制——反思修正/自适应压缩/程序化知识蒸馏，缺显式信用分配）、Fine-tuning（策略参数化内化、边界控制与稳定化、检索精炼，但训练后固定、无长程信用分配）、Reinforcement Learning。RL 部分按时间尺度三分：(1) 步级记忆决策——记忆编辑作为显式动作空间（Memory-R1 增/改/删/跳过；MemAct 加入裁剪/摘要；MemAgent/RMM 在容量约束下学习写什么；Mem-α 把多分量记忆构建形式化为序贯决策）；(2) 轨迹级记忆表示——压缩/摘要/折叠作为只能由未来结果评判的策略决策（MemSearcher 以迭代更新的紧凑记忆态传播跨上下文优势）；(3) 跨回合与多智能体记忆——经验蒸馏为可迁移决策知识（MCTR、图式经验抽象）、情境相关的反思检索策略（Retroformer/Memento）、潜记忆与检索路径优化（MemGen/SUMER/ReMemR1）、多智能体共享记忆（MAICC/SRMT）。未来方向：持续学习与自进化、多人类-智能体协作记忆、记忆基础设施与效率（常数级记忆：MEM1/Mem-α 用 RL 把巩固-更新-丢弃并入推理；结构化潜表示 + 端到端联合 RL + 自适应记忆控制器）、终身个性化与可信记忆（投毒/隐私/可审计）、多模态/具身/世界模型记忆。",
+  "relevance_to_run": "为'记忆学习策略'维度提供最直接的路线分类：本调研保留的 RL 记忆方法可按其时间尺度映射（Memory-R1/MemAct/MemAgent/RMM/Mem-α=步级；MemSearcher/IterResearch/Context Folding/SumMem=轨迹级；SESA/MemCoE/Infini Memory=跨回合经验）。其 Evaluation 部分确认基准版图（MemoryAgentBench 的 AR/TTL/LRU/SF、LongMemEval、HaluMem 的记忆完整性/虚假记忆率等），并给出用户中心记忆的十能力分解。对'RL 是记忆策略学习的终极范式'的判断提供综述级佐证。",
+  "contributions": [
+    "按学习信号（提示/SFT/RL）与时间尺度（步级/轨迹级/跨回合）的双轴记忆策略分类学",
+    "明确指出提示式与 SFT 式记忆策略的结构性缺陷：无显式信用分配、训练后固定——RL 是唯一能让下游结果反作用于上游记忆决策的范式",
+    "用户中心记忆十能力分解（FE/MR/TR/UR/CS/FR/UP 等）+ 基准对照表（含 MemoryAgentBench/LongMemEval/HaluMem 指标映射）",
+    "未来方向：常数级记忆（RL 训练巩固-更新-丢弃）、记忆基础设施（NeMo Gym 类解耦环境）、可信记忆（审计/撤销）"
+  ],
+  "key_results": [
+    "综述性结论（无实验）：RL 式记忆策略的独特性在于时间尺度扩展——从步级动作（Memory-R1 式 CRUD）到轨迹级状态表示（MemSearcher 式跨上下文优势传播）到跨回合知识（MCTR/SESA 式可迁移经验）",
+    "SFT 式记忆策略已被系统化（内化/边界/检索精炼三个子方向），但'无长程信用分配'被明确列为相对 RL 的根本劣势",
+    "评估生态共识：记忆基准正从对话问答（LoCoMo/LongMemEval）向能力分解式（MemoryAgentBench 四能力）与完整性/幻觉测量（HaluMem MA/MI/FMR）演进",
+    "效率瓶颈被明确识别：文本中心记忆的 token 成本线性增长、边际收益递减、'上下文越长越好'假设被质疑——催生压缩潜记忆与参数化记忆路线"
+  ],
+  "limitations": [
+    "综述本身无实验，时间尺度分类为叙述性组织而非机制验证",
+    "Agent Search RL 场景的搜索轨迹记忆（检索结果取舍、查询历史、网页内容压缩）无专门讨论，其轨迹级记忆小节以通用任务轨迹为主",
+    "SESA/AgeMem/NapMem/Mem-π 等 2026 年最新保留工作未进入其分类体系（收录窗口限制），跨回合 RL 记忆小节引用的多为 2024-2025 工作",
+    "十能力分解与 MemoryAgentBench 四能力等框架之间的一致性问题未讨论"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Memory Learning Policy"},
+    {"kind": "section", "value": "Evaluation"},
+    {"kind": "section", "value": "Future Directions"}
+  ]
+}

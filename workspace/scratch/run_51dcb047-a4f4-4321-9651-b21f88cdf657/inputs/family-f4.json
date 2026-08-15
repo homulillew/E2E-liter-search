@@ -1,0 +1,9 @@
+{
+  "name": "自进化搜索智能体的经验记忆管线（Self-Evolving Search Agents with Experience Memory）",
+  "core_idea": "经验/技能记忆与 RL 训练闭环：经验从自我交互中产生（自对弈、多会话对话），经记忆演化进入策略训练，再以任务奖励塑造记忆演化方向；核心矛盾是'压缩式记忆管理'与'目标导向记忆搜索'的取舍，以及稀疏终端奖励下搜索策略的可学习性。代表机制：SESA 的自对弈 + 技能记忆演化（3 阶段训练：solver→skills→transfer，frontier shaping 引导挑战者生成难度匹配的问题）；SUMER 的目标导向记忆搜索（RL 训练的 search_memory 交互 vs MemMachine 压缩式管理的对照实验）；Agentic Transformers 的理论证明（策略梯度 + 深度课程在稀疏奖励下可证明诱导 DFS 搜索策略，Token 间互信息与 Transformer 能力为充分条件）。",
+  "representative_paper_refs": [
+    "paper_4f307e89-4a42-44c4-a8fa-20344dfa6cda",
+    "paper_2e008dc3-8945-4794-8a85-8e522e9c5378",
+    "paper_9c59b9b0-b05e-45a2-ae77-d41983a19fb1"
+  ]
+}

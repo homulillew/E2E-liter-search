@@ -1,0 +1,8 @@
+{
+  "statement": "情境坍缩与记忆稀释的解法尚未推广到搜索轨迹：RaMem 的情境坐标（事件时间/会话时间/实体）与 MemSearch-o1 的记忆路径回溯均在对话/单查询场景验证；搜索智能体的轨迹记忆具有不同的情境结构（查询演化链、证据可信度、时间敏感信息），如何在检索轨迹上定义情境坐标、路径与'情境干扰项'，以及这些结构信号能否并入 RL 训练的记忆策略，仍是空白。",
+  "approach_refs": ["approach_7e538498-52a6-43de-aa15-1438ae0d88f9"],
+  "sources": [
+    {"paper_ref": "paper_6c09c825-e140-43cf-b1c0-6c8fd815d984", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_181375b4-80fc-4e2d-8337-8b1b5e8d172d", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

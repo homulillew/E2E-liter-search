@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_f033e43d-2d85-41fd-ba9b-2d012fa05618",
+  "summary": "LongSeeker 提出 Context-ReAct 范式：在标准 ReAct 循环的推理与工具调用之间插入显式 meta-action 层，智能体每一步共同生成 5 种原子元操作——Skip（不变）、Compress（对任意连续区间做抽象式摘要，可回溯压缩早期步骤）、Rollback（回滚到第 k 步并附失败原因与可迁移洞察的摘要）、Snippet（只提取关键片段）、Delete（删除无关检索结果）。元操作与推理、工具调用在单次端到端生成中共同产出，无外部触发阈值，智能体学会何时/何地/如何干预自身上下文。数据合成 + SFT 训练出 30B 的 LongSeeker（训练列仅为 SFT，无 RL），并提出元操作集合的表达完备性论证（无损提取到结构回溯的完整谱系）。",
+  "relevance_to_run": "代表'智能体内置细粒度上下文管理动作空间'路线（与 AdaCoM 的外部管理器、ZipRL 的压缩-重放、IterResearch 的 O(1) 工作区互补）：把工作记忆管理定义为一阶动作而非架构组件，且证明纯 SFT 即可让 30B 模型在 BrowseComp 上超过 GPT-5。Rollback 操作还刻画了搜索智能体的'结构化回溯记忆'机制。",
+  "contributions": [
+    "Context-ReAct 范式：5 种原子元操作的完整上下文管理动作空间（Skip/Compress/Rollback/Snippet/Delete），与推理工具调用共同生成",
+    "允许回溯式压缩（retroactive Compress）与结构化回滚（Rollback + 失败原因摘要），突破滑动窗口只能单端截断的限制",
+    "LongSeeker：30B 开源搜索智能体，纯 SFT 训练，在 BrowseComp/ZH、xbench、GAIA 上与前沿闭源与同规模搜索智能体对比",
+    "上下文增长实证：300 步长程下上下文稳定于 ~15k token（256k 容量的一小部分），vs ReAct 基线无界膨胀"
+  ],
+  "key_results": [
+    "BrowseComp 61.5 / BrowseComp-ZH 62.5 / xbench-2505 78.0 / GAIA-text 77.7；30B 模型在 BrowseComp 上超过 GPT-5（54.9），逼近 Gemini-3.0-Pro（59.2）",
+    "在同规模搜索智能体中显著领先：MiroThinker-1.5-mini 56.1、IterResearch 37.3、AgentFold 36.2、OpenSeeker 29.5（BrowseComp）",
+    "上下文动态：LongSeeker 上下文随问题深度增长后迅速平台化，300 步时仍 <15k token；DeepSeek-V3.2 ReAct 呈线性爆炸增长",
+    "元操作使用分布：五种操作均被有效组合使用，Snippet/Delete 使用较少（长程搜索早期难以确信信息无关，倾向保守保留）",
+    "受控对比（同基座 DeepSeek-V3.2、同配置）：Context-ReAct 在同一 step 预算下持续优于 Summary（溢出时摘要重放）与 Discard-all（清空上下文重启）策略"
+  ],
+  "limitations": [
+    "LongSeeker 为 SFT 训练，未用 RL——元操作策略的最优性未经结果导向的奖励信号验证（与 AdaCoM/Mem-π 的 RL 训练形成机制对照而非直接可比）",
+    "Snippet/Delete 使用率低暗示保守保留倾向，细粒度删除的价值未完全释放",
+    "基座与训练数据细节（CPT 是否含在 SFT 列）需核对；对比 MiroThinker 等 CPT+SFT+RL 管线时训练配方不匹配",
+    "未报告元操作错误（错误删除/错误回滚）对性能的代价分析"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

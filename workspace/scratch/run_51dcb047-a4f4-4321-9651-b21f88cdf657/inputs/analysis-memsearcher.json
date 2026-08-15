@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_ba3ae134-9b78-41f4-8850-f2a007d95727",
+  "summary": "MemSearcher 提出端到端 RL 训练搜索智能体自主管理紧凑记忆的方法：第 i 轮 LLM 只接收 (问题 q, 记忆 m_{i-1}) 两个输入，读完工具观察后覆写记忆 m_i（≤1024 token），使上下文保持 O(1) 而非 ReAct 式 O(n) 线性增长。训练上提出 multi-context GRPO：一条轨迹含多个不同上下文下的对话轮，把轨迹级 advantage 广播到每一轮、每轮作为独立优化目标，解决单轨迹内多上下文导致的 RL 优化困难。",
+  "relevance_to_run": "是「RL 学习记忆管理的搜索智能体」核心路线的标志性代表（ACL 2026），直接回答本调研的中心问题：搜索智能体能否通过 RL 学会压缩/维护自己的记忆状态。",
+  "contributions": [
+    "以自然语言紧凑记忆替代全历史拼接，第 i 轮输入仅为 (q, m_{i-1})，记忆逐轮覆写更新，上下文恒定在数千 token 内（记忆上限 1024 token，8K 上下文窗口）",
+    "提出 multi-context GRPO：将轨迹级 advantage 传播到轨迹内每个不同上下文下的对话轮，每轮独立优化，使端到端 RL 能训练多轮记忆更新行为",
+    "实证表明 RL 训练是必需环节：不做 RL 训练时 3B 模型平均 EM 从 43.8 跌至 14.4、7B 从 48.9 跌至 25.8"
+  ],
+  "key_results": [
+    "Qwen2.5-7B MemSearcher 在 NQ/TriviaQA/PopQA/HotpotQA/2Wiki/Musique/Bamboogle 七个基准上平均 EM 48.9，超越 Search-R1、ReSearch、AutoRefine 等基线",
+    "Qwen2.5-3B MemSearcher 平均 EM 43.8，超过基于 7B 的基线方法，且超过使用真实 Google Web Search 的 R1-Searcher 与 ZeroSearch",
+    "上下文 token 数：ReSearch 随轮数近似线性增长，MemSearcher 保持低位稳定；峰值 GPU 显存显著更低",
+    "实验条件：Wikipedia 2018 dump + E5 检索器，verl 框架，训练数据为 NQ+HotpotQA 训练集（与 Search-R1 相同）"
+  ],
+  "limitations": [
+    "检索环境为封闭语料（Wikipedia 2018 + E5），非真实开放 Web 环境；与真实网页搜索环境的噪声、动态性差距未在此评估",
+    "记忆上限 1024 token 为固定超参，未验证极端长程任务下的信息损失",
+    "仅用 Qwen2.5-3B/7B 验证，未覆盖更大模型与推理模型骨干"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

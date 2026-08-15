@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_cdfd0832-a540-4b95-b027-3be9860f9aa6",
+  "summary": "MemCon（Memory as a Controlled Process）把记忆系统的调用决策建模为 Memory MDP：状态融合任务进度与记忆状态信号（离散化为数百个可哈希状态），动作是带参数的记忆操作（Retrieve/PlanInject/Re-Retrieve/Consolidate/Forget/NoOp 及 top_k/insight_k/hop 参数），以任务级结果奖励（成功+效率奖励-失败惩罚）做在线表格 UCB 学习，作为后端无关的 wrapper 叠加在任意记忆后端之上（不训练 LLM 参数）。",
+  "relevance_to_run": "提供「记忆控制与 LLM 策略解耦」的轻量 RL 路线：不微调骨干模型、在线收敛快、后端无关，与端到端 RL 训练记忆管理（MemSearcher/AgeMem）形成直接对照，并覆盖 WebWalkerQA/GAIA 等网络工具使用基准。",
+  "contributions": [
+    "把记忆操作选择建模为离散 Memory MDP + 上下文赌博机（episode-level Monte-Carlo 反馈，不 bootstrap 任务内价值），在线表格学习、无需梯度训练",
+    "后端无关 wrapper：可叠加于任意记忆后端，新增 PlanInject（注入泛化成功计划）与 Re-Retrieve（换查询角度重检索）两个增强操作",
+    "证明学到的控制策略同时降低 token 消耗（5-20%）与提升成功率，收益并非来自更多检索"
+  ],
+  "key_results": [
+    "在 3 个框架×6 基准×3 骨干的 54 个 cell 中唯一始终 top-1/2；GPT-4.1-mini 上 18 cell 中 9 个第一，Sonnet-4 与 DeepSeek-V3.2 上各 15/18 第一",
+    "GAIA（GPT-4.1-mini）：22.4-23.0% vs 无记忆 16.4-20.6%、最强固定管线 20.0-21.2%；Sonnet-4 GAIA 27.5-28.9%，超出次优 3-12 点",
+    "token 成本：GPT-4.1-mini Lobster-ALFWorld 39K/任务 vs 最强基线 45K（-13%）同时 S/A 59.7→67.9；三骨干一致 5-20% token 下降",
+    "消融（ALFWorld）：静态后端 59.7 → +learned UCB 64.9 → +plan injection 66.4 → +goal decomposition 67.2 → 全组件 67.9",
+    "实验条件：ALFWorld/PDDL/ScienceWorld/TriviaQA/WebWalkerQA/GAIA，Lobster/LangGraph/Agent-FW 三个 agent runner，GPT-4.1-mini/Sonnet-4/DeepSeek-V3.2 骨干；超参数单旋钮扫描稳健（±2.5 点内）"
+  ],
+  "limitations": [
+    "控制器不训练 LLM 参数，因此无法改变模型『如何写记忆』的内在行为，只优化调用时机与参数",
+    "状态离散化与动作预设为手工设计，跨新环境的泛化依赖这些离散特征的设计质量",
+    "在线表格学习依赖任务流，单任务冷启动阶段无历史可学"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

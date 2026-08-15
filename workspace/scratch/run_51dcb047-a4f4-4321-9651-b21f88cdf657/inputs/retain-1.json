@@ -1,0 +1,853 @@
+{
+  "hits": [
+    {
+      "abstract": "Large Language Models (LLMs) equipped with web search capabilities have demonstrated impressive potential for deep research tasks. However, current approaches predominantly rely on either manually engineered prompts (prompt engineering-based) with brittle performance or reinforcement learning within controlled Retrieval-Augmented Generation (RAG) environments (RAG-based) that fail to capture the complexities of real-world interaction. In this paper, we introduce DeepResearcher, the first comprehensive framework for end-to-end training of LLM-based deep research agents through scaling reinforcement learning (RL) in real-world environments with authentic web search interactions. Unlike RAG-based approaches that assume all necessary information exists within a fixed corpus, our method trains agents to navigate the noisy, unstructured, and dynamic nature of the open web. We implement a specialized multi-agent architecture where browsing agents extract relevant information from various webpage structures and overcoming significant technical challenges. Extensive experiments on open-domain research tasks demonstrate that DeepResearcher achieves substantial improvements of up to 28.9 points over prompt engineering-based baselines and up to 7.2 points over RAG-based RL agents. Our qualitative analysis reveals emergent cognitive behaviors from end-to-end RL training, including the ability to formulate plans, cross-validate information from multiple sources, engage in self-reflection to redirect research, and maintain honesty when unable to find definitive answers. Our results highlight that end-to-end training in real-world web environments is not merely an implementation detail but a fundamental requirement for developing robust research capabilities aligned with real-world applications. We release DeepResearcher at https://github.com/GAIR-NLP/DeepResearcher.",
+      "arxiv_id": "2504.03160",
+      "authors": [
+        "Yuxiang Zheng",
+        "Dayuan Fu",
+        "Xiangkun Hu",
+        "Xiaojie Cai",
+        "Lyumanshan Ye",
+        "Pengrui Lu",
+        "Pengfei Liu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2504.03160",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.LG"
+      ],
+      "citation_count": 236,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.18633541,
+      "provider_summary": "[research paper] DeepResearcher introduces an end-to-end reinforcement learning framework that trains LLM-based research agents to navigate real-world web search environments, overcoming the limitations of prompt-engineered and RAG-based methods by directly interacting with live search engines. The system employs a multi-agent architecture for dynamic webpage parsing and information extraction, enabling emergent cognitive behaviors such as plan formulation, cross-validation, self-reflection, and answer honesty—demonstrating up to 28.9% improvement over prompt-based baselines and 7.2% over RAG-based RL agents through scalable RL in noisy, unstructured, and dynamic real-world settings.",
+      "publication_date": "2025-04-04",
+      "publication_year": 2025,
+      "title": "DeepResearcher: Scaling Deep Research via Reinforcement Learning in Real-world Environments"
+    },
+    {
+      "abstract": "Tree search is a central abstraction behind many language-agent reasoning and decision-making tasks: agents must explore actions, remember failures, and backtrack toward promising alternatives. Yet, we lack a theoretical understanding of how transformer-based policies acquire such search capabilities from the training dynamics of reinforcement learning (RL). We study this question in a stochastic $k$-ary tree environment, where an agentic transformer observes only its trajectory history through interaction and receives a terminal reward for reaching a hidden leaf goal node. We first construct a two-head transformer that implements randomized depth-first search (DFS): one head tracks previous actions, while the other detects failure outcomes and triggers backtracking. We then analyze the training dynamics of policy gradient under a depth-wise curriculum, showing that this same DFS mechanism emerges in stages from sparse reinforcement feedback without expert demonstrations. The resulting policy exhibits depth generalization: after training only on depth-$1$ and depth-$2$ trees, it succeeds on deeper full trees. We further show that, under imbalanced goal distributions, discounting the return leads to a ranked DFS policy that prioritizes higher-probability branches. Overall, our results identify a mechanistic normal form for transformer-based search, in which attention heads specialize and cooperate to extract decision-relevant traces from context and convert them into agentic action selection via RL training.",
+      "arxiv_id": "2606.00183",
+      "authors": [
+        "Tong Yang",
+        "Yu Huang",
+        "Yingbin Liang",
+        "Yuejie Chi"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.00183",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "math.OC",
+        "stat.ML"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.11111111,
+      "provider_summary": "[Research Paper] This work provides a theoretical analysis of how agentic transformers learn to perform depth-first search via reinforcement learning in stochastic tree environments. The authors prove that policy gradient training induces a specialized two-head transformer mechanism for backtracking and action tracking, enabling provable depth generalization from shallow training data.",
+      "publication_date": "2026-05-29",
+      "publication_year": 2026,
+      "title": "Agentic Transformers Provably Learn to Search via Reinforcement Learning"
+    },
+    {
+      "abstract": "Large language model (LLM) agents are constrained by limited context windows, necessitating external memory systems for long-term information understanding. Current memory-augmented agents typically depend on pre-defined instructions and tools for memory updates. However, language models may lack the ability to determine which information to store, how to structure it, and when to update it, especially as memory systems become more complex. This results in suboptimal memory construction and information loss. To this end, we propose Mem-alpha, a reinforcement learning framework that trains agents to effectively manage complex memory systems through interaction and feedback. We also construct a specialized training dataset spanning diverse multi-turn interaction patterns paired with comprehensive evaluation questions designed to teach effective memory management. During training, agents process sequential information chunks, learn to extract and store relevant content, then update the memory system. The reward signal derives from downstream question-answering accuracy over the full interaction history, directly optimizing for memory construction. To illustrate the effectiveness of our training framework, we design a memory architecture comprising core, episodic, and semantic components, equipped with multiple tools for memory operations. Empirical evaluation demonstrates that Mem-alpha achieves significant improvements over existing memory-augmented agent baselines. Despite being trained exclusively on instances with a maximum length of 30k tokens, our agents exhibit remarkable generalization to sequences exceeding 400k tokens, over 13x the training length, highlighting the robustness of Mem-alpha.",
+      "arxiv_id": "2509.25911",
+      "authors": [
+        "Yu Wang",
+        "Ryuichi Takanobu",
+        "Zhiqi Liang",
+        "Yuzhen Mao",
+        "Yuanzhe Hu",
+        "Julian McAuley",
+        "Xiaojian Wu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2509.25911",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 19,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.29761904,
+      "provider_summary": "[research paper] Mem-α introduces a reinforcement learning framework that trains LLM agents to autonomously learn memory construction strategies—selecting when, what, and how to store information—through interaction with complex, multi-component memory systems. By optimizing downstream question-answering accuracy as a reward signal, the agent learns to manage core, episodic, and semantic memory components without predefined rules, achieving superior performance and remarkable generalization to sequences 13× longer than training data, demonstrating that RL enables fundamental memory principles over pattern memorization.",
+      "publication_date": "2025-09-30",
+      "publication_year": 2025,
+      "title": "Mem-{\\\\alpha}: Learning Memory Construction via Reinforcement Learning"
+    },
+    {
+      "abstract": "How to enable human-like long-term memory in large language models (LLMs) has been a central question for unlocking more general capabilities such as few-shot generalization. Existing memory frameworks and benchmarks focus on finding the optimal memory compression algorithm for higher performance in tasks that require recollection and sometimes further reasoning. However, such efforts have ended up building more human bias into the compression algorithm, through the search for the best prompts and memory architectures that suit specific benchmarks, rather than finding a general solution that would work on other data distributions. On the other hand, goal-directed search on uncompressed information could potentially exhibit superior performance because compression is lossy, and a predefined compression algorithm will not fit all raw data distributions. Here we present SUMER (Search in Uncompressed Memory via Experience Replay), an end-to-end reinforcement learning agent with verifiable reward (RLVR) that learns to use search tools to gather information and answer a target question. On the LoCoMo dataset for long-context conversation understanding, SUMER with Qwen2.5-7B-Instruct learned to use search tools and outperformed all other biased memory compression approaches and also the full-context baseline, reaching SOTA performance (43% gain over the prior best). We demonstrate that a simple search method applied to raw data outperforms goal-agnostic and biased compression algorithms in current long-context memory tasks, arguing for new paradigms and benchmarks that are more dynamic and autonomously scalable. Code for SUMER and all implemented baselines is publicly available at https://github.com/zycyc/SUMER.",
+      "arxiv_id": "2511.21726",
+      "authors": [
+        "Yicong Zheng",
+        "Kevin L. McKee",
+        "Thomas Miconi",
+        "Zacharie Bugaud",
+        "Mick van Gelderen",
+        "Jed McCaleb"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2511.21726",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 3,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.5,
+      "provider_summary": "[research paper] SUMER, an end-to-end reinforcement learning agent with verifiable reward, outperforms goal-agnostic memory compression methods on long-context conversational QA by learning goal-directed search over raw, uncompressed memory. It achieves a 43% gain over prior state-of-the-art on LoCoMo by dynamically inspecting and retrieving relevant evidence without predefining compression heuristics, demonstrating that search-based, adaptive information retrieval surpasses hand-crafted memory management in dynamic, multi-session settings.",
+      "publication_date": "2025-11-20",
+      "publication_year": 2025,
+      "title": "Goal-Directed Search Outperforms Goal-Agnostic Memory Compression in Long-Context Memory Tasks"
+    },
+    {
+      "abstract": "Long-term LLM agents need persistent memory that can track changing facts and provide relevant evidence across sessions. Existing memory systems often store observations as isolated records, summaries, or indexed fragments, which makes evidence aggregation, fact revision, and memory maintenance difficult. We propose Infini Memory, a maintainable text-based persistent memory architecture that treats agent memory as topic-structured documents. Each topic document serves as a semantic unit for collecting related evidence, preserving metadata, and revising facts over time. New observations are first staged in a buffer and periodically consolidated into coherent textual contexts. At inference time, an agentic retrieval procedure lets the LLM read memory through iterative tool calls rather than a single retrieval step. On MemoryAgentBench, Infini Memory achieves 64.7% overall score. Ablations show that topic-structured maintenance and iterative evidence inspection improve complementary aspects of long-term memory use.",
+      "arxiv_id": "2606.10677",
+      "authors": [
+        "Suozhao Ji",
+        "Baodong Wu",
+        "Zehao Wang",
+        "Lei Xia",
+        "Qingping Li",
+        "Ruisong Wang",
+        "Wenbo Ding",
+        "Zhenhua Zhu",
+        "Boxun Li",
+        "Guohao Dai",
+        "Yu Wang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.10677",
+      "categories": [
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.35964912,
+      "provider_summary": "[Research Paper] Infini Memory introduces a maintainable, topic-structured document architecture for long-term LLM agent memory, addressing issues like evidence fragmentation and fact conflicts. The system consolidates observations into coherent textual contexts and employs iterative agentic retrieval to provide sufficient local context for reasoning.",
+      "publication_date": "2026-06-09",
+      "publication_year": 2026,
+      "title": "Infini Memory: Maintainable Topic Documents for Long-Term LLM Agent Memory"
+    },
+    {
+      "abstract": "As Large Language Models (LLMs) evolve from text-completion tools into fully fledged agents operating in dynamic environments, they must address the challenge of continually learning and retaining long-term knowledge. Many biological systems solve these challenges with episodic memory, which supports single-shot learning of instance-specific contexts. Inspired by this, we present an episodic memory framework for LLM agents, centered around five key properties of episodic memory that underlie adaptive and context-sensitive behavior. With various research efforts already partially covering these properties, this position paper argues that now is the right time for an explicit, integrated focus on episodic memory to catalyze the development of long-term agents. To this end, we outline a roadmap that unites several research directions under the goal to support all five properties of episodic memory for more efficient long-term LLM agents.",
+      "arxiv_id": "2502.06975",
+      "authors": [
+        "Mathis Pink",
+        "Qinyuan Wu",
+        "Vy Ai Vo",
+        "Javier Turek",
+        "Jianing Mu",
+        "Alexander Huth",
+        "Mariya Toneva"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2502.06975",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 40,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.30555555,
+      "provider_summary": "This position paper argues that episodic memory—characterized by long-term storage, explicit reasoning, single-shot learning, instance-specificity, and contextual relations—is the missing foundational framework for enabling long-term, context-sensitive LLM agents. It identifies five distinct properties that differentiate episodic memory from procedural, semantic, and working memory, and proposes a unified roadmap to integrate these properties into agent architectures via external memory systems that support consolidation, encoding, and retrieval. The paper calls for a coordinated research effort to bridge existing approaches in long-context modeling, external memory, and efficient fine-tuning under a shared goal of episodic memory implementation.",
+      "publication_date": "2025-02-10",
+      "publication_year": 2025,
+      "title": "Position: Episodic Memory is the Missing Piece for Long-Term LLM Agents"
+    },
+    {
+      "abstract": "Long-term memory has become increasingly important for LLM agents that operate across extended interactions and evolving task contexts. Recent memory systems have made past experiences more persistent, compact, and retrievable, but retrieval alone does not ensure that a memory provides valid evidence for the current query. When experiences are compressed into reusable fragments, memories from different situations may appear equally relevant if they involve recurring entities or user states. We refer to this failure as context collapse: memories lose the surrounding context needed to judge whether they provide valid evidence for the current query. To address this problem, we propose Contextual Reinstatement for Agentic Memory (RaMem), a framework that turns retrieved memory fragments into contextually verifiable evidence. RaMem operates through four coordinated stages: (i) evidence anchoring grounds each memory in its original episodic conditions, especially event time, mention time, session span, and participants; (ii) recall condition induction derives the evidence conditions implied by the query; (iii) validity-aware retrieval uses these conditions to prioritize context-compatible memories while retaining content-relevant candidates as fallback evidence; and (iv) context-preserved synthesis keeps the selected memories' structured context available to the generator. Experiments on long-term memory benchmarks show that RaMem consistently improves performance over strong memory baselines, with average F1 gains of more than 10% across several backbones.",
+      "arxiv_id": "2606.22844",
+      "authors": [
+        "Wei Yang",
+        "Bryce Kan",
+        "Shixuan Li",
+        "Li Li",
+        "Yuehan Qin",
+        "Jiate Li",
+        "Paul Bogdan",
+        "Jesse Thomason"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.22844",
+      "categories": [
+        "cs.AI",
+        "cs.MA"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.09090909,
+      "provider_summary": "[Research Paper] This paper introduces RaMem, a framework that addresses 'context collapse' in long-term agentic memory by reinstating episodic context to verify the validity of retrieved evidence. RaMem anchors memories to original conditions, induces recall frames from queries, and performs validity-aware retrieval to ensure memories are contextually appropriate for the current task.",
+      "publication_date": "2026-06-22",
+      "publication_year": 2026,
+      "title": "RaMem: Contextual Reinstatement for Long-term Agentic Memory"
+    },
+    {
+      "abstract": "The hallmark of human intelligence is the ability to master new skills through Constructive Episodic Simulation-retrieving past experiences to synthesize solutions for novel tasks. While Large Language Models possess strong reasoning capabilities, they struggle to emulate this self-evolution: fine-tuning is computationally expensive and prone to catastrophic forgetting, while existing memory-based methods rely on passive semantic matching that often retrieves noise. To address these challenges, we propose MemRL, a framework that enables agents to self-evolve via non-parametric reinforcement learning on episodic memory. MemRL explicitly separates the stable reasoning of a frozen LLM from the plastic, evolving memory. Unlike traditional methods, MemRL employs a Two-Phase Retrieval mechanism that filters candidates by semantic relevance and then selects them based on learned Q-values (utility). These utilities are continuously refined via environmental feedback in an trial-and-error manner, allowing the agent to distinguish high-value strategies from similar noise. Extensive experiments on HLE, BigCodeBench, ALFWorld, and Lifelong Agent Bench demonstrate that MemRL significantly outperforms state-of-the-art baselines. Our analysis experiments confirm that MemRL effectively reconciles the stability-plasticity dilemma, enabling continuous runtime improvement without weight updates.",
+      "arxiv_id": "2601.03192",
+      "authors": [
+        "Shengtao Zhang",
+        "Jiaqian Wang",
+        "Ruiwen Zhou",
+        "Junwei Liao",
+        "Yuchen Feng",
+        "Weinan Zhang",
+        "Ying Wen",
+        "Zhiyu Li",
+        "Feiyu Xiong",
+        "Yutao Qi",
+        "Bo Tang",
+        "Muning Wen"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2601.03192",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 48,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.17142858,
+      "provider_summary": "The paper presents a comprehensive survey of recent advances in agentic systems for long-term planning and memory management, introducing a taxonomy of memory architectures that support persistent reasoning across time and tasks. It evaluates performance benchmarks across diverse domains including autonomous robotics, multi-agent coordination, and continuous decision-making under uncertainty, demonstrating that hybrid memory models combining episodic, semantic, and external storage outperform static or isolated memory schemes in complex, dynamic environments. Key findings highlight the importance of memory retrieval consistency, temporal coherence, and update mechanisms in enabling robust long-term behavior.",
+      "publication_date": "2026-01-06",
+      "publication_year": 2026,
+      "title": "MemRL: Self-Evolving Agents via Runtime Reinforcement Learning on Episodic Memory"
+    },
+    {
+      "abstract": "Large language model (LLM) agents still struggle with long-term memory question answering, where answer-supporting evidence is often scattered across long conversational histories and buried in substantial irrelevant content. Existing memory systems typically process memory before future queries are known, then retrieve the resulting units based on similarity rather than their utility for answering the query. This workflow leaves downstream answerers to denoise retrieved candidates and reconstruct query-specific evidence. We present DeferMem, a long-term memory framework that decouples this problem into high-recall candidate retrieval and query-conditioned evidence distillation. DeferMem uses a lightweight segment-link structure to organize raw history and retrieve broad candidates at query time. It then applies a memory distiller trained with DistillPO, our reinforcement learning algorithm for distilling the high-recall but highly noisy candidates into a set of faithful, self-contained, and query-conditioned evidence. DistillPO formulates post-retrieval evidence distillation as a structured action comprising message selection and evidence rewriting. It optimizes this action with a decomposed-and-gated reward pipeline and structure-aligned advantage assignment, gating reward components from validity to quality checks while exposing task-level correctness feedback early and assigning each reward to its responsible output span. On LoCoMo and LongMemEval-S, DeferMem surpasses strong baselines in QA accuracy and memory-system efficiency, achieving the highest QA accuracy with the fastest runtime and zero commercial-API token cost for memory operations.",
+      "arxiv_id": "2605.22411",
+      "authors": [
+        "Jianing Yin",
+        "Tan Tang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.22411",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.16666667,
+      "provider_summary": "[Research Paper] DeferMem is a long-term memory framework that defers evidence distillation to query time, decoupling high-recall candidate retrieval from query-conditioned evidence distillation. It employs DistillPO, a reinforcement learning algorithm that trains a memory distiller to transform noisy retrieved candidates into faithful, self-contained evidence using decomposed rewards and structure-aligned advantage assignment.",
+      "publication_date": "2026-05-21",
+      "publication_year": 2026,
+      "title": "DeferMem: Query-Time Evidence Distillation via Reinforcement Learning for Long-Term Memory QA"
+    },
+    {
+      "abstract": "Large language model (LLM) agents face fundamental limitations in long-horizon reasoning due to finite context windows, making effective memory management critical. Existing methods typically handle long-term memory (LTM) and short-term memory (STM) as separate components, relying on heuristics or auxiliary controllers, which limits adaptability and end-to-end optimization. In this paper, we propose Agentic Memory (AgeMem), a unified framework that integrates LTM and STM management directly into the agent's policy. AgeMem exposes memory operations as tool-based actions, enabling the LLM agent to autonomously decide what and when to store, retrieve, update, summarize, or discard information. To train such unified behaviors, we propose a three-stage progressive reinforcement learning strategy and design a step-wise GRPO to address sparse and discontinuous rewards induced by memory operations. Experiments on five long-horizon benchmarks demonstrate that AgeMem consistently outperforms strong memory-augmented baselines across multiple LLM backbones, achieving improved task performance, higher-quality long-term memory, and more efficient context usage.",
+      "arxiv_id": "2601.01885",
+      "authors": [
+        "Yi Yu",
+        "Liuyi Yao",
+        "Yuexiang Xie",
+        "Qingquan Tan",
+        "Jiaqi Feng",
+        "Yaliang Li",
+        "Libing Wu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2601.01885",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 16,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.12040134,
+      "provider_summary": "[research paper] AgeMem introduces a unified agentic memory framework that embeds long-term and short-term memory management directly into the LLM agent's policy via tool-based actions, enabling autonomous decision-making over storage, retrieval, summarization, and discarding. A three-stage progressive reinforcement learning strategy with step-wise GRPO addresses sparse, discontinuous rewards from memory operations, enabling end-to-end training without external expert models. Experiments on five long-horizon reasoning benchmarks show superior task performance, higher-quality memory retention, and more efficient context usage compared to state-of-the-art memory-augmented baselines.",
+      "publication_date": "2026-01-05",
+      "publication_year": 2026,
+      "title": "Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for Large Language Model Agents"
+    },
+    {
+      "abstract": "The advent of large language models (LLMs) has transformed information access and reasoning through open-ended natural language interaction. However, LLMs remain limited by static knowledge, factual hallucinations, and the inability to retrieve real-time or domain-specific information. Retrieval-Augmented Generation (RAG) mitigates these issues by grounding model outputs in external evidence, but traditional RAG pipelines are often single turn and heuristic, lacking adaptive control over retrieval and reasoning. Recent advances in agentic search address these limitations by enabling LLMs to plan, retrieve, and reflect through multi-step interaction with search environments. Within this paradigm, reinforcement learning (RL) offers a powerful mechanism for adaptive and self-improving search behavior. This survey provides the first comprehensive overview of \\\\emph{RL-based agentic search}, organizing the emerging field along three complementary dimensions: (i) What RL is for (functional roles), (ii) How RL is used (optimization strategies), and (iii) Where RL is applied (scope of optimization). We summarize representative methods, evaluation protocols, and applications, and discuss open challenges and future directions toward building reliable and scalable RL driven agentic search systems. We hope this survey will inspire future research on the integration of RL and agentic search. Our repository is available at https://github.com/ventr1c/Awesome-RL-based-Agentic-Search-Papers.",
+      "arxiv_id": "2510.16724",
+      "authors": [
+        "Minhua Lin",
+        "Zongyu Wu",
+        "Zhichao Xu",
+        "Hui Liu",
+        "Xianfeng Tang",
+        "Qi He",
+        "Charu Aggarwal",
+        "Hui Liu",
+        "Xiang Zhang",
+        "Suhang Wang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.16724",
+      "categories": [
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 22,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.14423077,
+      "provider_summary": "[comprehensive survey] This survey establishes the first systematic framework for reinforcement learning (RL)-based agentic search, decomposing the field into three core dimensions: (1) functional roles of RL in guiding retrieval, reasoning, and decision-making; (2) optimization strategies including reward design, policy learning, and training methodologies; and (3) application scope across agent-level, step-level, and module-level interventions. It identifies a critical gap in prior work—most surveys focus on non-RL agentic RAG or narrow RL applications in deep research—while offering a unified taxonomy of how RL enables adaptive, self-improving search behavior through multi-step planning, feedback loops, and dynamic strategy refinement.",
+      "publication_date": "2025-10-19",
+      "publication_year": 2025,
+      "title": "A Comprehensive Survey on Reinforcement Learning-based Agentic Search: Foundations, Roles, Optimizations, Evaluations, and Applications"
+    },
+    {
+      "abstract": "Long-term user memory is essential for personalized conversational agents, yet many memory systems still expose memory through passive retrieval interfaces, making the model a consumer of pre-selected evidence. We introduce NapMem, a framework for learning to use long-term user memory as a structured action space rather than passively retrieved context. NapMem organizes user history into a linked multi-granularity memory pyramid, where raw conversations, typed memory records, topic tracks, and user profiles are connected through provenance relations, and exposes these levels through memory tools. The agent is trained to select memory according to the query and intermediate evidence, allowing it to inspect different memory granularities before answering. Experiments on PersonaMem-v2, LongMemEval, and LoCoMo show that a NapMem agent trained with memory-tool reinforcement learning is competitive across diverse memory-intensive tasks, while evaluations on non-memory tasks suggest that the learned policy largely preserves general reasoning and tool-use abilities. Additional analyses examine storage, inference cost, tool-use behavior, and ablations over navigation, memory granularity, and RL training. Our results suggest that long-term user memory benefits from coupling structured storage with a learned policy for using memory at the appropriate granularity.",
+      "arxiv_id": "2607.05794",
+      "authors": [
+        "Yue Xu",
+        "Yutao Sun",
+        "Yihao Liu",
+        "Mengyu Zhou",
+        "Jiayi Qiao",
+        "Lu Ma",
+        "Kai Tang",
+        "Wenjie Wang",
+        "Xiaoxi Jiang",
+        "Guanjun Jiang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2607.05794",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.125,
+      "provider_summary": "[Research Paper] This paper introduces NapMem, a framework that treats long-term user memory as a structured action space rather than a passive retrieval interface. By organizing memory into a multi-granularity pyramid and training agents with reinforcement learning to navigate these tools, the model actively selects appropriate evidence levels for personalized tasks.",
+      "publication_date": "2026-07-07",
+      "publication_year": 2026,
+      "title": "From Passive Retrieval to Active Memory Navigation: Learning to Use Memory as a Structured Action Space"
+    },
+    {
+      "abstract": "Large Language Model (LLM) agents increasingly rely on external memory systems to accumulate experience across tasks. Yet nearly all existing approaches, from graph-structured memories to reflective insight stores, access memory through fixed, hand-designed heuristics. We argue that this static view of memory is a core bottleneck for agentic learning because optimal memory behavior is fundamentally context-dependent. The early stages of the tasks, benefit from minimal retrieval because memory is sparse; recurring goal types benefit from plan reuse rather than generic nearest-neighbor lookup; stuck agents benefit from re-retrieval with alternative queries; and across long task streams, the memory store itself must be consolidated and pruned to remain useful. We present Memory as a Controlled Process (MemCon), a framework that models memory operations as a Markov Decision Process and learns an online policy that adaptively decides when, what, and how much to retrieve, when to inject a distilled plan, and when to consolidate or forget. MemCon is backend-agnostic: it wraps any existing memory implementation, learns from task-by-task binary feedback with no pretraining and no additional LLM calls, and uses a lightweight tabular contextual bandit with UCB exploration that converges within tens of tasks. Across 6 benchmarks, 3 agent frameworks, and 3 LLM backbones, MemCon consistently outperforms multiple memory baselines by up to 15.2 points in task success while reducing token consumption by 5--20%.",
+      "arxiv_id": "2607.13591",
+      "authors": [
+        "Eric Hanchen Jiang",
+        "Zhi Zhang",
+        "Yuchen Wu",
+        "Levina Li",
+        "Dong Liu",
+        "Xiao Liang",
+        "Rui Sun",
+        "Yubei Li",
+        "Edward Sun",
+        "Haozheng Luo",
+        "Zhaolu Kang",
+        "Aylin Caliskan",
+        "Kai-Wei Chang",
+        "Ying Nian Wu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2607.13591",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.36666667,
+      "provider_summary": "[Research Paper] MemCon introduces a learned adaptive memory management framework that models memory operations as a Markov Decision Process to dynamically control retrieval, plan injection, and consolidation for LLM agents. By employing a lightweight contextual bandit policy, it adapts memory access strategies based on task context without requiring additional LLM calls, consistently outperforming static baselines across multiple benchmarks.",
+      "publication_date": "2026-07-15",
+      "publication_year": 2026,
+      "title": "Memory as a Controlled Process: Learned Adaptive Memory Management for LLM Agents"
+    },
+    {
+      "abstract": "The research of artificial intelligence is undergoing a paradigm shift from prioritizing model innovations over benchmark scores towards emphasizing problem definition and rigorous real-world evaluation. As the field enters the \"second half,\" the central challenge becomes real utility in long-horizon, dynamic, and user-dependent environments, where agents face context explosion and must continuously accumulate, manage, and selectively reuse large volumes of information across extended interactions. Memory, with hundreds of papers released this year, therefore emerges as the critical solution to fill the utility gap. In this survey, we provide a unified view of foundation agent memory along three dimensions: memory substrate (internal and external), cognitive mechanism (episodic, semantic, sensory, working, and procedural), and memory subject (agent- and user-centric). We then analyze how memory is instantiated and operated under different agent topologies and highlight learning policies over memory operations. Finally, we review evaluation benchmarks and metrics for assessing memory utility, and outline various open challenges and future directions.",
+      "arxiv_id": "2602.06052",
+      "authors": [
+        "Wei-Chieh Huang",
+        "Weizhi Zhang",
+        "Yueqing Liang",
+        "Yuanchen Bei",
+        "Yankai Chen",
+        "Tao Feng",
+        "Xinyu Pan",
+        "Zhen Tan",
+        "Yu Wang",
+        "Tianxin Wei",
+        "Shanglin Wu",
+        "Ruiyao Xu",
+        "Liangwei Yang",
+        "Rui Yang",
+        "Wooseong Yang",
+        "Chin-Yuan Yeh",
+        "Hanrong Zhang",
+        "Haozhen Zhang",
+        "Siqi Zhu",
+        "Henry Peng Zou",
+        "Wanjia Zhao",
+        "Song Wang",
+        "Wujiang Xu",
+        "Zixuan Ke",
+        "Zheng Hui",
+        "Dawei Li",
+        "Yaozu Wu",
+        "Langzhou He",
+        "Chen Wang",
+        "Xiongxiao Xu",
+        "Baixiang Huang",
+        "Juntao Tan",
+        "Shelby Heinecke",
+        "Huan Wang",
+        "Caiming Xiong",
+        "Ahmed A. Metwally",
+        "Jun Yan",
+        "Chen-Yu Lee",
+        "Hanqing Zeng",
+        "Yinglong Xia",
+        "Xiaokai Wei",
+        "Ali Payani",
+        "Yu Wang",
+        "Haitong Ma",
+        "Wenya Wang",
+        "Chenguang Wang",
+        "Yu Zhang",
+        "Xin Wang",
+        "Yongfeng Zhang",
+        "Jiaxuan You",
+        "Hanghang Tong",
+        "Xiao Luo",
+        "Xue Liu",
+        "Yizhou Sun",
+        "Wei Wang",
+        "Julian McAuley",
+        "James Zou",
+        "Jiawei Han",
+        "Philip S. Yu",
+        "Kai Shu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2602.06052",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "citation_count": 10,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.21111111,
+      "provider_summary": "This survey maps foundation agent memory across three dimensions—memory substrate (internal/external), cognitive mechanism (episodic, semantic, sensory, working, procedural), and memory subject (agent- or user-centric)—to address the utility gap in long-horizon, dynamic, user-dependent environments. It analyzes memory instantiation in diverse agent topologies, evaluates memory through real-world benchmarks, and identifies critical open challenges such as context explosion, selective retrieval, and user-aware memory management.",
+      "publication_date": "2026-01-14",
+      "publication_year": 2026,
+      "title": "Rethinking Memory Mechanisms of Foundation Agents in the Second Half: A Survey"
+    },
+    {
+      "abstract": "Long-horizon search agents must manage a rapidly growing working context as they reason, call tools, and observe information. Naively accumulating all intermediate content can overwhelm the agent, increasing costs and the risk of errors. We propose that effective context management should be adaptive: parts of the agent's trajectory are maintained at different levels of detail depending on their current relevance to the task. To operationalize this principle, we introduce Context-ReAct, a general agentic paradigm for elastic context orchestration that integrates reasoning, context management, and tool use in a unified loop. Context-ReAct provides five atomic operations: Skip, Compress, Rollback, Snippet and Delete, which allow the agent to dynamically reshape its working context, preserving important evidence, summarizing resolved information, discarding unhelpful branches, and controlling context size. We prove that the Compress operator is expressively complete, while the other specialized operators provide efficiency and fidelity guarantees that reduce generation cost and hallucination risk. Building on this paradigm, we develop LongSeeker, a long-horizon search agent fine-tuned from Qwen3-30B-A3B on 10k synthesized trajectories. Across four representative search benchmarks, LongSeeker achieves 61.5% on BrowseComp and 62.5% on BrowseComp-ZH, substantially outperforming Tongyi DeepResearch (43.2% and 46.7%) and AgentFold (36.2% and 47.3%). These results highlight the potential of adaptive context management, showing that agents can achieve more reliable and efficient long-horizon reasoning by actively shaping their working memory.",
+      "arxiv_id": "2605.05191",
+      "authors": [
+        "Yijun Lu",
+        "Rui Ye",
+        "Yuwen Du",
+        "Jiajun Wang",
+        "Songhua Liu",
+        "Siheng Chen"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.05191",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.083333336,
+      "provider_summary": "[research paper] Long-horizon search agents face context bottlenecks due to noise and redundancy in accumulated reasoning traces. The paper introduces Context-ReAct, a general agentic paradigm enabling elastic context orchestration through five atomic operations—Skip, Compress, Snippet, Delete, and Rollback—allowing dynamic, state-dependent management of context fidelity and size. Compress is expressively complete, while specialized operations provide efficiency and hallucination mitigation via explicit fidelity guarantees. LongSeeker, a Qwen3-30B-based agent trained on 10k synthetic trajectories, achieves 61.5% on BrowseComp and 62.5% on BrowseComp-ZH, outperforming Tongyi DeepResearch and AgentFold by significant margins, demonstrating that adaptive context shaping improves both reliability and efficiency in long-horizon reasoning.",
+      "publication_date": "2026-05-06",
+      "publication_year": 2026,
+      "title": "LongSeeker: Elastic Context Orchestration for Long-Horizon Search Agents"
+    },
+    {
+      "abstract": "Recent benchmarks for Large Language Model (LLM) agents primarily focus on evaluating reasoning, planning, and execution capabilities, while another critical component-memory, encompassing how agents memorize, update, and retrieve long-term information-is under-evaluated due to the lack of benchmarks. We term agents with memory mechanisms as memory agents. In this paper, based on classic theories from memory science and cognitive science, we identify four core competencies essential for memory agents: accurate retrieval, test-time learning, long-range understanding, and selective forgetting. Existing benchmarks either rely on limited context lengths or are tailored for static, long-context settings like book-based QA, which do not reflect the interactive, multi-turn nature of memory agents that incrementally accumulate information. Moreover, no existing benchmarks cover all four competencies. We introduce MemoryAgentBench, a new benchmark specifically designed for memory agents. Our benchmark transforms existing long-context datasets and incorporates newly constructed datasets into a multi-turn format, effectively simulating the incremental information processing characteristic of memory agents. By carefully selecting and curating datasets, our benchmark provides comprehensive coverage of the four core memory competencies outlined above, thereby offering a systematic and challenging testbed for assessing memory quality. We evaluate a diverse set of memory agents, ranging from simple context-based and retrieval-augmented generation (RAG) systems to advanced agents with external memory modules and tool integration. Empirical results reveal that current methods fall short of mastering all four competencies, underscoring the need for further research into comprehensive memory mechanisms for LLM agents.",
+      "arxiv_id": "2507.05257",
+      "authors": [
+        "Yuanzhe Hu",
+        "Yu Wang",
+        "Julian McAuley"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2507.05257",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "citation_count": 156,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.5714286,
+      "provider_summary": "[research paper] MemoryAgentBench introduces a multi-turn, incremental benchmark grounded in cognitive science to evaluate four core memory competencies in LLM agents: accurate retrieval, test-time learning, long-range understanding, and selective forgetting. It transforms long-context datasets into session-based interactions to simulate real-world memory accumulation, while introducing new datasets (EventQA, FactConsolidation) to target retrieval and forgetting. Results show that current agents fail to consistently master all four competencies, highlighting gaps in memory mechanisms beyond simple context storage or retrieval-augmented generation.",
+      "publication_date": "2025-07-07",
+      "publication_year": 2025,
+      "title": "Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions"
+    },
+    {
+      "abstract": "Memory is a critical component in large language model (LLM)-based agents, enabling them to store and retrieve past executions to improve task performance over time. In this paper, we conduct an empirical study on how memory management choices impact the LLM agents' behavior, especially their long-term performance. Specifically, we focus on two fundamental memory management operations that are widely used by many agent frameworks-memory addition and deletion-to systematically study their impact on the agent behavior. Through our quantitative analysis, we find that LLM agents display an experience-following property: high similarity between a task input and the input in a retrieved memory record often results in highly similar agent outputs. Our analysis further reveals two significant challenges associated with this property: error propagation, where inaccuracies in past experiences compound and degrade future performance, and misaligned experience replay, where some seemingly correct executions can provide limited or even misleading value as experiences. Through controlled experiments, we demonstrate the importance of regulating experience quality within the memory bank and show that future task evaluations can serve as free quality labels for stored memory. Our findings offer insights into the behavioral dynamics of LLM agent memory systems and provide practical guidance for designing memory components that support robust, long-term agent performance.",
+      "arxiv_id": "2505.16067",
+      "authors": [
+        "Zidi Xiong",
+        "Yuping Lin",
+        "Wenya Xie",
+        "Pengfei He",
+        "Zirui Liu",
+        "Jiliang Tang",
+        "Himabindu Lakkaraju",
+        "Zhen Xiang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2505.16067",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 66,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.2,
+      "provider_summary": "[empirical study] LLM agents exhibit an experience-following property where high input similarity to past memories leads to high output similarity, enabling effective experience reuse but also causing error propagation and misaligned experience replay. The study demonstrates that trajectory evaluators—using future task evaluations as quality labels—can mitigate both issues by filtering noisy or misaligned memories during addition and deletion, and that this improves long-term performance under task distribution shifts and memory constraints.",
+      "publication_date": "2025-05-21",
+      "publication_year": 2025,
+      "title": "How Memory Management Impacts LLM Agents: An Empirical Study of Experience-Following Behavior"
+    },
+    {
+      "abstract": "Recent benchmarks for Large Language Model (LLM) agents mainly evaluate reasoning, planning, and execution. However, memory is also essential for agents, as it enables them to store, update, and retrieve information over time. This ability remains under-evaluated, largely because existing benchmarks do not provide a systematic way to assess memory mechanisms. In this paper, we study agent memory from a self-evolving perspective and introduce EvoMemBench, a unified benchmark organized along two axes: memory scope (in-episode vs. cross-episode) and memory content (knowledge-oriented vs. execution-oriented). We compare 15 representative memory methods with strong long-context baselines under a standardized protocol. Results show that current memory systems are still far from a general solution: long-context baselines remain highly competitive, memory helps most when the current context is insufficient or tasks are difficult, and no single memory form works consistently across all settings. Retrieval-based methods remain strong for knowledge-intensive settings, whereas procedural and long-term memory methods are more effective for execution-oriented tasks when their stored experience matches the task structure. We hope EvoMemBench facilitates future research on more effective memory systems for LLM-based agents. Our code is available at https://github.com/DSAIL-Memory/EvoMemBench.",
+      "arxiv_id": "2605.18421",
+      "authors": [
+        "Yuyao Wang",
+        "Zhongjian Zhang",
+        "Mo Chi",
+        "Kaichi Yu",
+        "Yuhan Li",
+        "Miao Peng",
+        "Bing Tong",
+        "Cheng Zhang",
+        "Yan Zhou",
+        "Jia Li"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.18421",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.18421054,
+      "provider_summary": "[Research Paper] This paper introduces EvoMemBench, a unified benchmark for evaluating LLM agent memory from a self-evolving perspective across in-episode and cross-episode settings. It systematically compares 15 memory methods against long-context baselines, revealing that no single memory form is universally superior and that performance depends heavily on task structure and context sufficiency.",
+      "publication_date": "2026-05-18",
+      "publication_year": 2026,
+      "title": "EvoMemBench: Benchmarking Agent Memory from a Self-Evolving Perspective"
+    },
+    {
+      "title": "MemSearcher: Training LLMs to Reason, Search and Manage Memory via End-to-End Reinforcement Learning",
+      "publication_year": 2025,
+      "publication_date": "2025-11-04",
+      "canonical_url": "https://arxiv.org/abs/2511.02805",
+      "other_identifiers": {
+        "arxiv_id": "2511.02805",
+        "venue": "Accepted to ACL 2026"
+      },
+      "categories": [
+        "cs.CL"
+      ],
+      "authors": [
+        "Qianhao Yuan",
+        "Jie Lou",
+        "Zichao Li",
+        "Jiawei Chen",
+        "Yaojie Lu",
+        "Hongyu Lin",
+        "Le Sun",
+        "Debing Zhang",
+        "Xianpei Han"
+      ]
+    },
+    {
+      "title": "Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning",
+      "publication_year": 2025,
+      "publication_date": "2025-08-27",
+      "canonical_url": "https://arxiv.org/abs/2508.19828",
+      "other_identifiers": {
+        "arxiv_id": "2508.19828"
+      },
+      "categories": [
+        "cs.CL",
+        "cs.MA"
+      ],
+      "authors": [
+        "Sikuan Yan",
+        "Xiufeng Yang",
+        "Zuchao Huang",
+        "Ercong Nie",
+        "Zifeng Ding",
+        "Zonggen Li",
+        "Xiaowen Ma",
+        "Jinhe Bi",
+        "Kristian Kersting",
+        "Jeff Z. Pan",
+        "Hinrich Schütze",
+        "Volker Tresp",
+        "Yunpu Ma"
+      ]
+    },
+    {
+      "title": "IterResearch: Rethinking Long-Horizon Agents with Interaction Scaling",
+      "publication_year": 2025,
+      "publication_date": "2025-11-10",
+      "canonical_url": "https://arxiv.org/abs/2511.07327",
+      "other_identifiers": {
+        "arxiv_id": "2511.07327",
+        "venue": "Camera Ready version for ICLR 2026"
+      },
+      "categories": [],
+      "authors": [
+        "Guoxin Chen",
+        "Zile Qiao",
+        "Xuanzhong Chen",
+        "Donglei Yu",
+        "Haotian Xu",
+        "Wayne Xin Zhao",
+        "Ruihua Song",
+        "Wenbiao Yin",
+        "Huifeng Yin",
+        "Liwen Zhang",
+        "Kuan Li",
+        "Minpeng Liao",
+        "Yong Jiang",
+        "Pengjun Xie",
+        "Fei Huang",
+        "Jingren Zhou"
+      ]
+    },
+    {
+      "title": "Harness-1: Reinforcement Learning for Search Agents with State-Externalizing Harnesses",
+      "publication_year": 2026,
+      "publication_date": "2026-06-01",
+      "canonical_url": "https://arxiv.org/abs/2606.02373",
+      "other_identifiers": {
+        "arxiv_id": "2606.02373"
+      },
+      "categories": [],
+      "authors": [
+        "Pengcheng Jiang",
+        "Zhiyi Shi",
+        "Kelly Hong",
+        "Xueqiang Xu",
+        "Jiashuo Sun",
+        "Jimeng Sun",
+        "Hammad Bashir",
+        "Jiawei Han"
+      ]
+    },
+    {
+      "title": "Self-Play Meets Skill Evolution: Self-Evolving Search Agents that Pose, Solve, and Remember",
+      "publication_year": 2026,
+      "publication_date": "2026-07-31",
+      "canonical_url": "https://arxiv.org/abs/2607.29468",
+      "other_identifiers": {
+        "arxiv_id": "2607.29468"
+      },
+      "categories": [],
+      "authors": [
+        "Zenghuang Fu",
+        "Zhaoyang Li",
+        "Qiuyuan Ai",
+        "Haoyu Wu",
+        "Minghui Wu",
+        "Chenxu Zhao",
+        "Ante Wang",
+        "Guannan He",
+        "Changwei Wang"
+      ]
+    },
+    {
+      "title": "R^2-Mem: Reflective Experience for Memory Search",
+      "publication_year": 2026,
+      "publication_date": "2026-05-13",
+      "canonical_url": "https://arxiv.org/abs/2605.13486",
+      "other_identifiers": {
+        "arxiv_id": "2605.13486"
+      },
+      "categories": [
+        "cs.CL"
+      ],
+      "authors": [
+        "Xinyuan Wang",
+        "Wenyu Mao",
+        "Junkang Wu",
+        "Xiang Wang",
+        "Xiangnan He"
+      ]
+    },
+    {
+      "title": "MemSearch-o1: Empowering Large Language Models with Reasoning-Aligned Memory Growth in Agentic Search",
+      "publication_year": 2026,
+      "publication_date": "2026-04-19",
+      "canonical_url": "https://arxiv.org/abs/2604.17265",
+      "other_identifiers": {
+        "arxiv_id": "2604.17265"
+      },
+      "categories": [
+        "cs.IR"
+      ],
+      "authors": [
+        "Sheng Zhang",
+        "Junyi Li",
+        "Yingyi Zhang",
+        "Pengyue Jia",
+        "Yichao Wang",
+        "Xiaowei Qian",
+        "Wenlin Zhang",
+        "Maolin Wang",
+        "Yong Liu",
+        "Xiangyu Zhao"
+      ]
+    },
+    {
+      "title": "Learning Agent-Compatible Context Management for Long-Horizon Tasks",
+      "publication_year": 2026,
+      "publication_date": "2026-05-29",
+      "canonical_url": "https://arxiv.org/abs/2605.30785",
+      "other_identifiers": {
+        "arxiv_id": "2605.30785"
+      },
+      "categories": [
+        "cs.AI"
+      ],
+      "authors": [
+        "Lu Yi",
+        "Runlin Lei",
+        "Liuyi Yao",
+        "Yuexiang Xie",
+        "Yuyang Li",
+        "Wenhao Zhang",
+        "Zhewei Wei",
+        "Yaliang Li",
+        "Jian-Yun Nie"
+      ]
+    },
+    {
+      "title": "ContextBudget: Budget-Aware Context Management for Long-Horizon Search Agents",
+      "publication_year": 2026,
+      "publication_date": "2026-04-02",
+      "canonical_url": "https://arxiv.org/abs/2604.01664",
+      "other_identifiers": {
+        "arxiv_id": "2604.01664"
+      },
+      "categories": [],
+      "authors": [
+        "Yong Wu",
+        "YanZhao Zheng",
+        "TianZe Xu",
+        "ZhenTao Zhang",
+        "YuanQiang Yu",
+        "JiHuai Zhu",
+        "Chao Ma",
+        "BinBin Lin",
+        "BaoHua Dong",
+        "HangCheng Zhu",
+        "RuoHui Huang",
+        "Gang Yu"
+      ]
+    },
+    {
+      "title": "ZipRL: Adaptive Multi-Turn Context Compression with Hindsight Response Replay",
+      "publication_year": 2026,
+      "publication_date": "2026-05-27",
+      "canonical_url": "https://arxiv.org/abs/2605.28069",
+      "other_identifiers": {
+        "arxiv_id": "2605.28069"
+      },
+      "categories": [
+        "cs.AI"
+      ],
+      "authors": [
+        "Zhexin Hu",
+        "Li Wang",
+        "Xiaohan Wang",
+        "Jiajun Chai",
+        "Xiaojun Guo",
+        "Wei Lin",
+        "Guojun Yin"
+      ]
+    },
+    {
+      "title": "Mem-π: Adaptive Memory through Learning When and What to Generate",
+      "publication_year": 2026,
+      "publication_date": "2026-05-20",
+      "canonical_url": "https://arxiv.org/abs/2605.21463",
+      "other_identifiers": {
+        "arxiv_id": "2605.21463"
+      },
+      "categories": [],
+      "authors": [
+        "Xiaoqiang Wang",
+        "Chao Wang",
+        "Hadi Nekoei",
+        "Christopher Pal",
+        "Alexandre Lacoste",
+        "Spandana Gella",
+        "Bang Liu",
+        "Perouz Taslakian"
+      ]
+    },
+    {
+      "title": "Learning How and What to Memorize: Cognition-Inspired Two-Stage Optimization for Evolving Memory",
+      "publication_year": 2026,
+      "publication_date": "2026-05-01",
+      "canonical_url": "https://arxiv.org/abs/2605.00702",
+      "other_identifiers": {
+        "arxiv_id": "2605.00702"
+      },
+      "categories": [],
+      "authors": [
+        "Derong Xu",
+        "Shuochen Liu",
+        "Pengfei Luo",
+        "Pengyue Jia",
+        "Yingyi Zhang",
+        "Yi Wen",
+        "Yimin Deng",
+        "Wenlin Zhang",
+        "Enhong Chen",
+        "Xiangyu Zhao",
+        "Tong Xu"
+      ]
+    },
+    {
+      "title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning",
+      "publication_year": 2025,
+      "publication_date": "2025-03-13",
+      "canonical_url": "https://arxiv.org/abs/2503.09516",
+      "other_identifiers": {
+        "arxiv_id": "2503.09516"
+      },
+      "categories": [
+        "cs.CL"
+      ],
+      "authors": [
+        "Bowen Jin",
+        "Hansi Zeng",
+        "Zhenrui Yue",
+        "Jinsung Yoon",
+        "Sercan Arik",
+        "Dong Wang",
+        "Hamed Zamani",
+        "Jiawei Han"
+      ]
+    },
+    {
+      "title": "Memory in the Age of AI Agents: A Survey — Forms, Functions and Dynamics",
+      "publication_year": 2025,
+      "publication_date": "2025-12-15",
+      "canonical_url": "https://arxiv.org/abs/2512.13564",
+      "other_identifiers": {
+        "arxiv_id": "2512.13564"
+      },
+      "categories": [
+        "cs.CL"
+      ],
+      "authors": [
+        "Yuyang Hu",
+        "Shichun Liu",
+        "Yanwei Yue",
+        "Guibin Zhang"
+      ]
+    }
+  ]
+}

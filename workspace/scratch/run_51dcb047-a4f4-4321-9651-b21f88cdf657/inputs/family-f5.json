@@ -1,0 +1,9 @@
+{
+  "name": "记忆能力评估与实证研究（Memory Evaluation Benchmarks & Empirical Studies）",
+  "core_idea": "把'记忆能力'操作化为可测量维度并建立评测协议：MemoryAgentBench 的四能力分解（AR/TTL/LRU/SF，含全体方法崩溃的多跳选择性遗忘 FC-MH）；EvoMemBench 的自进化双轴矩阵（回合内/跨回合 × 知识/执行，四档上下文预算 + 跨环境迁移，8 条编号 Finding）；MemImpact 的控制变量实证（添加选择性/删除策略/错误传播/错位经验回放）。三者共同界定'记忆何时有效、何时有害'的经验边界，为记忆机制设计提供评判场。",
+  "representative_paper_refs": [
+    "paper_2d475acb-0ca6-45c6-b953-0ea3cba342ee",
+    "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c",
+    "paper_ce66be70-ea31-49bf-b3a9-f8a458f0a986"
+  ]
+}

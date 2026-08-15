@@ -1,0 +1,10 @@
+{
+  "statement": "记忆压缩与目标导向记忆搜索之间存在根本张力（contradiction）：SUMER 显示目标导向记忆搜索（J 66.79）约为压缩式管理 MemMachine（33.70）的 2 倍；Infini Memory 的写时巩固在 FC-MH 上从 81% 骤降至 35% 暴露写时信息损失；DeferMem 主张把蒸馏推迟到查询时刻（写时保持原始消息）并超越写时压缩的 LightMem（70.00 vs 68.64）；而 EvoMemBench Finding 4 同时显示执行状态追踪类任务上压缩有风险、程序性记忆有益。两派证据并存：压缩降低访问成本但损失证据细节，目标导向搜索保留细节但查询成本随库增长——最优折中位置尚未被统一刻画。",
+  "approach_refs": ["approach_3be40768-f8e2-4af9-8b13-e8e00310a6c3", "approach_407a820c-433b-4d28-aeab-442d4a112f7c", "approach_7e538498-52a6-43de-aa15-1438ae0d88f9"],
+  "sources": [
+    {"paper_ref": "paper_2e008dc3-8945-4794-8a85-8e522e9c5378", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_a5f7744f-b296-4a47-94b0-7f470ae71ae1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_54430980-f3a3-4273-8a00-0a6f0e629ebd", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiment"}},
+    {"paper_ref": "paper_fbb9b1ea-a479-442d-9ce6-a412c904ad6c", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

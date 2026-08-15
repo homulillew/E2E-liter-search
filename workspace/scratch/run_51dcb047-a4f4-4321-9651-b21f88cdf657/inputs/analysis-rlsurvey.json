@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_dc29a144-0219-4d85-a70f-c5c9d1bf90f9",
+  "summary": "RL 基智能体搜索的全面综述：按'RL 在智能体搜索中扮演什么角色'（功能角色）、'怎么用'（优化策略）、'用在哪'（优化范围）三个问题组织。功能角色五维：(1) 检索控制——自适应搜索决策（何时依赖参数化知识 vs 检索，如 Search-R1/ReSearch/R1-Searcher/DeepRAG 的 MDP 子查询分解）、搜索强度与持久性（Pangu DeepDiver 的 Search Intensity Scaling、ReZero 失败重试奖励、StepSearch 信息增益步级奖励）、搜索效率（R1-Searcher++ 组奖励的检索节俭性、IKEA 知识边界奖励、Search Wisely 低置信过滤、ZeroSearch 潜在空间检索模拟课程训练、ParallelSearch 并行子查询）；(2) 查询优化——会话改述与检索器感知优化；(3) 推理-检索集成——交错推理与'上下文与记忆管理'子类（ReSum、SFR-DeepResearch、DeepResearcher、RECON、WebSailor、ASearcher）；(4) 多智能体协作；(5) 工具与知识集成。挑战部分：多模态搜索、记忆增强长程搜索、可信搜索、跨域泛化、人机协同搜索。",
+  "relevance_to_run": "提供领域坐标系：把'上下文与记忆管理'定位为推理-检索集成下的功能角色，并确认当前 RL 搜索智能体'缺乏复杂记忆机制、仅简单摘要/清理'（其列举的方法限于 ReSum/ASearcher 等早期工作）。其未来方向（分层记忆：工作/情景/语义、用 RL 信号决定保留-压缩-丢弃、时间推理集成）与本调研保留的 2026 年记忆 RL 集群（MemSearcher/Memory-R1/AgeMem/Mem-π/NapMem 等）形成'综述滞后于前沿'的对照——反证本调研前沿窗口的价值。",
+  "contributions": [
+    "RL 智能体搜索的五维功能角色分类学（含检索强度/效率/查询优化/记忆管理子类）",
+    "按角色-优化策略-优化范围三层结构的系统方法表",
+    "挑战清单：分层记忆 + RL 驱动的选择性记忆 + 时间推理被明确列为记忆增强长程搜索的三个方向"
+  ],
+  "key_results": [
+    "综述性结论（无实验）：检索控制（何时/多深/多省）是 RL 在智能体搜索中的核心优化目标",
+    "记忆管理在现有 RL 搜索智能体中处于早期：仅 ReSum/SFR-DeepResearch/RECON/WebSailor/ASearcher 等摘要-清理类方法，与 2026 年记忆 RL 集群的差距印证领域快速演进",
+    "效率奖励设计已成体系：组级检索节俭奖励、知识边界奖励、信息增益步级奖励、冗余惩罚、潜在空间模拟检索",
+    "未来方向明确呼吁：短期工作记忆/跨会话情景记忆/长期语义知识的分层记忆、基于长期效用的 RL 选择性保留-压缩-丢弃、信息衰减与相关性漂移建模"
+  ],
+  "limitations": [
+    "未覆盖 2026 年记忆 RL 前沿（MemSearcher/Memory-R1/AgeMem/Mem-π/NapMem/MemCoE 等不在分类表中）——作为坐标有效，作为最新状态已过时",
+    "无实验，所有判断为叙述性综述",
+    "记忆管理被置于推理-检索集成子类而非一级角色，低估了记忆在领域中的独立地位"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "What RL is for: Functional Roles in Agentic Search"},
+    {"kind": "section", "value": "Challenges and Future Directions"}
+  ]
+}

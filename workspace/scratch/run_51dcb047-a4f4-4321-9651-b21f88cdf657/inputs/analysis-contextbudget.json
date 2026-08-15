@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_0aec31c1-1840-4665-9fe4-197ac2867d51",
+  "summary": "ContextBudget（BACM-RL）把长程搜索智能体的上下文管理建模为预算约束下的序列决策：状态显式暴露剩余预算与待加载观察的 token 数（deferred loading——先整理上下文再见观察内容）；动作为 Null/Partial/Full 三类的 commit-block 聚合，同时决定『何时压缩』与『压缩多少』；用预算感知 GRPO + 渐进收紧的上下文预算课程（8k→4k）训练。",
+  "relevance_to_run": "工作记忆路线中『预算约束下学会何时/多大力度压缩』的代表（2026-04），直接对比 MEM1 的逐轮过度压缩与 Summary 的延迟压缩失败模式，量化了预算感知决策的收益。",
+  "contributions": [
+    "预算条件状态 + 延迟加载：模型在观察内容不可见时先按剩余空间调整上下文，压缩由未来容量驱动而非事后补救",
+    "commit-block 聚合：单一动作编码压缩时机（Null/Partial/Full）与强度，与推理动作同空间联合优化",
+    "渐进预算课程与预算感知 GRPO，使策略对 16k→4k 的预算收缩近乎不变"
+  ],
+  "key_results": [
+    "BrowseComp-Plus（8k 预算）：Qwen3-30B-A3B 的 BACM-RL 平均 0.147，超过 128k 上下文的 Qwen3-235B ReACT（0.136）；7B 上 0.127 亦超过全部 7B 基线",
+    "32-目标组合 QA（8k）：BACM-RL 4.545 vs MEM1 0.909（约 5×）vs BACM w/o RL 0.208；4k 预算下 32-目标设置 2.06 vs 最佳基线 1.21（1.7×）",
+    "16k→4k 预算收缩下性能近乎不变，而 ReACT/Search-R1 等无管理基线迅速退化",
+    "压缩调用频率并未随性能提升而增加：收益来自预算感知的时机与力度选择，而非更多压缩",
+    "实验条件：Search-R1 的 Wikipedia QA 基准按 MEM1 方式组合为 2/8/16/32 目标；BrowseComp-Plus 用 Qwen3-32B judge；Qwen2.5-7B 与 Qwen3-30B-A3B 双骨干"
+  ],
+  "limitations": [
+    "检索语料为 Wikipedia/BrowseComp-Plus 验证语料，非开放互联网实时环境",
+    "预算课程与奖励权重为启发式设计；未给出收敛性理论",
+    "30B 与 7B 之外的中等规模（如 14B）未报告"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Budget-Aware Context Management"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "statement": "记忆写入门控（write-time gating）是必要机制：MemImpact 显示全量写入（add-all）在四个智能体上全面劣于固定记忆（如 CIC-IoT 59.90 vs 71.50），错误记录随检索-执行-再写入循环自我传播；Mem-π 为此引入 [GENERATE]/[ABSTAIN] 决策 token 且决策与内容解耦训练；Memory-R1 的 NOOP 操作与 Infini Memory 的写时巩固限制同向。无门控写入不是中性操作而是负收益，写入决策必须由任务奖励或效用信号校准。",
+  "approach_refs": ["approach_407a820c-433b-4d28-aeab-442d4a112f7c", "approach_998c3a8e-5998-4574-a0ad-c7d178df1223"],
+  "sources": [
+    {"paper_ref": "paper_ce66be70-ea31-49bf-b3a9-f8a458f0a986", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Addition of Memory"}},
+    {"paper_ref": "paper_3fbdb162-390f-4593-8a0f-1ac13023c7cf", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_32a3bc55-11aa-413f-8844-e7404e57483a", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}
