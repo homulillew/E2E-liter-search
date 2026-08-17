@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+  "summary": "2-GRPO (It Takes Two: Your GRPO Is Secretly DPO) proves that GRPO's efficacy comes not from large group sizes producing better statistical baselines, but from an implicit contrastive objective that is structurally the same family as DPO. Evidence channel: primary source read via the arXiv HTML full text (DeepXiv provider mirror was unavailable for this paper this run; section outline verified via inspect-source). Core derivation (for Bernoulli rewards p_q): GRPO's group-standardized advantages reduce to A^+ = sqrt((1-p)/p), A^- = -sqrt(p/(1-p)), and scaled by group proportions the objective collapses to J_GRPO = E_q sqrt(Var(q)) [E_{o+} pi^GRPO(o+|q) - E_{o-} pi^GRPO(o-|q)] — a signed contrastive difference between positive and negative mean-token likelihoods, with sqrt(Var(q)) = sqrt(p(1-p)) variance weighting that up-weights uncertain prompts and suppresses confident ones. DPO's gradient matches the same generic contrastive form (Definition 3.1) with weights beta*sigma'/pi_ref. The proposed 2-GRPO uses only G=2 rollouts with quantized advantages (A^+=1, A^-=-1 on mixed pairs; 0 otherwise), dropping the per-prompt std weight for a constant 1/2.",
+  "relevance_to_run": "Bridges the outcome-level group-relative credit route to preference-learning/DPO: it shows the standardized advantage's variance weighting is a control-variate mechanism (not just baseline subtraction) and that the group-relative credit signal is exactly the adaptive-weight form formalized by GRPO-theory (Mroueh) and the GSD identity — unifying GRPO's contrastive objective, DPO, and G=2 efficiency. Its claim that G=2 suffices directly conflicts with AVSPO's finding of an optimal group size in [6,8] and with the group-size scaling view in the rank-collapse/PG-foundations analysis — a first-order cross-route conflict for the report.",
+  "contributions": [
+    "Proves GRPO is a contrastive loss: J_GRPO = E_q sqrt(Var(q)) [E_{o+} pi_GRPO(o+) - E_{o-} pi_GRPO(o-)], structurally identical to DPO's gradient under a generic contrastive form (Definition 3.1).",
+    "Identifies the variance-weighting sqrt(Var(q)) = sqrt(p(1-p)) as GRPO's implicit control-variate / uncertainty-weighting mechanism: prompts where the policy is uncertain are emphasized, confident prompts suppressed.",
+    "Shows the group-standardized advantages equal GRPO-theory's adaptive weights A^+ = sqrt((1-p)/p), A^- = -sqrt(p/(1-p)) for Bernoulli rewards.",
+    "Introduces 2-GRPO with quantized {+1, -1, 0} advantages from a single positive/negative rollout pair; theoretically justifies G=2 via Proposition 4.1 (large-G and G=2 advantages differ only by a scaling factor), Lemma 4.3 (batch gradient variance sigma_g^2/B allows increasing prompts Q to compensate for small G), and Proposition 4.4 (m sequential 2-rollout trials with improving policies explore at least as well as 2m rollouts).",
+    "Empirically shows 2-GRPO matches 16-GRPO with 12.5% of the rollouts (0.15M vs 1.2M) and >70% training-time reduction."
+  ],
+  "key_results": [
+    "2-GRPO retains 97.6% of 16-GRPO performance with 12.5% of rollouts and ~21% of training time (per abstract).",
+    "MATH post-training parity: Qwen-1.5B MATH-500 Mean@32 69.28 (G=2, 2.05h) vs 70.24 (G=16, 8.53h); Qwen-7B 75.23 (2.43h) vs 75.90 (9.30h); DS-1.5B 74.36 (7.07h) vs 75.98 (38.40h).",
+    "Training-time reductions of -73.87% to -84.06% across configurations vs G=16/DAPO variants.",
+    "Ablation (fixed batch 32): no collapse at G=2 — MATH-500 Mean@32 67.73 / 69.05 / 69.34 / 70.24 for G = 2/4/8/16 with time scaling ~linearly.",
+    "AIME/AMC at G=2 are comparable to G=16 (e.g., Qwen-7B AMC23 Mean@32 64.60 vs 61.79; DS-1.5B AIME25 24.89 vs 26.97)."
+  ],
+  "limitations": [
+    "Analysis restricted to binary verifiable rewards (the Bernoulli assumption that drives the closed-form advantages); non-binary/continuous rewards need separate treatment.",
+    "Quantized {+1,-1,0} advantages discard within-group reward-magnitude information (all mixed pairs get unit credit regardless of reward gap).",
+    "Benchmarks are math reasoning post-training (MATH-500/AIME/AMC); multi-turn agentic or tool-use settings untested.",
+    "Primary source read via arXiv HTML after the DeepXiv provider mirror failed; section outline confirmed but DeepXiv-hosted content was unavailable."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Bridging GRPO and DPO with Contrastive Learning"},
+    {"kind": "section", "value": "Rethinking Group Size in GRPO from DPO: Why 2 Is Enough"}
+  ]
+}

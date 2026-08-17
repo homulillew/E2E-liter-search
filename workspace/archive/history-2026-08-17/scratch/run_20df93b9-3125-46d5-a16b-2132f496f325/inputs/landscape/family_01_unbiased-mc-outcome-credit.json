@@ -1,0 +1,8 @@
+{
+  "name": "unbiased-mc-outcome-credit",
+  "core_idea": "无偏 MC 结果信用：去掉组标准差除法、仅保留组均值基线（与 RLOO 等价的缩放），把响应级优势还原为精确 PPO/REINFORCE 目标，并以常数生成预算作长度分母。牺牲方差稳定的极端难度加权，换取无长度偏差、无难度偏差的原始正确率上升。",
+  "representative_paper_refs": [
+    "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+    "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8"
+  ]
+}

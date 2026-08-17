@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+  "summary": "Dr.GRPO (Group Relative Policy Optimization Done Right) is the ByteDance Seed critical study of R1-Zero-like training (paper title 'Understanding R1-Zero-Like Training: A Critical Perspective'). It argues that the standard GRPO objective introduces two optimization biases absent from the exact PPO surrogate: (1) response-level length bias from the 1/|o_i| normalization — for positive advantages (correct responses) shorter responses receive larger gradient updates so the policy favors brevity among correct answers, while for negative advantages (incorrect responses) longer responses are penalized less, so the policy prefers lengthier responses among incorrect ones; (2) question-level difficulty bias from dividing centered outcome reward by the within-group std — questions with low reward std (too easy or too hard, rewards all ~0 or ~1) get disproportionately high weight, unlike batch-wide advantage normalization in classic RL. It further shows that essentially all open-source PPO implementations (trl, OpenRLHF, verl, SimpleRL-Zero, Open-Reasoner-Zero) normalize the loss by response length, misaligning with the PPO objective (a legacy of pretraining where context length is constant). Dr.GRPO removes both 1/|o_i| and std normalization (replacing the length denominator with a constant generation budget), recovering the exact PPO objective with MC-return advantage and an unbiased baseline.",
+  "relevance_to_run": "Central challenge to the outcome-level group-relative credit route: it claims the group-standardization at the heart of GRPO is itself a source of credit bias (not a variance-reduction win), and that the widely-reported 'emergence of long-CoT' is confounded by the length bias. This is a first-order conflict for the report's cross-route comparison (GRPO/DAPO/GSPO standardization vs Dr.GRPO's unbiased MC baseline), alongside GSPO's different critique and the GRPO-theory fixed-point analysis. It also bridges to token-level credit: the length bias shows how per-token loss normalization is itself a credit-assignment decision.",
+  "contributions": [
+    "Identifies response-level length bias of GRPO: dividing by |o_i| shortens correct responses and lengthens incorrect ones via asymmetric gradient scaling.",
+    "Identifies question-level difficulty bias: within-group std normalization up-weights easy/hard questions whose reward std is near 0 (all-correct or all-wrong groups), an inhomogeneous weight across questions that batch-wise normalization avoids.",
+    "Surveys open-source PPO implementations (trl, OpenRLHF, verl, SimpleRL-Zero, Open-Reasoner-Zero) and shows they all normalize loss by response length, a formulation-implementation misalignment predating GRPO and inherited from fixed-length pretraining.",
+    "Proposes Dr.GRPO: remove both normalization terms, use a constant denominator (generation budget); analytically recovers the exact PPO objective with MC-return advantage and unbiased baseline (App A derivations).",
+    "Shows Dr.GRPO prevents runaway response-length growth during training and substantially shortens incorrect responses at eval, mitigating overthinking — challenging the 'long-CoT emergence through RL' interpretation.",
+    "Template/question-set coverage study: templates set initial policy; RL improves all policies to comparable ~40%; Qwen-Math template can train on simple o.o.d. questions and nearly double hard-question accuracy; domain-specific pretraining raises the RL ceiling (Llama-3.2-3B-FineMath, NuminaQA continual-pretrained variants)."
+  ],
+  "key_results": [
+    "On Qwen2.5-1.5B + R1 template + MATH question set with binary outcome reward, Dr.GRPO matches or beats GRPO while stopping response length from growing wildly once reward plateaus.",
+    "Incorrect-response length at evaluation substantially reduced by Dr.GRPO vs GRPO, indicating reduced overthinking.",
+    "The 'double-increase' (length and reward both growing) is reproduced by GRPO's optimization bias and mitigated by Dr.GRPO — a caution against attributing length growth to emergent reasoning alone.",
+    "Different {template, question set} combinations converge to comparable ~40% accuracy given proper coverage; domain-specific continual pretraining markedly improves RL ceiling on weaker base models."
+  ],
+  "limitations": [
+    "Focused on math reasoning with binary outcome reward; process-reward and multi-turn agentic settings not directly analyzed.",
+    "The unbiased-MC-baseline advantage ignores variance-reduction benefits that group std may provide at small group sizes (Dr.GRPO relies on a constant baseline, so per-question reward variance is not removed).",
+    "Experiments at 1.5B-3B scale; the length-bias argument at 32B+ scale and with stronger base policies is inferred rather than exhaustively demonstrated.",
+    "The debate with GRPO-theory (which shows standardized advantages have desirable success-amplification) is left unresolved: standardization may trade bias for desirable contrastive dynamics in some regimes."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Analysis on Reinforcement Learning"}
+  ]
+}

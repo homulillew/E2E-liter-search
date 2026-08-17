@@ -1,0 +1,41 @@
+{
+  "statement": "组标准差归一化在随机/不可验证结果下引入策略依赖偏差：Uncalibrated 证明其系统性高估过度自信预测的优势（对过度自信形成正反馈；ECE 0.239/0.292 vs 无 std 的 ≤0.04），GRPO-without-std 近似无偏；但 GDPO 发现去掉 std 对信用多样性帮助甚微且可能破坏格式收敛（BFCL 0% 格式），Dr.GRPO/DeepSeek-V3.2 则直接移除——'方差控制的代价是否值得'在结果级路线内部存在直接冲突。",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+    "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Theoretical Analysis"
+      }
+    },
+    {
+      "paper_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "GRPO’s propensity for reward signal collapse in multi-reward RL"
+      }
+    },
+    {
+      "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Analysis on Reinforcement Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+      "relation": "CHALLENGES",
+      "locator": {
+        "kind": "section",
+        "value": "Preliminaries"
+      }
+    }
+  ]
+}

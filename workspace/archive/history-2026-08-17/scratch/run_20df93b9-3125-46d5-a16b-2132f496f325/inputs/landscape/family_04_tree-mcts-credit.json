@@ -1,0 +1,12 @@
+{
+  "name": "tree-mcts-credit",
+  "core_idea": "树级/MCTS 信用：沿搜索树的节点/分支回传信用（全局+局部优势、MC 叶子值或学习/启发式 q 值、外部工具验证），既能注入在线策略梯度目标（GRPO/DAPO/PPO 式），也能生成离线 SFT/偏好语料。树搜索既是信用信号的生成器也是困难/多样轨迹的发现器；分支选择（熵、边界分数、相似度剪枝）与信用规则是可分离的设计。",
+  "representative_paper_refs": [
+    "paper_882ce140-a082-442e-b04d-e92b1611ec75",
+    "paper_bbe93fd3-5e35-4417-822f-637243686037",
+    "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a",
+    "paper_a435baa7-56af-4a73-b4df-d26c7f75fca8",
+    "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2",
+    "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09"
+  ]
+}

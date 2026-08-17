@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36",
+  "summary": "MemAct (Memory as Action) makes context curation a first-class policy action: the agent's action space is augmented with a Prune&Write memory operator (indices of turns to remove + a synthesized memory note), executed in-place against a uniquely-addressable working-memory state H_t, so the memory action itself becomes a creditable action. Because memory edits create non-continuous trajectories (H_{t+1} is not a superset of H_t) that violate the monotonic-context assumption of standard PG/backprop, the training algorithm DCPO (Dynamic Context Policy Optimization) re-segments the trajectory at each memory-edit point into independent segments with a fixed context prefix C_i, and applies a GRPO-style clipped surrogate per segment. Credit assignment is outcome-level/group-relative: each segment inherits the trajectory-level advantage A(tau)=(R(tau)-mean(R_u))/(std(R_u)+eps) over N_traj group samples, with sparse terminal reward (+1.0 task success, -0.1 constraint violation, else 0). Granularity: trajectory-level advantage propagated to whole segments, not per-step; signal source: group-relative sparse task reward.",
+  "relevance_to_run": "Directly addresses the run's 'memory as creditable action/context' interface: shows memory/edit actions are optimized via RL alongside task actions, and that naive backprop on edited contexts produces 'severely biased credit assignment' — DCPO's trajectory segmentation is a structural fix (segment-level, fixed-context credit) rather than a per-step credit method. Its explicit limitation (sparse terminal reward cannot accurately credit specific memory actions; suggests posterior/key-step methods as future work) is a concrete open problem for the survey's memory-credit theme and cross-links to step-level/segmental advantage methods (e.g., SAE) and to counterfactual posterior baselines (CCA).",
+  "contributions": [
+    "Prune&Write: a unified in-place context-editing operator parameterized by (I_target indices, c memory content), with the memory action record retained as persistent, mutable memory.",
+    "MDP formalization of context management: state = sequence of uniquely addressable interaction records (a_i, o_i, id_i); action space A_task ∪ A_mem; ID-based filtering transition.",
+    "DCPO trajectory segmentation: partitioning non-continuous trajectories at memory-edit timesteps into K+1 independent segments (C_i, y_i) with fixed context prefixes, restoring the causal structure required for stable PG — with an argument that attention masking cannot fix context-edit credit because token representations already encode the 'deleted' antecedents in the KV cache.",
+    "Global credit-attribution scheme: group-relative (GRPO-style) trajectory-level advantage assigned uniformly to all sampled segments, with round-robin segment sampling (N_traj=5, N_seg=12) for balanced coverage.",
+    "Data/eval: SFT initialization from synthesized DeepSeek-V3.1 trajectories (8K-16K hint window), RL trained on <=3-objective tasks to test generalization to 4-8 objectives."
+  ],
+  "key_results": [
+    "MemAct-RL-14B achieves 59.1% multi-objective accuracy, outperforming Qwen3-235B (53.1%), Tongyi-DeepResearch (56.0%), and Search-R1-14B (51.4%), with avg input context ~3,500 tokens/step (~50% shorter than Qwen3-235B, ~60% shorter than Search-R1-14B).",
+    "Token cost: MemAct-RL-14B uses 8.2e4 tokens avg, ~51% lower than Qwen3-235B (16.7e4) and ~57% lower than Search-R1-14B (19.3e4); A-MEM is cheaper (3.9e4) but much less accurate (39.9%).",
+    "Generalization: trained on <=3 objectives, MemAct-RL reaches 54.3% accuracy at 8 objectives vs Search-R1's 39.3%; baselines (incl. Tongyi-DeepResearch) saturate beyond 4 objectives.",
+    "RL > SFT: RL improves multi-objective accuracy from 0.485 (MemAct-SFT) to 0.591 (MemAct-RL); fixed-interval memory schedule falls behind MemAct on 8-objective tasks.",
+    "Latency: MemAct-RL-7B reduces total duration by 40% vs Search-R1 (SGLang, 2,000 trajectories) due to smaller contexts (higher prefix-cache hit) and no auxiliary inference passes.",
+    "Model-specific strategies: 7B-RL prunes ~6 records/action frequently; 14B-RL learns a bimodal strategy (~2 fine-grained pruning during reasoning, ~6 coarse-grained to clear finished sub-objectives)."
+  ],
+  "limitations": [
+    "Sparse terminal reward makes it difficult to accurately assign credit to specific memory actions; may accidentally delete information that only becomes relevant later in long-horizon tasks.",
+    "DCPO uses random (round-robin) segment sampling treating all memory operations as equally important — no posterior/key-step identification, so training resources may go to low-information segments.",
+    "Working-memory compression is lossy and irreversible; the framework does not address recovery of pruned data (positioned as complementary to system-level infra like external retrieval/tiered caching).",
+    "Credit assignment is trajectory-level group-relative (GRPO-style), i.e., no per-step/per-token or causal attribution of credit to individual memory edits."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments \\& Results"},
+    {"kind": "section", "value": "Limitations"}
+  ]
+}

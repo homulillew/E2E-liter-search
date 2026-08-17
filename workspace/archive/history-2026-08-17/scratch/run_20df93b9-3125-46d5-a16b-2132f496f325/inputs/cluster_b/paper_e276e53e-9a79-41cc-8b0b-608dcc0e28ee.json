@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+  "summary": "CAPO (Credit Assignment Policy Optimization) performs fine-grained, token-level credit assignment without training a process reward model: an off-the-shelf LLM (Qwen2.5-72B-Instruct / Llama-3-70B-Instruct, no fine-tuning) is used as a generative PRM (LLM-as-GenPRM) to identify erroneous steps in each rollout in a single pass, with k sampled critiques aggregated by Intersection or Majority voting into a set of wrong-step indices. Token rewards are then R_t = r_v*W_whole - 1(wrong step)*W_process, i.e. the rule-based outcome reward scaled by W_whole minus an asymmetric penalty W_process on tokens in wrong steps. Advantage is computed by group-relative per-token normalization (mean/std over ALL tokens across the batch, unlike GRPO's response-level normalization) and plugged into a PPO-style clipped objective.",
+  "relevance_to_run": "Step/token-level credit route, PRM-free supervision source: process credit comes from a deterministic generative LLM judge rather than a trained discriminator, avoiding PRM training and MC-estimation noise. Contrast with PURE (min-form aggregation): CAPO uses the outcome reward as the base and only subtracts a penalty on identified wrong steps, rather than replacing the return with the min over step rewards. Its group-relative PER-TOKEN normalization is a direct alternative to PURE's token-level RLOO baseline and to GRPO's outcome-level normalization, showing how step credit is turned into policy-gradient advantage. Also documents reward-hacking risk of auxiliary RMs/PRMs and a C/P (outcome vs process weight) interaction analysis.",
+  "contributions": [
+    "LLM-as-GenPRM: single-pass step-verification with a frozen off-the-shelf LLM and k-critique voting (Intersection / Majority) to robustly identify wrong steps",
+    "Unified token-level reward R_t = r_v*W_whole - 1(wrong step)*W_process combining outcome and process signals with asymmetric weighting (W_whole > W_process)",
+    "Group-relative per-token normalization of advantages across all tokens in a batch (replaces GRPO's per-response normalization)",
+    "PPO-style clipped objective with per-token advantages + KL penalty (J_CAPO)",
+    "MORL framing: asymmetric linear scalarization ensures any correct-answer trajectory beats any wrong-answer trajectory; process signal is secondary refinement"
+  ],
+  "key_results": [
+    "Qwen2.5-7B: CAPO-MajorVote +3.5 pts on math, +2.3 pts overall mean vs best baseline (GRPO-Rule); CAPO-Greedy also +2.5 overall",
+    "Llama-3-1B: +2.9 pts overall mean; Llama-3-3B: +2.1 pts math, +1.8 pts all benchmarks",
+    "Qwen2.5-1.5B: +1.7 pts math lead vs GRPO without credit assignment",
+    "More critiques N=8 gives best OOD performance (Qwen2.5-1.5B CAPO-Intersection OOD mean 35.0 vs N=4 34.1); scaling consistent across N=2,4,8",
+    "Asymmetric C=2,P=1 best; symmetric (C=P) gives ambiguous zero-reward cases; extreme process focus (C=2,P=5) breaks hierarchy and underperforms",
+    "Robust to GenPRM choice: works with both Qwen2.5-72B-Instruct and Llama-3-70B-Instruct without verifier fine-tuning; CAPO produces longer responses with higher token-level rewards (not mere verbosity)"
+  ],
+  "limitations": [
+    "Depends on off-the-shelf LLM step-judgment quality; voting reduces but does not eliminate noisy wrong-step identification",
+    "LLM-as-GenPRM is used frozen; authors suggest fine-tuning it on verification data could improve accuracy/efficiency but is not done",
+    "Experiments restricted to math reasoning (MATH, OlympiadBench, AMC2023, AIME2024) + a few OOD general benchmarks; no agentic/tool-use search setting",
+    "Only tested with GRPO-family; credit formulation uses a single outcome reward r_v (rule-based), so applicability to continuous/agentic rewards unverified"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "CAPO: The Proposed Approach"},
+    {"kind": "section", "value": "Problem Analyses"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

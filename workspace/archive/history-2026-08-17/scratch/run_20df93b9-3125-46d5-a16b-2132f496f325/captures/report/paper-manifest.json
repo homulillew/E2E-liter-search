@@ -1,0 +1,1050 @@
+[
+  {
+    "ref": "paper_1525edde-4a59-4084-851d-889b75ccda74",
+    "arxiv_id": "2604.09459",
+    "title": "From Reasoning to Agentic: Credit Assignment in Reinforcement Learning for Large Language Models",
+    "authors": [
+      "Chenchen Zhang"
+    ],
+    "pub_date": "2026-04-10",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2604.09459",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+    "arxiv_id": "2511.14846",
+    "title": "Empowering Multi-Turn Tool-Integrated Reasoning with Group Turn Policy Optimization",
+    "authors": [
+      "Yifeng Ding",
+      "Hung Le",
+      "Songyang Han",
+      "Kangrui Ruan",
+      "Zhenghui Jin",
+      "Varun Kumar",
+      "Zijian Wang",
+      "Anoop Deoras"
+    ],
+    "pub_date": "2025-11-18",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2511.14846",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_17e22787-fe93-4993-9aad-334f9d6b0347",
+    "arxiv_id": "2605.04719",
+    "title": "Every Step Counts: Step-Level Credit Assignment for Tool-Integrated Text-to-SQL",
+    "authors": [
+      "Yaxun Dai",
+      "Baolin Sun",
+      "Junying Wang",
+      "Pengfei Wang",
+      "Yingqi Gao",
+      "Xuemei Dong",
+      "Mengdie Chu",
+      "Xiang Qi",
+      "Pingfu Chao"
+    ],
+    "pub_date": "2026-05-06",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.04719",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+    "arxiv_id": "2503.06639",
+    "title": "Reinforcement Learning with Verifiable Rewards: GRPO's Effective Loss, Dynamics, and Success Amplification",
+    "authors": [
+      "Youssef Mroueh"
+    ],
+    "pub_date": "2025-03-09",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2503.06639",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+    "arxiv_id": "2503.15478",
+    "title": "SWEET-RL: Training Multi-Turn LLM Agents on Collaborative Reasoning Tasks",
+    "authors": [
+      "Yifei Zhou",
+      "Song Jiang",
+      "Yuandong Tian",
+      "Jason Weston",
+      "Sergey Levine",
+      "Sainbayar Sukhbaatar",
+      "Xian Li"
+    ],
+    "pub_date": "2025-03-19",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2503.15478",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+    "arxiv_id": "2605.10325",
+    "title": "Verifiable Process Rewards for Agentic Reasoning",
+    "authors": [
+      "Huining Yuan",
+      "Zelai Xu",
+      "Huaijie Wang",
+      "Xiangmin Yi",
+      "Jiaxuan Gao",
+      "Xiao-Ping Zhang",
+      "Yu Wang",
+      "Chao Yu",
+      "Yi Wu"
+    ],
+    "pub_date": "2026-05-11",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.10325",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+    "arxiv_id": "2504.05118",
+    "title": "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks",
+    "authors": [
+      "Yu Yue",
+      "Yufeng Yuan",
+      "Qiying Yu",
+      "Xiaochen Zuo",
+      "Ruofei Zhu",
+      "Wenyuan Xu",
+      "Jiaze Chen",
+      "Chengyi Wang",
+      "TianTian Fan",
+      "Zhengyin Du",
+      "Xiangpeng Wei",
+      "Xiangyu Yu",
+      "Gaohong Liu",
+      "Juncai Liu",
+      "Lingjun Liu",
+      "Haibin Lin",
+      "Zhiqi Lin",
+      "Bole Ma",
+      "Chi Zhang",
+      "Mofan Zhang",
+      "Wang Zhang",
+      "Hang Zhu",
+      "Ru Zhang",
+      "Xin Liu",
+      "Mingxuan Wang",
+      "Yonghui Wu",
+      "Lin Yan"
+    ],
+    "pub_date": "2025-04-07",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2504.05118",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_2208d0b5-cc0f-4f02-a39e-f75a61ab6af3",
+    "arxiv_id": "2510.00194",
+    "title": "GRPO-$\\\\lambda$: Credit Assignment improves LLM Reasoning",
+    "authors": [
+      "Prasanna Parthasarathi",
+      "Mathieu Reymond",
+      "Boxing Chen",
+      "Yufei Cui",
+      "Sarath Chandar"
+    ],
+    "pub_date": "2025-09-30",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.00194",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_249a4db9-082a-4170-b660-23661c85aeea",
+    "arxiv_id": "2607.16999",
+    "title": "Counterfactual Shapley Credit Assignment",
+    "authors": [
+      "Mingxuan Li",
+      "Kai-Zhan Lee",
+      "Elias Bareinboim"
+    ],
+    "pub_date": "2026-07-18",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2607.16999",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+    "arxiv_id": "2507.18071",
+    "title": "Group Sequence Policy Optimization",
+    "authors": [
+      "Chujie Zheng",
+      "Shixuan Liu",
+      "Mingze Li",
+      "Xiong-Hui Chen",
+      "Bowen Yu",
+      "Chang Gao",
+      "Kai Dang",
+      "Yuqiong Liu",
+      "Rui Men",
+      "An Yang",
+      "Jingren Zhou",
+      "Junyang Lin"
+    ],
+    "pub_date": "2025-07-24",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2507.18071",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+    "arxiv_id": "2504.15275",
+    "title": "Stop Summation: Min-Form Credit Assignment Is All Process Reward Model Needs for Reasoning",
+    "authors": [
+      "Jie Cheng",
+      "Gang Xiong",
+      "Ruixi Qiao",
+      "Lijun Li",
+      "Chao Guo",
+      "Junle Wang",
+      "Yisheng Lv",
+      "Fei-Yue Wang"
+    ],
+    "pub_date": "2025-04-21",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2504.15275",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+    "arxiv_id": "2011.09464",
+    "title": "Counterfactual Credit Assignment in Model-Free Reinforcement Learning",
+    "authors": [
+      "Thomas Mesnard",
+      "Théophane Weber",
+      "Fabio Viola",
+      "Shantanu Thakoor",
+      "Alaa Saade",
+      "Anna Harutyunyan",
+      "Will Dabney",
+      "Tom Stepleton",
+      "Nicolas Heess",
+      "Arthur Guez",
+      "Éric Moulines",
+      "Marcus Hutter",
+      "Lars Buesing",
+      "Rémi Munos"
+    ],
+    "pub_date": "2020-11-18",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2011.09464",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a",
+    "arxiv_id": "2509.25454",
+    "title": "DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search",
+    "authors": [
+      "Fang Wu",
+      "Weihao Xuan",
+      "Heli Qi",
+      "Ximing Lu",
+      "Aaron Tu",
+      "Li Erran Li",
+      "Yejin Choi"
+    ],
+    "pub_date": "2025-09-29",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2509.25454",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+    "arxiv_id": "2602.22817",
+    "title": "Hierarchy-of-Groups Policy Optimization for Long-Horizon Agentic Tasks",
+    "authors": [
+      "Shuo He",
+      "Lang Feng",
+      "Qi Wei",
+      "Xin Cheng",
+      "Lei Feng",
+      "Bo An"
+    ],
+    "pub_date": "2026-02-26",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2602.22817",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_44138cf4-8ce8-4fe8-844f-07eb6ba9671e",
+    "arxiv_id": "2602.23440",
+    "title": "Truncated Step-Level Sampling with Process Rewards for Retrieval-Augmented Reasoning",
+    "authors": [
+      "Chris Samarinas",
+      "Haw-Shiuan Chang",
+      "Hamed Zamani"
+    ],
+    "pub_date": "2026-02-26",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2602.23440",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+    "arxiv_id": "2601.05242",
+    "title": "GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization",
+    "authors": [
+      "Shih-Yang Liu",
+      "Xin Dong",
+      "Ximing Lu",
+      "Shizhe Diao",
+      "Peter Belcak",
+      "Mingjie Liu",
+      "Min-Hung Chen",
+      "Hongxu Yin",
+      "Yu-Chiang Frank Wang",
+      "Kwang-Ting Cheng",
+      "Yejin Choi",
+      "Jan Kautz",
+      "Pavlo Molchanov"
+    ],
+    "pub_date": "2026-01-08",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2601.05242",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_45d6a689-bacd-4508-b781-b7b9e032db30",
+    "arxiv_id": "2605.09287",
+    "title": "PiCA: Pivot-Based Credit Assignment for Search Agentic Reinforcement Learning",
+    "authors": [
+      "Dongyi Liu",
+      "Yifan Niu",
+      "Qinwen Wang",
+      "Han Xiao",
+      "Jia Li"
+    ],
+    "pub_date": "2026-05-10",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.09287",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36",
+    "arxiv_id": "2510.12635",
+    "title": "Memory as Action: Autonomous Context Curation for Long-Horizon Agentic Tasks",
+    "authors": [
+      "Yuxiang Zhang",
+      "Jiangming Shu",
+      "Ye Ma",
+      "Xueyuan Lin",
+      "Shangxi Wu",
+      "Jitao Sang"
+    ],
+    "pub_date": "2025-10-14",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.12635",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+    "arxiv_id": "2510.03679",
+    "title": "Group Policy Gradient",
+    "authors": [
+      "Junhua Chen",
+      "Zixi Zhang",
+      "Hantao Zhong",
+      "Rika Antonova"
+    ],
+    "pub_date": "2025-10-04",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.03679",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_4fc14c2a-7d79-47c1-ab4d-bbc83d577bcf",
+    "arxiv_id": "2606.11209",
+    "title": "ProcessThinker: Enhancing Multi-modal Large Language Models Reasoning via Rollout-based Process Reward",
+    "authors": [
+      "Jingpei Wu",
+      "Xiao Han",
+      "Weixiang Shen",
+      "Boer Zhang",
+      "Zifeng Ding",
+      "Volker Tresp"
+    ],
+    "pub_date": "2026-04-23",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2606.11209",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+    "arxiv_id": "2606.29238",
+    "title": "On the Policy Gradient Foundations of Group Relative Policy Optimization: Credit Assignment, Gradient Sparsity, and Rank Collapse",
+    "authors": [
+      "Amritansh Mishra",
+      "Supriyo Chakraborty",
+      "Berkcan Kapusuzoglu"
+    ],
+    "pub_date": "2026-06-28",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2606.29238",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_5af91676-4282-4f6d-8edd-cad939143e22",
+    "arxiv_id": "2608.13179",
+    "title": "Teach the Magnitude, Not the Direction: Verifier-Bounded Credit Assignment for Multi-Turn Multi-step LLM Agents",
+    "authors": [
+      "Zechuan Wang",
+      "Siyuan Lu",
+      "Hongxuan Zhang",
+      "Linjian Mo",
+      "Chenyi Zhuang",
+      "Leilei Gan"
+    ],
+    "pub_date": "2026-08-13",
+    "status": "RETIRED",
+    "canonical_url": "https://arxiv.org/abs/2608.13179",
+    "retirement_reason": "Primary source unavailable this run: DeepXiv provider has no content for 2608.13179 (empty outline), arXiv HTML 404s, only the abstract is verifiable via WebFetch. Paper is a very recent (2026-08) frontier development directly on-topic (verifier-bounded credit, turn-segmented advantages + entropy-gated self-teacher token modulation for multi-turn agents) and is captured as an abstract-level observation in the report's Web frontier counter-search / recency section, but no mechanism-level PaperAnalysis is possible without the full text, so it is retired rather than cited as primary evidence."
+  },
+  {
+    "ref": "paper_5cb55f65-328d-444d-a2db-3f165df28194",
+    "arxiv_id": "1301.2315",
+    "title": "The Optimal Reward Baseline for Gradient-Based Reinforcement Learning",
+    "authors": [
+      "Lex Weaver",
+      "Nigel Tao"
+    ],
+    "pub_date": "2013-01-10",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/1301.2315",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+    "arxiv_id": "2510.14967",
+    "title": "Information Gain-based Policy Optimization: A Simple and Effective Approach for Multi-Turn LLM Agents",
+    "authors": [
+      "Guoqing Wang",
+      "Sunhao Dai",
+      "Guangze Ye",
+      "Zeyu Gan",
+      "Wei Yao",
+      "Yong Deng",
+      "Xiaofeng Wu",
+      "Zhenzhe Ying"
+    ],
+    "pub_date": "2025-10-16",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.14967",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2",
+    "arxiv_id": "2601.06922",
+    "title": "TreePS-RAG: Tree-based Process Supervision for Reinforcement Learning in Agentic RAG",
+    "authors": [
+      "Tianhua Zhang",
+      "Kun Li",
+      "Junan Li",
+      "Yunxiang Li",
+      "Hongyin Luo",
+      "Xixin Wu",
+      "James Glass",
+      "Helen Meng"
+    ],
+    "pub_date": "2026-01-11",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2601.06922",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+    "arxiv_id": "2605.29782",
+    "title": "Hista and Numca: Estimate State Value Effectively for LLM Reinforcement Learning",
+    "authors": [
+      "Zizhe Chen",
+      "Jiqian Dong",
+      "Yizhou Tian",
+      "Garry Yang",
+      "Yongqiang Chen",
+      "Zhitang Chen",
+      "James Cheng"
+    ],
+    "pub_date": "2026-05-28",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.29782",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_809bdb45-624b-4408-b191-f212a05e6208",
+    "arxiv_id": "2503.01491",
+    "title": "What's Behind PPO's Collapse in Long-CoT? Value Optimization Holds the Secret",
+    "authors": [
+      "Yufeng Yuan",
+      "Yu Yue",
+      "Ruofei Zhu",
+      "Tiantian Fan",
+      "Lin Yan"
+    ],
+    "pub_date": "2025-03-03",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2503.01491",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd",
+    "arxiv_id": "2606.30251",
+    "title": "TACO: Tool-Augmented Credit Optimization for Agentic Tool Use",
+    "authors": [
+      "Mingkuan Feng",
+      "Jinyang Wu",
+      "Hao Gu",
+      "Fangrui Lv",
+      "Ruihan Jin",
+      "Chuyuan Zhang",
+      "Zhengqi Wen",
+      "Jianhua Tao"
+    ],
+    "pub_date": "2026-06-29",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2606.30251",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09",
+    "arxiv_id": "2510.14942",
+    "title": "GroundedPRM: Tree-Guided and Fidelity-Aware Process Reward Modeling for Step-Level Reasoning",
+    "authors": [
+      "Yao Zhang",
+      "Yu Wu",
+      "Haowei Zhang",
+      "Weiguo Li",
+      "Haokun Chen",
+      "Jingpei Wu",
+      "Guohao Li",
+      "Zhen Han",
+      "Volker Tresp"
+    ],
+    "pub_date": "2025-10-16",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.14942",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_86f33b87-7432-4a76-a41d-9a854802a20d",
+    "arxiv_id": "2510.01132",
+    "title": "A Practitioner's Guide to Multi-turn Agentic Reinforcement Learning",
+    "authors": [
+      "Ruiyi Wang",
+      "Prithviraj Ammanabrolu"
+    ],
+    "pub_date": "2025-10-01",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.01132",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+    "arxiv_id": "2503.14476",
+    "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+    "authors": [
+      "Qiying Yu",
+      "Zheng Zhang",
+      "Ruofei Zhu",
+      "Yufeng Yuan",
+      "Xiaochen Zuo",
+      "Yu Yue",
+      "Weinan Dai",
+      "Tiantian Fan",
+      "Gaohong Liu",
+      "Lingjun Liu",
+      "Xin Liu",
+      "Haibin Lin",
+      "Zhiqi Lin",
+      "Bole Ma",
+      "Guangming Sheng",
+      "Yuxuan Tong",
+      "Chi Zhang",
+      "Mofan Zhang",
+      "Wang Zhang",
+      "Hang Zhu",
+      "Jinhua Zhu",
+      "Jiaze Chen",
+      "Jiangjie Chen",
+      "Chengyi Wang",
+      "Hongli Yu",
+      "Yuxuan Song",
+      "Xiangpeng Wei",
+      "Hao Zhou",
+      "Jingjing Liu",
+      "Wei-Ying Ma",
+      "Ya-Qin Zhang",
+      "Lin Yan",
+      "Mu Qiao",
+      "Yonghui Wu",
+      "Mingxuan Wang"
+    ],
+    "pub_date": "2025-03-18",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2503.14476",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+    "arxiv_id": "2601.07320",
+    "title": "Segmental Advantage Estimation: Enhancing PPO for Long-Context LLM Training",
+    "authors": [
+      "Xue Gong",
+      "Qi Yi",
+      "Ziyuan Nan",
+      "Guanhua Huang",
+      "Kejiao Li",
+      "Yuhao Jiang",
+      "Ruibin Xiong",
+      "Zenan Xu",
+      "Jiaming Guo",
+      "Shaohui Peng",
+      "Bo Zhou"
+    ],
+    "pub_date": "2026-01-12",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2601.07320",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_882ce140-a082-442e-b04d-e92b1611ec75",
+    "arxiv_id": "2406.03816",
+    "title": "ReST-MCTS*: LLM Self-Training via Process Reward Guided Tree Search",
+    "authors": [
+      "Dan Zhang",
+      "Sining Zhoubian",
+      "Ziniu Hu",
+      "Yisong Yue",
+      "Yuxiao Dong",
+      "Jie Tang"
+    ],
+    "pub_date": "2024-06-06",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2406.03816",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+    "arxiv_id": "1506.02438",
+    "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+    "authors": [
+      "John Schulman",
+      "Philipp Moritz",
+      "Sergey Levine",
+      "Michael I. Jordan",
+      "Pieter Abbeel"
+    ],
+    "pub_date": "2015-06-08",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/1506.02438",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+    "arxiv_id": "2402.19446",
+    "title": "ArCHer: Training Language Model Agents via Hierarchical Multi-Turn RL",
+    "authors": [
+      "Yifei Zhou",
+      "Andrea Zanette",
+      "Jiayi Pan",
+      "Sergey Levine",
+      "Aviral Kumar"
+    ],
+    "pub_date": "2024-02-29",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2402.19446",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_941b4faf-6762-4a0a-a3c2-7aa7d29cc7f8",
+    "arxiv_id": "2510.04474",
+    "title": "DRPO: Efficient Reasoning via Decoupled Reward Policy Optimization",
+    "authors": [
+      "Gang Li",
+      "Yan Chen",
+      "Ming Lin",
+      "Tianbao Yang"
+    ],
+    "pub_date": "2025-10-06",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.04474",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+    "arxiv_id": "2605.10158",
+    "title": "Unsupervised Process Reward Models",
+    "authors": [
+      "Artyom Gadetsky",
+      "Maxim Kodryan",
+      "Siba Smarak Panigrahi",
+      "Hang Guo",
+      "Maria Brbic"
+    ],
+    "pub_date": "2026-05-11",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.10158",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_a1d86503-a61f-451e-a499-0622bc141657",
+    "arxiv_id": "2605.06078",
+    "title": "Milestone-Guided Policy Learning for Long-Horizon Language Agents",
+    "authors": [
+      "Zixuan Wang",
+      "Yuchen Yan",
+      "Hongxing Li",
+      "Teng Pan",
+      "Dingming Li",
+      "Ruiqing Zhang",
+      "Weiming Lu",
+      "Jun Xiao",
+      "Yueting Zhuang",
+      "Yongliang Shen"
+    ],
+    "pub_date": "2026-05-07",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.06078",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_a435baa7-56af-4a73-b4df-d26c7f75fca8",
+    "arxiv_id": "2405.00451",
+    "title": "Monte Carlo Tree Search Boosts Reasoning via Iterative Preference Learning",
+    "authors": [
+      "Yuxi Xie",
+      "Anirudh Goyal",
+      "Wenyue Zheng",
+      "Min-Yen Kan",
+      "Timothy Lillicrap",
+      "Kenji Kawaguchi",
+      "Michael Shieh"
+    ],
+    "pub_date": "2024-05-01",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2405.00451",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_a94be012-bd19-4670-86b9-ee6bc4a8b87a",
+    "arxiv_id": "2505.10978",
+    "title": "Group-in-Group Policy Optimization for LLM Agent Training",
+    "authors": [
+      "Lang Feng",
+      "Zhenghai Xue",
+      "Tingcong Liu",
+      "Bo An"
+    ],
+    "pub_date": "2025-05-16",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2505.10978",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_ab5f70fc-ab2f-4ac3-93b8-adf7aa139d54",
+    "arxiv_id": "2604.03675",
+    "title": "PRAISE: Prefix-Based Rollout Reuse in Agentic Search Training",
+    "authors": [
+      "Erhan Zhang",
+      "Yiqun Chen",
+      "Zechun Niu",
+      "Wei Yang",
+      "Xiaochi Wei",
+      "Yan Gao",
+      "Yi Wu",
+      "Yao Hu",
+      "Jiaxin Mao"
+    ],
+    "pub_date": "2026-04-04",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2604.03675",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+    "arxiv_id": "2602.16165",
+    "title": "HiPER: Hierarchical Reinforcement Learning with Explicit Credit Assignment for Large Language Model Agents",
+    "authors": [
+      "Jiangweizhi Peng",
+      "Yuanxin Liu",
+      "Ruida Zhou",
+      "Charles Fleming",
+      "Zhaoran Wang",
+      "Alfredo Garcia",
+      "Mingyi Hong"
+    ],
+    "pub_date": "2026-02-18",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2602.16165",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+    "arxiv_id": "2508.11800",
+    "title": "Uncalibrated Reasoning: GRPO Induces Overconfidence for Stochastic Outcomes",
+    "authors": [
+      "Michael Bereket",
+      "Jure Leskovec"
+    ],
+    "pub_date": "2025-08-15",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2508.11800",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+    "arxiv_id": "2510.00977",
+    "title": "It Takes Two: Your GRPO Is Secretly DPO",
+    "authors": [
+      "Yihong Wu",
+      "Liheng Ma",
+      "Lei Ding",
+      "Muzhi Li",
+      "Xinyu Wang",
+      "Kejia Chen",
+      "Zhan Su",
+      "Zhanguang Zhang",
+      "Chenyang Huang",
+      "Yingxue Zhang",
+      "Mark Coates",
+      "Jian-Yun Nie"
+    ],
+    "pub_date": "2025-10-01",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2510.00977",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_b2c3e14b-d6b1-4957-a6cc-d40b36abf103",
+    "arxiv_id": "2109.06093",
+    "title": "Direct Advantage Estimation",
+    "authors": [
+      "Hsiao-Ru Pan",
+      "Nico Gürtler",
+      "Alexander Neitz",
+      "Bernhard Schölkopf"
+    ],
+    "pub_date": "2021-09-13",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2109.06093",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+    "arxiv_id": "2607.00152",
+    "title": "GRPO, Dr. GRPO, and DAPO Are Three Operations on One Number: The Group-Standard-Deviation Identity",
+    "authors": [
+      "Yong Yi Bay",
+      "Kathleen A. Yearick"
+    ],
+    "pub_date": "2026-06-30",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2607.00152",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_bbe93fd3-5e35-4417-822f-637243686037",
+    "arxiv_id": "2506.11902",
+    "title": "TreeRL: LLM Reinforcement Learning with On-Policy Tree Search",
+    "authors": [
+      "Zhenyu Hou",
+      "Ziniu Hu",
+      "Yujiang Li",
+      "Rui Lu",
+      "Jie Tang",
+      "Yuxiao Dong"
+    ],
+    "pub_date": "2025-06-13",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2506.11902",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+    "arxiv_id": "2509.03646",
+    "title": "Emergent Hierarchical Reasoning in LLMs through Reinforcement Learning",
+    "authors": [
+      "Haozhe Wang",
+      "Qixin Xu",
+      "Che Liu",
+      "Junhong Wu",
+      "Fangzhen Lin",
+      "Wenhu Chen"
+    ],
+    "pub_date": "2025-09-03",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2509.03646",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+    "arxiv_id": "2606.28707",
+    "title": "BV-Blend: Uncertainty-Weighted Historical Baselines for Stable Critic-Free RL with Verifiable Rewards",
+    "authors": [
+      "Yupeng Chang",
+      "Yuan Wu",
+      "Yi Chang"
+    ],
+    "pub_date": "2026-06-27",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2606.28707",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+    "arxiv_id": "2509.26578",
+    "title": "Linking Process to Outcome: Conditional Reward Modeling for LLM Reasoning",
+    "authors": [
+      "Zheng Zhang",
+      "Ziwei Shan",
+      "Kaitao Song",
+      "Yexin Li",
+      "Kan Ren"
+    ],
+    "pub_date": "2025-09-30",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2509.26578",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+    "arxiv_id": "2606.22995",
+    "title": "Group-Graph Policy Optimization for Long-Horizon Agentic Reinforcement Learning",
+    "authors": [
+      "Yunan Wang",
+      "Minghui Song",
+      "Zihan Zhang",
+      "Shaohan Huang",
+      "Haizhen Huang",
+      "Furu Wei",
+      "Weiwei Deng",
+      "Feng Sun",
+      "Qi Zhang"
+    ],
+    "pub_date": "2026-06-22",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2606.22995",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_e044490e-b247-4759-aac5-93a0778f04aa",
+    "arxiv_id": "2606.25556",
+    "title": "BiPACE: Bisimulation-Guided Policy Optimization with Action Counterfactual Estimation for LLM Agents",
+    "authors": [
+      "Hanyang Wang",
+      "Weijieying Ren",
+      "Yuxiang Zhang",
+      "Ding Cao",
+      "Zhizhao Zeng",
+      "Ke Zeng",
+      "Tianxiang Zhao"
+    ],
+    "pub_date": "2026-06-24",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2606.25556",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+    "arxiv_id": "2508.02298",
+    "title": "CAPO: Towards Enhancing LLM Reasoning through Generative Credit Assignment",
+    "authors": [
+      "Guofu Xie",
+      "Yunsheng Shi",
+      "Hongtao Tian",
+      "Ting Yao",
+      "Xiao Zhang"
+    ],
+    "pub_date": "2025-08-04",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2508.02298",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+    "arxiv_id": "2605.21125",
+    "title": "Advantage Collapse in Group Relative Policy Optimization: Diagnosis and Mitigation",
+    "authors": [
+      "Xixiang He",
+      "Qiyao Sun",
+      "Ao Cheng",
+      "Xingming Li",
+      "Xuanyu Ji",
+      "Hailun Lu",
+      "Runke Huang",
+      "Qingyong Hu"
+    ],
+    "pub_date": "2026-05-20",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.21125",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+    "arxiv_id": "2608.01667",
+    "title": "TCPO: Turn-Level Credit Policy Optimization",
+    "authors": [
+      "Sicong Liao",
+      "Zhi Chen",
+      "Yaohua Tang"
+    ],
+    "pub_date": "2026-08-03",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2608.01667",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_ef3ffd3a-843e-4a6f-afdd-156909edc9c3",
+    "arxiv_id": "2605.16302",
+    "title": "Reducing Credit Assignment Variance via Counterfactual Reasoning Paths",
+    "authors": [
+      "Fei Ding",
+      "Yongkang Zhang",
+      "Yeling Peng",
+      "Youwei Wang",
+      "Guoxiong Zhou",
+      "Zijian Zeng"
+    ],
+    "pub_date": "2026-04-20",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2605.16302",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+    "arxiv_id": "2608.01321",
+    "title": "BiCAA: Bidirectional Credit Assignment for Search-Augmented Agent",
+    "authors": [
+      "Yibin Huang",
+      "Bin Xu",
+      "Hailong Cao",
+      "Conghui Zhu"
+    ],
+    "pub_date": "2026-08-02",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2608.01321",
+    "retirement_reason": null
+  },
+  {
+    "ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+    "arxiv_id": "2503.20783",
+    "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+    "authors": [
+      "Zichen Liu",
+      "Changyu Chen",
+      "Wenjun Li",
+      "Penghui Qi",
+      "Tianyu Pang",
+      "Chao Du",
+      "Wee Sun Lee",
+      "Min Lin"
+    ],
+    "pub_date": "2025-03-26",
+    "status": "ACTIVE",
+    "canonical_url": "https://arxiv.org/abs/2503.20783",
+    "retirement_reason": null
+  }
+]

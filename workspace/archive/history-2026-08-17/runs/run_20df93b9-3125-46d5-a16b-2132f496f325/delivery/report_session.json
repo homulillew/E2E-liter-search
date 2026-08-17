@@ -1,0 +1,1552 @@
+{
+  "blind_read": {
+    "blocking_issues": [],
+    "cognitive_friction": [
+      {
+        "location": "正文 结果级 §组相对标准化（L42）",
+        "observation": "w(p)≈4.6 被概括为'两倍以上'，但未指明比较基——是相对 p=1/2 处的最小值 2，还是相对 Dr.GRPO 的权重 1。数值 4.6 已给出故无事实错误，但精读读者需自行推断'两倍'参照系。",
+        "reader_cost": "低"
+      },
+      {
+        "location": "正文 结果级（L44）",
+        "observation": "A+=√((1−p)/p)、A−=−√(p/(1−p)) 在极端 p 处发散，而紧邻句称'绝对方差权重 √(p(1−p)) 恰好对不确定的提示加重、对确定的提示抑制'（在 p=1/2 最大）。两者如何并存未给一步推导（实为 A+·√(p(1−p))=1−p、|A−|·√(p(1−p))=p，即逐符号权重与绝对权重相乘后收敛），数学型读者需自行补算才能消除表面张力。",
+        "reader_cost": "中"
+      },
+      {
+        "location": "结论（L169）与横向比较表（L131）vs 正文（L56）",
+        "observation": "本轮修改把 Uncalibrated 校准成本的适用范围收窄为'当奖励具有随机性（噪声）时'/'在随机/噪声奖励下测得'，但结论仍称'校准成本是固有代价'、比较表仍列'校准成本'为代价项，未附噪声条件。可读作结论级概括，但条件性被弱化。",
+        "reader_cost": "低"
+      },
+      {
+        "location": "执行摘要第二条 vs 正文章节结构",
+        "observation": "摘要把'无偏 MC 与价值型信用'合并为一条（Dr.GRPO 与 VAPO 并列），正文却拆为结果级内部的'无偏 MC 基线'小节与独立'价值型信用'一节，读者在摘要与正文间需重建章节对应关系。",
+        "reader_cost": "低"
+      },
+      {
+        "location": "引言坐标定义（L19–22）与横向比较表（L129–136）",
+        "observation": "坐标声明为'信用粒度 × 优势估计器族'，但正文与比较表均以粒度为主轴，'价值型'一行属估计器族坐标。归类可自洽，但'按坐标组织'的声明与实际以粒度为主的编排存在轻微错位。",
+        "reader_cost": "低"
+      },
+      {
+        "location": "接口：记忆、验证器与长程分解（L115–123）",
+        "observation": "记忆（MemAct）与验证器接口在摘要和引言均未被预示，VPR[31] 在此被二次引用，长程分解接口与多轮/分层一节有内容重叠；读作一条平行支线/附录式认知重启，而非主干论证的必要环节。",
+        "reader_cost": "中"
+      },
+      {
+        "location": "正文 价值型信用（L68，SAE 一段）",
+        "observation": "近真优势估计器记为'记作 A\\*'，与标准记号最优优势函数 A*(s,a) 同形，可能被数学读者误读为对偶价值函数之差。",
+        "reader_cost": "低"
+      },
+      {
+        "location": "References #22",
+        "observation": "'GRPO-$\\\\lambda$'存在双重 LaTeX 转义，渲染后可能出现字面反斜杠，破坏参考文献格式整洁度。",
+        "reader_cost": "低"
+      }
+    ],
+    "comparison_coordinates": "报告明确声明并使用两个稳定坐标：信用粒度（结果级、步级/词级、树级分支点、轮次/分层，判据为'信号被归因到的最小生成单元'）与优势估计器族（组相对标准化、无偏 MC、价值/GAE、过程奖励聚合、因果/反事实/信息论归因）。该坐标在四个层面一致复用：执行摘要的五条路线分类、正文的章节顺序（结果级→价值型→步级/词级→树级→搜索智能体结构化→多轮/分层）、横向比较表的六行'改变的量/代价/收益'、以及结论的'在信用粒度与估计器族两个坐标上做取舍'。坐标一致性良好，但存在一处结构性混用：'价值型信用'一节及其在比较表中的行属第二坐标（估计器族），而其余各节与各行均属第一坐标（粒度）——报告实际以粒度为主轴、价值型为估计器维度的插叙，读者需自行判断归类，这不构成矛盾。",
+    "core_understanding": "本报告向读者传达的核心命题是：搜索智能体（以检索、工具调用与多步推理为核心、经强化学习训练的策略）的训练瓶颈不在算法选择，而在于'把稀疏且往往仅在轨迹末端（甚至末端都不可验证）出现的二元奖励，归因回每个生成单元（token/步/轮/树节点）的梯度贡献'这一信用分配问题。报告把 2024–2026 年的技术路线组织在'信用粒度 × 优势估计器族'两个坐标上，以结果级组相对信用（GRPO 族）为最主流切入点，论证其除以组标准差的单步操作本质是改变隐式目标的非线性变换（方差稳定/arcsine 目标），内在地携带难度偏差、优势坍缩与校准成本；并沿无偏 MC、价值型、步级/词级、树级、搜索智能体结构化、多轮/分层逐一展开，最后断言五组真实冲突多数源于实验条件与奖励确定性不同，而非非此即彼的路线之争——正确的信用粒度本身是开放问题，本报告不给出无条件排序，只把每条路线改变什么、代价转移到哪里、在什么条件下成立讲清楚。",
+    "domain_model": "读者从中建立起的领域模型是：信用分配发生在'奖励信号 → 生成单元'之间，其形态随任务从单轮可验证推理（RLVR）扩展为多轮、工具/搜索驱动的智能体而系统性变化（奖励更稀疏、轨迹更长、存在工具调用与状态切换）。领域内可操作的对象包括：组相对标准化（GRPO/Dr.GRPO/DAPO 被统一为'对一个数（组标准差）的三次操作'）、方差稳定变换（arcsine 目标、Bernoulli 标准差 σ=√(k(G−k))/G）、优势估计器族（组相对标准化、无偏 MC 基线、价值/GAE 类估计、过程奖励聚合 min-form/求和、因果/反事实/信息论归因）、以及一条'粒度阶梯'（结果级→步级/词级→树级分支点→轮次/分层）。领域规则被表述为若干'代价转移'规律：除以 σ 改变隐式目标而非降方差；同质组诱发优势坍缩（σ=0 梯度消失）；过程/中间信用在搜索设定中通常需要锚定终端结果；广播式信用稀释早期轮次；层级既可是显式施加也可是涌现。领域内的主要张力是五组冲突（标准化 vs 无偏、组规模 G=2/[6,8]/有效秩≈2、过程信用是否不足、min-form vs 求和、层级施加 vs 涌现）。",
+    "manuscript_digest": "ffe5b26124798c499153ab3fce2acdc14e90eba4e770ddcae029a36fb0515b85",
+    "material_economy": "经济性整体良好：53 条参考文献绝大部分被消费进论证且带可验证数字（如 GiGPO ALFWorld 90.8 在 L109 与 L144 两处一致、HiPER 97.4 在 L111 与 L144 一致、BiCAA 52.1−45.8=6.3 的差值自洽）。几处接近'纯列举'但仍有角色的位置：步级/词级一节的免 PRM 家族列举（ProcessThinker[33]、Every Step Counts[34]、Truncated Step-Level Sampling[35]，L80）仅给出'用在工具集成与检索增强的 RL 中'的角色句，论证消费最薄；'验证器定方向、教师调幅度'的思想在 L121 被诚实标注为'一手源不可得，仅作观察，不充当正式证据'，属显式声明的不消费。未发现任何数字被列出却完全不参与论证的情况。",
+    "professional_finish": "术语稳定：'方差稳定/arcsine 变换''难度偏差''优势坍缩''校准成本''信用粒度''优势估计器族''过难/过易''过易与过难都坍缩'等核心术语在摘要、正文、比较表、结论间复用一致。判断克制：执行摘要与结论均明示'不给出无条件排序'，每处冲突都附带条件说明（'取舍取决于奖励的确定性与任务形态''在什么条件下成立'），未被证据支持的内容（弱 oracle 有害、长思维链 vs 长度偏置）均以'记录而非裁决'处理。可验证数字具体且内部自洽（w(p) 在 p=0.05/0.95≈4.6、最小 2、Uncalibrated ECE 0.239–0.292 vs ≤0.04、G=2 保留约 97.6% 性能等）。行文为自然的中文技术综述散文，未现模板化/AI 节奏。局部瑕疵（均不阻断）：'两倍以上'的表述未说明比较基；'A\\*'记号与最优优势函数 A* 记号同形；参考文献 #22 标题内 LaTeX 转义（GRPO-$\\\\lambda$）可能渲染出字面反斜杠。",
+    "reverse_outline": "中心判断：Agent Search RL 的信用分配不是'选哪个算法'的工程问题，而是'在信用粒度与估计器族两个坐标上做取舍'的结构问题；正确的信用粒度本身是开放问题而非可排序的选择。支撑这一判断的次判断链为：(1) 结果级组相对信用是最主流起点，其 σ 除法是方差稳定变换（把优化目标从原始正确率换成 arcsine 变换），内在地产生难度偏差（相对 Dr.GRPO 的无偏基线，过难 p→0 与过易 p→1 两个极端的提示被过度加权，绝对梯度仍在 p=1/2 处最大）、优势坍缩与校准成本；(2) 无偏 MC（Dr.GRPO）去掉长度归一化与 σ 除法，恢复精确 PPO 目标；(3) 价值型信用用评论家+GAE/λ 解耦恢复逐 token 时间结构，但付出额外价值网络与预训练阶段代价；(4) 步级/词级信用的关键变量是聚合形式（min-form 不累积误差 vs 求和易塌缩）；(5) 树级信用把搜索树同时用作信号生成器与困难轨迹发现器，且可退化为结果/步级信用；(6) 搜索智能体结构化信用须锚定终端结果（BiCAA 去结果奖励降 6.3 点）；(7) 多轮/分层通过轮/段/组/子目标分解解决广播稀释，但'施加 vs 涌现'双向证据并存。依赖结构清晰：形式化基础（基线不变性、GAE、两阶段范式）→ 结果级（σ、Bernoulli 形式、arcsine）→ 后续各节以其为参照基线；各节的证据分别喂给横向比较的五组冲突（结果级喂冲突 1/2、搜索结构化喂冲突 3、步级喂冲突 4、多轮/分层喂冲突 5），结论复述执行摘要判断。唯一近似'论点孤岛/认知重启'的是'接口：记忆、验证器与长程分解'一节——记忆（MemAct）与验证器接口在前文（摘要、引言）未获预示，VPR[31] 在此被二次引用，长程分解接口与多轮/分层一节有内容重叠，读作一条与主干粒度叙事平行的附录式支线；树级一节的证据未进入五组冲突，但被结论明确消费（'搜索树同时用作信号生成器与困难轨迹发现器'），故不算孤岛。"
+  },
+  "blind_read_digest": "37bbc15e65825a6e4a0a6b4b4c650e0292a06b0fa75655d5c06b3c4b6ce4526e",
+  "brief": {
+    "audience": "从事大语言模型智能体强化学习（RLVR、agentic RL、RLHF/RLHF 变体）研究或工程的专业读者：熟悉策略梯度、PPO/GRPO 等基础，希望系统理解搜索/推理/工具调用智能体中训练信号如何被归因回生成过程，以及各技术路线的机制差异、实证边界与开放问题。",
+    "conceptual_model": "信用分配回答的问题是：当智能体生成长轨迹、而可验证奖励往往只在轨迹末端（或连末端都不可验证）时，训练信号如何按生成单元（token、步、轮、树节点）被归因回生成过程并转换为策略梯度。全文围绕两个稳定坐标组织路线：(1) 信用粒度——结果级、步级/词级、树级、轮次/分层；(2) 优势估计器族——组相对标准化（GRPO 族）、无偏 MC 基线（Dr.GRPO）、价值/评论家型（GAE/λ-return）、过程奖励聚合（min-form 与求和）、因果/反事实/信息论归因。不同路线本质是在这两个坐标上做不同选择，并为此付出不同的偏差/方差/校准代价；许多被表述为算法差异的分歧（是否除以组标准差、组规模取多大、token 级还是序列级信用、过程信用是否足够、层级施加还是涌现）都可还原到这两个坐标上的取舍。",
+    "intentional_omissions": [
+      "纯 SFT/蒸馏路线（除作为 RL 信用信号对照，如 uPRM 的 SFT 孪生对照）",
+      "非 LLM 神经网络内部信用分配（反向传播、可解释性归因、activation patching）",
+      "非强化学习的多智能体通信协议",
+      "提示词工程",
+      "MCTS 的推理成本/延迟工程细节（超出信用分配核心）",
+      "经典 RL 基础理论综述（REINFORCE/PPO/GAE 仅作背景引用）",
+      "CrEST（2608.13179）因一手源不可得仅作 abstract 级观察，不充当正式证据"
+    ],
+    "narrative_logic": "认知链从'问题是什么'推进到'各路线改变了什么'再到'哪些冲突真实存在'：(1) 先界定信用分配问题并给出全文两个比较坐标；(2) 建立形式化语言——基线不改变期望只改变方差、GAE 的 γ/λ 偏方差分解；(3) 从最主流的起点出发：结果级组相对信用，用'除以组标准差这一单步操作'把 GRPO/Dr.GRPO/DAPO 统一进同一框架，再展开优势坍缩、组规模与标准化代价；(4) 沿估计器族展开两条修正：无偏 MC 与价值型信用；(5) 转向更细粒度：步级/词级过程信用与树级信用；(6) 进入搜索智能体与多轮/分层场景，覆盖结构化信用与长程分解；(7) 补上与记忆、验证器的接口；(8) 汇总跨路线冲突并做横向比较；(9) 由前文建立的限制自然引出开放问题与证据边界。每一节都继承前文坐标，不重复建立背景。",
+    "reader_takeaway": "稀疏、末端（或不可验证）奖励的归因是 Agent Search RL 的核心瓶颈；领域内各路线并非互斥流派，而是在'信用粒度 × 估计器族'两个坐标上的不同取舍，每个取舍都以特定的偏差/方差/校准代价换回训练信号的某种性质。当前证据不支持对'哪条路线最好'给出无条件排序：结果级组相对标准化（GRPO）在二元可验证奖励下是方差稳定变换、自带难度偏差，优势坍缩与随机结果下的校准成本是真实失败模式；无偏 MC 与价值型信用分别以牺牲方差稳定或引入评论家为代价恢复更精确的目标；步级过程信用在搜索设定中普遍不足以单独成立、需锚定终端信号，其聚合形式（min-form vs 求和）本身可能是因果变量；树级信用把搜索树同时当作信号生成器与困难轨迹发现器；多轮/长程设定需要轮次/段级分解，但层级应被施加还是涌现仍无定论；因果/反事实/信息论归因正在成为细粒度信用的前沿，共同挑战纯时序邻近性先验。",
+    "report_goal": "以 2024–2026 一手文献为基础，系统梳理 Agent Search RL 中信用分配领域的技术路线：建立其形式化基础（优势估计、基线、方差/信噪比），分别考察结果级、步级/词级、树级、多轮/多智能体与搜索智能体结构化信用五类路线的代表方法与实证，刻画与记忆、验证器、长程分解的接口，并对路线间的冲突做横向比较而非单边采纳，最终给出开放问题与明确的覆盖/证据边界。",
+    "report_title": "搜索智能体强化学习中的信用分配：2024–2026 技术路线、冲突与开放问题",
+    "sections": [
+      {
+        "evidence_boundary": "本节约定全文判断骨架，具体方法与数字只在后续章节建立；冲突的详细证据与条件在对应路线章节展开。",
+        "material": [
+          {
+            "content": "全文判断骨架：五条路线在'信用粒度 × 估计器族'两个坐标上做不同取舍，以特定偏差/方差/校准代价换回训练信号的某种性质。",
+            "locator": null,
+            "reader_visible_obligation": "读者能复述领域核心问题与五条路线的单句差异",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+              "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+            ],
+            "role": "全文核心认识",
+            "source_ref": null
+          },
+          {
+            "content": "三组冲突预告：①除以组标准差 vs 不除以（GRPO 方差稳定 arcsine 目标 vs Dr.GRPO 原始正确率）；②G=2 量化优势 vs 最优组 [6,8] 与有效梯度秩≈2；③纯过程信用不足（BiCAA −6.3、BEACON 塌缩到 23.4）与 IGPO 例外、层级施加 vs 涌现。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道存在至少三组方向相反的实证/理论证据，且差异可能源于条件不同",
+            "research_refs": [
+              "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+              "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2",
+              "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2",
+              "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394"
+            ],
+            "role": "冲突预告",
+            "source_ref": null
+          },
+          {
+            "content": "证据边界声明：结论基于 2024–2026 检索窗口（最新纳入约 2026-08）、以二元可验证奖励与可比实验条件为边界，不构成无条件排序。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [],
+            "role": "边界声明",
+            "source_ref": null
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "在进入正文前，用判断形式交付全文最重要的结论，供快速浏览读者掌握领域结构。",
+        "reader_takeaway": "读者在 2 分钟内获得：信用分配的核心问题、五条路线各自改变什么、最重要的三组冲突、当前证据支持的结论强度边界。",
+        "requirement_refs": [
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699"
+        ],
+        "research_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+          "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+        ],
+        "semantic_moves": [
+          "用判断句给出领域核心问题：稀疏末端奖励的归因是 Agent Search RL 的瓶颈，而非简单的超参问题",
+          "给出五条路线的单句总结：结果级组相对信用（含方差稳定变换与坍缩风险）、无偏 MC、价值型、步级/树级/分层细粒度信用、因果/反事实前沿",
+          "点明三组真实冲突：标准化 vs 无偏（目标不同、固定点相同）、G=2 vs 最优组 [6,8]、过程信用是否不足/层级施加 vs 涌现",
+          "声明全文证据边界：结论依赖 2024–2026 检索窗口、二元可验证奖励假设与可比条件，不构成无条件排序"
+        ],
+        "title": "执行摘要"
+      },
+      {
+        "evidence_boundary": "本节约定概念、坐标与范围，不引入具体方法与数值；粒度判据以已接受的形式化分类为边界，排除项在覆盖边界章节详细说明。",
+        "material": [
+          {
+            "content": "统一分类法（两阶段范式）：从推理 RL 到智能体 RL 的信用分配分类，是全文分类坐标的来源之一。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道全文使用的分类坐标有综述文献支撑",
+            "research_refs": [
+              "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff"
+            ],
+            "role": "分类坐标来源",
+            "source_ref": "paper_1525edde-4a59-4084-851d-889b75ccda74"
+          },
+          {
+            "content": "三种信用粒度（结果/步·词/树）的判据：按'训练信号归因到的最小生成单元'区分，并说明步级与词级共享过程信用本质、树级以分支点为核心。",
+            "locator": null,
+            "reader_visible_obligation": "读者能按明确判据复述粒度分类",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c"
+            ],
+            "role": "粒度分类判据",
+            "source_ref": null
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "界定 Agent Search RL 中信用分配问题的形态，给出全文分类坐标、范围与阅读顺序。",
+        "reader_takeaway": "信用分配把稀疏、末端验证（或不可验证）的训练信号按生成单元归因回生成过程；全文以信用粒度与估计器族为稳定坐标，路线按认知依赖顺序推进。",
+        "requirement_refs": [
+          "requirement_c8a0ddd1-4413-4145-8208-43050098c148",
+          "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7"
+        ],
+        "research_refs": [
+          "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c"
+        ],
+        "semantic_moves": [
+          "界定训练信号困境：智能体生成长轨迹，可验证奖励往往只在轨迹末端（或不可验证），奖励稀疏是信用分配问题的根源",
+          "定义信用分配：把训练信号按生成单元（token/步/轮/树节点）归因回生成过程并转换为策略梯度",
+          "给出两个稳定比较坐标：信用粒度（结果/步·词/树/轮次·分层）与优势估计器族（组相对标准化、无偏 MC、价值型、过程奖励聚合、因果·反事实·信息论），并说明为何按这两个变量分类而非按论文列表",
+          "给出范围与排除项预告（纯 SFT/蒸馏、非 LLM 神经内部归因、非 RL 多智能体通信协议），并预告阅读顺序：先形式化基础，再沿结果→价值→步·词→树→搜索结构化→多轮分层的认知链推进"
+        ],
+        "title": "引言：信用分配问题与全文坐标"
+      },
+      {
+        "evidence_boundary": "经典 RL 基础（REINFORCE/PPO/GAE）仅作为背景引用以建立语言，不展开非 LLM 基础理论综述；本节不形成新的领域判断。",
+        "material": [
+          {
+            "content": "最优基线理论：常数基线不改变期望梯度，方差可被最小化，最优常数基线接近平均奖励（REINFORCE 基线方差理论）。",
+            "locator": null,
+            "reader_visible_obligation": "读者能说明基线为何不改变期望、如何影响方差",
+            "research_refs": [
+              "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff"
+            ],
+            "role": "形式支点一",
+            "source_ref": "paper_5cb55f65-328d-444d-a2db-3f165df28194"
+          },
+          {
+            "content": "GAE：γ 控制远期回报截断、λ 在每步估计的偏方差之间权衡，是后续 GAE 类估计（VAPO/SAE/分段）的参照。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道 GAE 的 γ/λ 偏方差交换机制",
+            "research_refs": [
+              "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff"
+            ],
+            "role": "形式支点二",
+            "source_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0"
+          },
+          {
+            "content": "两阶段范式分类法：从推理 RL（单轮、结果验证）到智能体 RL（多轮、工具/搜索）的信用分配演进，是领域地图。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff"
+            ],
+            "role": "领域地图",
+            "source_ref": "paper_1525edde-4a59-4084-851d-889b75ccda74"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "建立读者理解后续所有路线所需的策略梯度信用分配形式化语言：基线、优势估计、方差/信噪比。",
+        "reader_takeaway": "基线与优势估计决定方差与偏差的交换；最优常数基线、GAE 的 γ/λ 分解、组均值基线（=RLOO 缩放）是同一族设计的三个形式支点；方差/信噪比视角会在后续每条路线中复现。",
+        "requirement_refs": [
+          "requirement_101eec70-7241-40a7-b687-909e923d008f"
+        ],
+        "research_refs": [
+          "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff"
+        ],
+        "semantic_moves": [
+          "建立形式化对象：策略梯度、优势函数、基线不改变期望但改变方差（得分恒等式）",
+          "给出最优常数基线理论（REINFORCE/GPOMDP 类）：平均奖励是最优常数基线、可最小化方差",
+          "给出 GAE 的 γ/λ 偏方差分解：λ 在偏差与方差之间的权衡、迹估计",
+          "说明组均值基线与 RLOO 的等价缩放关系，为结果级路线提供形式坐标",
+          "预告方差/信噪比视角在标准化、价值型、树级路线中的三种复现方式"
+        ],
+        "title": "形式化基础：基线、优势估计与方差/信噪比视角"
+      },
+      {
+        "evidence_boundary": "本节处理结果级信用，机制与数字以已读代表论文为准；组规模冲突与标准化代价的横向比较统一在 S13 汇总；步/词级、价值型、树级不在此节展开。",
+        "material": [
+          {
+            "content": "GSD identity：二元奖励下 σ=√(k(G−k))/G 精确成立；'除以 σ'是把 GRPO/Dr.GRPO/DAPO 连成一体的单步操作，组均值基线等价于 RLOO 缩放；GRPO 大组极限梯度=√(p(1−p))（arcsine 目标），Dr.GRPO= p(1−p)（原始正确率目标）。",
+            "locator": {
+              "kind": "section",
+              "value": "What the Division Optimizes"
+            },
+            "reader_visible_obligation": "读者能说出三路线共享的基线与唯一的判别操作（除以 σ），以及各自隐式目标",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+              "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2"
+            ],
+            "role": "结果级统一刻画",
+            "source_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8"
+          },
+          {
+            "content": "GRPO-theory：组标准化优势化简为自适应权重 A⁺=√((1−p)/p)、A⁻=−√(p/(1−p))，与 GSD 的难度偏差是同一因子；存在成功放大动态与收敛性保证。",
+            "locator": {
+              "kind": "section",
+              "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba"
+            ],
+            "role": "标准化收益的形式化",
+            "source_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540"
+          },
+          {
+            "content": "2-GRPO：G=2 量化优势 {+1,−1,0} 保持 16-GRPO 97.6% 性能、12.5% rollout，证明 GRPO 收益来自对比目标而非大组基线。",
+            "locator": {
+              "kind": "section",
+              "value": "Bridging GRPO and DPO with Contrastive Learning"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba"
+            ],
+            "role": "G=2 路线证据",
+            "source_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖结果级组相对信用主路线及其两个内部修正方向（同质组处理、去标准化），并交代其与偏好学习（DPO）的对比族关系；为后文价值型、步级/树级路线提供起点坐标。",
+        "reader_takeaway": "结果级信用把末端结果优势广播到整条响应；'是否除以组标准差'是区分 GRPO/Dr.GRPO/DAPO 的单步操作，在二元可验证奖励下它把隐式目标变成方差稳定变换并引入难度偏差；同质组导致优势坍缩，组规模与标准化代价是真实冲突。",
+        "requirement_refs": [
+          "requirement_101eec70-7241-40a7-b687-909e923d008f",
+          "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7",
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699"
+        ],
+        "research_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+          "finding_446d56ed-248f-4217-8263-4e44375799b5",
+          "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2"
+        ],
+        "semantic_moves": [
+          "定义结果级组相对信用：组均值基线 +（可选）组标准差除法，把结果级优势广播到整条响应",
+          "给出单步操作刻画：GSD identity 证明 GRPO/Dr.GRPO/DAPO 的差异归结为'是否除以组标准差'，组均值基线= RLOO×(G−1)/G",
+          "给出方差稳定变换视角：GRPO 上升 E[2·arcsin√p]、Dr.GRPO 上升 E[p]、难度偏差是变换的导数（bathtub 权重）",
+          "引出优势坍缩（σ=0 同质组）与三条缓解路线（DAPO 动态采样、AVSPO 虚拟样本、BV-Blend 历史基线）",
+          "交代 GRPO 的对比损失性质与 G=2 量化优势路线，为组规模冲突（S13）埋伏笔",
+          "预告两条修正方向在本章 H3 展开：同质组/组规模/标准化代价，以及无偏 MC 基线"
+        ],
+        "title": "结果级信用：组相对标准化与无偏 MC"
+      },
+      {
+        "evidence_boundary": "机制以 GSD identity、GRPO-theory、2-GRPO 三篇已读论文为据；二元可验证奖励假设是本节结论成立条件；连续/随机奖励的推广未在本节建立。",
+        "material": [
+          {
+            "content": "难度偏差是方差稳定的内在价格：w(p)=∂p 2arcsin√p = 1/√(p(1−p))，bathtub 形状，极端难度题目被过度加权；这不是实现缺陷而是变换固有属性。",
+            "locator": {
+              "kind": "section",
+              "value": "Three Methods, One Operation Apart"
+            },
+            "reader_visible_obligation": "读者能解释难度偏差为什么是方方差稳定变换的固有属性而非实现缺陷",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2"
+            ],
+            "role": "标准化代价的机制解释",
+            "source_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8"
+          },
+          {
+            "content": "GRPO 对比目标：J_GRPO = E_q √Var(q)[E_{o+} π(o+|q) − E_{o-} π(o−|q)]，与 DPO 梯度同构；量化优势的 2-GRPO 在数学、AMC/AIME 上与 16-GRPO 相当。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba"
+            ],
+            "role": "对比族证据",
+            "source_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02"
+          }
+        ],
+        "outline_depth": 1,
+        "purpose": "深入结果级组相对信用的核心机制：标准化这一单步操作如何改变隐式目标、组均值基线如何工作，以及对比/偏好学习视角下的统一。",
+        "reader_takeaway": "除以组标准差不是方差缩减技巧，而是改变隐式目标的操作：它把目标从原始正确率换成方差稳定 arcsine 变换，难度偏差（极端题目过重）是其代价；GRPO 的目标与 DPO 同属对比损失族。",
+        "requirement_refs": [
+          "requirement_101eec70-7241-40a7-b687-909e923d008f"
+        ],
+        "research_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+          "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2"
+        ],
+        "semantic_moves": [
+          "展开 GSD 单步操作证明：σ 的精确 Bernoulli 形式、均值中心化=RLOO 缩放、基线无关的得分恒等式",
+          "解释隐式目标改变：GRPO 上升 E[2·arcsin√p]（方差稳定、极端题目过重）、Dr.GRPO 上升 E[p]（原始正确率），同一固定点、不同训练压力分配",
+          "说明难度偏差 w(p)=1/√(p(1−p)) 是变换导数：w(0.05)=w(0.95)≈4.6 vs w(0.5)=2，5%/95% 题目获得超过两倍权重",
+          "给出对比/偏好学习视角：GRPO 优势化简为 A⁺=√((1−p)/p)、A⁻=−√(p/(1−p))，目标坍缩为正负平均 token 似然符号差分，与 DPO 同属对比族（2-GRPO 证明）"
+        ],
+        "title": "组相对标准化：单步操作与隐式目标"
+      },
+      {
+        "evidence_boundary": "本节证据覆盖同质组、组规模、校准成本三类结果级失败模式；不同论文的基准/模型/奖励设置不一，组规模结论不构成严格横向比较，冲突在 S13 统一说明条件。",
+        "material": [
+          {
+            "content": "优势坍缩诊断与缓解：AVSPO 经验最优组 [6,8]，虚拟样本注入归一化统计缓解全对/全错组；DAPO 动态采样丢弃同质组。",
+            "locator": {
+              "kind": "section",
+              "value": "Preliminaries"
+            },
+            "reader_visible_obligation": "读者知道优势坍缩为何发生、三条缓解路线各自代价",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_446d56ed-248f-4217-8263-4e44375799b5"
+            ],
+            "role": "坍缩缓解证据",
+            "source_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e"
+          },
+          {
+            "content": "校准成本：Uncalibrated 证明组标准差在随机结果下对过度自信形成正反馈（ECE 0.239/0.292 vs 无 std ≤0.04），GRPO-without-std 近似无偏。",
+            "locator": {
+              "kind": "section",
+              "value": "Theoretical Analysis"
+            },
+            "reader_visible_obligation": "读者知道组标准化在随机/不可验证结果下有系统性校准成本",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_e4f3beb5-13c4-487a-906f-39fca2abb626"
+            ],
+            "role": "标准化代价证据",
+            "source_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45"
+          },
+          {
+            "content": "GDPO：去掉组标准差对信用多样性帮助甚微、可能破坏格式收敛（BFCL 0% 格式）；BV-Blend 以不确定性加权历史基线替代组内标准化。",
+            "locator": {
+              "kind": "section",
+              "value": "GRPO’s propensity for reward signal collapse in multi-reward RL"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_e4f3beb5-13c4-487a-906f-39fca2abb626"
+            ],
+            "role": "冲突证据",
+            "source_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb"
+          },
+          {
+            "content": "组规模分歧证据：2-GRPO（G=2 量化优势保持 97.6%）、AVSPO（最优组 [6,8]）、PG-foundations（有效梯度秩≈2、大组收益递减）。",
+            "locator": {
+              "kind": "section",
+              "value": "Credit Assignment Failure"
+            },
+            "reader_visible_obligation": "读者知道存在三个方向不一致的组规模证据",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba"
+            ],
+            "role": "组规模冲突",
+            "source_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e"
+          }
+        ],
+        "outline_depth": 1,
+        "purpose": "覆盖结果级组相对信用的三个真实失败模式与缓解：同质组优势坍缩、最小组规模分歧、随机/不可验证结果下的标准化校准代价。",
+        "reader_takeaway": "全对/全错同质组使标准化优势归零（σ=0）、梯度消失；缓解手段（丢弃同质组、虚拟样本、历史基线）各有权衡；G=2 量化优势 vs 最优组 [6,8] vs 有效梯度秩≈2 三个证据方向并存；在随机结果下标准化系统性高估过度自信优势，校准成本真实存在。",
+        "requirement_refs": [
+          "requirement_101eec70-7241-40a7-b687-909e923d008f",
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699"
+        ],
+        "research_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "finding_446d56ed-248f-4217-8263-4e44375799b5",
+          "finding_e4f3beb5-13c4-487a-906f-39fca2abb626",
+          "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba"
+        ],
+        "semantic_moves": [
+          "定义优势坍缩：二元奖励同质组 σ=0、标准化优势全部为零、梯度消失；零方差结构 Var(A_i)=(R−1)/R·σ_r²、Cov=−σ_r²/R 有形式证明",
+          "比较三条缓解路线：DAPO 丢弃同质组（动态采样）、AVSPO 虚拟样本注入归一化统计、BV-Blend 不确定性加权历史基线",
+          "给出组规模分歧：2-GRPO 证明 G=2 即可 vs AVSPO 经验最优 [6,8] vs PG-foundations 有效梯度秩≈2、大组收益递减",
+          "给出标准化代价：Uncalibrated 证明组标准差在随机/不可验证结果下高估过度自信优势（ECE 0.239/0.292 vs 无 std ≤0.04）、GRPO-without-std 近似无偏；GDPO 发现去掉 std 对信用多样性帮助甚微且可能破坏格式收敛（BFCL 0% 格式）",
+          "形成判断：'是否值得付出标准化代价'在结果级路线内部存在直接冲突，条件依赖奖励确定性"
+        ],
+        "title": "优势坍缩、组规模与标准化代价"
+      },
+      {
+        "evidence_boundary": "本节以 Dr.GRPO 一手实证为主（1.5B–3B 数学推理、二元结果奖励）；大模型规模与多轮 agentic 设置的行为属推断；'长 CoT 涌现是否部分为长度偏差'被作为实证冲突记录而非裁决。",
+        "material": [
+          {
+            "content": "长度归一化是信用决策：Dr.GRPO 证明 |o_i| 归一化在正优势偏向短响应、负优势偏向长响应，并列出 trl/OpenRLHF/verl 等实现与 PPO 目标的偏离；'长度与奖励双升'可由该偏差复现。",
+            "locator": {
+              "kind": "section",
+              "value": "Analysis on Reinforcement Learning"
+            },
+            "reader_visible_obligation": "读者知道长度归一化是信用分配决策并会引入方向性偏差",
+            "research_refs": [
+              "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+              "finding_83d7ea75-7f0e-414a-b7eb-96bda7b4f589"
+            ],
+            "role": "长度偏差证据",
+            "source_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570"
+          },
+          {
+            "content": "Dr.GRPO 配方：去 |o_i| 与 σ 除法、常数生成预算、MC 返回优势+无偏基线，解析恢复精确 PPO 目标；实验抑制过度思考、阻止长度失控。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+              "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2"
+            ],
+            "role": "修正配方证据",
+            "source_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570"
+          },
+          {
+            "content": "DAPO 的 token 级损失与超长奖励塑形是在同一轴上的刻意设计：既保留标准化又与长度归一化刻意区分。",
+            "locator": {
+              "kind": "section",
+              "value": "Dapo"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "finding_83d7ea75-7f0e-414a-b7eb-96bda7b4f589"
+            ],
+            "role": "同轴对照",
+            "source_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89"
+          }
+        ],
+        "outline_depth": 1,
+        "purpose": "覆盖结果级组相对信用的'去标准化'修正：Dr.GRPO 移除长度归一化与组标准差，恢复精确 PPO/REINFORCE 目标。",
+        "reader_takeaway": "响应级长度归一化（除以 |o_i|）本身是信用分配决策而非中性细节：它引入长度偏差（正确响应偏向更短、错误响应偏向更长）并混淆'长 CoT 涌现'的解读；Dr.GRPO 用常数生成预算作分母、保留组均值基线（去 σ 除法），恢复精确 PPO 目标并抑制过度思考。",
+        "requirement_refs": [
+          "requirement_101eec70-7241-40a7-b687-909e923d008f"
+        ],
+        "research_refs": [
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "finding_83d7ea75-7f0e-414a-b7eb-96bda7b4f589",
+          "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2"
+        ],
+        "semantic_moves": [
+          "揭示长度归一化的信用含义：除以 |o_i| 在正优势时偏向短响应、负优势时偏向长响应，与精确 PPO 目标不一致，主流开源实现普遍继承",
+          "揭示难度偏差：组内 σ 除法对低 σ（全对/全错）题目过度加权",
+          "给出 Dr.GRPO 修正：去掉两个归一化项、常数生成预算作长度分母、MC 返回优势 + 无偏基线，解析上恢复精确 PPO 目标",
+          "给出实证：Dr.GRPO 匹配/超越 GRPO 并阻止奖励平台期的长度失控、显著缩短错误响应（抑制过度思考）",
+          "说明代价与边界：牺牲组标准差可能带来的小样本方差缩减收益；1.5B–3B 规模为主，32B+ 推断"
+        ],
+        "title": "无偏 MC 基线：移除长度与难度偏差"
+      },
+      {
+        "evidence_boundary": "本节实证以 VAPO/VC-PPO 长 CoT 推理为主，模型/基准/预算随论文保留；价值型在多轮工具/搜索设定中的优势需在 S10–S11 与组相对、过程信用对照，本节不单独下排序结论。",
+        "material": [
+          {
+            "content": "VAPO 配方：Value-Pretraining（MC 返回预训练价值）、Decoupled-GAE（λ_critic=1.0、λ_policy=0.95）、长度自适应 GAE（λ=1−1/(αl)）、token 级 PG 损失、Clip-Higher、正例 LM 损失、组采样；AIME 2024 60.4（Qwen-32B、5000 步）。",
+            "locator": {
+              "kind": "section",
+              "value": "VAPO: Addressing the Challenges in Long-CoT RL"
+            },
+            "reader_visible_obligation": "读者能说出价值初始化与 λ 解耦两个关键杠杆及其实证收益",
+            "research_refs": [
+              "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+              "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003"
+            ],
+            "role": "价值型信用配方证据",
+            "source_ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0"
+          },
+          {
+            "content": "Hista/Numca：普通训练 critic 退化到组均值基线，价值校准是成败关键；SAE 分段边界自举减少长上下文每 token 价值误差累积。",
+            "locator": {
+              "kind": "section",
+              "value": "Observation: State Value Degeneration"
+            },
+            "reader_visible_obligation": "读者知道价值型路线的主要失败模式是价值误差与 critic 退化",
+            "research_refs": [
+              "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+              "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003"
+            ],
+            "role": "critic 退化与误差累积证据",
+            "source_ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478"
+          },
+          {
+            "content": "PPO 长 CoT 塌缩：价值优化缺陷（价值误差累积）是塌缩诱因之一，分段/截断估计器与价值预训练是修复方向。",
+            "locator": {
+              "kind": "section",
+              "value": "Identifying and Addressing PPO's Failure Modes in Long CoT Tasks"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+              "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003"
+            ],
+            "role": "塌缩机制证据",
+            "source_ref": "paper_809bdb45-624b-4408-b191-f212a05e6208"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖基于价值/评论家的信用路线：用学习价值函数构造 GAE/λ-return（或分段/层次优势），在长序列与多轮上恢复 token/步级信用。",
+        "reader_takeaway": "价值型信用的成败取决于价值初始化、λ 解耦与分段边界：VC-PPO/VAPO 以离策略 MC 返回预训练价值 + 解耦 GAE（λ_critic≈1.0、λ_policy≈0.95）在长序列上恢复对免评论家组相对信用的优势；SAE 以分段边界自举减少每 token 价值误差累积；普通训练中 critic 会退化为组均值基线，价值校准是成败关键。",
+        "requirement_refs": [
+          "requirement_101eec70-7241-40a7-b687-909e923d008f",
+          "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7"
+        ],
+        "research_refs": [
+          "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+          "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003"
+        ],
+        "semantic_moves": [
+          "说明价值型信用的动机：长序列上 critic-free 的组相对信用缺乏 token/步级时间结构，价值函数提供逐 token 优势",
+          "给出价值初始化关键：离策略 MC 返回预训练价值（VAPO Value-Pretraining），避免随机初始化价值的误差累积",
+          "给出 λ 解耦与长度自适应：λ_critic≈1.0、λ_policy≈0.95（VAPO Decoupled-GAE）、λ=1−1/(αl)（长度自适应）、分段边界自举（SAE）",
+          "给出 critic 退化证据：Hista/Numca 指出普通训练 critic 退化到组均值基线，价值校准是成败关键；PPO 长 CoT 塌缩与价值优化缺陷相关",
+          "给出实证：VAPO AIME 2024 60.4（Qwen-32B、5000 步）、VC-PPO 恢复对 GRPO 优势",
+          "说明代价：需要额外的价值网络与预训练阶段、λ 解耦的两个超参"
+        ],
+        "title": "价值型信用：恢复评论家与 GAE 类估计"
+      },
+      {
+        "evidence_boundary": "本节覆盖步级/词级过程信用；聚合形式冲突（PURE vs CRM）作为真实冲突记录并说明其失败归因差异；搜索设定中过程信用不足的证据在 S10 展开；奖励黑客开放问题在 S13 汇总。",
+        "material": [
+          {
+            "content": "PURE：min-form（最差步主导）Q 值误差不随步数累积（ε vs ε/(1−γ)），求和形式在长推理中训练塌缩；断言 PRM-only 求和/min-form 训练终将奖励黑客。",
+            "locator": {
+              "kind": "section",
+              "value": "PURE: Process Supervised Reinforcement Learning"
+            },
+            "reader_visible_obligation": "读者知道 min-form 与求和两种聚合形式在误差累积上的机制差异",
+            "research_refs": [
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "finding_c734a539-9562-42d6-b964-e45f4f14c8b1"
+            ],
+            "role": "min-form 证据",
+            "source_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c"
+          },
+          {
+            "content": "CRM：log 空间求和（S(T)=∏e^{r_t}）实现条件奖励分解，对奖励黑客稳健，把失败归因于步分数与结果不一致而非聚合形式。",
+            "locator": {
+              "kind": "section",
+              "value": "Methodology"
+            },
+            "reader_visible_obligation": "读者知道'聚合形式是否塌缩因变量'在步级路线内有直接冲突",
+            "research_refs": [
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "finding_c734a539-9562-42d6-b964-e45f4f14c8b1"
+            ],
+            "role": "求和形式反证",
+            "source_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1"
+          },
+          {
+            "content": "uPRM：无监督联合评分 PRM 在 PURE 框架下成功完成 RL，而其 SFT 孪生塌缩——PRM 训练信号而非信用方案可能决定黑客倾向。",
+            "locator": {
+              "kind": "section",
+              "value": "Unsupervised Process Reward Models"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "finding_c734a539-9562-42d6-b964-e45f4f14c8b1"
+            ],
+            "role": "信号来源假说",
+            "source_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8"
+          },
+          {
+            "content": "VPR：可验证过程奖励给出稀释理论——步信号量 Θ(T) 增长、结果信号 Θ(T·p^T)→0，并证明弱 oracle 有害。",
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2"
+            ],
+            "role": "过程信号稀释理论",
+            "source_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖步级/词级过程信用：PRM（监督/无监督/滚动式可验证）与免 PRM 步信号的来源、聚合形式，以及过程信用与奖励黑客的关系。",
+        "reader_takeaway": "步级过程信用的质量由三个变量共同决定：步分数来源（监督 PRM/无监督联合评分/免 PRM 信号）、聚合形式（min-form vs 求和）、与终端结果的锚定；min-form 与求和聚合的证据方向相反（PURE 训练塌缩 vs CRM log 空间条件分解），PRM 训练信号本身可能决定黑客倾向。",
+        "requirement_refs": [
+          "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7",
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699"
+        ],
+        "research_refs": [
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "finding_c734a539-9562-42d6-b964-e45f4f14c8b1",
+          "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2"
+        ],
+        "semantic_moves": [
+          "界定步级/词级过程信用的信号来源族：监督 PRM、无监督 PRM、滚动式可验证过程奖励（VPR）、免 PRM 步信号（LLM 裁判、反事实路径、续解可解性、工具执行 recall）",
+          "给出聚合形式的机制冲突：PURE 证明 min-form（最差步主导）Q 值误差不随步数累积（ε vs ε/(1−γ)）、求和形式长推理训练塌缩；CRM 在 log 空间求和实现条件奖励分解并声称对奖励黑客稳健、把失败归因于步分与结果不一致",
+          "给出 PRM 训练信号假说：uPRM 无监督联合评分在 PURE 框架成功 RL 而其 SFT 孪生塌缩，说明信号来源可能决定黑客倾向",
+          "给出 VPR 的稀释理论：步信号 Θ(T) vs 结果信号 Θ(T·p^T)，并证明弱 oracle 有害",
+          "预告过程信用在搜索设定中的不足（S10 展开）与树级的过程奖励（S9 展开）"
+        ],
+        "title": "步级与词级信用：过程奖励与聚合形式"
+      },
+      {
+        "evidence_boundary": "本节覆盖树级/MCTS 信用代表方法与两种用途；树级信用在 agentic/搜索设定与过程奖励的交叉在 S10 展开；MCTS 的成本/延迟不展开比较（超出信用分配核心）。",
+        "material": [
+          {
+            "content": "DeepSearch：MCTS 作为 RLVR 瓶颈突破——搜索树既生成高难度轨迹也提供全局/局部优势，是困难轨迹发现器的代表。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道树搜索同时承担信号生成与困难轨迹发现两个角色",
+            "research_refs": [
+              "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c"
+            ],
+            "role": "在线树信用证据",
+            "source_ref": "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a"
+          },
+          {
+            "content": "TreeRL：在策略树搜索 + 树级优势的在线 RL；ReST-MCTS* 过程奖励引导树搜索自训练（离线）；MCTS-DPO 树搜索迭代偏好学习（离线）。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c"
+            ],
+            "role": "在线/离线树信用对照",
+            "source_ref": "paper_bbe93fd3-5e35-4417-822f-637243686037"
+          },
+          {
+            "content": "TreePS-RAG：树级过程监督用于 agentic RAG 的 RL；GroundedPRM 树引导且保真度感知的步级过程奖励。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c"
+            ],
+            "role": "树级过程监督证据",
+            "source_ref": "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖树级/MCTS 信用：沿搜索树节点/分支回传信用，既能注入在线策略梯度目标，也能生成离线语料；搜索树同时是信号生成器与困难轨迹发现器。",
+        "reader_takeaway": "树级信用的共同设计是把搜索树当作信用载体：节点/分支级优势（全局+局部、MC 叶子值或学习/启发式 q 值、外部工具验证）既可用于在线 RL 也可生成离线偏好/SFT 语料；分支选择与信用规则是可分离的设计维度。",
+        "requirement_refs": [
+          "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7",
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699"
+        ],
+        "research_refs": [
+          "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c"
+        ],
+        "semantic_moves": [
+          "界定树级信用的两种用途：在线注入策略梯度（GRPO/DAPO/PPO 式）与生成离线 SFT/偏好语料",
+          "给出在线树 RL 代表：TreeRL 在策略树搜索 + 树级优势，DeepSearch 用 MCTS 突破 RLVR 瓶颈（困难轨迹发现器角色）",
+          "给出离线/自训练代表：ReST-MCTS* 过程奖励引导树搜索自训练、MCTS-DPO 树搜索迭代偏好学习、TreePS-RAG 树级过程监督 agentic RAG、GroundedPRM 树引导保真过程奖励",
+          "给出分支选择与信用规则的可分离性：熵/边界分数/相似度剪枝与信用回传是独立设计",
+          "预告树级与结果级/步级的接口：树叶子值可以是 MC 或学习值，树级信用可退化为结果级/步级"
+        ],
+        "title": "树级信用：搜索树作为信用载体"
+      },
+      {
+        "evidence_boundary": "本节覆盖搜索智能体结构化信用；因果/反事实归因的机制与方差性质在 S13 前沿统一展开；非搜索的多智能体通信协议超出范围。",
+        "material": [
+          {
+            "content": "过程信用不足的普通规律：BiCAA 去掉结果奖励掉 6.3 点、BEACON 去掉轨迹级优势在 ALFWorld 塌缩到 23.4；IGPO 信息增益-only 声称与 GRPO 匹敌但保留答案轮结果奖励。",
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "reader_visible_obligation": "读者能复述'纯过程信用在搜索设定不足、需锚定终端结果'的判断及其例外",
+            "research_refs": [
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+              "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2"
+            ],
+            "role": "锚定规律证据",
+            "source_ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0"
+          },
+          {
+            "content": "信息增益信用：IGPO 以信息增益刻画检索边际贡献作为结构化信用；TACO 用工具前后结果差分消除工具增益混杂；BiPACE 用行动反事实基线估计 Q(s,a)−V(s)。",
+            "locator": {
+              "kind": "section",
+              "value": "Information Gain-based Policy Optimization"
+            },
+            "reader_visible_obligation": "读者知道至少四类结构化信用信号来源（信息增益/差分反事实/成功概率/对等基线）",
+            "research_refs": [
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+            ],
+            "role": "信号来源族证据",
+            "source_ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051"
+          },
+          {
+            "content": "枢轴/里程碑锚定：PiCA 以枢轴（pivot）动作为信用锚点、Milestone-Guided 以里程碑成功概率锚定长程信用、PRAISE 复用前缀 rollout 提供行为簇对等基线。",
+            "locator": {
+              "kind": "section",
+              "value": "Pivot-Based Credit Assignment"
+            },
+            "reader_visible_obligation": "读者知道枢轴/里程碑锚定是结构化信用的另一族信号来源",
+            "research_refs": [
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+            ],
+            "role": "里程碑/枢轴证据",
+            "source_ref": "paper_45d6a689-bacd-4508-b781-b7b9e032db30"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖搜索智能体场景的结构化信用：把信用分配到检索/工具/枢轴/里程碑动作，并刻画'过程信用需锚定终端结果'的普通规律。",
+        "reader_takeaway": "搜索智能体的结构化信用把信用指向检索/工具/枢轴/里程碑动作，信号来源多元（信息增益、结果差分/反事实、成功概率模型、LLM 裁判过程奖励、行为簇对等基线、里程碑锚定）；普通规律是中间/过程信用需锚定到终端结果信号——纯过程信用在搜索设定中不足（BiCAA 去掉结果奖励掉 6.3 点、BEACON 去掉轨迹级优势在 ALFWorld 塌缩到 23.4），IGPO 是唯一声称信息增益即可与 GRPO 匹敌的例外（仍保留答案轮结果奖励）。",
+        "requirement_refs": [
+          "requirement_5f6666ae-b5df-4400-b6f4-e76544563dc4",
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699"
+        ],
+        "research_refs": [
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2"
+        ],
+        "semantic_moves": [
+          "界定搜索智能体结构化信用的对象：检索/工具/枢轴/里程碑动作的信用，而非整条轨迹均匀分配",
+          "给出普通规律：中间/过程信用需锚定终端结果信号；纯过程信用不足（BiCAA −6.3、BEACON 塌缩 23.4），IGPO 例外",
+          "给出信号来源族：信息增益（IGPO）、工具前后结果差分/反事实（TACO、BiPACE）、行为簇对等基线（PRAISE）、里程碑锚定（Milestone-Guided、PiCA 枢轴）、LLM 裁判过程奖励（VPR 类）",
+          "给出双向/因果归因代表：BiCAA 双向信用（前向过程 + 后向结果），φ-Shapley/CCA 反事实归因（详见 S13 前沿）",
+          "说明结构化信用与记忆/上下文管理的接口预告（S12 展开）"
+        ],
+        "title": "搜索智能体的结构化信用"
+      },
+      {
+        "evidence_boundary": "本节覆盖多轮/分层信用；显式分层收益随任务长度与模型强度变化（长而嘈杂轨迹更大、强模型短轨迹更小）作为已接受条件保留；'施加 vs 涌现'冲突在 S13 汇总。",
+        "material": [
+          {
+            "content": "轮次级优势：GTPO/TCPO 把优势放在轮次而非整条轨迹、SWEET-RL 直接轮次优势学习，解决早期轮次信用稀释；G2PO 状态组图步信用、HGPO 历史上下文分组、GiGPO 组内组相对信用。",
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "reader_visible_obligation": "读者知道广播式信用为何稀释早期轮次、段级分解是共同修正",
+            "research_refs": [
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+              "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394"
+            ],
+            "role": "轮次/段分解证据",
+            "source_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59"
+          },
+          {
+            "content": "显式分层：HiPER 分层 RL 显式信用分配（Plan-Execute）、ArCHer 分层多轮 RL；HGPO 分层历史上下文分组。",
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+              "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394"
+            ],
+            "role": "显式分层证据",
+            "source_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420"
+          },
+          {
+            "content": "涌现路径：HICRA 纯结果 RL 涌现推理层级，对规划 token 重加权优于显式构造层级；说明层级可能是涌现结果而非需要施加的结构。",
+            "locator": {
+              "kind": "section",
+              "value": "The Emergent Reasoning Hierarchy"
+            },
+            "reader_visible_obligation": "读者知道'层级施加 vs 涌现'是有双向证据的设计冲突",
+            "research_refs": [
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+              "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394"
+            ],
+            "role": "涌现证据",
+            "source_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖多轮/长程/分层信用：把长程轨迹分解为轮次/段/组/子目标层级，解决把结果或轮次优势广播到全程导致的早期轮次信用稀释。",
+        "reader_takeaway": "把结果或轮次优势广播到整条轨迹/整轮会稀释早期轮次信用；轮次/段级分解（GTPO/TCPO/SWEET-RL、G2PO 状态组图、HGPO 历史分组、HiPER 显式分层）在长而嘈杂的轨迹上增益最大；但 HICRA 表明推理层级可由纯结果 RL 涌现、对规划 token 重加权优于显式构造——'层级施加 vs 涌现'是对立设计选择。",
+        "requirement_refs": [
+          "requirement_c3f85d96-6353-4193-82d4-46571a606f4b",
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699",
+          "requirement_5f6666ae-b5df-4400-b6f4-e76544563dc4"
+        ],
+        "research_refs": [
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394"
+        ],
+        "semantic_moves": [
+          "界定多轮/分层信用的动机：长程轨迹上把结果优势广播全程导致早期轮次信用稀释",
+          "给出轮次/段级分解代表：GTPO/TCPO 轮次级优势、SWEET-RL 直接轮次优势学习、G2PO 状态组图步信用、HGPO 历史上下文分组、GiGPO 组内组相对信用",
+          "给出显式分层代表：HiPER 分层 RL 显式信用分配（Plan-Execute 层次）、ArCHer 分层多轮 RL",
+          "给出涌现路径证据：HICRA 纯结果 RL 涌现推理层级、对规划 token 重加权更优",
+          "形成设计冲突：层级应被施加还是涌现、组内分组还是评论家——在长而嘈杂轨迹上显式分层增益更大、强模型短轨迹上更小"
+        ],
+        "title": "多轮、多智能体与分层信用"
+      },
+      {
+        "evidence_boundary": "本节以记忆、验证器、长程分解三个接口为代表；CrEST 因一手源不可得仅作 abstract 级观察并在 S14 明确边界；多智能体通信协议等超出范围。",
+        "material": [
+          {
+            "content": "MemAct：记忆编辑作为动作、段级组相对轨迹优势训练，明确无法归因单个记忆动作——记忆信用的细粒度归因是空白。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道记忆信用停留在段级粗粒度、单动作归因缺失",
+            "research_refs": [
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+            ],
+            "role": "记忆接口证据",
+            "source_ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36"
+          },
+          {
+            "content": "VPR：可验证过程奖励接口，稀释理论与弱 oracle 有害证明；验证器'定方向、教师调幅度'（CrEST 概念，本检索中为 abstract 级观察）。",
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "reader_visible_obligation": "读者知道验证器设计如何与过程/结果信用接口、弱信号源可能有害",
+            "research_refs": [
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+            ],
+            "role": "验证器接口证据",
+            "source_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179"
+          },
+          {
+            "content": "长程分解与多轮配方：HiPER 显式分层、HGPO 历史分组、practitioner guide 多轮 agentic RL 配方，是长程信用与分解的接口。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+            ],
+            "role": "长程分解接口证据",
+            "source_ref": "paper_86f33b87-7432-4a76-a41d-9a854802a20d"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "覆盖信用分配与记忆/上下文管理、验证器/奖励模型、长程轨迹分解的接口。",
+        "reader_takeaway": "信用分配与记忆/上下文管理、验证器设计是共设计接口：MemAct 把记忆编辑作为动作并以段级组相对轨迹优势训练、但明确无法归因单个记忆动作；VPR 提供可验证过程奖励并证明弱 oracle 有害；长程分解与记忆的细粒度因果归因仍是空白。",
+        "requirement_refs": [
+          "requirement_c3f85d96-6353-4193-82d4-46571a606f4b",
+          "requirement_5f6666ae-b5df-4400-b6f4-e76544563dc4"
+        ],
+        "research_refs": [
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+        ],
+        "semantic_moves": [
+          "给出记忆接口：MemAct 把记忆编辑/上下文修剪作为可信用动作、段级组相对轨迹优势训练，但无法归因单个记忆动作",
+          "给出验证器接口：VPR 可验证过程奖励、弱 oracle 有害的证明；验证器'定方向、教师调幅度'的方向/幅度分离（CrEST 概念）",
+          "给出长程分解接口：HiPER/HGPO 分层与 practitioner guide 多轮配方",
+          "形成开放问题预告：'哪些上下文保留决策对最终结果有贡献'的细粒度因果归因仍基本是空白"
+        ],
+        "title": "接口：记忆、验证器与长程分解"
+      },
+      {
+        "evidence_boundary": "本节综合跨路线冲突，所有冲突方向均有已读论文证据；'冲突源于条件不同'作为领域判断而非严格 meta-分析，不可比基准不强行对齐。",
+        "material": [
+          {
+            "content": "五条路线在统一坐标下的差异：结果级改变'信用的粒度单元与目标函数'、价值型增加'评论家与 λ 解耦'、步级增加'过程分数源与聚合形式'、树级增加'搜索树结构'、因果/反事实改变'信用先验'（时序邻近 vs 因果稀疏）。",
+            "locator": null,
+            "reader_visible_obligation": "读者能在统一坐标下复述五条路线各自改变什么",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+              "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+            ],
+            "role": "统一坐标总结",
+            "source_ref": null
+          },
+          {
+            "content": "冲突条件的统一说明：标准化 vs 无偏的目标同固定点不同压力分配；组规模三个证据来自不同奖励设置与数学任务；过程信用不足在搜索设定、IGPO 例外保留结果奖励；层级冲突在长而嘈杂轨迹 vs 强模型短轨迹。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道五组冲突并非无条件对立，多数源于实验条件差异",
+            "research_refs": [
+              "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+              "finding_446d56ed-248f-4217-8263-4e44375799b5",
+              "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2",
+              "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394",
+              "finding_c734a539-9562-42d6-b964-e45f4f14c8b1",
+              "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2",
+              "finding_e4f3beb5-13c4-487a-906f-39fca2abb626"
+            ],
+            "role": "冲突条件说明",
+            "source_ref": null
+          },
+          {
+            "content": "因果/反事实前沿的统一定位：φ-Shapley 反事实 Shapley 值保持最优策略并降方差（O(1) 直接传播 vs O(T) TD）、CCA 条件化基线分离技能与运气、DAE 直接回归优势——共同挑战 GAE/TD 纯时序邻近先验。",
+            "locator": {
+              "kind": "section",
+              "value": "Counterfactual Credit Assignment"
+            },
+            "reader_visible_obligation": "读者知道因果/反事实归因为何构成细粒度信用的前沿与对时序先验的挑战",
+            "research_refs": [
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+              "finding_e1af09b4-836b-4a9a-87da-486622c65f1d"
+            ],
+            "role": "前沿归因定位",
+            "source_ref": "paper_249a4db9-082a-4170-b660-23661c85aeea"
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "在统一坐标下横向比较五条路线，汇总领域内真实冲突及其成立条件，形成全文最重要的综合判断。",
+        "reader_takeaway": "在'信用粒度 × 估计器族'坐标下，五条路线各自改变一个变量并付出特定代价；领域内至少存在五组真实冲突，多数源于实验条件与奖励确定性不同而非非此即彼；当前证据不支持无条件排序。",
+        "requirement_refs": [
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699",
+          "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7"
+        ],
+        "research_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+          "finding_446d56ed-248f-4217-8263-4e44375799b5",
+          "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2",
+          "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003",
+          "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394",
+          "finding_c734a539-9562-42d6-b964-e45f4f14c8b1",
+          "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2",
+          "finding_e4f3beb5-13c4-487a-906f-39fca2abb626",
+          "finding_e1af09b4-836b-4a9a-87da-486622c65f1d"
+        ],
+        "semantic_moves": [
+          "给出统一比较坐标：改变了哪个变量（粒度/估计器）、在什么条件下改善什么指标、需要什么额外资源、代价转移到哪里、能否与其他路线组合",
+          "汇总冲突一（结果级内部）：除以 σ 的方差稳定目标 vs 无偏原始正确率目标——目标不同、固定点相同，标准化附带难度偏差与校准成本",
+          "汇总冲突二（组规模）：G=2 量化优势 vs 最优组 [6,8] vs 有效梯度秩≈2——最小组规模无一致答案",
+          "汇总冲突三（过程信用）：纯过程信用不足（BiCAA/BEACON）vs IGPO 例外——过程信用需终端锚定",
+          "汇总冲突四（步级聚合）：min-form vs 求和（PURE vs CRM）——聚合形式是否塌缩因变量",
+          "汇总冲突五（层级设计）：显式分层 vs 涌现层级（HiPER/HGPO vs HICRA）",
+          "给出综合判断：冲突多源于条件不同；价值型/因果型作为需要更多资源的替代估计器在长序列与稀疏奖励下更优；'正确的信用粒度'是开放问题而非可排序选择"
+        ],
+        "title": "跨路线横向比较与冲突"
+      },
+      {
+        "evidence_boundary": "七个开放问题均来自前文已建立的限制与未闭合证据缺口；每个问题的开放状态是领域级判断，不由本报告裁决。",
+        "material": [
+          {
+            "content": "粒度开放问题：结果级太稀疏、token 级太嘈杂、轮/步级需更稠密监督；搜索/推理/工具调用与地平线长度是否改变最优粒度。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "problem_4cb65cea-d554-439a-8954-8ad76f809424",
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+            ],
+            "role": "开放问题一",
+            "source_ref": null
+          },
+          {
+            "content": "非可验证状态信用：验证器'定方向、教师调幅度'（CrEST 概念，abstract 级）、VPR 可验证过程奖励、过程信用对终端锚的依赖——弱信号源有害还是可稳健利用。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "problem_b09d5ffa-4c2c-4862-aab1-72d6783202f5",
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+            ],
+            "role": "开放问题四",
+            "source_ref": null
+          },
+          {
+            "content": "记忆接口开放问题：MemAct 段级信用无法归因单记忆动作，'哪些上下文保留决策贡献了结果'的细粒度因果归因基本空白。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "problem_58f94b7c-70d6-4c37-a761-0a84b593befd",
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+            ],
+            "role": "开放问题六",
+            "source_ref": null
+          },
+          {
+            "content": "PRM-only 黑客问题：PURE 断言求和/min-form 终将黑客、uPRM 无监督信号成功完成 RL 而其 SFT 孪生塌缩——训练信号 vs 信用方案谁决定黑客倾向。",
+            "locator": null,
+            "reader_visible_obligation": null,
+            "research_refs": [
+              "problem_da690901-a077-4cfc-b39d-1ec00ff4b7d8",
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73"
+            ],
+            "role": "开放问题七",
+            "source_ref": null
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "把前文建立的限制与证据缺口凝练为领域级开放问题，说明当前证据不能支持的结论。",
+        "reader_takeaway": "至少七个开放问题尚未解决：正确信用粒度、标准化 vs 无偏的权衡 regime、组规模配置、非可验证状态信用、层级施加 vs 涌现、记忆/上下文细粒度因果归因、PRM-only 是否必然黑客；每个都对应前文一组未被闭合的证据。",
+        "requirement_refs": [
+          "requirement_c8a0ddd1-4413-4145-8208-43050098c148"
+        ],
+        "research_refs": [
+          "problem_4cb65cea-d554-439a-8954-8ad76f809424",
+          "problem_369ad2ab-85a7-4224-8993-cb8887c95afd",
+          "problem_5b18282a-7934-4f32-9b37-e5efe180eb38",
+          "problem_b09d5ffa-4c2c-4862-aab1-72d6783202f5",
+          "problem_165a32c3-61ed-4863-98d5-a4be6838da64",
+          "problem_58f94b7c-70d6-4c37-a761-0a84b593befd",
+          "problem_da690901-a077-4cfc-b39d-1ec00ff4b7d8"
+        ],
+        "semantic_moves": [
+          "开放问题一：长程智能体 RL 的正确信用粒度——结果太稀疏、token 太嘈杂、轮/步需更稠密监督，是否随任务与地平线而变",
+          "开放问题二：标准化 vs 无偏的权衡 regime——什么组规模、奖励确定性、难度分布下标准化值得，是否存在中间路线",
+          "开放问题三：组相对信用最小组规模——G=2 vs [6,8] vs 有效秩≈2 无一致答案",
+          "开放问题四：非可验证状态信用——只有终端（或连终端不可验证）时如何归因，弱信号源有害还是可稳健利用",
+          "开放问题五：层级施加 vs 涌现——显式分层的必要性与自动发现层级的方法",
+          "开放问题六：信用与记忆/上下文的细粒度因果归因——哪些上下文保留决策对结果有贡献仍基本空白",
+          "开放问题七：PRM-only 是否必然黑客——信号来源 vs 信用方案谁决定黑客倾向"
+        ],
+        "title": "开放问题"
+      },
+      {
+        "evidence_boundary": "本节约定报告自身的覆盖与证据边界，不新增领域判断；时效表述以检索截止为界。",
+        "material": [
+          {
+            "content": "检索窗口与前沿：2024–2026 检索窗，最新活跃论文 TCPO（2026-08-03）、BiCAA（2026-08-02）；最新验证总论文 CrEST（2026-08-13，abstract 级）；执行过独立 Web 前沿反查（Dr.GRPO 定位、HiPER/HGAE、2026 前沿核实）。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道报告的最新增入时间与反查事实",
+            "research_refs": [],
+            "role": "前沿覆盖证据",
+            "source_ref": null
+          },
+          {
+            "content": "CrEST 边界：'验证器定方向、教师调幅度'方向/幅度分离概念因一手源不可得仅为 abstract 级观察，作为开放问题四的支撑方向而非正式证据。",
+            "locator": null,
+            "reader_visible_obligation": "读者知道报告存在一处 abstract 级观察且不充当正式证据",
+            "research_refs": [
+              "problem_b09d5ffa-4c2c-4862-aab1-72d6783202f5"
+            ],
+            "role": "证据强度边界",
+            "source_ref": null
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "明确报告检索窗口、前沿覆盖、粒度分类判据、排除项，以及每类证据的强度边界，让读者知道结论成立的条件与限度。",
+        "reader_takeaway": "本报告以 2024–2026 检索窗口的一手文献为基础（最新纳入约 2026-08，完成一次独立 Web 前沿反查），粒度分类按'归因到的最小生成单元'判据；排除纯 SFT/蒸馏（除作为信用信号对照）、非 LLM 神经内部归因、非 RL 多智能体通信协议；经典 RL 基础仅作背景；证据边界明确哪些判断依赖抽象级观察或未经独立复现。",
+        "requirement_refs": [
+          "requirement_c8a0ddd1-4413-4145-8208-43050098c148",
+          "requirement_848f5de6-a0cc-402f-882f-9429a9a03281"
+        ],
+        "research_refs": [
+          "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+        ],
+        "semantic_moves": [
+          "说明检索窗口：2024–2026 为主、经典基础作背景，最近一次覆盖到 2026-08，最新纳入活跃论文约 2026-08 初",
+          "说明前沿覆盖方法：除 DeepXiv 检索外完成至少一次独立 Web 前沿反查；最新检索到的相关论文日期与窗口在此交代",
+          "重申粒度分类判据：按训练信号归因到的最小生成单元区分结果/步·词/树/轮次分层，并说明步级与词级共享过程信用本质",
+          "给出排除项及原因：纯 SFT/蒸馏（非 RL 信用信号）、非 LLM 神经网络内部信用（反向传播/可解释性/activation patching）、非强化学习的多智能体通信协议、提示词工程",
+          "给出证据强度边界：CrEST 因一手源不可得仅为 abstract 级观察、不充当正式证据；'长 CoT 涌现'与长度偏差的关系作为实证冲突；大模型规模行为多属推断",
+          "声明时效边界：'最新/尚无'等表述以检索截止为界"
+        ],
+        "title": "覆盖边界与证据边界"
+      },
+      {
+        "evidence_boundary": "结论只回收正文已建立的判断，不引入新分类或新结论；实践含义以任务条件为前提。",
+        "material": [
+          {
+            "content": "领域模型闭合：信用分配在'粒度 × 估计器'坐标上的取舍决定训练信号质量；任务可验证性、轨迹长度与奖励确定性决定哪条路线适用；开放问题指向可验证性、组规模、粒度、层级与记忆接口五个未闭合方向。",
+            "locator": null,
+            "reader_visible_obligation": "读者能在统一坐标下复述领域结构、冲突条件与开放方向",
+            "research_refs": [
+              "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+              "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+              "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+              "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+              "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+              "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+              "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+              "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+            ],
+            "role": "全文闭合",
+            "source_ref": null
+          }
+        ],
+        "outline_depth": 0,
+        "purpose": "全文闭合：把前文建立的五条路线、统一坐标、冲突与开放问题组合成一个完整领域模型。",
+        "reader_takeaway": "Agent Search RL 的信用分配是一个'在信用粒度与估计器族两个坐标上做取舍'的问题，而非流派竞争；稀疏末端奖励的归因是核心瓶颈，五条路线以不同偏差/方差/校准代价逼近它，五组真实冲突源于条件不同，至少七个开放问题未被闭合。",
+        "requirement_refs": [
+          "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699",
+          "requirement_c8a0ddd1-4413-4145-8208-43050098c148"
+        ],
+        "research_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+          "finding_446d56ed-248f-4217-8263-4e44375799b5",
+          "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2",
+          "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003",
+          "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394",
+          "finding_83d7ea75-7f0e-414a-b7eb-96bda7b4f589",
+          "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2",
+          "finding_c734a539-9562-42d6-b964-e45f4f14c8b1",
+          "finding_e1af09b4-836b-4a9a-87da-486622c65f1d",
+          "finding_e4f3beb5-13c4-487a-906f-39fca2abb626",
+          "problem_4cb65cea-d554-439a-8954-8ad76f809424",
+          "problem_369ad2ab-85a7-4224-8993-cb8887c95afd",
+          "problem_5b18282a-7934-4f32-9b37-e5efe180eb38",
+          "problem_b09d5ffa-4c2c-4862-aab1-72d6783202f5",
+          "problem_165a32c3-61ed-4863-98d5-a4be6838da64",
+          "problem_58f94b7c-70d6-4c37-a761-0a84b593befd",
+          "problem_da690901-a077-4cfc-b39d-1ec00ff4b7d8"
+        ],
+        "semantic_moves": [
+          "回收全文核心认识：信用分配是稀疏末端奖励归因问题，路线在'信用粒度 × 估计器族'坐标上取舍",
+          "复述统一坐标下的五条路线差异与代价",
+          "复述五组冲突与条件依赖，强调无无条件排序",
+          "复述七个开放问题的共同来源：可验证性、组规模、粒度、层级、记忆接口",
+          "给出实践含义：选择信用方案取决于任务的可验证性、轨迹长度与奖励确定性；报告证据边界适用"
+        ],
+        "title": "结论"
+      }
+    ],
+    "terminology": [
+      [
+        "信用分配",
+        "把训练信号（奖励/优势）按生成单元归因回生成过程并转换为策略梯度的机制"
+      ],
+      [
+        "信用粒度",
+        "训练信号被归因到的最小生成单元：结果级、步级/词级、树级、轮次/分层"
+      ],
+      [
+        "估计器族",
+        "计算优势的方式：组相对标准化、无偏 MC、价值/GAE、过程奖励聚合、因果/反事实/信息论"
+      ],
+      [
+        "组相对信用",
+        "在同组响应间减去组均值基线（并可选除以组标准差），把结果级优势广播到整条响应"
+      ],
+      [
+        "方差稳定变换",
+        "使方差与均值无关的变换；GRPO 的 ÷σ 在二元奖励下对应 arcsine 变换，改变隐式优化目标"
+      ],
+      [
+        "优势坍缩",
+        "组内奖励同质（全对/全错）时组标准差为零、标准化优势全部为零、梯度消失"
+      ],
+      [
+        "无偏 MC 基线",
+        "去掉组标准差除法、仅保留组均值基线（=RLOO 缩放）的响应级优势，恢复精确 PPO/REINFORCE 目标"
+      ],
+      [
+        "过程奖励",
+        "对中间步骤/片段的奖励信号，来源可为监督 PRM、无监督 PRM、可验证过程奖励或免 PRM 步信号"
+      ],
+      [
+        "min-form 聚合",
+        "以最差步分数主导的步级信用聚合形式，PURE 证明其 Q 值误差不随步数累积"
+      ],
+      [
+        "反事实/因果归因",
+        "以反事实基线、Shapley 值或信息增益把信用分配给动作/状态的归因方式，挑战纯时序邻近先验"
+      ]
+    ]
+  },
+  "brief_digest": "5351d848740fdaba43128e1a634ee5f2097e0463e657b5a59fd0b0458f6850df",
+  "brief_repair_feedback": null,
+  "delivery_basis_key": "{\"completion_check_ref\": \"check_12e53c32-78a9-457e-9628-77e44a638013\"}",
+  "integrity_pass": {
+    "brief_digest": "5351d848740fdaba43128e1a634ee5f2097e0463e657b5a59fd0b0458f6850df",
+    "delivery_basis_key": "{\"completion_check_ref\": \"check_12e53c32-78a9-457e-9628-77e44a638013\"}",
+    "manuscript_digest": "ffe5b26124798c499153ab3fce2acdc14e90eba4e770ddcae029a36fb0515b85"
+  },
+  "integrity_review": {
+    "disposition": "PASS",
+    "issues": [],
+    "revise_target": null
+  },
+  "manuscript": {
+    "citations": [
+      {
+        "citation_id": "survey",
+        "locator": null,
+        "paper_ref": "paper_1525edde-4a59-4084-851d-889b75ccda74"
+      },
+      {
+        "citation_id": "baseline",
+        "locator": null,
+        "paper_ref": "paper_5cb55f65-328d-444d-a2db-3f165df28194"
+      },
+      {
+        "citation_id": "gae",
+        "locator": null,
+        "paper_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0"
+      },
+      {
+        "citation_id": "grpo_theory",
+        "locator": {
+          "kind": "section",
+          "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+        },
+        "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540"
+      },
+      {
+        "citation_id": "gsd",
+        "locator": {
+          "kind": "section",
+          "value": "What the Division Optimizes"
+        },
+        "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8"
+      },
+      {
+        "citation_id": "dapo",
+        "locator": {
+          "kind": "section",
+          "value": "Dapo"
+        },
+        "paper_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89"
+      },
+      {
+        "citation_id": "avspo",
+        "locator": {
+          "kind": "section",
+          "value": "Preliminaries"
+        },
+        "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e"
+      },
+      {
+        "citation_id": "bvblend",
+        "locator": null,
+        "paper_ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26"
+      },
+      {
+        "citation_id": "uncalibrated",
+        "locator": null,
+        "paper_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45"
+      },
+      {
+        "citation_id": "gdpo",
+        "locator": null,
+        "paper_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb"
+      },
+      {
+        "citation_id": "twogrpo",
+        "locator": {
+          "kind": "section",
+          "value": "Bridging GRPO and DPO with Contrastive Learning"
+        },
+        "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02"
+      },
+      {
+        "citation_id": "pgfoundations",
+        "locator": null,
+        "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e"
+      },
+      {
+        "citation_id": "drgrpo",
+        "locator": {
+          "kind": "section",
+          "value": "Analysis on Reinforcement Learning"
+        },
+        "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570"
+      },
+      {
+        "citation_id": "grpolambda",
+        "locator": null,
+        "paper_ref": "paper_2208d0b5-cc0f-4f02-a39e-f75a61ab6af3"
+      },
+      {
+        "citation_id": "vapo",
+        "locator": {
+          "kind": "section",
+          "value": "VAPO: Addressing the Challenges in Long-CoT RL"
+        },
+        "paper_ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0"
+      },
+      {
+        "citation_id": "ppocollapse",
+        "locator": {
+          "kind": "section",
+          "value": "Identifying and Addressing PPO's Failure Modes in Long CoT Tasks"
+        },
+        "paper_ref": "paper_809bdb45-624b-4408-b191-f212a05e6208"
+      },
+      {
+        "citation_id": "sae",
+        "locator": null,
+        "paper_ref": "paper_882a9d34-06df-455f-8926-24f6a7add924"
+      },
+      {
+        "citation_id": "histanumca",
+        "locator": null,
+        "paper_ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478"
+      },
+      {
+        "citation_id": "pure",
+        "locator": {
+          "kind": "section",
+          "value": "PURE: Process Supervised Reinforcement Learning"
+        },
+        "paper_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c"
+      },
+      {
+        "citation_id": "crm",
+        "locator": {
+          "kind": "section",
+          "value": "Methodology"
+        },
+        "paper_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1"
+      },
+      {
+        "citation_id": "uprm",
+        "locator": {
+          "kind": "section",
+          "value": "Unsupervised Process Reward Models"
+        },
+        "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8"
+      },
+      {
+        "citation_id": "vpr",
+        "locator": {
+          "kind": "section",
+          "value": "Method"
+        },
+        "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179"
+      },
+      {
+        "citation_id": "capo",
+        "locator": null,
+        "paper_ref": "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee"
+      },
+      {
+        "citation_id": "processthinker",
+        "locator": null,
+        "paper_ref": "paper_4fc14c2a-7d79-47c1-ab4d-bbc83d577bcf"
+      },
+      {
+        "citation_id": "everystep",
+        "locator": null,
+        "paper_ref": "paper_17e22787-fe93-4993-9aad-334f9d6b0347"
+      },
+      {
+        "citation_id": "tss",
+        "locator": null,
+        "paper_ref": "paper_44138cf4-8ce8-4fe8-844f-07eb6ba9671e"
+      },
+      {
+        "citation_id": "treerl",
+        "locator": null,
+        "paper_ref": "paper_bbe93fd3-5e35-4417-822f-637243686037"
+      },
+      {
+        "citation_id": "deepsearch",
+        "locator": null,
+        "paper_ref": "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a"
+      },
+      {
+        "citation_id": "restmcts",
+        "locator": null,
+        "paper_ref": "paper_882ce140-a082-442e-b04d-e92b1611ec75"
+      },
+      {
+        "citation_id": "mcts_dpo",
+        "locator": null,
+        "paper_ref": "paper_a435baa7-56af-4a73-b4df-d26c7f75fca8"
+      },
+      {
+        "citation_id": "treeps_rag",
+        "locator": null,
+        "paper_ref": "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2"
+      },
+      {
+        "citation_id": "groundedprm",
+        "locator": null,
+        "paper_ref": "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09"
+      },
+      {
+        "citation_id": "igpo",
+        "locator": null,
+        "paper_ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051"
+      },
+      {
+        "citation_id": "pica",
+        "locator": null,
+        "paper_ref": "paper_45d6a689-bacd-4508-b781-b7b9e032db30"
+      },
+      {
+        "citation_id": "milestone",
+        "locator": null,
+        "paper_ref": "paper_a1d86503-a61f-451e-a499-0622bc141657"
+      },
+      {
+        "citation_id": "taco",
+        "locator": null,
+        "paper_ref": "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd"
+      },
+      {
+        "citation_id": "bipace",
+        "locator": null,
+        "paper_ref": "paper_e044490e-b247-4759-aac5-93a0778f04aa"
+      },
+      {
+        "citation_id": "bicaa",
+        "locator": null,
+        "paper_ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0"
+      },
+      {
+        "citation_id": "praise",
+        "locator": null,
+        "paper_ref": "paper_ab5f70fc-ab2f-4ac3-93b8-adf7aa139d54"
+      },
+      {
+        "citation_id": "phishapley",
+        "locator": null,
+        "paper_ref": "paper_249a4db9-082a-4170-b660-23661c85aeea"
+      },
+      {
+        "citation_id": "cca",
+        "locator": null,
+        "paper_ref": "paper_39576672-6c26-4c0e-95fd-64871549eb18"
+      },
+      {
+        "citation_id": "dae",
+        "locator": null,
+        "paper_ref": "paper_b2c3e14b-d6b1-4957-a6cc-d40b36abf103"
+      },
+      {
+        "citation_id": "memact",
+        "locator": null,
+        "paper_ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36"
+      },
+      {
+        "citation_id": "gtpo",
+        "locator": null,
+        "paper_ref": "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b"
+      },
+      {
+        "citation_id": "tcpo",
+        "locator": null,
+        "paper_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59"
+      },
+      {
+        "citation_id": "sweetrl",
+        "locator": null,
+        "paper_ref": "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544"
+      },
+      {
+        "citation_id": "gigo",
+        "locator": null,
+        "paper_ref": "paper_a94be012-bd19-4670-86b9-ee6bc4a8b87a"
+      },
+      {
+        "citation_id": "g2po",
+        "locator": null,
+        "paper_ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81"
+      },
+      {
+        "citation_id": "hgpo",
+        "locator": null,
+        "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4"
+      },
+      {
+        "citation_id": "hiper",
+        "locator": null,
+        "paper_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420"
+      },
+      {
+        "citation_id": "hicra",
+        "locator": null,
+        "paper_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980"
+      },
+      {
+        "citation_id": "archer",
+        "locator": null,
+        "paper_ref": "paper_93a85bc7-5005-4474-b741-7243fa824ac9"
+      },
+      {
+        "citation_id": "practguide",
+        "locator": null,
+        "paper_ref": "paper_86f33b87-7432-4a76-a41d-9a854802a20d"
+      }
+    ],
+    "markdown": "# 搜索智能体强化学习中的信用分配：2024–2026 技术路线、冲突与开放问题\n\n## 执行摘要\n\n搜索智能体（以搜索、检索、工具调用与多步推理为核心、经强化学习训练的大语言模型策略）面临的核心瓶颈，是稀疏且往往只在轨迹末端（甚至连末端都不可验证）的奖励如何被归因回生成过程——这个问题在文献中被称为信用分配。本报告把 2024–2026 年间的技术路线组织在\"信用粒度 × 优势估计器\"两个坐标上：\n\n- **结果级组相对信用**（GRPO 族）：组内均值基线加上（可选的）组标准差除法，把末端结果优势广播到整条响应。除以组标准差这一单步操作在二元可验证奖励下是一种方差稳定变换，它把优化目标从原始正确率换成其 arcsine 变换，并内在地产生难度偏差（相对不除以 $\\sigma$ 的无偏基线，过难或过易——即 $p\\to0$ 或 $p\\to1$——的极端正确率提示被过度加权；绝对梯度仍在最不确定的提示处最大）；同质组还会诱发优势坍缩{{cite:gsd}}。\n- **无偏 MC 与价值型信用**：Dr.GRPO 移除长度归一化与组标准差，恢复精确的 PPO 目标；VAPO 以价值预训练加解耦 GAE 恢复逐 token 时间结构{{cite:drgrpo}}{{cite:vapo}}。\n- **步级/词级与树级信用**：过程奖励（监督、无监督或可验证）与 min-form/求和聚合，以及把搜索树当作信用载体的树级方法{{cite:pure}}{{cite:crm}}{{cite:treerl}}。\n- **搜索智能体结构化信用**：把信用指向检索/工具/枢轴/里程碑动作，且过程信用在搜索设定中通常需要锚定终端结果{{cite:bicaa}}{{cite:igpo}}{{cite:pica}}。\n- **多轮/分层信用**：把长程轨迹分解为轮次/段/组/子目标，解决广播式信用的早期稀释{{cite:tcpo}}{{cite:g2po}}{{cite:hiper}}。\n\n文献中存在至少三组方向相反的实证或理论证据：一是除以组标准差（方差稳定目标）与不除以（原始正确率目标）的目标差异；二是\"G=2 即可\"、\"最优组规模在 6–8\"与\"有效梯度秩≈2\"的组规模分歧{{cite:twogrpo}}{{cite:avspo}}{{cite:pgfoundations}}；三是\"纯过程信用不足\"（BiCAA 去掉结果奖励下降 6.3 个点{{cite:bicaa}}）与 IGPO 例外、以及层级\"施加 vs 涌现\"的分歧{{cite:hicra}}。这些冲突多数源于实验条件与奖励确定性不同，本报告不给出无条件排序，而把每条路线改变什么、代价转移到哪里、在什么条件下成立逐一展开。\n\n## 引言：信用分配问题与全文坐标\n\n大语言模型智能体经强化学习训练时，策略在一个回合内生成大量 token，但监督信号往往只有最后的正确/错误二元验证；在带工具调用的搜索设定中，有时连最终结果都不可验证。把这一稀疏的末端信号\"翻译\"成对中间每个生成单元（token、步、轮、树节点）的梯度贡献，就是信用分配问题{{cite:survey}}。从推理任务延伸到智能体任务时，问题形态发生系统变化：奖励更稀疏、轨迹更长、存在工具调用与状态切换，单一的末端二元奖励已不足以刻画哪些中间动作值得鼓励{{cite:survey}}{{cite:practguide}}。\n\n本报告使用两个稳定坐标组织全部路线，而非按论文列表罗列：\n\n1. **信用粒度**——训练信号被归因到的最小生成单元：结果级、步级/词级、树级（分支点）、轮次/分层。粒度判据是\"信号被归因到的最小单元\"，其中步级与词级共享过程奖励的本质、只是切分方式不同，树级以分支决策为核心{{cite:gsd}}{{cite:pure}}{{cite:treerl}}。\n2. **优势估计器族**——计算优势的方式：组相对标准化、无偏 MC 基线、价值/GAE 类估计、过程奖励聚合（min-form 与求和）、因果/反事实/信息论归因。\n\n阅读顺序按认知依赖推进：先建立形式化基础（基线、优势估计、方差/信噪比），再从最主流的结果级组相对信用出发，随后沿价值型、步级/词级、树级、搜索智能体结构化、多轮/分层展开，最后统一比较冲突、开放问题与证据边界。纯 SFT/蒸馏、非 LLM 神经网络内部归因、非强化学习的多智能体通信协议不在范围内，判据详见\"覆盖边界与证据边界\"一节。\n\n## 形式化基础：基线、优势估计与方差/信噪比视角\n\n策略梯度把期望回报的梯度写成对优势的期望：对任意与动作无关的基线 $b$，有 $\\mathbb{E}[(R-b)\\nabla\\log\\pi]=\\nabla\\mathbb{E}[R]${{cite:baseline}}。因此基线不改变梯度的期望，只改变方差——这为\"基线是信用分配的调音旋钮\"提供了形式基础：最优常数基线接近平均奖励，可以把方差降到最小{{cite:baseline}}。\n\nGAE 把这一思想从\"整条轨迹一个优势\"推广到\"逐 token 优势\"：参数 $\\gamma$ 截断远期回报，参数 $\\lambda$ 在每步估计的偏差与方差之间做加权交换（迹估计）{{cite:gae}}。后续基于价值的逐 token 信用方法大多以 GAE 的 $\\gamma/\\lambda$ 分解为参照系，区别只在 $\\lambda$ 的取值、以及是否由评论家提供基线与自举{{cite:vapo}}{{cite:sae}}{{cite:grpolambda}}。\n\n把信用分配放到从推理到智能体的全景中看，可归纳为两阶段范式：单轮、结果可验证的推理 RL 先把末端二元奖励变成可用的训练信号；多轮、工具/搜索驱动的智能体 RL 则必须处理更稀疏的奖励与更长的时间跨度，信用分配从\"把结果广播到 token\"升级为\"在轮次、步与动作之间分配\"{{cite:survey}}。本报告后续每一节都以这两个阶段为背景坐标。\n\n## 结果级信用：组相对标准化与无偏 MC\n\n结果级信用是带可验证奖励的强化学习（RLVR）的主流起点：对同一个提示采样一组响应，用组内均值把每个响应的结果优势化，再把它广播到该响应内的全部 token。GRPO 及其变体把结果级优势做到极致，是本报告深入的第一条路线。这一节的三个小节依次回答三个问题：除以组标准差这一操作到底做了什么；同质组与组规模如何让该操作失败；以及把两个归一化都去掉会得到什么。\n\n### 组相对标准化：单步操作与隐式目标\n\n把 GRPO、Dr.GRPO 与 DAPO 放在同一个框架下看，它们的差别归结为\"是否对均值中心化后的奖励除以组内标准差 $\\sigma$\"这一单步操作：GRPO 的组优势为 $(R-\\mu)/\\sigma$，Dr.GRPO 去掉 $\\sigma$ 除法（$R-\\mu$），DAPO 保留除法但丢弃 $\\sigma=0$ 的同质组{{cite:gsd}}。对二元可验证奖励，$\\sigma$ 有精确的 Bernoulli 形式 $\\sigma=\\sqrt{k(G-k)}/G$，其中 $k$ 为组内正确数、$G$ 为组大小；均值中心化本身只是留一法（RLOO）的 $(G-1)/G$ 缩放，不是三者的分歧点{{cite:gsd}}。\n\n这一步除法不是方差缩减技巧，而是改变隐式目标的非线性变换。以策略参数 $\\theta$ 与二元可验证奖励、每提示正确率 $p$ 为参照，在大组极限下 GRPO 的每提示期望梯度（对 $\\theta$ 的期望更新）趋于 $\\sqrt{p(1-p)}$：这正是方差稳定目标 $\\mathbb{E}[2\\cdot\\arcsin\\sqrt{p}]$ 对 $\\theta$ 的梯度——arcsin 变换的导数 $f'(p)=1/\\sqrt{p(1-p)}$ 乘以 Bernoulli 方差因子 $p(1-p)$——即 arcsin 变换是统计意义上的方差稳定变换；而 Dr.GRPO 的梯度趋于 $p(1-p)$，即原始正确率 $\\mathbb{E}[p]$ 对 $\\theta$ 的梯度{{cite:gsd}}。两者共享同一固定点，但把训练压力分配到不同难度的提示上：绝对意义上两者都在 $p=1/2$（最不确定的提示）处给出最大更新；而相对无偏基线（Dr.GRPO）而言，GRPO 的每提示权重等于两者梯度之比 $w(p)=\\sqrt{p(1-p)}/\\,p(1-p)=1/\\sqrt{p(1-p)}$，恰等于 arcsin 方差稳定变换的导数 $f'(p)$——方差稳定正是把每提示权重按 $f'(p)$ 重排。该权重呈浴缸形，在 $p=1/2$ 处取最小值 2，在 $p=0.05$ 或 $p=0.95$ 处约为 4.6，即相对 Dr.GRPO，5% 与 95% 正确率（过难与过易两个极端）的提示获得两倍以上的相对权重{{cite:gsd}}。这一难度偏差是方差稳定的内在价格而非实现缺陷，也为 Dr.GRPO 在实验中观测到的偏置给出了形式解释{{cite:gsd}}{{cite:drgrpo}}。\n\n同一形式框架可重新刻画为对比/偏好学习：把组标准化优势化简为自适应权重 $A^{+}=\\sqrt{(1-p)/p}$ 与 $A^{-}=-\\sqrt{p/(1-p)}$ 后，GRPO 的目标坍缩为正负响应平均 token 似然的符号差分，与 DPO 同属对比损失族，其绝对方差权重 $\\sqrt{p(1-p)}$（与上文的相对权重 $w(p)$ 互为倒数，对应不同度量）恰好对不确定的提示加重、对确定的提示抑制{{cite:grpo_theory}}{{cite:twogrpo}}。{{paper:twogrpo|2-GRPO}}据此证明 G=2 即可：量化优势 $\\{+1,-1,0\\}$、从单一正/负响应对构造优势，在数学后训练上与 16-GRPO 相当（保留约 97.6% 性能、仅约 12.5% 的 rollout 与约 21% 的训练时间）{{cite:twogrpo}}。这一结果把结果级组相对信用与偏好学习（DPO）在形式上连接起来，也直接挑起了组规模的最小配置之争（见下小节）。\n\n### 优势坍缩、组规模与标准化代价\n\n结果级组相对信用的第一个真实失败模式是优势坍缩：当组内响应全部正确或全部错误时 $k=0$ 或 $k=G$，$\\sigma=0$，所有标准化优势归零、梯度消失{{cite:gsd}}{{cite:avspo}}。优势坍缩对弱模型与低质量提示尤为严重：{{paper:avspo|AVSPO}}把坍缩比率从 GRPO 的 0.28–0.45 降到 0.11–0.18，并发现组规模 6–8 最优、难度与坍缩率呈 U 形关系（过易与过难都坍缩）{{cite:avspo}}。缓解路线有三条：一是 {{paper:dapo|DAPO}}动态采样——丢弃全对/全错同质组{{cite:dapo}}；二是 AVSPO 虚拟样本——向组内注入虚拟样本以恢复归一化统计，其分层注入 +8.6%、错误注入比正确注入更有效{{cite:avspo}}；三是 {{paper:bvblend|BV-Blend}}——用不确定性加权历史基线替代组内标准差，避免近确定性组的归一化退化（优势坍缩）导致的训练不稳定{{cite:bvblend}}。\n\n第二个冲突是组规模。三个方向上的证据并存：\n\n- **G=2 即可**：2-GRPO 在多个数学基准上 G=2 与 G=16 相当（如 Qwen-1.5B MATH-500 Mean@32 69.28 vs 70.24）{{cite:twogrpo}}；\n- **最优组规模 6–8**：AVSPO 的经验扫描在 6–8 处取最佳{{cite:avspo}}；\n- **有效梯度秩≈2**：{{paper:pgfoundations|策略梯度基础分析}}表明，GRPO 的梯度矩阵在 G∈{2,4,8} 下有效秩始终约为 2（信息量不随组大小线性增长），大组只改善优势方向的估计、收益递减{{cite:pgfoundations}}。\n\n第三个冲突是标准化代价本身。当奖励具有随机性（噪声）时，组标准差会对过度自信形成正反馈：{{paper:uncalibrated|Uncalibrated}}在随机/噪声奖励下测得，含组标准差的 GRPO 期望校准误差高达 0.239–0.292，而去掉标准差的变体近似无偏（≤0.04）{{cite:uncalibrated}}。与之呼应，{{paper:gdpo|GDPO}}在多奖励 RL 中发现去掉组标准差对信用多样性的帮助甚微，且可能破坏格式收敛{{cite:gdpo}}。这些证据共同指向：是否付出标准化代价在结果级内部存在真实分歧，取舍取决于奖励的确定性与任务形态，本报告在\"跨路线横向比较与冲突\"一节统一说明条件。\n\n### 无偏 MC 基线：移除长度与难度偏差\n\n{{paper:drgrpo|Dr.GRPO}}指出结果级信用的两个隐性偏差。其一是长度归一化：主流开源实现普遍把结果优势除以响应长度 $|o_i|$，这在正优势时偏向更短的响应、负优势时偏向更长的响应，与精确的 PPO 目标不一致，并可能复现\"长度与奖励同步上升\"的现象——因此\"长思维链是涌现能力\"的叙事需要与长度偏置解耦来看{{cite:drgrpo}}。其二是组内 $\\sigma$ 除法对低 $\\sigma$ 提示（过易或过难、组内奖励几乎全同）的过度加权，即上文的难度偏差——注意此处的低 $\\sigma$ 指近极端难度提示，与恰好 $\\sigma=0$ 时优势坍缩、梯度消失的情形不同{{cite:drgrpo}}{{cite:gsd}}。Dr.GRPO 的修正配方是：去掉长度归一化与组标准差除法，以常数生成预算作长度分母，保留组均值基线、用蒙特卡洛返回优势与无偏基线，解析上恢复精确 PPO 目标{{cite:drgrpo}}。实证上，Dr.GRPO 在 Qwen2.5-1.5B 数学设定中匹配或超越 GRPO，同时阻止奖励平台期的长度失控、缩短错误响应（抑制过度思考）{{cite:drgrpo}}。\n\n作为同一轴线上的对照，DAPO 的 token 级损失与超长奖励塑形是刻意设计：它保留组标准化，但明确把 token 级信用与长度归一化区分开，说明\"响应级 vs token 级\"本身也是信用分配的一个自由度{{cite:dapo}}。\n\n## 价值型信用：恢复评论家与 GAE 类估计\n\n结果级组相对信用把末端结果优势均匀广播到整条响应，缺少 token/步级的时间结构。价值型信用恢复一条评论家（价值函数），用它构造逐 token 的 GAE/λ-return，让优势随状态变化。这条路线的成败由三个杠杆决定。\n\n其一是**价值初始化**。价值网络初始化不当（如由奖励模型初始化，使优势与 token 位置正相关、偏向早期 token）叠加 GAE $\\lambda<1$ 的奖励信号衰减，是 {{paper:ppocollapse|VC-PPO}}识别出的 PPO 长思维链塌缩诱因{{cite:ppocollapse}}。{{paper:vapo|VAPO}}以离策略蒙特卡洛返回预训练价值（Value-Pretraining），避免早期价值误差{{cite:vapo}}。其二是 **λ 解耦**：VAPO 的 Decoupled-GAE 让评论家一侧的 $\\lambda_c\\approx1.0$（信任长时间自举）、策略一侧的 $\\lambda_p\\approx0.95$，并用长度自适应 $\\lambda=1-1/(\\alpha l)$ 处理超长序列{{cite:vapo}}。其三是**分段边界**：{{paper:sae|SAE}}在上下文分段边界做自举，减少长上下文上逐 token 价值误差的累积，其估计器与蒙特卡洛 rollout 估计的近似真值优势（记作 A\\*，由 32 次 rollout 估计 $V^*(s_{t+m})-V^*(s_t)$）的相关性在各方法中最高{{cite:sae}}。\n\n价值型路线的代价与失败模式同样明确：{{paper:histanumca|Hista 和 Numca}}观察到普通训练的评论家会退化到组均值基线，价值校准才是成败关键{{cite:histanumca}}。VAPO 在 AIME 2024 上以 Qwen-32B、5000 步达到 60.4，在相同设置下超过 DAPO 超过 10 个点，但代价是额外的价值网络与预训练阶段、以及 λ 解耦的两个超参{{cite:vapo}}。{{paper:grpolambda|GRPO-λ}}则是介于免评论家与价值型之间的一条中间路线：它为组相对优势加一个 λ 迹（迹估计），在免评论家的前提下取得部分 GAE 的时间结构收益，多个规模上稳定超过 GRPO{{cite:grpolambda}}。\n\n## 步级与词级信用：过程奖励与聚合形式\n\n当末端结果信号不足以指导长推理或工具交互时，步级/词级信用把奖励下沉到推理步骤。过程奖励的来源族包括：监督训练的过程奖励模型（PRM）、无监督联合评分的 {{paper:uprm|uPRM}}、可验证的过程奖励（{{paper:vpr|VPR}}），以及免 PRM 的步信号（如生成式信用）{{cite:uprm}}{{cite:vpr}}{{cite:capo}}。但在这些来源之外，聚合形式本身可能是更关键的变量。\n\n**min-form 与求和形式的冲突**是本节最重要的分歧。{{paper:pure|PURE}}证明 min-form（以最差步分数主导）的 Q 值误差不随步数累积（$\\epsilon$ vs 求和形式的 $\\epsilon/(1-\\gamma)$），而求和形式在长推理中训练塌缩（其求和变体在训练早期就塌缩）；据此主张过程奖励模型的求和与 min-form 训练终将奖励黑客{{cite:pure}}。与之相对的 {{paper:crm|CRM}}在 log 空间求和（$S(T)=\\prod e^{r_t}$）实现条件奖励分解，声称对奖励黑客稳健，并把失败归因于步分数与结果的不一致而非聚合形式本身，在无验证奖励的 RL 中超过 PURE（AIME24 43.3% vs 26.6%）{{cite:crm}}。\n\n**训练信号本身可能决定黑客倾向**：uPRM 在 PURE 框架下只用无监督联合评分的过程奖励就完成了完整 RL 训练且无黑客迹象，而其监督训练（SFT 标注）孪生模型在几十次迭代内塌缩{{cite:uprm}}。这暗示\"PRM-only 是否必然黑客\"不仅取决于信用方案，还取决于过程分数的来源。VPR 从另一个方向给出稀释理论：步信号的信息量按 $\\Theta(T)$ 增长、结果信号按 $\\Theta(T\\cdot p^{T})\\to0$ 衰减，因而可验证过程奖励在长程智能体任务中既更密集也更稳；同时证明过弱的 oracle 反而有害（例如 Tic-Tac-Toe 中浅的 MCTS oracle 使域内表现低于基线）{{cite:vpr}}。\n\n**免 PRM 的步级信用**是另一族：{{paper:capo|CAPO}}以生成式信用分配直接对推理步骤打分{{cite:capo}}，{{paper:processthinker|ProcessThinker}}面向多模态长程推理{{cite:processthinker}}，\"Every Step Counts\"与截断步级采样等方法把步级过程奖励用在工具集成与检索增强的 RL 中{{cite:everystep}}{{cite:tss}}。\n\n## 树级信用：搜索树作为信用载体\n\n树级信用把搜索树当作信用分配的载体：树的节点/分支携带全局与局部优势，既能注入在线策略梯度目标，也能生成离线偏好/监督语料。搜索树同时承担两个角色——**信号生成器**与**困难轨迹发现器**。\n\n在线树 RL 的代表是 {{paper:treerl|TreeRL}}与{{paper:deepsearch|DeepSearch}}。TreeRL 在策略树搜索上直接定义树级优势，用熵边界分数控制分支展开，其（全局+局部优势）/√n 的归一化在多个推理基准上超过 ChainRL 与 SFT{{cite:treerl}}。DeepSearch 用 MCTS 突破 RLVR 的瓶颈：它给 token 提供更细的置信度分数，并把\"最自信的错误轨迹\"当作高质量训练信号，在 AIME24/AMC 上超越此前 1.5B 规模 SOTA（Pass@1 n=32：平均 62.95 vs 61.70，AIME24 53.65 vs 51.77，AMC 90.39 vs 88.83），其搜索树的关键作用是发现标准 RLVR 采样难以碰到的困难轨迹{{cite:deepsearch}}。\n\n离线/自训练代表把树搜索的结果固化为语料。{{paper:restmcts|ReST-MCTS*}}用过程奖励引导树搜索做自训练，在 MATH 上超过 CoT+自洽与基于奖励模型的 Best-of-N{{cite:restmcts}}。{{paper:mcts_dpo|MCTS-DPO}}用树搜索的迭代偏好学习做后训练，步级在线学习在常识推理上优于实例级与离线变体{{cite:mcts_dpo}}。树级过程监督则面向检索增强与搜索智能体：{{paper:treeps_rag|TreePS-RAG}}在树节点上做过程监督，在多跳问答上（HotpotQA 0.507 vs GiGPO 0.416、Search-R1-GRPO 0.386）超过 GRPO 式基线与组内组方法{{cite:treeps_rag}}；{{paper:groundedprm|GroundedPRM}}用树引导、保真度感知的方式训练过程奖励，并在 MCTS 搜索中回传有符号步标签{{cite:groundedprm}}。值得注意的是，树级信用可以退化为结果级或步级信用——树叶子的值既可以是蒙特卡洛结果也可以是学习/启发式 q 值，分支选择与信用规则是两个可分离的设计维度{{cite:deepsearch}}{{cite:treerl}}。\n\n## 搜索智能体的结构化信用\n\n搜索智能体的轨迹由检索、工具调用、推理与答案轮组成，均匀广播的结果优势会错误地鼓励低效检索。结构化信用把信用指向具体的检索/工具/枢轴/里程碑动作，信号来源多元，但它们共享一条普通规律：**中间/过程信用需要锚定到终端结果信号**。\n\n{{paper:bicaa|BiCAA}}的双向信用（前向过程信号 + 后向结果信号）在消融中显示，去掉终端结果奖励使平均 F1 从 52.1 掉到 45.8（6.3 个点），是所有消融中下降最大的——单独的过程监督不足以支撑搜索智能体训练{{cite:bicaa}}。里程碑锚定证据同向：{{paper:milestone|Milestone-Guided}}显示，GRPO 在训练中期仍留下 39% 的零奖励部分成功轨迹，样本利用率仅 23.7%，而里程碑信用把它提升到 82.0%{{cite:milestone}}。\n\n结构化信用的信号来源至少四族：\n\n- **信息增益**：{{paper:igpo|IGPO}}以检索的信息增益作为结构化信用。其信息增益-only 消融（52.8）在 Qwen2.5-7B 上已与 GRPO（51.9）持平且无奖励黑客，完整版（信息增益+结果 F1）达 58.7；但它是\"过程信号可独立成立\"的例外，且完整版仍保留答案轮的结果奖励{{cite:igpo}}。\n- **工具前后差分/反事实**：{{paper:taco|TACO}}用工具动作的前后结果差分消除工具增益混杂，在 12 个多模态基准上以 7B 达到 68.1 的平均准确率，领先同规模代码-工具智能体{{cite:taco}}；{{paper:bipace|BiPACE}}用行动反事实基线估计 $Q(s,a)-V(s)$（行动对等组 + 状态聚类），在 ALFWorld 7B 聚合达到 97.1{{cite:bipace}}。\n- **枢轴/里程碑锚定**：{{paper:pica|PiCA}}训练一个判别枢轴动作的奖励模型，把信用锚定在搜索决策的枢轴点上（相对结果-only PPO 在 3B 上 EM 提升 15.1%）{{cite:pica}}；Milestone-Guided 用里程碑成功率对长程信用加权（Qwen2.5-1.5B ALFWorld 91.4 vs GRPO 72.8）{{cite:milestone}}。\n- **前缀复用/行为簇对等基线**：{{paper:praise|PRAISE}}复用前缀 rollout 生成前缀-回答样本，以相邻前缀回答质量的增益估计步级过程奖励，在 5 基准问答套件（NQ/HotpotQA/2Wiki/Bamboogle/MuSiQue）平均 F1 50.02（检索 RL 基线 Search-R1 42.05）{{cite:praise}}。\n\n这些方法的共同点是：过程/结构化信号负责细粒度分配，终端结果信号负责把整条轨迹拉向正确方向；两者叠加而非二选一{{cite:bicaa}}{{cite:igpo}}{{cite:taco}}。\n\n## 多轮、多智能体与分层信用\n\n多轮智能体的轨迹由多个轮次组成，把结果优势（或轮次优势）广播到整条轨迹会稀释早期轮次的信用——早期检索与探索即使后来被修正，也几乎得不到梯度{{cite:tcpo}}{{cite:practguide}}。这一族的共同修正是**把长程轨迹分解为轮次/段/组/子目标**。\n\n轮次级分解把优势放在轮次而不是整条轨迹：{{paper:gtpo|GTPO}}用轮次奖励 + 折扣 + 塑形（在 AIME 2024/2025、MATH 500 等平均 51.26% vs GRPO 49.78%）{{cite:gtpo}}；{{paper:tcpo|TCPO}}用轮次级优势 + 反事实预算，在 MATH-500/AIME 上以 Qwen3-4B 达到 86.8%/51.1% 的最优或并列最优{{cite:tcpo}}；{{paper:sweetrl|SWEET-RL}}直接学习轮次优势，在 ColBench 上以 8B 匹配更大的模型{{cite:sweetrl}}。组/图/分层级分解进一步把信用按状态分组或按层级聚合：{{paper:gigo|GiGPO}}用组内组相对信用（ALFWorld 7B 90.8 vs GRPO 77.6）{{cite:gigo}}；{{paper:g2po|G2PO}}用状态组图 + 边级优势（ALFWorld 7B 96.9 vs GRPO 77.6）{{cite:g2po}}；{{paper:hgpo|HGPO}}用历史上下文分组分层（如 ALFWorld K=2 相对 GiGPO 平均提升 4.01%）{{cite:hgpo}}。\n\n显式分层路线把信用分配到显式构造的子目标/计划层级：{{paper:hiper|HiPER}}用 Plan-Execute 层次显式信用分配，ALFWorld 7B 97.4、采样效率约为 PPO/GRPO 的 2.8 倍{{cite:hiper}}；{{paper:archer|ArCHer}}是早期分层多轮 RL 的代表（Twenty Questions 上样本效率提升约两个数量级）{{cite:archer}}。\n\n与\"施加层级\"相对的是**层级涌现**：{{paper:hicra|HICRA}}用纯结果奖励的 RL 让推理层级自然涌现，其对规划 token 的重加权在 AIME24 上超过 GRPO 5.4 个点（Qwen3-4B），且不依赖显式层级构造{{cite:hicra}}。这意味着\"层级应被施加还是涌现\"是有双向证据的设计冲突；显式分层在长而嘈杂的轨迹上增益更大，而强模型、短轨迹上显式构造的边际收益变小{{cite:hiper}}{{cite:hgpo}}{{cite:hicra}}。\n\n## 接口：记忆、验证器与长程分解\n\n信用分配与智能体的记忆/上下文管理、验证器设计是共设计接口，而非各自独立的模块。\n\n**记忆接口**：{{paper:memact|MemAct}}把记忆编辑（保留/修剪上下文记录）当作策略的可信用动作，用段级组相对轨迹优势训练，在 14B 上以约 3,500 token/步的平均上下文达到 59.1% 的多目标准确率（超过更大规模基线）{{cite:memact}}。但 MemAct 明确只能归因到段级，无法回答\"具体哪一次记忆保留决策贡献了结果\"——记忆的细粒度因果归因仍是空白{{cite:memact}}。\n\n**验证器接口**：VPR 把\"步骤是否可验证\"当作信号源，其稀释理论为长程智能体任务提供更稳的信用，同时证明过弱 oracle 有害{{cite:vpr}}。验证器的设计因此成为信用质量的边界条件：验证器提供方向、信用方案决定幅度（本报告检索中\"验证器定方向、教师调幅度\"的思想因一手源不可得仅作观察，见\"覆盖边界与证据边界\"一节）。\n\n**长程分解接口**：多轮智能体强化学习的实践配方——奖励密度、SFT 先验、有偏/无偏基线的取舍——构成工程侧接口，其中 PPO 在复杂多轮任务上保持优势，无偏基线对奖励密度的敏感性更低（RLOO 在 Dense 1/Dense 2 奖励密度下稳定于约 0.55），而 GRPO 并不自然延伸到多轮{{cite:practguide}}。\n\n## 跨路线横向比较与冲突\n\n把五条路线放在\"信用粒度 × 估计器族\"坐标上，各自的取舍清晰可见：\n\n| 路线 | 改变的量 | 代价 | 收益 | 代表 |\n|---|---|---|---|---|\n| 结果级组相对 | 目标函数（方差稳定 vs 原始正确率） | 难度偏差、优势坍缩、校准成本 | 免评论家、实现简单、G=2 高效 | GRPO / Dr.GRPO / 2-GRPO |\n| 价值型 | 评论家 + λ 解耦 | 额外价值网络、预训练阶段 | 逐 token 时间结构、长序列稳定 | VAPO / VC-PPO / SAE |\n| 步级/词级 | 过程分数源 + 聚合形式 | 需锚定终端、聚合形式存疑 | 稠密信号、步级纠错 | PURE / CRM / uPRM / VPR |\n| 树级 | 搜索树结构 | 推理成本 | 信号生成 + 困难轨迹发现 | DeepSearch / TreeRL |\n| 搜索结构化 | 信用先验（因果/信息增益） | 需结果锚定、信号工程 | 检索/工具动作的定向激励 | BiCAA / IGPO / PiCA |\n| 多轮/分层 | 时间/层级分解 | 层级与组图构造 | 早期轮次不稀释、长程稳定 | TCPO / HiPER / G2PO |\n\n跨路线至少存在五组真实冲突，且每一组都伴随条件说明：\n\n1. **标准化 vs 无偏**（结果级内部）：GRPO 的方差稳定目标与 Dr.GRPO 的原始正确率目标不同但固定点相同，难度偏差与校准成本是标准化的固有价格{{cite:gsd}}{{cite:drgrpo}}{{cite:uncalibrated}}。\n2. **组规模**：G=2 量化优势、最优组 [6,8]、有效梯度秩≈2 三向证据并存，尚无一致答案{{cite:twogrpo}}{{cite:avspo}}{{cite:pgfoundations}}。\n3. **过程信用是否不足**：BiCAA 去掉结果奖励下降 6.3 点{{cite:bicaa}}、Milestone-Guided 报告 GRPO 39% 零奖励轨迹{{cite:milestone}}；IGPO 的信息增益-only 可持平 GRPO 但完整版保留结果奖励{{cite:igpo}}。\n4. **min-form vs 求和**：PURE 断言求和终将黑客{{cite:pure}}、CRM 在 log 空间求和并声称稳健{{cite:crm}}。\n5. **层级施加 vs 涌现**：HiPER/HGPO 显式构造层级并在各自实验设置中带来可观收益（如 HiPER 7B ALFWorld 97.4% vs GiGPO 约 90.8%）{{cite:hiper}}{{cite:hgpo}}，HICRA 纯结果 RL 即涌现层级{{cite:hicra}}。\n\n在这些冲突之外，因果/反事实/信息论归因是细粒度信用的前沿：{{paper:phishapley|φ-Shapley}}以反事实 Shapley 值分配信用，在噪声奖励下保持最优策略并降低方差（O(1) 直接传播 vs O(T) 的时序估计）{{cite:phishapley}}；{{paper:cca|CCA}}用条件化基线分离技能与运气，在带外生噪声的强化学习环境中对噪声稳健{{cite:cca}}；{{paper:dae|DAE}}直接回归优势函数，训练早期因强偏置低于 GAE，收敛后在 MinAtar/ALE 控制任务上超过 GAE{{cite:dae}}。它们共同挑战 GAE/TD 的纯时序邻近性先验——信用不一定在时间上相邻。\n\n综合判断是：五组冲突多数源于实验条件与奖励确定性不同，而非非此即彼的路线之争；正确的信用粒度本身是开放问题而非可排序的选择。\n\n## 开放问题\n\n- **正确的信用粒度**：结果级太稀疏、token 级太嘈杂、轮/步级需要更稠密监督；最优粒度是否随任务（搜索/推理/工具调用）与地平线长度而变，尚无定论{{cite:pure}}{{cite:tcpo}}。\n- **标准化 vs 无偏的权衡体制**：什么组规模、奖励确定性、难度分布下除以 σ 值得；是否存在中间路线（如 GRPO-λ 的迹估计）{{cite:gsd}}{{cite:drgrpo}}{{cite:grpolambda}}。\n- **组相对信用的最小组规模**：G=2、[6,8]、有效秩≈2 三个方向未能闭合{{cite:twogrpo}}{{cite:avspo}}{{cite:pgfoundations}}。\n- **非可验证状态信用**：只有末端（或连末端都不可验证）时如何归因；弱信号源有害（VPR 的弱 oracle 观察）还是可稳健利用{{cite:vpr}}。\n- **层级施加 vs 涌现**：显式分层的必要性边界，以及自动发现层级的方法{{cite:hiper}}{{cite:hicra}}。\n- **信用与记忆/上下文的细粒度因果归因**：哪些上下文保留决策对结果有贡献，仍基本是空白{{cite:memact}}。\n- **PRM-only 是否必然黑客**：训练信号来源与信用方案谁决定黑客倾向，uPRM 的成功与 PURE 的断言相矛盾{{cite:uprm}}{{cite:pure}}。\n\n## 覆盖边界与证据边界\n\n- **检索窗口**：以 2024–2026 年的一手文献为主，经典基础（最优基线、GAE）仅作背景；最近一次检索覆盖至 2026-08，最新纳入的活跃论文（TCPO 2026-08-03{{cite:tcpo}}、BiCAA 2026-08-02{{cite:bicaa}}）均在此窗口内。除语料库检索外，本报告执行了独立 Web 前沿反查（Dr.GRPO 定位{{cite:drgrpo}}、长程分层方法、2026 年前沿核实），\"最新/尚无\"等表述以检索截止为界。\n- **粒度分类判据**：按\"训练信号被归因到的最小生成单元\"区分结果级、步级/词级、树级与轮次/分层；步级与词级共享过程奖励本质。\n- **排除项**：纯 SFT/蒸馏（除作为 RL 信用信号的对照，如 uPRM 的 SFT 孪生{{cite:uprm}}）、非 LLM 神经网络内部归因（反向传播、可解释性、activation patching）、非强化学习的多智能体通信协议、提示词工程。\n- **证据强度边界**：\"Teach the Magnitude, Not the Direction\"（验证器有界信用分配）因一手源不可得，仅为摘要级观察，不充当正式证据；\"长思维链是涌现能力\"与长度偏置的关系作为实证冲突记录而非裁决{{cite:drgrpo}}；大模型规模（32B+）与多轮智能体设置下的行为多属推断。\n\n## 结论\n\nAgent Search RL 的信用分配问题，不是一个\"选哪个算法\"的工程问题，而是一个\"在信用粒度与估计器族两个坐标上做取舍\"的结构问题。结果级组相对信用以最简单的操作获得可用信号，但方差稳定、难度偏差、优势坍缩与校准成本是它的固有代价{{cite:gsd}}；无偏 MC 与价值型信用以牺牲方差稳定或引入评论家为代价恢复更精确的目标{{cite:drgrpo}}{{cite:vapo}}；步级过程信用在搜索设定中普遍需要锚定终端结果，其聚合形式本身可能是因果变量{{cite:pure}}{{cite:crm}}{{cite:bicaa}}；树级信用把搜索树同时用作信号生成器与困难轨迹发现器{{cite:treerl}}{{cite:deepsearch}}；多轮/分层信用解决广播式信用的稀释，但层级应施加还是涌现仍无定论{{cite:tcpo}}{{cite:hiper}}{{cite:hicra}}；因果/反事实/信息论归因正成为细粒度信用的前沿，共同挑战纯时序邻近先验{{cite:phishapley}}{{cite:cca}}{{cite:dae}}。\n\n五组真实冲突——标准化 vs 无偏、组规模、过程信用是否不足、min-form vs 求和、层级施加 vs 涌现——多数源于实验条件与奖励确定性不同。对实践者，这意味着信用方案的选择应当以任务的可验证性、轨迹长度与奖励确定性为前提，而非遵循单一方法崇拜；对研究者，正确的信用粒度、标准化与无偏的取舍、非可验证状态的归因、记忆的细粒度因果归因，以及 PRM-only 是否必然黑客，是 2024–2026 窗口之后最值得投入的开放方向。\n"
+  },
+  "manuscript_digest": "ffe5b26124798c499153ab3fce2acdc14e90eba4e770ddcae029a36fb0515b85",
+  "pending_action": "NONE",
+  "reader_pass": {
+    "brief_digest": "5351d848740fdaba43128e1a634ee5f2097e0463e657b5a59fd0b0458f6850df",
+    "manuscript_digest": "ffe5b26124798c499153ab3fce2acdc14e90eba4e770ddcae029a36fb0515b85"
+  },
+  "reader_review": {
+    "blind_read_digest": "37bbc15e65825a6e4a0a6b4b4c650e0292a06b0fa75655d5c06b3c4b6ce4526e",
+    "blocking_issues": [],
+    "brief_digest": "5351d848740fdaba43128e1a634ee5f2097e0463e657b5a59fd0b0458f6850df",
+    "manuscript_digest": "ffe5b26124798c499153ab3fce2acdc14e90eba4e770ddcae029a36fb0515b85"
+  },
+  "rendered": {
+    "brief_digest": "5351d848740fdaba43128e1a634ee5f2097e0463e657b5a59fd0b0458f6850df",
+    "content_sha256": "3aff812c2d47a83eee7495212aabd7e5f1e3b6714ed89506f4f3182ea345aac3",
+    "manuscript_digest": "ffe5b26124798c499153ab3fce2acdc14e90eba4e770ddcae029a36fb0515b85"
+  },
+  "schema_version": 4
+}

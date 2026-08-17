@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+  "summary": "uPRM trains a process reward model with NO step-level correctness labels. For a candidate position j of the first erroneous step, it interleaves reasoning steps with +/− correctness marks and scores S(j;s) = 1[j<=T]·log p_j^- + sum_{t<j} log p_t^+ using LLM next-token probabilities renormalized over {+,−}; it extends to joint scoring of N trajectories at once (in-context learning across trajectories), with a correction for a degenerate all-same-label solution. The PRM is a LoRA on the same LLM plus a two-layer MLP over [*] separator-token hidden states producing step-correctness probabilities; it is trained by an entropy-regularized actor-critic-style objective that maximizes the joint score of the first-error position sampled from its own distribution (self-training / LLM-as-a-Judge distillation). Joint scoring is training-only; at inference uPRM is a standard PRM. Base LLM is Qwen2.5-14B-Instruct, trained on PRM800K trajectories with labels discarded.",
+  "relevance_to_run": "The unsupervised/generative process-reward route: removes the PRM supervision burden (no curated step labels) by using the LLM itself as the scoring function for first-error position. Connects directly to the run's PRM-supervision-source debate: uPRM attains ProcessBench F1 and Best-of-8 selection competitive with supervised PRMs. Most striking for the run: combined with PURE's min-form credit assignment, uPRM-trained policies complete RL training with PRM-only rewards and NO reward hacking, while an SFT-trained supervised PRM (sPRM) on the same data collapses (<50 iters) -- directly challenging PURE's claim that PRM-only training inevitably reward-hacks. Granularity is step-level first-error position; credit to policy comes via PURE's min-form per-token advantages.",
+  "contributions": [
+    "Unsupervised PRM training from LLM next-token probability scoring of the first-erroneous-step position (score S(j;s), Eq 6), with no expert step labels",
+    "Joint scoring of multiple trajectories (Eq 8) exploiting in-context learning, plus a score-correction (Appendix A) for the degenerate all-same-label failure mode",
+    "PRM architecture: LoRA on the same LLM + 2-layer MLP value head over interleaved [*] token hidden states, trained with an entropy-regularized REINFORCE/actor-critic-style estimator (Eq 12) as a form of self-training",
+    "Training cost ~5.5h on 8 H200 GPUs vs ~4.25h for a supervised SFT PRM -- negligible overhead vs removing expert labeling; joint scoring adds no inference cost"
+  ],
+  "key_results": [
+    "ProcessBench F1: uPRM 58.3/52.6/42.7/39.8 (GSM8K/MATH/OlympiadBench/Omni-MATH) vs LLM-as-a-Judge baseline 49.8/42.8/29.4/26.6; +13 absolute on OlympiadBench and Omni-MATH",
+    "Best-of-8 on Qwen2.5-Math-7B-Instruct generations: uPRM avg 60.1 across MATH-500/MinervaMath/OlympiadBench, matching supervised PRMs (Math-Shepherd 60.4, Skywork 60.8, RLHFlow 60.0, sPRM 60.0; pass@8 upper bound 69.1)",
+    "Test-time compute scaling: Llama-3.2-1B avg accuracy 14.6% (1 candidate) -> 31.7% (256 candidates), +17.1 absolute; DVTS+uPRM beats majority voting by +6.9 (Llama-3.2-1B) and +4.4 (Qwen2.5-1.5B) but degrades for larger policies",
+    "RL via PURE min-form credit: Qwen2.5-Math-1.5B with uPRM gets +4 pt average over same model trained with verifiable reward; Qwen2.5-Math-7B uPRM MATH-500 82.9 vs VR 80.1",
+    "uPRM-only rewards completed RL training on Qwen2.5-Math models with no reward-hacking signs, while sPRM (SFT-trained, labeled) collapsed <50 iterations (Math-7B) or after hundreds (1.5B); Qwen2.5-7B both PRMs reward-hacked but with qualitatively different behaviors",
+    "Last-step score marginally outperforms product-of-step-scores for test-time aggregation"
+  ],
+  "limitations": [
+    "Requires a strong instruction-tuned base LLM as both scorer and PRM init; quality of unsupervised signal is bounded by that LLM's judgment",
+    "Joint scoring introduces a degenerate in-context-learning failure mode needing a correction; batch/trajectory-packing heuristics used to keep signal stable",
+    "Entropy-regularization strength gamma tuned by monitoring to avoid collapse",
+    "Empirically, uPRM-driven gains concentrate in smaller policy models; DVTS with uPRM degrades for large policies -- PRM test-time value is model/strategy dependent",
+    "Math-only evaluation; no agentic/tool-use credit scenario"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Unsupervised Process Reward Models"},
+    {"kind": "section", "value": "Background"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

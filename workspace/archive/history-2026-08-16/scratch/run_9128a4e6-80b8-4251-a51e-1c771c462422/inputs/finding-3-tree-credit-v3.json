@@ -1,0 +1,10 @@
+{
+  "statement": "树级信用把信用粒度从轨迹降到分支/子序列，且全部免外部验证器：前缀树 TD 仅在分支点产生非零优势（TEMPO δ=V(s_{t+1})−V(s_t)）、rollout 树 first-visit MC + 先验平滑（RTMC）、MCTS 熵引导负例 + 深度衰减回溯（DeepSearch）、generate-then-prune 树后代 MC（TreePS-RAG）。实证锚点：RTMC 在 SWE-bench Verified pass@1 从 GRPO 49.0 经 StepReward 50.4 升至 Rollout-Tree 52.2（先验平滑消融 +2.5pp）；TEMPO 在组大小 3–9 全范围超 GRPO 0.5–2 点且小预算更稳健；DeepSearch-1.5B 六基准平均 62.95%（先前最佳 Nemotron v2 61.70%）；TreePS-RAG 在 Qwen2.5-3B/7B、Qwen3-8B、Qwen3-4B-2507 上七基准平均分别为 49.0%/44.9%/48.7%/49.0% 并超越 GiGPO。树结构本身可替代 PRM/judge 提供细粒度信号，代价是树构建/维护开销、签名工程（RTMC 的状态-动作签名）与低访问率稀疏性（先验平滑缓解）。",
+  "finding_ref": "finding_6bb1e513-15d0-4296-9add-05fad213513a",
+  "sources": [
+    {"paper_ref": "paper_99fe081d-3972-45be-b0c6-5252916f0d04", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_f603d3f5-6d19-4673-9d56-c0b5de7e74e1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experimental Analysis"}},
+    {"paper_ref": "paper_e42bd390-908d-489c-9ec5-7398937c38d9", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_5f9293cf-23c9-4375-a10c-cdaa4e4201af", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Results"}}
+  ]
+}

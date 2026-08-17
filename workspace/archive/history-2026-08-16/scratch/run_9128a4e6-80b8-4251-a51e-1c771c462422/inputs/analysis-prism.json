@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_db4baea5-906c-4fd2-bfd4-2c88b2b6a5c6",
+  "summary": "PRISM：PRM 的隐藏偏见及其对策略学习的非对称影响。诊断：PRM800K 步级标签 73.1% 为正，而完整轨迹仅 14.2% 正确——步级标签严重偏向正类；pointwise 交叉熵训练使现成 PRM 系统性高估正确步（Qwen-PRM-7B TPR 95.36 vs TNR 30.66），假阳性（FP）给错误推理发过高信用，直接诱发 reward hacking。Theorem 2.1（FP/FN 非对称性，BoN 框架）：FP 造成硬天花板 lim P^(N)=p/(p+(1−p)α)<1 且随 α 严格递减，而 FN 只放慢收敛不引入渐近偏差——所以最小化 FP 是优先目标。策略感知视角：KL-正则 RL 的闭式最优策略含 exp(r/β)，策略对过估计极度敏感；策略学习只需正步相对地高于负步，由此提出 Step-Contrastive（SC）配对损失（同前缀 margin m_θ=r(pos)−r(neg)）+ 时间前瞻硬负例增强（同一轨迹的未来步作为当前前缀的负例——判断『当前点是否正确』而非『孤立是否有效』）+ 难度感知课程；无需新人工标注（PRM800K 显式对 ~26k 对 + 前瞻增强）。",
+  "relevance_to_run": "路线 4 的边界证据：过程监督信号自身的质量缺陷如何限制一切 PRM 系信用方法（SGPO 定位器、PRPO 熵分段+PRM、PURE min-form、VeriGate 门控、PRISM 本身）。Theorem 2.1 是『FP 在 BoN/搜索中的硬天花板』的形式化，与 VeriGate 的 PRM-as-ORM 崩溃实验互为因果链条的两端；OOD 敏感性对搜索智能体尤其致命（搜索轨迹的步分布天然 OOD）。SC 损失『只需排序正确』的观点与 Step-level credit 只需相对信号（SGPO 的 RTS sigmoid）共鸣。",
+  "contributions": [
+    "PRM 步级标签不平衡 + pointwise 训练放大 FP 偏见的诊断（含 SOTA PRM 混淆矩阵数据）",
+    "Theorem 2.1：FP 硬天花板 vs FN 慢收敛的非对称定理（BoN 框架）",
+    "策略感知视角：闭式最优策略 exp(r/β) 敏感性 → 策略学习可化简为提升 margin m_θ",
+    "PRISM 配方：SC 配对损失 + 时间前瞻硬负例（免人工标注）+ 难度感知课程",
+    "下游对齐评估协议：ID/OOD 双生成器 + 引导束搜索/BoN + verifier 加权多数投票"
+  ],
+  "key_results": [
+    "PRMBench：FPR 69.34→47.13（−32.2%）、Precision 89.4→91.93、TNR 30.66→52.86、PRMScore 65.5→68.0",
+    "同数据下 SC 配对损失（67.0）优于 pointwise（65.6，即使后者用 10 倍数据 132k）",
+    "下游：引导束搜索/BoN 在 MATH-500/AIME'24/LiveCodeBench 全面超基线，OOD（LLaMA 生成器）增益最大",
+    "阈值鲁棒性：PRISM 的 FPR-FNR 权衡曲线显著优于基线；课程轮次持续降 FP 且保持精度；推广到 ReasonEval-7B",
+    "FNR 上升（4.27→12.69）但远小于 FPR 下降，且 FNR 不直接损害对齐（定理 2.1 支持）"
+  ],
+  "limitations": [
+    "数学推理域限定（PRM800K/MATH/AIME/Code）；搜索智能体场景的步级标注质量未覆盖",
+    "时间前瞻负例假设『未来步对当前前缀必然无效』——在可交换/多路径推理中该假设可能被违反",
+    "GRPO 训练时评估在 Math-Verify 数据集上，规模未披露；PRMScore 增量看似微小（65.5→68.0）需依赖下游放大"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Problem Formulation: PRM Bias and Its Impact on Policy Learning"},
+    {"kind": "section", "value": "Policy Aware PRM Training to Mitigate PRM Bias"},
+    {"kind": "section", "value": "Experiments and Results"}
+  ]
+}

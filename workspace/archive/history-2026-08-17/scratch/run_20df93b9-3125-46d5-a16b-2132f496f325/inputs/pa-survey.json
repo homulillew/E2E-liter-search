@@ -1,0 +1,33 @@
+{
+  "paper_ref": "paper_1525edde-4a59-4084-851d-889b75ccda74",
+  "summary": "2026 comprehensive survey of credit assignment (CA) in reinforcement learning for large language models, organized along two regimes and a granularity × methodology taxonomy. Reasoning RL (single autoregressive generation, deterministic transitions, verifiable outcomes) contrasts with agentic RL (multi-turn environment interaction), where five challenges break reasoning-RL assumptions: stochastic environment transitions, partial observability, long horizons, heterogeneous action types, and non-verifiable intermediate states. Surveys token/segment/step/turn/tree/multi-agent credit methods and maps them to agentic challenges. Identifies emerging patterns: hindsight/counterfactual analysis (three independent papers HCAPO, C3, CCPO converging March 2026), LLM-as-critic as an LLM-native paradigm without classical RL analogue, hierarchical credit (plan→execute), and sparse credit on critical actions.",
+  "relevance_to_run": "Provides the field taxonomy and the reasoning→agentic axis that structure this run's report; anchors the route decomposition (outcome-level / step- and token-level / tree-level / multi-turn and multi-agent) and the open-problem landscape (ultra-long horizon, open-world soft rewards, multi-agent scalability, CA×exploration, formal guarantees, compute-signal tradeoff, CA×memory interface). Also supplies the comparative framing (challenge→method mapping) that this run re-derives from primary sources.",
+  "contributions": [
+    "Two-regime taxonomy: reasoning RL (single-generation, deterministic transitions, verifiable outcomes) vs agentic RL (multi-turn environment interaction), with the specific challenges that break reasoning-RL CA assumptions.",
+    "Granularity × methodology classification: token-level (VinePPO MC value, RED reward-redistribution probe, T-REG contrastive, implicit Q* from DPO log-ratios), segment-level (SPO cutpoint segmentation, TEMPO tree-structured branch-gated TD, SCAR Shapley segment credit), step-level (PRMs incl. PURE min-form credit, SPRO masked step advantage, CAPO generative LLM-critic, ACPO attribution + curriculum, PRL, InT self-proposed interventions), turn-level (AgentPRM TD+GAE, SWEET-RL privileged asymmetric critic, Turn-PPO turn-level MDP, SORL turn-level IS + clipping-triggered normalization, TARL LLM-judge adjudication, ITPO implicit turn rewards).",
+    "Agentic challenge→method mapping: methods scored against stochastic env, partial obs, long horizon, heterogeneous actions, non-verifiable states, bifurcation points.",
+    "Cross-cutting agentic-CA patterns: hindsight convergence (HCAPO/C3/CCPO), LLM-as-critic axis (CAPO, SWEET-RL, HCAPO, CriticSearch, LaRe), hierarchy (ArCHer high-level off-policy critic + low-level on-policy actor, PilotRL 3-stage cascade, CARL entropy-based critical-action selection at 72% fewer updates), sparse-credit perspective, and infrastructure-level CA (Agent Lightning/LightningRL decoupling, SPA-RL progress-MLP return decomposition, RAGEN/StarPO echo-trap diagnosis).",
+    "Open-problem catalogue: ultra-long horizon agents (50-100+ turns, 100K-500K tokens), open-world agents without verifiable rewards, multi-agent scale (LOO cost, communication credit, partial team observability), CA×exploration coupling, missing formal guarantees for most methods, the computation-signal tradeoff (rollouts vs credit precision), absence of unified CA benchmarks, and the CA×memory interface (eligibility traces extended to semantic memory)."
+  ],
+  "key_results": [
+    "47-paper structured inventory with granularity × methodology labels and evidence levels.",
+    "AgentPRM: TD+GAE turn-level value estimation gives ~8× sample efficiency vs MC-based PRM training when environment re-execution is costly.",
+    "SWEET-RL: privileged/asymmetric critic (training-time ground truth + future trajectory) for DPO-style turn optimization; sidesteps non-verifiability of intermediate states.",
+    "GiGPO: group-in-group step-level advantage with anchor-state grouping gives >12% (ALFWorld) and >9% (WebShop) over GRPO, critic-free.",
+    "CARL: restricting updates to highest-entropy (critical) actions achieves 72% fewer gradient updates with no performance degradation.",
+    "Three independent hindsight/counterfactual CA methods (HCAPO, C3, CCPO) appeared within one week in March 2026, signaling community convergence on retrospective CA.",
+    "Echo trap (RAGEN/StarPO): episode-level GRPO gradients drive repetitive tool-call sequences in agentic training; uncertainty-based filtering addresses it."
+  ],
+  "limitations": [
+    "Single-author screening and classification; taxonomy boundary ambiguity acknowledged by the author.",
+    "Preprint volatility: snapshot as of April 2026; methods, results and titles may change.",
+    "Cross-paper quantitative comparisons are illustrative, not controlled experiments (different base models, benchmarks, recipes).",
+    "May miss non-indexed venues, industry reports, or concurrent preprints after the cutoff."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Credit Assignment in Reasoning RL"},
+    {"kind": "section", "value": "Credit Assignment in Agentic RL"},
+    {"kind": "section", "value": "Systematic Comparison"},
+    {"kind": "section", "value": "Open Problems and Future Directions"}
+  ]
+}

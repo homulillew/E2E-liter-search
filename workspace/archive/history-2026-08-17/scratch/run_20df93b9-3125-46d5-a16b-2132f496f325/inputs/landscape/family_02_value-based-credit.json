@@ -1,0 +1,10 @@
+{
+  "name": "value-based-credit",
+  "core_idea": "基于价值/评论家的信用：用学习价值函数构造 GAE/λ-return（或分段/层次优势），在长序列与多轮上恢复 token/步级信用。成败关键在于价值初始化（离策略 MC 预训练）、λ 解耦（critic≈1.0, policy≈0.95）、分段边界自举以减少价值误差累积；普通训练中的 critic 可能退化为组均值基线。",
+  "representative_paper_refs": [
+    "paper_809bdb45-624b-4408-b191-f212a05e6208",
+    "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+    "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+    "paper_882a9d34-06df-455f-8926-24f6a7add924"
+  ]
+}

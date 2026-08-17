@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_bbe93fd3-5e35-4417-822f-637243686037",
+  "summary": "TreeRL performs on-policy RL with tree search: an entropy-guided tree search algorithm (EPTree) forks new branches from the top-N highest-entropy tokens (token-level model uncertainty) instead of value-guided MCTS, then assigns per-step process rewards from the tree by Monte Carlo estimation: V(s_n) = fraction of correct leaf descendants, with step reward R(s_n) = global advantage V(s_n)-V(root) + local advantage V(s_n)-V(parent), interpreted as a special case of GAE (gamma=1), and re-weighted by 1/sqrt(|L(s_n)|) for shared non-leaf steps. Policy is then updated by on-policy policy-gradient RL with this tree-derived dense per-step credit. Signal source is rule-based outcome verification (+1/0) at leaves, re-distributed along the tree.",
+  "relevance_to_run": "Directly represents the on-policy tree RL route: tree search is both the data-collection mechanism (diverse responses) and the credit-signal generator (dense per-step advantages from tree structure). Key contrast with offline/self-training tree methods (e.g., ReST-MCTS*): here the process rewards feed an online policy gradient, and the reward is defined via advantages relative to root and parent nodes (a tree-based analogue of GAE/baseline subtraction). Also demonstrates that token-level uncertainty (not value backprop) can drive branch selection, showing tree credit and search guidance can be decoupled.",
+  "contributions": [
+    "Proposes EPTree, an entropy-guided tree search: forks new branches from the top-N most uncertain tokens (cross-entropy H = -log pi_theta) across the tree, building diverse trees in ~2 iterations, parallelizable on standard LLM inference engines",
+    "Defines tree-structured process supervision: value V(s_n) via Monte Carlo over descendant leaves, step reward R(s_n) = (V(s_n)-V(root)) + (V(s_n)-V(parent)), positioned as a GAE special case with gamma=1; generalization R_GAE = sum over ancestors with weights lambda_j is noted",
+    "Re-weights shared non-leaf step rewards by 1/sqrt(|L(s_n)|) (number of descendant leaves) to prevent overfitting from repeated inclusion in multiple sequences",
+    "Integrates EPTree with on-policy policy-gradient RL (TreeRL), using rule-based leaf correctness (+1 correct, 0 wrong)",
+    "Shows tree search yields higher PassRate than i.i.d. multi-chain sampling under the same generation-token budget"
+  ],
+  "key_results": [
+    "RL results (avg over MATH500, Omni-MATH-500, AIME2024, AMC, OlympiadBench, LiveCodeBench): TreeRL 44.5 vs ChainRL 41.6 vs SFT 36.0 (Qwen-2.5-14B); TreeRL 65.8 vs ChainRL 64.5 vs SFT 63.6 (R1-Distilled-Qwen-2.5-7B); TreeRL 29.3 vs ChainRL 27.2 vs SFT 24.7 (GLM-9B)",
+    "EPTree PassRate on Omni-MATH-500 (Qwen-2.5-14B-SFT): (6,2,1,2) entropy 56.9 with 22268 tokens vs random forking 54.8 (24213 tokens) vs multi-chain (16,0,0,0) 52.4 (19858 tokens); (8,4,2,2) entropy 71.0 (77768) vs random 70.0 (89452) vs multi-chain (64,0,0,0) 67.4 (79367)",
+    "EPTree beats MCTS under same inference cost, margin widening with budget; produces ~2x more diverse responses than i.i.d. multi-chain sampling; ~2x slower than multi-chain but faster than MCTS",
+    "Ablation of process signal (Qwen-2.5-14B): (G_A+L_A)/sqrt(n) is best; dropping re-weight (G_A+L_A) costs -1.9 avg; using only G_A/sqrt(n) costs -1.3; using fewer (16) responses costs -3.2",
+    "Frequent forking tokens are math operators, logical conjunctions, transitional terms, and self-reflection token 'wait'"
+  ],
+  "limitations": [
+    "Current LLM inference engines lack special tree-search optimizations; EPTree needs 2+ iterations and is ~2x slower than multi-chain sampling",
+    "Author-acknowledged open issues: how to assign importance weights across steps, define more meaningful process signals from tree structure, and implement step-level reward normalization",
+    "Both RL methods improve only modestly over SFT for R1-Distilled-Qwen-2.5-7B, attributed to easy training data selected by Qwen-2.5-14B"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "TreeRL: Reinforcement Learning with Tree Search"},
+    {"kind": "section", "value": "Experiment"},
+    {"kind": "section", "value": "Limitation"}
+  ]
+}

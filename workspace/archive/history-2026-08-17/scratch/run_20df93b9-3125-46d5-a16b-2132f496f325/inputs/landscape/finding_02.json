@@ -1,0 +1,25 @@
+{
+  "statement": "响应级长度归一化（除以 |o_i|）本身是信用分配决策而非中性实现细节：Dr.GRPO 证明它引入响应长度偏差（正确答案偏向更短、错误答案偏向更长），并混淆'长 CoT 涌现'的经验解读；DAPO 的 token 级损失与超长奖励塑形则是在同一轴上的刻意设计。主流开源 PPO 实现的长度归一化与精确 PPO 目标不一致。",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+    "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Analysis on Reinforcement Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Dapo"
+      }
+    }
+  ]
+}

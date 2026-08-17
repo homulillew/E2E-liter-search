@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+  "summary": "Hista/Numca aim to make state-value (per-step) credit work in LLM RL by estimating V(s_t) without a trained critic network. First, using the State Value Estimation Benchmark (SVEB - MAE vs Monte-Carlo reference), they show a trained PPO critic degenerates to the GRPO group-average baseline (V_PPO - V_GRPO differences cluster near zero; PPO-1 offers no advantage over the group baseline). Numca (math-specific): defines abstract states as sets of numerical milestones (integers/decimals/fractions) and estimates V(abstract state) = mean final reward over rollouts containing it, assigned uniformly to macro-action tokens. Hista (general): represents states by last-layer hidden-state embeddings (EMA-compressed), defines MinDistance between state sequences, and estimates V(s_t) as the inverse-MinDistance probability-weighted average of the final rewards of k nearest-neighbor states sharing the same prompt (omega_i = 1/MD); proven lower-bias than the naive group-average estimator (Theorems 5.2, 5.5). Granularity: step/macro-action-level state value as baseline for token credit; signal source: outcome verifier rewards aggregated per state across rollouts.",
+  "relevance_to_run": "Sits between outcome-level and step-level credit: provides a critic-free, rollout-derived per-state baseline (finer than GRPO's single group mean). Empirically shows a standard learned critic degenerates to GRPO's baseline in LLM settings - a baseline-design datapoint that questions value-based methods (relevant to VC-PPO's claim that calibrated critics help; VC-PPO uses offline value pretraining to avoid this degeneration). Hista is directly composable with group methods (DAPO/GSPO/CSIPO + Hista tables), bridging the critic-free group route and the value route. Numca's numerical-milestone credit is a domain-structured per-step signal relevant to math/search-agent credit where verifiable subgoals exist.",
+  "contributions": [
+    "SVEB benchmark: measures state-value-estimation MAE vs Monte-Carlo reference across reasoning domains.",
+    "Empirical finding: PPO critic's value estimates degenerate to the group-average (GRPO) baseline, providing no fine-grained credit (differences ~N(0); PPO-1 no better than GRPO on SVEB).",
+    "Numca: numerical-milestone-based temporally-abstracted state values for math reasoning (dictionary-based, negligible overhead).",
+    "Hista: hidden-state (last-layer, EMA-compressed) MinDistance similarity + inverse-distance probability-weighted value estimation across rollouts of the same prompt.",
+    "Theorem 5.2 (hidden-state distance correlates with reward-equality probability) and Theorem 5.5 (probability-weighted estimator has <= bias of naive average estimator).",
+    "Hista plugs into DAPO/GSPO/CSIPO pipelines with no base-algorithm change."
+  ],
+  "key_results": [
+    "SVEB: Hista@40 improves MAE over GRPO@40 and PPO-N across all fields (Number 0.142 vs GRPO 0.175/PPO-N 0.159; Math 0.145 vs 0.208/0.187; Science 0.173 vs 0.215/0.198; General 0.157 vs 0.202/0.185; Programming 0.119 vs 0.157/0.144).",
+    "PPO critic degeneration: PPO-1@40 SVEB-NUMBER MAE 0.169 (lambda=0.95)/0.161 (lambda=1.0) vs GRPO@40 0.164 - no better than the group baseline before seeing data.",
+    "Numca on SVEB-number 0.136 vs GRPO 0.164, PPO-1 0.161, PPO-N 0.158; but on SVEB-science 0.217 (no gain - numerical milestones absent).",
+    "GRPO+Numca (Qwen2.5-Math-1.5B): avg over MATH-500/GSM8K/Minerva/Olympiad/AMC23/AIME 0.555 vs GRPO 0.541 vs base 0.528; stable training vs GRPO/PPO instability.",
+    "DAPO+GSPO+CSIPO with Hista on Qwen2.5 0.5B-14B (Simple Math): Hista improves averages in most settings (e.g., 0.5B DAPO 19.6 -> 21.2; 14B DAPO 57.2 -> 58.3, AMC 55.6 -> 61.8); gains vary by benchmark/model.",
+    "PPO with lambda=1.0 slightly beats lambda=0.95 on SVEB (0.152 vs 0.158 PPO-N), consistent with DeepSeek-R1."
+  ],
+  "limitations": [
+    "Numca is math-specific (numerical milestones); degrades to GRPO on non-numerical domains.",
+    "Hista's MinDistance over hidden states is heuristic; requires storing last-layer hidden states and kNN search (space O(floor(T/d)^2) per prompt group); assumptions A.1/B.2 for the theorems are idealized.",
+    "SVEB reference uses MCS@20 (finite sampling); improvements over group baseline are modest in MAE terms.",
+    "Evaluated on math/coding reasoning (Qwen2.5 0.5B-14B); no multi-turn agentic/search tool-use setting, though the state-value framing targets it.",
+    "Hista gains on top of DAPO/GSPO/CSIPO are inconsistent across benchmarks (some negative deltas)."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Observation: State Value Degeneration"},
+    {"kind": "section", "value": "Method"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+  "summary": "Shows that GRPO's group STANDARD normalization (dividing by group reward std) introduces a policy-dependent bias that makes policies overconfident when rewards are stochastic. In a probability-prediction task with log-likelihood reward, GRPO without std normalization is approximately unbiased (E[A_hat^{NO-STD}] = (G-1)/G * A(q,p) proportional to true advantage), whereas GRPO's standardized estimate E[A_hat^{STD}] ~ (1/(sigma_1+eps)) p(r(p,1)-mu_1) + (1/(sigma_0+eps))(1-p)(r(p,0)-mu_0) overweights the correct-class reward when sigma_0 > sigma_1 as the policy concentrates above 0.5 - creating a positive feedback loop toward overconfident predictions. Granularity: outcome-level group-normalized advantage; signal source: stochastic (non-deterministic) rewards, e.g., log-likelihood / biological outcome probabilities.",
+  "relevance_to_run": "Critical variance/baseline-design critique: shows the std-normalization step of the standard GRPO baseline is NOT merely a variance controller - it systematically biases credit toward overconfident predictions under stochastic rewards, a regime highly relevant to agentic/search RL where rewards are uncertain (tool success probabilities, judge-based scores, stochastic verifiers). Aligns with the survey's variance/SNR and baseline-design themes: DRPO/GDPO also attack the GRPO standardization, but from composition/decoupling; here the argument is calibration. Complements AVSPO/BV-Blend/PG-Foundations on the failure modes of the group std baseline (collapse + calibration bias).",
+  "contributions": [
+    "Derives expected advantage estimates of GRPO with vs without standard normalization under a Bernoulli reward model.",
+    "Shows standard normalization creates a policy-dependent bias that overestimates the advantage of overconfident predictions (positive feedback loop to overconfidence).",
+    "GRPO without std normalization is approximately unbiased (up to constant factor (G-1)/G).",
+    "Empirically validates on synthetic and real-world (CRISPR perturb-seq) probability-prediction tasks with a real LLM (Qwen3-4B).",
+    "Shows the clipped policy-gradient estimator itself does not introduce systematic calibration bias (on/off-policy, high/low clipping)."
+  ],
+  "key_results": [
+    "Synthetic: GRPO ECE 0.239 vs <0.01 for GRPO-no-std, RLOO, PPO; AUROC 0.75 vs 0.82; all equivalent on thresholded accuracy (0.75).",
+    "Real-world CRISPR screen (Qwen3-4B, off-policy, 8 updates/batch, 4 rollouts): GRPO ECE 0.292 vs <=0.04 for GRPO-no-std (0.036), RLOO (0.040), PPO (0.038); AUROC 0.69 vs 0.72.",
+    "GRPO converges to extreme probabilities (min for true p<0.5, max for p>0.5); others stay calibrated.",
+    "Bias mechanism: as policy concentrates above 0.5, sigma_0 > sigma_1, reducing the weight on penalizing overconfident predictions."
+  ],
+  "limitations": [
+    "Analysis is for log-likelihood / strictly-proper scoring rewards; findings for sparse binary correctness rewards (r in {0,1}) with per-group std may differ.",
+    "Probability-prediction setup (single token) and biological data; not tested on chain-of-thought reasoning or agentic/search RL directly.",
+    "Shows std normalization is biased for calibration but the paper does not address the variance-reduction benefit that std normalization provides - the bias-variance trade-off is not fully reconciled.",
+    "Small model scale in real experiment (Qwen3-4B); conclusions extrapolated."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Theoretical Analysis"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

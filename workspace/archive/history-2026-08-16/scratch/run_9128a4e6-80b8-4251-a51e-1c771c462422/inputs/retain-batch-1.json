@@ -1,0 +1,32 @@
+{
+  "hits": [
+    {"title": "From Reasoning to Agentic: Credit Assignment in Reinforcement Learning for Large Language Models", "publication_year": 2026, "publication_date": "2026-04-10", "canonical_url": "https://arxiv.org/abs/2604.09459"},
+    {"title": "GRPO is Secretly a Process Reward Model", "publication_year": 2025, "publication_date": "2025-09-25", "canonical_url": "https://arxiv.org/abs/2509.21154"},
+    {"title": "Stepwise Guided Policy Optimization: Coloring your Incorrect Reasoning in GRPO", "publication_year": 2025, "publication_date": "2025-05-16", "canonical_url": "https://arxiv.org/abs/2505.11595"},
+    {"title": "GTPO and GRPO-S: Token and Sequence-Level Reward Shaping with Policy Entropy", "publication_year": 2025, "publication_date": "2025-08-06", "canonical_url": "https://arxiv.org/abs/2508.04349"},
+    {"title": "PRPO: Aligning Process Reward with Outcome Reward in Policy Optimization", "publication_year": 2026, "publication_date": "2026-01-12", "canonical_url": "https://arxiv.org/abs/2601.07182"},
+    {"title": "VeriGate: Verifier-Gated Step-Level Supervision for GRPO", "publication_year": 2026, "publication_date": "2026-05-28", "canonical_url": "https://arxiv.org/abs/2605.30451"},
+    {"title": "Stop Summation: Min-Form Credit Assignment Is All Process Reward Model Needs for Reasoning", "publication_year": 2025, "publication_date": "2025-04-21", "canonical_url": "https://arxiv.org/abs/2504.15275"},
+    {"title": "Exploiting Tree Structure for Credit Assignment in RL Training of LLMs", "publication_year": 2025, "publication_date": "2025-09-22", "canonical_url": "https://arxiv.org/abs/2509.18314"},
+    {"title": "DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search", "publication_year": 2025, "publication_date": "2025-09-29", "canonical_url": "https://arxiv.org/abs/2509.25454"},
+    {"title": "RTMC: Step-Level Credit Assignment via Rollout Trees", "publication_year": 2026, "publication_date": "2026-04-13", "canonical_url": "https://arxiv.org/abs/2604.11037"},
+    {"title": "TreePS-RAG: Tree-based Process Supervision for Reinforcement Learning in Agentic RAG", "publication_year": 2026, "publication_date": "2026-01-11", "canonical_url": "https://arxiv.org/abs/2601.06922"},
+    {"title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning", "publication_year": 2025, "publication_date": "2025-03-12", "canonical_url": "https://arxiv.org/abs/2503.09516"},
+    {"title": "R1-Searcher: Incentivizing the Search Capability in LLMs via Reinforcement Learning", "publication_year": 2025, "publication_date": "2025-03-07", "canonical_url": "https://arxiv.org/abs/2503.05592"},
+    {"title": "CriticSearch: Fine-Grained Credit Assignment for Search Agents via a Retrospective Critic", "publication_year": 2025, "publication_date": "2025-11-15", "canonical_url": "https://arxiv.org/abs/2511.12159"},
+    {"title": "PiCA: Pivot-Based Credit Assignment for Search Agentic Reinforcement Learning", "publication_year": 2026, "publication_date": "2026-05-10", "canonical_url": "https://arxiv.org/abs/2605.09287"},
+    {"title": "BiCAA: Bidirectional Credit Assignment for Search-Augmented Agent", "publication_year": 2026, "publication_date": "2026-08-02", "canonical_url": "https://arxiv.org/abs/2608.01321"},
+    {"title": "ABSeeker: Training Long-Horizon Search Agents via Answer-Backtracked Credit Assignment", "publication_year": 2026, "publication_date": "2026-08-05", "canonical_url": "https://arxiv.org/abs/2608.05102"},
+    {"title": "STAMP: Provenance-Guided Credit Assignment for Deep Search Agents", "publication_year": 2026, "publication_date": "2026-07-13", "canonical_url": "https://arxiv.org/abs/2607.11172"},
+    {"title": "IG-Search: Step-Level Information Gain Rewards for Search-Augmented Reasoning", "publication_year": 2026, "publication_date": "2026-04-16", "canonical_url": "https://arxiv.org/abs/2604.15148"},
+    {"title": "ProRAG: Process-Supervised Reinforcement Learning for Retrieval-Augmented Generation", "publication_year": 2026, "publication_date": "2026-01-29", "canonical_url": "https://arxiv.org/abs/2601.21912"},
+    {"title": "TRACE: Turn-level Reward Assignment via Credit Estimation for Long-Horizon Agents", "publication_year": 2026, "publication_date": "2026-07-15", "canonical_url": "https://arxiv.org/abs/2607.13988"},
+    {"title": "Rewarding Beliefs, Not Actions: Consistency-Guided Credit Assignment for Long-Horizon Agents", "publication_year": 2026, "publication_date": "2026-05-19", "canonical_url": "https://arxiv.org/abs/2605.20061"},
+    {"title": "Knowing When to Ask: Segment-Level Credit Assignment for LLM Tool Use", "publication_year": 2026, "publication_date": "2026-05-27", "canonical_url": "https://arxiv.org/abs/2605.27788"},
+    {"title": "HiPER: Hierarchical Reinforcement Learning with Explicit Credit Assignment for Large Language Model Agents", "publication_year": 2026, "publication_date": "2026-02-18", "canonical_url": "https://arxiv.org/abs/2602.16165"},
+    {"title": "Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs", "publication_year": 2025, "publication_date": "2025-06-17", "canonical_url": "https://arxiv.org/abs/2506.14245"},
+    {"title": "On the Policy Gradient Foundations of Group Relative Policy Optimization: Credit Assignment, Gradient Sparsity, and Rank Collapse", "publication_year": 2026, "publication_date": "2026-06-28", "canonical_url": "https://arxiv.org/abs/2606.29238"},
+    {"title": "Counterfactual Shapley Credit Assignment", "publication_year": 2026, "publication_date": "2026-07-18", "canonical_url": "https://arxiv.org/abs/2607.16999"},
+    {"title": "The Hidden Bias of Process Reward Models: PRISM for Rewarding the Right Reasoning", "publication_year": 2026, "publication_date": "2026-06-08", "canonical_url": "https://arxiv.org/abs/2606.09078"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "disposition": "REVISE_DELIVERY",
+  "issues": [
+    "L144（跨路线横向比较与冲突，冲突五）：'HiPER/HGPO 显式构造收益显著'。'显著'用于无统计显著性检验的数值提升，与本次修订已修复的同类强度词问题一致（指南 §4：数值提升不等于统计显著）。State 中 HiPER/HGPO 均仅报告数值收益（HiPER 7B ALFWorld 97.4 vs GiGPO ~90.8；HGPO 超过 GiGPO 平均约 4.01%），无显著性检验。建议改为'显式构造收益可观/明显'或直接给数值。",
+    "L109（多轮、多智能体与分层信用）：'HGPO 用历史上下文分组分层（1.5B 上超过 GiGPO 平均 4.01%）'。State 的 4.01% 特指 ALFWorld K=2 设置的均值增益（'average gain over GiGPO 4.01% (ALFWorld K=2)'）；1.5B 的整体均值增益实为 3.41%（K=2）与 2.72%（K=4）。'平均 4.01%'省略了 ALFWorld/K=2 限定，把单一设置的数字写成 1.5B 整体平均，属数字 scope 不精确（指南 §20）。建议限定为'如 ALFWorld K=2 平均提升 4.01%'。",
+    "L68（价值型信用）：'随机初始化的价值函数在长序列上累积误差，是 PPO 长思维链塌缩的诱因之一{{cite:ppocollapse}}'。VC-PPO（ppocollapse）记录的机制是价值模型初始化偏差（价值网络由奖励模型初始化，产生与 token 位置正相关的优势、导致输出长度塌缩）叠加 GAE λ<1 的奖励信号衰减使早期 token 失去梯度；并非'随机初始化'与'误差在长序列累积'（后者是 SAE 的动机措辞）。该句把 SAE 的误差累积框架安到 VC-PPO 上，机制表述与 State 不符（指南 §1、§15）。建议按 State 措辞改为'价值初始化不当导致优势与 token 位置相关、长序列信号衰减'。"
+  ],
+  "revise_target": "MANUSCRIPT"
+}

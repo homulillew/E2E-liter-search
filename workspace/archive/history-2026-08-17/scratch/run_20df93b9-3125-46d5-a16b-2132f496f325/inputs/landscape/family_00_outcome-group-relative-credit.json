@@ -1,0 +1,18 @@
+{
+  "name": "outcome-group-relative-credit",
+  "core_idea": "结果级组相对信用：在同组响应间减去组均值基线、并（GRPO/DAPO/GSPO 变体）除以组标准差，把单个结果级优势广播到整条响应的所有 token。组内标准化在二元奖励下是方差稳定变换（arcsine），会改变隐式目标并引入题目难度偏差；全对/全错同质组导致优势坍缩。代表方法在基线选择、标准化的保留/移除、同质组处理与最小组规模上分歧显著。",
+  "representative_paper_refs": [
+    "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+    "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+    "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+    "paper_941b4faf-6762-4a0a-a3c2-7aa7d29cc7f8",
+    "paper_45d4178f-e498-472d-b56c-6559911566bb",
+    "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+    "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+    "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+    "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+    "paper_2208d0b5-cc0f-4f02-a39e-f75a61ab6af3",
+    "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+    "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+  "summary": "GSPO argues GRPO's token-level importance-weight objective is ill-posed: the IS weight pi_theta(y_{i,t}|x,y_{i,<t}) / pi_old(...) at each token is based on a single sample from the next-token distribution, so it fails distribution-correction and injects high-variance noise that accumulates over long sequences, causing irreversible collapse. GSPO re-anchors the optimization unit to the SEQUENCE: sequence-level importance weight s_i = (pi_theta(y_i|x)/pi_old(y_i|x))^{1/|y_i|} (length-normalized), clipped at whole-response level, multiplied by the same GRPO group-standardized reward advantage A_i = (r_i - mean)/std over the group. Signal source: outcome-level reward standardized within a group (critic-free); credit granularity = sequence-level weight over the whole response (with a GSPO-token variant that keeps a token-wise advantage while numerically equalizing to the sequence weight via stop-gradient).",
+  "relevance_to_run": "Central outcome-level / group-normalization route paper from the GRPO family (Alibaba/Qwen). Directly attacks the credit-assignment machinery of GRPO at the granularity of the optimization unit: it asserts credit must be applied at the same unit as reward (sequence), because token-level IS re-weighting is statistically broken with a single sample per token -> high-variance, collapse-inducing gradients. Empirically connects variance/SNR control to model collapse and to MoE expert-activation volatility (GRPO needs Routing Replay on MoE; GSPO does not). Provides the standard group standardization baseline used throughout this cluster. Tension: GRPO-lambda / token-level methods (paper 3, 6, 12) argue the opposite — finer token/step-level credit helps.",
+  "contributions": [
+    "Identifies GRPO's token-level importance sampling as ill-posed (single-sample IS at each token position fails distribution correction and adds high-variance noise that accumulates over long sequences).",
+    "Proposes GSPO: sequence-level importance weight with length normalization s_i = (pi_theta/pi_old)^{1/|y_i|}, whole-response clipping, group-standardized reward advantage.",
+    "GSPO-token variant: token-wise advantage customization while being numerically identical to GSPO when all token advantages are equal (via stop-gradient on token IS weight).",
+    "Shows sequence-level weights eliminate MoE expert-activation volatility and the need for Routing Replay, and tolerate inference-engine likelihood precision (no training-engine recomputation needed).",
+    "Gradient analysis: GSPO weights every token in a response equally, removing GRPO's unequal per-token weights (varying in (0,1+eps] or [1-eps,+inf)) as a stability factor."
+  ],
+  "key_results": [
+    "On Qwen3-30B-A3B-Base cold-start model (AIME'24 avg Pass@1 over 32 samples, LiveCodeBench, CodeForces Elo): GSPO achieves higher training efficiency and better benchmark performance than GRPO under same training compute and consumed queries (Figure 1).",
+    "GSPO clips a fraction of tokens roughly two orders of magnitude larger than GRPO, yet trains more efficiently - evidence that GRPO's token-level gradients are noisy and inefficient.",
+    "With 48-layer Qwen3-30B-A3B-Base, after each GRPO gradient update ~10% of experts activated for the same rollout sample differ between new and old policy; GSPO avoids this entirely.",
+    "GSPO obviates the Routing Replay training strategy required for GRPO MoE convergence.",
+    "GSPO clipping ranges set to ~3e-4 (left) and 4e-4 (right) vs GRPO 0.2 / 0.27 - note clipping ranges differ by orders of magnitude due to the distinct importance-ratio definitions."
+  ],
+  "limitations": [
+    "Sequence-level credit loses any fine-grained within-response attribution; the paper itself notes token-level advantages may be desired in multi-turn RL (motivating GSPO-token).",
+    "The claim that GRPO's token-level IS is 'ill-posed' is contested by later work that retains token-level credit with corrected weighting (e.g., GRPO-lambda, DRPO, Hista/Numca).",
+    "Empirical evidence is largely training-curve based (figures) with limited tabular benchmarks in the extracted text; single model family (Qwen3-30B-A3B).",
+    "Reward signal remains purely outcome-level group-normalized; no per-step process signal is introduced."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Motivation"},
+    {"kind": "section", "value": "Algorithm"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

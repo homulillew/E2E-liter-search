@@ -1,0 +1,8 @@
+{
+  "statement": "信用粒度的选择缺少统一原则：token 级（GTPO）、步级（SGPO/PRPO/VeriGate）、段级（CARL）、树分支（TEMPO/RTMC）、层级（HiPER 的 switch/subgoal/action）各方法在各自基准上报告增益，但没有任何工作在同协议下系统比较粒度——细粒度信用在什么条件下值得其额外开销（judge 调用、树构建、价值网络），粗粒度何时足够，仍是经验空白。",
+  "sources": [
+    {"paper_ref": "paper_7a8eb999-2c53-4faa-864b-f43262d8398e", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_e32c4c8d-294b-4b99-a4fa-705c954e3fe4", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_f603d3f5-6d19-4673-9d56-c0b5de7e74e1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}}
+  ]
+}

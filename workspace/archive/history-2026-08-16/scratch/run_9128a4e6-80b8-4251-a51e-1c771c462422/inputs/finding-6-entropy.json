@@ -1,0 +1,8 @@
+{
+  "statement": "策略熵是免外部标注的步级信用来源：GTPO/GRPO-S 的动态熵加权（正样本高熵加成 + 负样本低熵重罚）在 AIME 上一致超越 DAPO 基线（7B Pass@32 相对 +60%、32B +16.8%），且小模型增益更大（探索受限设置下熵信号信息量更高）；PRPO 独立观察到熵尖峰与逻辑连接词对齐，将其用作 PRM 评测的语义分段点——两个独立来源支撑『熵≈关键决策点』的经验假设，但其作为一般信号的理论基础与在搜索/工具场景的有效性均未建立。",
+  "approach_refs": [],
+  "sources": [
+    {"paper_ref": "paper_39f81c69-e1ba-4c3c-9ca2-f99a47aa401f", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Experiments"}},
+    {"paper_ref": "paper_35fc65a8-1b75-42fe-9a20-4ae6049ad31c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Prpo"}}
+  ]
+}

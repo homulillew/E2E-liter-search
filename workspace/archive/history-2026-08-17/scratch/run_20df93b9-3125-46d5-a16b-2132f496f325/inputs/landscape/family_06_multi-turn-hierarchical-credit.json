@@ -1,0 +1,15 @@
+{
+  "name": "multi-turn-hierarchical-credit",
+  "core_idea": "多轮/多智能体/分层信用：把长程轨迹分解为轮次/段/组/子目标层级——轮次级优势（GTPO/TCPO/SWEET-RL）、组内组相对信用（GiGPO）、状态组图步信用（G2PO）、历史上下文分层分组（HGPO）、显式 Plan-Execute 分层优势估计（HiPER/ArCHer）或对涌现层级 token 的重加权（HICRA）。解决把结果/轮次优势广播到全程导致的早期轮次信用稀释。",
+  "representative_paper_refs": [
+    "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+    "paper_a94be012-bd19-4670-86b9-ee6bc4a8b87a",
+    "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+    "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+    "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+    "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+    "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+    "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+    "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980"
+  ]
+}

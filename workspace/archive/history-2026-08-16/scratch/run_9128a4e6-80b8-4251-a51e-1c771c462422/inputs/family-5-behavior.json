@@ -1,0 +1,9 @@
+{
+  "name": "搜索行为塑形与阶段课程（检索/工具奖励）",
+  "core_idea": "把『搜索/检索行为本身』作为信用对象：Search-R1 用检索 token 掩码让检索行为免于梯度噪声（附录 F 实证 GRPO 收敛快但会奖励坍缩、PPO 稳定）；R1-Searcher 用两阶段结果级课程（先判答题后学搜索）；ProRAG 用四阶段管线（SFT 热身 → MCTS 兄弟对比对训练 PRM → PRM 精化 → 过程监督 RL）把过程监督接入 RAG 智能体。",
+  "representative_paper_refs": [
+    "paper_75fa1b67-a38a-494f-a750-a8d9b4e54d60",
+    "paper_de709fb1-38c6-4a5e-a5f1-dc21a416ecd7",
+    "paper_b847f9d4-df0c-4fde-aa86-85cb1ad3849f"
+  ]
+}

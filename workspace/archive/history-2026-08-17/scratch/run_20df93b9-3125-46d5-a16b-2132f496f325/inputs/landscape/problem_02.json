@@ -1,0 +1,50 @@
+{
+  "statement": "智能体 RL 中当只有终端结果（或连结果都不可验证）时如何分配信用？'验证器定方向、教师调幅度'式的方向/幅度分离、可验证过程奖励（VPR）、以及过程信用对终端锚的依赖（BiCAA/BEACON）都指向非可验证状态信用是核心开放问题——弱信号源（弱 oracle、无监督过程）会主动有害还是可被稳健利用？",
+  "approach_refs": [
+    "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+    "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+    "approach_8d70379c-77ab-4c37-8df9-60a5b1922082"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_a1d86503-a61f-451e-a499-0622bc141657",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Milestone-Anchored Policy Optimization"
+      }
+    },
+    {
+      "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Unsupervised Process Reward Models"
+      }
+    },
+    {
+      "paper_ref": "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "CAPO: The Proposed Approach"
+      }
+    }
+  ]
+}

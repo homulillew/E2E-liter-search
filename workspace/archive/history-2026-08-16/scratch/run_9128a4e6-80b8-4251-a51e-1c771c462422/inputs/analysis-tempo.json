@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_99fe081d-3972-45be-b0c6-5252916f0d04",
+  "summary": "TEMPO：从样本组形成的 prefix tree 直接估计 token 级价值，把 GRPO 的结果级 MC 信号与树结构 TD 修正结合。核心：(1) 价值估计——组内多条响应共享前缀时，V(s_t) = 该前缀所有后代响应的平均归一化奖励（无需学批评者，模型无关）；(2) Branch-aware advantage——TD 误差 δ_t = V(s_{t+1})−V(s_t) 仅在分支点非零（非分支 token 后代结果相同故值不变），加到 GRPO 的组归一化 MC 信号上：Â = [r_i − mean(r) + V(s_{t+1}) − V(s_t)] / std(r)；(3) 更新沿用 DAPO 实践（Clip-Higher、token 级 PG 损失、去 KL）。",
+  "relevance_to_run": "路线 2 树级信用分配的代表：在免批判框架内用『采样多样性本身』构造价值函数，是 GRPO 与 PPO critic 的中间形态，与 GRPO-is-PRM（隐式 PRM）和 HEPO（熵聚焦）形成机制对照。其『TD 信号只在分支点非零』与 PRPO 熵尖峰分段（路线 1）异曲同工：都在定位决策点。",
+  "contributions": [
+    "模型无关的树价值估计：V(s_t) 来自后代平均，免除单独 critic/PRM，兼具 GRPO 效率与 PPO 的结构化信用分配",
+    "分支感知 TD 修正：δ 仅非零于分支点，把信用集中到『路径分岔处』，与熵/分段启发式正交",
+    "实证效率：MATH 上达到 GRPO 峰值精度快 1.4×、MedQA 快 1.6×；分支数 k 大时学习更快（k=G 无分支时退化为 GRPO 行为）"
+  ],
+  "key_results": [
+    "Qwen3-1.7B/4B 上 MATH 与 MedQA 均超 PPO/GRPO/HEPO（HEPO 次优于 MATH，GRPO 次优于 MedQA——知识探索 vs 结构利用差异）",
+    "组大小 3/5/7/9 全范围 TEMPO 优于 GRPO 0.5–2 点，小采样预算下更稳健",
+    "分支 token 词云与计划/形式化词（let/find/solve、变量、运算符）及临床实体词对齐——TD 信号落在高杠杆决策 token 处",
+    "2×H100 同硬件对比；无额外推理时 critic 训练成本"
+  ],
+  "limitations": [
+    "价值估计是组内平均：组多样性不足（k≈G）时 TD 信号消失，依赖采样多样性质量",
+    "仅数学与医学 QA 基准，未验证搜索/工具智能体（树=响应前缀，非搜索树）",
+    "中间步骤无『正确性』标签的领域无法直接套用（后代平均需可验证结果奖励）"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Results"}
+  ]
+}

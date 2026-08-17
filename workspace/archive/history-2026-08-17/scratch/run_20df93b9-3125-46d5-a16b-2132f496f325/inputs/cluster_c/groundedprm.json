@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09",
+  "summary": "GroundedPRM is a tree-guided, fidelity-aware process reward model for step-level reasoning. It uses MCTS (UCT selection, K=3 expansion, simulation, backprop with temporal discount gamma^d_k) to construct reasoning paths where each node is a reasoning step; during simulation each intermediate step is verified by an external tool (Wolfram Alpha, tool-agnostic) producing signed binary labels v_j in {-1,1}, and the final answer is checked against ground truth giving F in {-1,1}. These are fused into a hybrid rollout reward u_i = 1/(T-1-i) * sum d_j*v_j + beta*F, and Q(s_i,a_i)=u_i+v_i is backpropagated along the tree, assigning stronger credit to steps closer to the outcome. The reward supervision is then formatted into a generative PRM (autoregressively outputting correctness labels + natural-language rationales), trained on ~40K tool-verified samples from MATH. Credit granularity is step-level (nodes/edges in an MCTS tree), signal source is external-tool verification + outcome correctness.",
+  "relevance_to_run": "Exemplar of process-reward-guided tree search where the PRM training signal itself is derived from tree structure: MCTS is used both to explore diverse paths (search) and to compute credit (Q-backup with depth-discounted rewards from step verification + final outcome). Its hybrid aggregation explicitly fuses step-level fidelity and outcome-level correctness, directly relevant to the run's tree-level vs outcome-level credit theme, and its signed {-1,1} labels show how incorrect steps propagate negative credit through backprop. Distinct from TreeRL/TreePS-RAG (MC value from outcomes only): GroundedPRM injects external-tool verification as the step signal source, and it is PRM training (offline reward modeling) rather than policy optimization; future-work explicitly proposes integrating it into on-policy RL as a verifiable reward function.",
+  "contributions": [
+    "Tree-guided reasoning path construction via MCTS with UCT selection, K=3 expansion, simulation, and depth-discounted backprop Q(s_k,a_k) <- Q + gamma^d_k*(u_i+v_i), attributing more credit to steps closer to the final outcome",
+    "Fidelity-aware step verification: external tool (Wolfram Alpha, tool-agnostic / SymPy compatible) produces signed binary step labels {-1,1}, eliminating hallucinated self-assessment feedback",
+    "Hybrid reward aggregation u_i = 1/(T-1-i) * sum_j d_j*v_j + beta*F fusing step-level verification and final-answer correctness; Q(s_i,a_i)=u_i+v_i",
+    "Generative process reward model: autoregressive training to output both correctness labels and natural-language rationales, improving interpretability and alignment with instruction-tuned LLMs",
+    "Constructs a ~40K verified reward-labeled dataset on MATH via multi-round MCTS rollout (optimal and suboptimal paths)"
+  ],
+  "key_results": [
+    "ProcessBench F1 (auto-labeled PRMs): GroundedPRM avg 39.7 vs best baseline Math-Shepherd-PRM-7B 31.5 (26% relative improvement) using only 40K samples vs 445K; first on MATH (47.0), OlympiadBench (33.8), Omni-MATH (34.4)",
+    "Matched-size comparison vs Qwen2.5-Math-7B-PRM800K: 10K -> 35.0 vs 25.9; 20K -> 36.4 vs 32.7; 30K -> 38.0 vs 35.2; 40K -> 39.7 vs 39.0",
+    "Ablations (ProcessBench F1): full 39.7; Step-Only 35.0; Outcome-Only collapses to 1.7 (credit misattribution: correct steps penalized when downstream fails); Inference w/o Rationale 28.8 (rationales matter most on hard benchmarks)",
+    "Reward-guided greedy search (prm@8, Qwen2.5-7B-Instruct policy): GroundedPRM avg 42.4, highest among PRMs trained on automated, mixed, or human-labeled data (best AMC23 57.5)",
+    "Signed {-1,1} step labels and depth-discounted backprop make incorrect steps propagate negative feedback, decreasing node values during MCTS"
+  ],
+  "limitations": [
+    "Evaluation confined to mathematical domain (MATH-derived dataset, math benchmarks); generalization requires per-domain external verifiers",
+    "Step-Only supervision alone has precision loss because math tools catch surface arithmetic errors but miss deeper logical flaws; hybrid design needed",
+    "External tool verification is not free and not applicable where step-level fidelity cannot be defined/verified",
+    "PRM training is currently offline reward modeling; integration into on-policy RL pipelines as a verifiable reward function is left as future work"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"},
+    {"kind": "section", "value": "Future Work"}
+  ]
+}

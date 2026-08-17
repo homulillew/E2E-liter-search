@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+  "summary": "TCPO is a turn-level credit policy optimization method for multi-turn verifier-guided agents. It converts per-turn verifier score traces into turn credit through three reference comparisons: retrospective credit against the best score before the turn (improvement/keep/regression terms), hindsight delayed credit from the future-best quality in the completed rollout (leave-one-out baseline over same-gate turns), and budgeted fixed-history counterfactual estimation for high-surprisal pre-success non-improving turns (up to L selected turns per prompt, M=8 alternative outputs from the same history). Raw turn credit is normalized within prompt-turn groups, weighted by an early-turn prior gamma^{k-1}, broadcast to all assistant tokens of the turn, and optimized with a GRPO-style clipped objective.",
+  "relevance_to_run": "A high-fidelity representative of turn-level credit assignment in multi-turn agents, directly addressing how to convert sparse/ambiguous verifier feedback into turn credit (the score-to-credit conversion problem). Relevant to the run's turn-level vs token-level advantage theme, long-horizon credit (AppWorld diagnostics show trajectory-level credit degrades as horizon grows), and to counterfactual/hindsight credit ideas at turn granularity. Also relevant to the variance/credit-quality question: it argues denser signals (raw turn score, adjacent delta) are not enough — reference-aware credit matters.",
+  "contributions": [
+    "Reference-aware turn credit decomposition: retrospective (best-so-far improvement + preservation-after-success + regression-after-success penalty), hindsight (delayed credit via future-best vs leave-one-out baseline, gated to pre-success non-improving turns), and budgeted fixed-history counterfactual (top-L high-surprisal turns, M alternatives scored by the verifier, non-degeneracy-gated blend with hindsight)",
+    "Early-turn prior gamma^{k-1} reweights normalized turn credit to encourage earlier useful repairs",
+    "Fixed-budget K-turn training protocol (rollouts continue past first success) to make preservation/regression observable; broadcast of per-turn advantage to all tokens in the turn within a GRPO-style clipped objective",
+    "Selective counterfactual budgeting: surprisal as credit-uncertainty proxy, showing targeted branching beats random branching and full branching on cost-efficiency"
+  ],
+  "key_results": [
+    "Qwen3-4B: TCPO best or tied-best best-turn Pass@8 on all four math/code benchmarks (MATH-500 86.8%, AIME 51.1%, LiveCodeBench 45.1%, HumanEval 87.2%), beating MT-GRPO by +4.4/+2.2/+1.6/+0.6 and GVPO on MATH-500/LiveCodeBench/HumanEval; fewer Avg. Turns than baselines",
+    "DeepSeek-R1-Distill-Llama-8B: TCPO 65.2% MATH-500 / 32.2% LiveCodeBench, improving over MT-GRPO by +6.2/+3.3/+1.9/+1.2 and outperforming GVPO on all four tasks (weaker init -> more ambiguous repairs -> larger TCPO gains)",
+    "AppWorld (Qwen2.5-32B): TCPO TGC 88.3 (Dev) / 74.4 (Test-N) / 49.9 (Test-C) vs GVPO 84.2 / 72.6 / 49.4; improves SGC on Dev and Test-N",
+    "Credit-signal ablation (DeepSeek-8B, MATH-500/LiveCodeBench): trajectory reward 56.6/27.9, raw turn score 59.0/30.3, delta reward 59.8/30.4, retro 62.2/31.5, retro+hindsight 63.4/31.7, full TCPO 65.2/32.2 — denser signals alone do not explain gains",
+    "Counterfactual budgeting: TCPO top-L selection 65.2/32.2 at 1.03-1.05x overhead; random CF ~no gain (63.4/31.8); all-CF 66.8/33.1 at 1.11-1.16x; CF-Augment 69.2/34.5 at 1.25-1.33x",
+    "Diagnostics: TCPO credits improvement/preservation/delayed-repair positively, penalizes post-success regression; AppWorld normalized performance rises from ~84% (1 turn) to 100% (20 turns), showing longer horizons need finer credit"
+  ],
+  "limitations": [
+    "Counterfactual branching limited to K-turn budget and L selected turns; full CF/Augmentation costs up to 1.33x training time",
+    "Verifier score required at every turn; applies to verifiable tasks (math/code/AppWorld), not open-ended reward-model settings",
+    "Early-turn prior and credit hyperparameters (alpha_+, alpha_0, alpha_-, tau, mu) must be tuned",
+    "Pass@8 metric with best-turn selection differs from single-shot evaluation conventions",
+    "Maximum 3-5 training turns for math/code; AppWorld longer but verifier is task-specific"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

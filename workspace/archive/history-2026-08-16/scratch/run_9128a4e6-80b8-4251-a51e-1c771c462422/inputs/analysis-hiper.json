@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_e32c4c8d-294b-4b99-a4fa-705c954e3fe4",
+  "summary": "HiPER：层级 Plan-Execute 策略分解 + 层级优势估计（长时域稀疏奖励智能体）。把 HRL 的 option 结构实例化为 LLM 自回归生成：每步输出 <switch>/<subgoal>/<action> 三元组，switch 决定保留还是切换子目标，由此诱导出 switching/subgoal/action 三个策略。Theorem 4.1（Plan-Execute 梯度）：策略梯度自然分解为三个层级项，各带自己的优势（A^switch=Q^switch−V^switch、A^high、A^low），从理论导出『按决策层级分开的信用分配』——不需要额外奖励模型或树搜索，纯粹利用策略结构的梯度分解。",
+  "relevance_to_run": "路线 3 的层级信用代表：与段级（CARL）、步级（GiGPO）不同，信用按『决策类型』而非『时间位置』划分——把『何时换目标』『选什么目标』『怎么执行』分开优化，是信用分配维度的第三条轴。ALFWorld/WebShop 上与 GiGPO 直接同场对比并显著超越（7B 97.4 vs 90.8），显示层级结构分解的增量。",
+  "contributions": [
+    "Plan-Execute 梯度定理：层级策略的梯度 = switch/high/low 三项优势加权之和，信用按决策层级自动分解",
+    "单个 LLM 的自回归分解实现三策略，无需独立高/低层控制器",
+    "样本效率与稳定性：150 epoch 内 1.5B/7B 双规模超越 PPO/RLOO/GRPO/GiGPO"
+  ],
+  "key_results": [
+    "Qwen2.5-1.5B：ALFWorld 总体 95.3（GiGPO 86.7、GRPO 71.1）、WebShop SR 71.4（GiGPO 67.4）",
+    "Qwen2.5-7B：ALFWorld 97.4（GiGPO 90.8、GRPO 85.4）、WebShop SR 83.3（GiGPO 75.2、PPO 68.7）",
+    "7B 上 Pick/Clean/Cool 三任务 100% 成功率；子目标可解释（附录 E 计划-执行行为分析）",
+    "与 GiGPO 同模板协议（150 epoch、3 seeds）——对比干净"
+  ],
+  "limitations": [
+    "评估域为 ALFWorld/WebShop 文本交互游戏；未验证 web 搜索/工具代码场景",
+    "switch 二元决策 + 子目标文本生成依赖提示工程；子目标语义质量无自动度量",
+    "优势用蒙特卡洛返回估计（无 critic）：层级优势的方差性质未理论分析",
+    "与 CARL（段级 critic）/ReBel（信念一致性）同一基准面但机制不同，无互相比较"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

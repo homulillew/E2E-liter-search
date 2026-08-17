@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+  "summary": "BV-Blend stabilizes critic-free outcome credit by replacing GRPO's pure prompt-local standardization with a single per-trajectory advantage that blends prompt-local baseline/variance with semantic-cluster-conditioned historical EMA moments, weighted by a standard-error-of-the-mean (SEM) confidence. Prompts are embedded and assigned to fixed K-means clusters; per-cluster EMA mean/second-moment/effective-count are updated post-update. The blend weight w_k = exp(-SEM_hist(k)/T) (low historical uncertainty -> more reliance on historical moments) interpolates baseline b = w*mu_hist + (1-w)*mu_G and scale s = sqrt(w*v_hist + (1-w)*sigma_G^2), so when within-group sigma ~ 0 (all-correct/all-incorrect binary reward groups), the historical term keeps s non-degenerate and the learning signal alive. Granularity: trajectory-level (outcome) advantage applied to all completion tokens; signal source: binary Math-Verify verifier reward; critic-free, PPO-clipped objective unchanged.",
+  "relevance_to_run": "Baseline-design/variance-control route addressing the same advantage-collapse as AVSPO but via historical-baseline blending rather than virtual samples: replaces the noisy prompt-local std with uncertainty-weighted historical moments. Direct datapoint that GRPO's near-deterministic groups collapse advantages with binary verifier rewards ('effective-signal ratio'), and that stabilizing the baseline/scale alone yields on-policy RLVR gains competitive with hybrid/off-policy methods (beats ReLIFT/LUFFY). Shows naive historical mixing HURTS (43.7 vs 45.5) - historical baselines must be used selectively (SEM weighting matters), a baseline-design caution. Semantic-cluster conditioning is a principled way to share strength across similar prompts - relevant to agent RL where prompt/query distribution is diverse.",
+  "contributions": [
+    "Identifies that with binary verifier rewards, prompt groups often become near-deterministic (all-correct/all-incorrect), collapsing GRPO's sigma_G ~ 0 and zeroing advantages.",
+    "BV-Blend: SEM-weighted blend of prompt-local and semantic-cluster historical EMA moments (baseline and scale), single standardized advantage (Eqs. 8-11).",
+    "Clustered EMA statistics (mean m1, second moment m2, effective count N_eff) updated post-update; confidence w_k = exp(-SEM/T); stops gradients through reward statistics.",
+    "Effective-signal-ratio analysis: fraction of prompts with non-degenerate normalization scale is much higher under BV-Blend than GRPO.",
+    "Shows selective (SEM-weighted) historical blending is essential: naive fixed-weight historical averaging degrades performance (43.7 vs GRPO 45.5)."
+  ],
+  "key_results": [
+    "Qwen2.5-Math-7B, 45k OpenR1-Math problems, 500 iters, binary Math-Verify reward, 16 prompts x 8 rollouts: BV-Blend Math Reasoning Avg 51.7% (best; GRPO replication 45.5; Oat-Zero 43.8; ReLIFT 47.8; LUFFY 50.1; LUFFY-dagger 51.0).",
+    "OOD Avg 64.1% (best; LUFFY-dagger 61.8); best on ARC-C 83.1% and GPQA* 52.6% (+3.6 over LUFFY-dagger).",
+    "Per-benchmark best: AIME 2024 34.2%, AMC 66.5%, MATH-500 87.9%, Olympiad 57.4%; marginally below best on Minerva (40.7 vs 41.2) and AIME 2025 (23.6 vs 25.5).",
+    "Ablation: GRPO 45.5, naive w=0.5 historical 43.7, w_k from N_eff only 49.7, w_k from sigma_hist only 49.1, full SEM BV-Blend 51.7 (+6.2 over GRPO).",
+    "Training dynamics: BV-Blend yields longer stable responses, higher residual entropy, smoother rewards, and a substantially higher effective-signal ratio than GRPO; gains concentrated on Hard/Hardest difficulty buckets without length blow-up."
+  ],
+  "limitations": [
+    "Requires offline-trained prompt codebook + per-cluster EMA bookkeeping; extra hyperparameters (K, T, gamma, N0, V_prior).",
+    "Mathematical reasoning only (OpenR1-Math; AIME/AMC/MATH/Minerva/Olympiad + ARC-C/GPQA/MMLU-Pro OOD); no agentic/search/tool-use tasks.",
+    "Semantic clustering assumes prompt similarity correlates with reward distribution; first-observed clusters fall back to pure prompt-local (w=0) for one batch.",
+    "Stops gradients through statistics and does not claim unbiasedness of the blended estimator (bias-variance trade-off, Appendix D).",
+    "Fixed cluster identities (no drift handling) may limit adaptivity across training."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

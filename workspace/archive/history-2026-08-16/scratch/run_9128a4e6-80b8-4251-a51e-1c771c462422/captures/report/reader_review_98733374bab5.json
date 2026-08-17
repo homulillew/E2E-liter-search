@@ -1,0 +1,25 @@
+{
+  "blind_read_digest": "e79682ab609c1fa9e153a4524fbd2e08bba561fcd063ad98e714aab0ee625451",
+  "blocking_issues": [
+    {
+      "brief_ref": null,
+      "location": "横向比较章'选择指引'第 (2) 步与结论章'决策口诀'",
+      "problem": "第 (2) 步把'叠加显式步级'适用范围扩展为'（数学/代码）'，越过正文与 Brief 两处 evidence_boundary（步级实证全在数学域，开放问题 4）；且未携带'需要 PRM/judge'前置条件（Brief §7 设计的两偏好维度之一），(2)(3) 触发条件重叠无优先级。",
+      "reader_effect": "代码/工具任务读者被引向无证据的步级方法；无验证器读者被 (2) 引向需 PRM/judge 的方法后需折返 (3)。",
+      "repair_target": "MANUSCRIPT",
+      "suggested_repair_direction": null,
+      "why_blocking": "选择依据是核心交付物，该规则越过报告自身证据边界并与开放问题 4 矛盾，读者无法在不违背报告立场的前提下应用。"
+    },
+    {
+      "brief_ref": null,
+      "location": "理论基础章 PRISM 公式、秩塌缩 R；搜索智能体章 TRACE 公式；理论基础章 Bias_h",
+      "problem": "PRISM 公式的 P 与极限方向、TRACE 公式 d₀/d_k、R（组大小）、Bias_h 下标均未定义；PRISM/TRACE/R 以未定义形态进入 Brief material，而 Brief takeaway 承诺公式可复述。",
+      "reader_effect": "读者无法独立核验核心判断 3 的量化表达与 TRACE 机制句，只能信任式复述。",
+      "repair_target": "BRIEF",
+      "suggested_repair_direction": null,
+      "why_blocking": "公式是读者对核心判断独立核验的入口，其不可核验削弱对核心判断及衍生建议的信任结构。"
+    }
+  ],
+  "brief_digest": "c20955711c729e59921b7b17e3572faadd00389683f52114896db83a2c6a0c19",
+  "manuscript_digest": "98733374bab5c59d156048590b5259a5d91cda2ca4345060b7c114c5324a7390"
+}

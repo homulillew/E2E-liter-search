@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_ef3ffd3a-843e-4a6f-afdd-156909edc9c3",
+  "summary": "IBPO (counterfactual reasoning paths) is a PRM-free, value-model-free training framework that reduces credit-assignment variance under sparse terminal rewards by counterfactually comparing multiple reasoning trajectories from the same prompt. For each incorrect trajectory, it forms a K-tuple with K-1 correct trajectories and applies a multi-trajectory comparison operator M (instantiated e.g. as error-correction/edit-distance or verifier ranking) that outputs a signal s(tau_i) in [0,1]; the shaping term phi_i = s(tau_i) for incorrect, 0 for correct trajectories is injected two ways: (Path One) sequence-level reward shaping R'_i = R(tau_i) + lambda*phi_i followed by within-group mean/std advantage normalization, and (Path Two) a token-level gradient mask m_t concentrating updates on modified/potentially-erroneous tokens. The comparison signal is validated against rule-based rewards to avoid reward hacking. The mechanism is framed as an auxiliary comparison task inducing positive backward transfer that suppresses local errors and cuts the 'learning tax'.",
+  "relevance_to_run": "Step/token-level credit WITHOUT any process reward model: the signal source is multi-trajectory counterfactual comparison, giving implicit process-level credit. Directly relevant to the run's theme of how step credit is turned into policy-gradient advantage: via shaped-sequence-level rewards + group normalization (GRPO-style), and via token-level gradient masking (token-granularity credit refinement, akin to CAPO's wrong-step suppression but derived from edit-distance rather than an LLM judge). Contrasts with PURE/CRM/CAPO: no learned PRM, no step labels, no LLM-as-judge scoring model; validates comparison signal against rule-based outcome rewards to avoid reward hacking. Also connects to counterfactual/causal attribution interface (memory survey route).",
+  "contributions": [
+    "IBPO framework: counterfactual K-tuple comparison (incorrect trajectory + K-1 correct) with abstract operator M -> shaping signal s(tau_i); framing as framework rather than a specific algorithm",
+    "Two credit-injection paths: (1) sequence-level reward shaping R'_i = R(tau_i) + lambda*phi_i with within-group normalization; (2) token-level gradient masking m_t that restricts updates to modified/erroneous tokens (Eq 7)",
+    "Two edit-distance instantiations: IBPO(ratio) = proportion of unmodified tokens as shaping coefficient; IBPO(mask) = edit-distance-based token mask for selective gradient flow",
+    "Theoretical variance-reduction analysis (Appendix A): comparison-induced signals reduce policy-gradient variance vs episode-level-reward baseline",
+    "Positive backward transfer mechanism: joint training of the comparison auxiliary task accelerates suppression of local errors and reduces the learning tax"
+  ],
+  "key_results": [
+    "Qwen3-32B: AIME25 85.3 (+8.2 over GSPO 77.1; mask variant 85.9), LiveCodeBench 75.3 vs 64.6 (mask 76.0), HMMT25 62.6 vs 55.6 (mask 63.1)",
+    "Qwen3-Next-80B-A3B-Thinking: AIME25 93.8 vs GSPO 90.1 (mask 94.4), LiveCodeBench 75.3 vs 70.9 (mask 75.8), HMMT25 80.4 vs 75.9 (mask 81.1)",
+    "Compute@Reward=0.75 (Qwen3-Next-80B): GSPO+IBPO needs 0.63x the FLOPs of GSPO under compute-matched settings (IBPO samples 8 responses/prompt vs GSPO 64)",
+    "Reduces policy-gradient variance by approximately 30% on average; smoother training curves than GSPO on difficult tasks (LiveCodeBench)",
+    "Correction success rate rises from ~12% to ~67% during Qwen3-32B AIME25 training, keeping the shaped signal information-rich",
+    "Ablations (Qwen3-32B AIME25): full IBPO(k=2) 85.3 vs test-time-prompt-only 78.2, IBPO(k=1) 78.6, shaping-only 80.3; lambda optimum ~0.6 (85.3, best stability)"
+  ],
+  "limitations": [
+    "Requires multiple trajectories per prompt and a working correction/comparison operator; gains depend on correction success staying in an intermediate regime (~12-67%)",
+    "Relies on rule-based validation of the comparison signal to prevent reward hacking, limiting applicability where no rule-based outcome reward exists",
+    "Compute matching samples only 8 responses/prompt for IBPO vs 64 for GSPO, so direct per-sample comparisons are not apples-to-apples",
+    "Token-level mask uses edit distance against corrected outputs -- depends on a correction mechanism and on outputs being locally editable",
+    "Evaluated on reasoning benchmarks (AIME/LiveCodeBench/HMMT); not tested in agentic tool-use/search settings"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Results and Analysis"}
+  ]
+}

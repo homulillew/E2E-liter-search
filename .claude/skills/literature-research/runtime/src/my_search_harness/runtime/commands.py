@@ -1452,9 +1452,6 @@ class ResearchCommands:
         if paper.source.canonical_url is None and incoming.canonical_url is not None:
             paper.source.canonical_url = incoming.canonical_url
 
-        if not paper.source.authors and incoming.authors:
-            paper.source.authors = tuple(incoming.authors)
-
         for kind, value in incoming.other_identifiers.items():
             paper.source.other_identifiers.setdefault(kind, value)
 

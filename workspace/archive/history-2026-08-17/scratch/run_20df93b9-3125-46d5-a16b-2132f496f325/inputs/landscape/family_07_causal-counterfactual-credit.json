@@ -1,0 +1,10 @@
+{
+  "name": "causal-counterfactual-credit",
+  "core_idea": "因果/反事实/信息论信用：以后见统计量条件化基线把技能与运气分离（CCA/Mesnard）、用反事实 Shapley 值重新分配奖励并保持最优策略（φ-Shapley）、直接回归优势（DAE）、或以记忆/上下文编辑为可信用动作（MemAct）。共同挑战纯时序邻近性（GAE/TD）信用先验，提供因果稀疏或长延迟奖励下的替代归因。",
+  "representative_paper_refs": [
+    "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+    "paper_b2c3e14b-d6b1-4957-a6cc-d40b36abf103",
+    "paper_249a4db9-082a-4170-b660-23661c85aeea",
+    "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36"
+  ]
+}

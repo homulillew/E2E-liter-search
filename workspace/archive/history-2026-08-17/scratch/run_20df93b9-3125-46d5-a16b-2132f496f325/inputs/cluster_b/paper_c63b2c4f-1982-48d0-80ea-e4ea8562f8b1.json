@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+  "summary": "CRM (Conditional Reward Modeling) replaces isolated step-scoring PRMs with a probabilistic model of when reasoning first enters a wrong state. The model predicts h(t) = Pr(step t is the first wrong step | all previous t-1 steps correct) at every step; the probability the trajectory is still correct at step t is S(t) = prod_{k<=t}(1-h(k)). Applying Potential-Based Reward Shaping with potential Phi(s_t)=log S(t), gamma=1, R=0, the dense process reward is exactly r_t = log(1-h(t)), so the trajectory-level outcome probability factors as S(T)=prod_t e^{r_t} -- explicitly linking each step's credit to the final outcome probability. The reward model (LLM with value head, trained on Math-Shepherd) is supervised with three losses: maximize S(T) for correct trajectories, maximize 1-S(T) and the exact first-wrong-step probability p(z_i) for incorrect ones. For RL, step rewards feed a token-level RLOO advantage estimator.",
+  "relevance_to_run": "Core PRM-family paper for the conditional/generative process-reward route: step credit is modeled as a conditional probability of first error, giving rewards that are outcome-calibrated (S(T)=prod e^{r_t}). Granularity is step-level (turned token-level for RL). Notable TENSION with PURE: CRM's credit aggregation is effectively sum-form (sum of log-probability step rewards) yet claims robustness to reward hacking (PRM/PQM inflate reward via repetition, CRM does not), whereas PURE reports sum-form credit assignment collapses training and only min-form is stable -- the papers disagree on whether summation aggregation per se is the failure cause. CRM also positions itself against PURE explicitly ('becomes prone to reward hacking without verifiable rewards'). Uses token-level RLOO advantage like PURE, but from a trained value-head reward model rather than an LLM judge (vs CAPO).",
+  "contributions": [
+    "Conditional/chain-rule PRM: h(t)=Pr(first wrong at t | previous correct), S(t)=prod(1-h(k)) probability of still-correct reasoning",
+    "PBRS derivation of a dense process reward r_t=log(1-h(t)) with S(T)=prod_t e^{r_t}, explicitly linking every step to the outcome probability",
+    "Three-loss training (L_S for correct, L_W + L_z for incorrect, with L_z supervising the exact first-wrong-step index z_i), enabling cross-sample comparability of rewards",
+    "Consistent probabilistic semantics: S(t) comparable across different samples/questions (outperforms PRM/PQM/IPRM on AUPRC cross-sample ranking)"
+  ],
+  "key_results": [
+    "Best-of-N MATH500 (Qwen2.5-3B-Instruct): CRM 56.6% at N=32, +1.4 over best baseline, and ahead at N=16/64/128",
+    "Beam search Qwen2.5-Math-7B: MATH500 64.07 and Gaokao2023 48.40 at N=100, best among ORM/PRM/PQM/IPRM; gap over baselines widens as N grows 4->100",
+    "RL without verifiable rewards (VR disabled): CRM best pass@1 on most of 6 math benchmarks; e.g. AIME24 43.3% vs PURE 26.6% (+16.7); CRM+VR further best on most, complementary not redundant to ground truth",
+    "Robust to reward hacking: PRM and PQM show reward rising while repeat score saturates and accuracy declines; CRM's outcome-linked reward stays faithful",
+    "Self-reflection score of CRM-trained policy rises with training alongside MATH500 accuracy, unlike PRM/PQM",
+    "Data efficiency: just 10% of data for L_z supervision gives large BoN gains; 50% near-optimal (Math-Shepherd based, value head full-param finetune)"
+  ],
+  "limitations": [
+    "Requires step-level wrong-state annotations z_i for incorrect trajectories (from Math-Shepherd-style data), a supervision burden",
+    "Assumes deterministic MDP transitions and a single 'first wrong state' (z) per trajectory; binary correct/incorrect final labels",
+    "Evaluated on math reasoning only; no agentic/tool-use or multi-turn search credit scenarios",
+    "The r_t=log(1-h(t)) reward is inherently a sum-aggregated return (S(T)=prod e^{r_t}), so it sits on the summation side of the min-form debate while arguing its outcome-linkage, not aggregation form, prevents hacking"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

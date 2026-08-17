@@ -1,0 +1,7 @@
+{
+  "statement": "反事实信用的保真度缺乏形式化：Shapley φ-值有公理保证但要求可仿真的环境动力学；IG-Search/PiCA/BiCAA 在 LLM 中用模型自身似然或前缀统计近似反事实，其近似误差与『反事实独立性』假设（Shapley Assumption 3.3）在自回归生成中的有效性均未量化。LLM 无环境仿真器时，反事实轨迹构造的合理性与信用估计的无偏性之间如何权衡是开放问题。",
+  "sources": [
+    {"paper_ref": "paper_527ace41-6f53-4394-93ce-aaf7b4c39c05", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Estimating Counterfactual credit for Policy Optimization"}},
+    {"paper_ref": "paper_803d6564-7709-4618-9ea8-962f59575223", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

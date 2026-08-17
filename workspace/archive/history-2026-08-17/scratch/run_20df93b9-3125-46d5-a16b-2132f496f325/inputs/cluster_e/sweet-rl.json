@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+  "summary": "SWEET-RL performs turn-level (step-wise) credit assignment for multi-turn human-agent collaboration in the offline setting. Instead of learning a value function, it directly learns a turn-wise advantage function A_theta(o_t, a_t, c) via a Bradley-Terry preference objective over trajectory pairs, parameterized as the per-turn mean of log-likelihood ratios (normalized by 1/L) so it reuses the LLM's next-token head. Crucially, the advantage LLM is an asymmetric critic: it sees hidden training-time information c (e.g., reference solution/reference webpage) that the deployed policy never sees, and is used only during training. The policy is then optimized per turn with DPO, ranking candidate actions by the learnt advantage.",
+  "relevance_to_run": "Representative of turn-level advantage modeling with explicit credit assignment and of the asymmetric actor-critic pattern (critic privileged with training-time info). Directly relevant to the run's theme of turn-level vs token-level credit and multi-turn credit; its finding that a directly-learnt advantage function generalizes better than a learned value function on limited data is a key data point for the hierarchy/step-credit debate. Also connects to signal-source questions: preference-derived (implicit) advantage rather than group-relative or TD critic.",
+  "contributions": [
+    "Learns a turn-wise advantage function directly (via Bradley-Terry on trajectory preference pairs) rather than deriving advantage from a learned value function, arguing advantage is an easier target for LLMs",
+    "Parameterization: A_theta = (1/L) sum over tokens of log(pi_theta/pi_ref); normalization by 1/L is critical to avoid response-length collapse",
+    "Asymmetric actor-critic: advantage model conditioned on hidden training-time info c (reference solution/webpage); policy conditioned only on interaction history; critic is training-time only",
+    "Two-stage training: (1) BT objective to fit the turn-wise advantage model, (2) per-turn DPO policy optimization with advantage-ranked candidate actions (16 sampled, top-50% chosen / bottom-50% rejected)",
+    "Theoretical justification for the BT-based advantage learning in Appendix B"
+  ],
+  "key_results": [
+    "On ColBench with Llama-3.1-8B-Instruct: SWEET-RL 56.8% tests passed / 40.4% success (Backend), 77.7% cosine / 48.2% win rate (Frontend), beating Multi-Turn DPO by ~6% success and 5.4% win rate",
+    "8B SWEET-RL matches Llama-3.1-70B (48.0/35.0) and is competitive with GPT-4O (54.6/40.4) and O1-Mini (43.2/30.3) on ColBench collaboration",
+    "Best-of-N scaling: advantage model with training-time info scales best; SWEET-RL w/o training-time info 44.0/31.2, w/ regression head 45.3/36.2, w/o length normalization collapses to 4.2/3.6, LLM-as-a-Judge limited by format/length distraction",
+    "Value-function critic (binary classification head predicting success) generalizes poorly on unseen tasks vs direct advantage learning",
+    "Off-policy data from inferior 8B model: on 70B base SWEET-RL 60.2% tests / 45.6% success vs Multi-Turn DPO 56.7/41.8, Rejection FT 45.5/31.9",
+    "Scaling: needs more data initially to learn a reliable critic (underperforms Multi-Turn DPO at ~3k samples) then converges significantly better"
+  ],
+  "limitations": [
+    "Offline-only setting (human collaboration data is costly); PPO/REINFORCE on-policy baselines not applicable",
+    "Hidden training-time information may not exist for all tasks, limiting general applicability of the asymmetric advantage model",
+    "Turn-level granularity: advantage is a single scalar per turn, no within-turn (token/segment) attribution",
+    "Requires sufficient data to train a reliable advantage critic before it outperforms simpler baselines",
+    "Human-simulator benchmark (ColBench); may not transfer to tool-use/search agents"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "SWEET-RL: RL with Step-WisE Evaluation from Training-Time Information"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

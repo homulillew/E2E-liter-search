@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_35fc65a8-1b75-42fe-9a20-4ae6049ad31c",
+  "summary": "PRPO：在免批判框架（GRPO）中对齐过程奖励与结果奖励。两机制：(1) 语义分段——用 token 级熵尖峰（选 k 个、间隔至少 m token）作为 PRM 评测的切分点，避免依赖 'Step' 标记；(2) 优势对齐——过程优势用 PRM 输出的先验统计（均值 0.5、均匀分布标准差 0.289）标准化，结果优势只减组均值（避免 std 归一化的缩放偏差），二者融合。并提出过程纯奖励训练过早坍缩的经验假设（Hypothesis 1）：早期负优势对前缀概率呈乘性累积衰减，单个后期正优势无法补偿（a·t* > b 时坍缩）。",
+  "relevance_to_run": "路线 1 的过程-结果对齐代表：回答『如何把 PRM 步级信号融入免批判 GRPO 而不致崩溃』，其熵分段与过程纯奖励坍缩假设直接关系 GTPO（熵加权）与 PURE（min-form）的对比。",
+  "contributions": [
+    "熵尖峰分段：模型无关的语义分段方法（引实证：熵尖峰与逻辑连接词对齐，且训练中尖峰更显著）",
+    "过程/结果优势对齐机制：先验统计标准化 + 仅均值减除，避免 std 缩放偏差（跟随 Dr. GRPO 做法）",
+    "Hypothesis 1 + 附录 A 证明：过程纯奖励训练中早期负优势乘性累积导致前缀概率下降的坍缩机制"
+  ],
+  "key_results": [
+    "Qwen2.5-Math-1.5B MATH pass@1：GRPO 61.2% → PRPO 64.4%（+3.2）→ PRPO+PRM-Avg 66.0%（PRM-Avg 64.0%）",
+    "AIME2024/AMC2023 上一致优于 GRPO 与 PRM-Avg；AIME2025 与 PRM-Avg 差距不显著",
+    "PRM 推理时间开销：每步 46.8s → 80.8s（单训练），三训练并行仅 84.0s"
+  ],
+  "limitations": [
+    "PRM 用现成 Qwen2.5-Math-PRM-7B，依赖外部 PRM 质量",
+    "熵分段对无数学结构的领域（搜索/工具调用）适用性未验证",
+    "数学基准限定；长度惩罚（>1024 token）引入额外偏差"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Prpo"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

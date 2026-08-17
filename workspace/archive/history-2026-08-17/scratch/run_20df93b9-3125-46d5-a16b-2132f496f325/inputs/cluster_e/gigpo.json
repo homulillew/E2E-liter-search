@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_a94be012-bd19-4670-86b9-ee6bc4a8b87a",
+  "summary": "GiGPO is a critic-free, group-based multi-turn credit-assignment method that nests step-level groups inside episode-level groups ('group-in-group'). Episode-level groups (N trajectories from identical task/initial state) give a coarse episode-relative advantage A^E (normalized total return, GRPO-style); step-level groups are constructed offline with zero extra rollouts by 'anchor state grouping' — hashmap-keying identical environment states that recur across trajectories — and give a fine-grained step-relative advantage A^S computed from discounted returns R_t within each same-state group. Final advantage per action is A = A^E + omega*A^S (omega=1), optimized with a clipped policy objective + KL penalty.",
+  "relevance_to_run": "Core representative of the group-based multi-turn credit route: instead of a learned critic, it builds per-state action comparisons from already-collected rollouts (no extra sampling). Directly relevant to the run theme of multi-turn credit and to the turn-level vs token-level advantage tension: here the fine-grained unit is the decision step/action in a multi-turn trajectory, not a token. Also engages the difficulty-bias / variance-control issue in group normalization (F_norm=std vs F_norm=1 leave-one-out).",
+  "contributions": [
+    "Two-level grouping structure: episode-level group G^E for trajectory-relative advantage; step-level groups G^S(anchor state) built by retroactively aggregating all actions taken from the same environment state across the trajectory group",
+    "Anchor state grouping requires no extra rollouts: pure offline hashmap keying of recurring states; supports similarity-based grouping (LMS threshold 0.9) when states are not exactly equal",
+    "Step-relative advantage A^S uses discounted returns (not immediate reward) to capture long-term impact, ranking actions from the same state by future utility (e.g., 1st Item > 2nd Item > Next Page on WebShop)",
+    "Combined group-in-group advantage A = A^E + omega*A^S with clipped surrogate + KL; two normalization choices for F_norm: std (difficulty-biased) vs 1 (unbiased leave-one-out)",
+    "Open-source verl-agent codebase; emergent reasoning behavior observed after training"
+  ],
+  "key_results": [
+    "GiGPOw/o std (F_norm=1) beats GRPO by +13.3% on ALFWorld avg success (86.1 vs 72.8) and +10.6% on WebShop score (83.5 vs 75.8) at Qwen2.5-1.5B; +12.6% and +9.1% respectively at 7B",
+    "ALFWorld 7B: GiGPOw/ std 90.8% avg success vs PPO 80.4%, GRPO 77.6%, RLOO 75.5%; WebShop 7B: GiGPOw/o std 86.2 score / 75.2% success",
+    "Search-augmented QA avg: GiGPO 42.1% (3B) and 47.2% (7B) vs Search-R1 32.5%/38.5%, StepSearch ~34.5/38.6 on HotpotQA; Bamboogle 68.9% at 7B vs 40.0% for StepSearch",
+    "Tool-efficiency: 7B GiGPO uses ~0.9 tool calls single-hop, ~1.6 multi-hop (max 3), matching OTC; suppresses redundant repeated queries via same-state grouping",
+    "Ablation: removing A^E or A^S both substantially degrade performance; A^S removal especially hurts complex tasks (Cool, Pick2, WebShop)",
+    "Group-size dynamics: >65% of states recur across trajectories; by iteration 140 group sizes concentrate at 6-8 (N=8), indicating policy convergence; success rate >80%",
+    "Compute overhead negligible: anchor grouping 0.01s + step-advantage 0.53s per iteration, <0.002% of total 362.83s per-iteration time"
+  ],
+  "limitations": [
+    "Requires recurrence of identical environment states across trajectories; for stochastic or continuously-varying states exact equality grouping may fail (mitigated only partially by similarity grouping)",
+    "A^S still assigns one relative advantage per action/step, not token-level credit inside the action",
+    "Same-state aggregation confounds causal influence: multiple actions from the same state are compared but the comparison is observational, not counterfactual",
+    "Performance of std vs F_norm=1 normalization is task-dependent, offering no universal choice",
+    "Evaluated on 1.5B-7B models and mid-size agent benchmarks (ALFWorld/WebShop/QA); not frontier-scale"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Training LLM Agents with GiGPO"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+  "summary": "SAE (Segmental Advantage Estimation) replaces token-level bootstrapping in PPO/GAE with segment-level bootstrapping for long-context LLM RL: it partitions the response into semantically coherent segments using a probability-based segmentation (a token is a boundary iff P_model(s_t|s_<t) < p, i.e. low-confidence/surprise tokens mark semantic shifts), then computes advantages only at segment boundaries. The result is a GAE-form recursive estimator A_t^SAE = delta_t + lambda_SAE(t)*A_{t+1}^SAE with an adaptive decay: lambda=1 (no decay) within a segment, lambda at cross-segment boundaries — TD errors inside a semantic unit are summed equally, decay applied only when crossing into a new segment. A theorem under uniform segmentation shows the bias upper bound |bias| <= alpha*exp(T/beta)[1 + (1-lambda)/(exp(M/beta) - lambda)] shrinks as segment length M grows, giving an alternative bias-control knob to lambda (GAE = M=1). Granularity: per-token advantage; signal source: value-function TD errors with segment-aware decay.",
+  "relevance_to_run": "Core to the run's segmental advantage estimation theme: formalizes the intuition that fewer, semantically-meaningful bootstrap points reduce bias amplification from a noisy value function in long-context RL, and gives the bias bound connecting segment length M to estimation bias. Positions itself between GAE (token-level, lambda-tuned) and GRPO (no value function) — the three-way comparison (SAE vs GAE variants vs GRPO) is a concrete datapoint for the survey's direct-vs-value-based and segmentation-vs-token tension. Also relevant to the run's step-level/word-level granularity roadmap and to long-context trajectory decomposition.",
+  "contributions": [
+    "Probability-based, task-agnostic segmentation: segment boundaries are tokens whose generation probability is below a threshold p, avoiding task-specific heuristics (keywords, 'wait', 'step', newline).",
+    "SAE advantage formulation: GAE-style weighted combination restricted to segment boundaries, equivalent to a TD-error sum with adaptive decay lambda_SAE(t) (1 intra-segment, lambda cross-segment); recursive form A_t^SAE = delta_t + lambda_SAE(t)*A_{t+1}^SAE allows drop-in GAE replacement in PPO.",
+    "Theoretical bias bound (uniform segmentation): bias decreases with segment length M; segmentation is an alternative bias-control mechanism beyond tuning lambda (GAE is the M=1 special case).",
+    "Empirical methodology: approximates a ground-truth segment advantage A* = V*(s_{t+m}) - V*(s_t) via 32 MC rollouts and measures estimator correlation with A* as a proxy for advantage quality."
+  ],
+  "key_results": [
+    "Qwen3-8B-base, DAPO-Math-17k, eval AIME24/AIME25/AMC/BeyondAIME: SAE averages 40.98, a 2.09pp margin over the strongest baseline (PPO adaptive lambda 38.89); PPO lambda=1 38.76; GRPO 38.08.",
+    "GRPO shows training instability and performance collapse after ~400 steps; all PPO-based variants (incl. SAE) converge stably — SAE maintains its advantage throughout training.",
+    "Consistent gains across Qwen3-4B/8B/14B and across CODE and STEM domains; in CODE, SAE's test performance keeps climbing after ~200 steps where GRPO stagnates.",
+    "Correlation with approximate ground-truth A*: SAE is the most highly correlated estimator among all methods; GAE's correlation stays below SAE across the entire lambda range.",
+    "Robust to segmentation threshold p in {0.05,0.2,0.5,0.9} (Qwen3-4B), all values beat baselines; test score correlates with estimator-A* correlation."
+  ],
+  "limitations": [
+    "The theoretical bias bound is derived only for uniform segmentation (fixed segment length M, T = nM); the practical probability-based segmentation has no analogous formal guarantee.",
+    "Bias bound assumes a specific value-function error growth model (|eps(s_t)| <= alpha*exp((T-t)/beta)); requires a value network, so it does not apply to value-free methods like GRPO.",
+    "Threshold p is a hyperparameter (robust in practice but not tuned adaptively; paper suggests dynamic p-tuning as future work).",
+    "Experiments are confined to math (DAPO-Math-17k) plus code/STEM extensions with a single backbone family (Qwen3), max 8192 tokens; no agentic/multi-turn or tool-use RL settings."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methods"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

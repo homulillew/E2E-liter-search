@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_f9e41719-c7d2-4b15-ad7d-039679fb2e82",
+  "summary": "VeriGate：验证器门控的步级监督。诊断两个失败模式：(1) 结果奖励退化——组内全 0 奖励时 GRPO 优势全零、奖励驱动更新坍缩（Qwen2.5-1.5B 在 DAPO-MATH 上 82.9% 的提示零奖励）；(2) PRM-as-ORM 过优化——把 PRM 分数 min/乘积聚合成轨迹奖励直接优化会放大 PRM 偏见并诱发奖励破解。VeriGate 的门控：验证器优势可用时保留（不替代 RLVR），仅当组内奖励全为 0（验证器静默）时回退到 PRM 步级分数（future-cumulated 步奖励 + 组内 token 级标准化）。",
+  "relevance_to_run": "路线 1 的 2026 前沿代表：明确『PRM 何时接管信用分配』的条件化设计，其 PRM-as-ORM 的崩溃证据构成对过程奖励直接优化的边界证据，与 PURE/PRPO 的步级信号形成对照。",
+  "contributions": [
+    "形式化结果奖励退化条件：P(A_1=...=A_G=0) = p^G + (1-p)^G，p→0（难题）时退化概率高",
+    "诊断 PRM-as-ORM 风险：绝对 PRM 派生标量可被策略通过通用偏好模式钻空子（reward hacking），DAPO-MATH-17k 上 PRM 分数与正确性严重错位",
+    "VeriGate 目标：验证器优势 vs PRM 步优势的门控切换（c_ij = 未来累计步奖励，组内标准化）"
+  ],
+  "key_results": [
+    "Qwen2.5-7B：AIME 10.00（GRPO 6.67）、AMC 45.78（42.17）、Minerva 20.22（18.38），六基准全部最佳或并列最佳",
+    "Qwen2.5-1.5B：AMC 27.71（GRPO 15.10，+83.5%）、Minerva 9.93（+35.1%）",
+    "PRM-as-ORM 崩溃：1.5B 下 AMC 3.61、GSM8K 31.16（GRPO 71.11）——直接优化 PRM 聚合分数导致严重退化",
+    "去门控（仅 PRM 奖励）AMC 7.23 vs 27.71：验证器监督保留是关键",
+    "PRM 泛化：Math-Shepherd PRM 下结论不变，性能不随 PRM 更换坍缩"
+  ],
+  "limitations": [
+    "数学推理基准限定；实验为 1.5B/7B 规模",
+    "依赖外部 PRM（Qwen-PRM-7B / Math-Shepherd）",
+    "门控仅按组内全零奖励切换，未处理组内奖励非退化但验证器偏好与过程质量矛盾的情形"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "2. Why Outcome-Only GRPO and Naive Process Supervision Fail"},
+    {"kind": "section", "value": "3.4. The VeriGate Objective"},
+    {"kind": "section", "value": "4.2. Performance on Reasoning Benchmarks"}
+  ]
+}

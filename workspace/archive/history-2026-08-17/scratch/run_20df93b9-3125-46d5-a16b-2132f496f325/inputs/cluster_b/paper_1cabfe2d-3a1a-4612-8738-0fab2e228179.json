@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+  "summary": "VPR (Verifiable Process Rewards) turns symbolic/algorithmic oracles into dense, turn-level rewards for agentic reasoning RL: r_t^VPR = V(s_t,a_t) in {0,1}, where V is a task-specific verifier. Three instantiations: Tic-Tac-Toe (MCTS lookahead, N=10,000 sims, rewards only MCTS-optimal moves), Sudoku (constraint solver vs the unique solution grid, rewards cell fill consistent with G*), and Minesweeper (posterior mine-probability oracle, rewards risk-minimizing reveals and certain flags). Credit is injected with a turn-level GRPO variant: rewards are mean/std-normalized per turn t across the trajectories still active at t, then fed to a PPO clipped surrogate. Three theoretical propositions: (1) VPR gradient equals a local weighted imitation-like update; (2) gradient bias scales linearly in verifier disagreement rate (G*eps_bar, no horizon-dependent amplification); (3) VPR signal accumulates as Theta(T) while outcome-reward signal dilutes as Theta(T*p^T)->0 for coherent multi-step success.",
+  "relevance_to_run": "The verifiable/structured step-credit route for agentic reasoning: step credit source is an objective task oracle (search/constraint/posterior) rather than a learned PRM (PURE/CRM), an LLM judge (CAPO), policy rollouts (ProcessThinker/MC-PR), or counterfactual comparison (IBPO). Directly contributes to the run's signal-source debate by arguing learned/rollout process rewards inherit a non-trivial error rate at every gradient step, while verifiable oracles can push eps_bar to zero. Shows turn-level (time-indexed) group normalization as an alternative to PURE's token-level baseline and GRPO's outcome-level normalization. Prop 3 formalizes the dense-vs-sparse credit signal-magnitude gap (horizon-scaled accumulation vs exponential dilution).",
+  "contributions": [
+    "Formalization of 'densely-verifiable' agentic reasoning MDPs and the VPR turn reward r_t = V(s_t,a_t) derived from a task-specific oracle",
+    "Three concrete oracle instantiations: MCTS search (Tic-Tac-Toe), constraint-solver (Sudoku), posterior mine-probability (Minesweeper)",
+    "Turn-level GRPO with per-turn group normalization A_{i,t} = (r_{i,t}-mu_t)/(sigma_t+delta) over active trajectories, with PPO clipped surrogate",
+    "Theory: Prop 1 (VPR = local weighted imitation / filtered on-policy imitation), Prop 2 (gradient bias ||g_hat-g*|| <= G*eps_bar, linear in verifier error, no horizon amplification), Prop 3 (VPR expected gradient magnitude Theta(T) vs OR Theta(T*p^T) -> 0)"
+  ],
+  "key_results": [
+    "In-domain (Qwen3-4B, turn-level GRPO, group 128): Tic-Tac-Toe VPR -0.09/-0.11 (1st/2nd) vs Base -0.31/-0.35, OR -0.18/-0.21, MC-PR -0.11/-0.20; Sudoku SR 56.25% vs OR 48.43%, MC-PR 34.72% (MC-PR worse than OR in constraint setting); Minesweeper SR 10.39% vs OR 3.91%, MC-PR 2.34%",
+    "Zero-shot OOD transfer to 7 general benchmarks: VPR highest average for every training env (e.g. Minesweeper VPR avg 62.59 vs Base 60.92, +1.67; Sudoku-trained VPR GPQA-D 50.17, highest)",
+    "Zero-shot transfer to agentic tasks: Minesweeper-trained VPR ALFWorld SR 28.61 (+4.39 over Base 24.22) and WebShop score 30.38 (+2.96); VPR beats OR and MC-PR in all envs",
+    "Oracle-quality ablation (Tic-Tac-Toe MCTS N): N=100 actively harmful (in-domain -0.48/-0.52 below Base, OOD avg 58.48 below Base 60.92); N=1000 recovers most; N=10,000 best -- process rewards must be both dense AND reliable",
+    "VPR approaches optimal play as both 1st and 2nd player; MC-PR lags as 2nd mover, showing turn-level credit especially helpful when game-theoretic"
+  ],
+  "limitations": [
+    "Requires a task-specific verifier/oracle that can check every intermediate action, limiting applicability beyond densely-verifiable environments",
+    "Dependent on oracle quality: weak oracles are actively harmful (worse than outcome-only RL), not merely unhelpful",
+    "Instantiations are synthetic games (Tic-Tac-Toe, Sudoku, Minesweeper); real-world search/tool-use tasks lack such clean oracles",
+    "Idealized theory is first-order (unclipped, fixed state distribution); finite-sample group normalization and clipping add effects in practice"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

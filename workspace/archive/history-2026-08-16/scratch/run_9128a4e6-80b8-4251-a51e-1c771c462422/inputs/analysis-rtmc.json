@@ -1,0 +1,22 @@
+{
+  "paper_ref": "paper_f603d3f5-6d19-4673-9d56-c0b5de7e74e1",
+  "summary": "RTMC：把 GRPO 组 rollout 天然组织成 rollout tree，用 first-visit Monte Carlo 在树上做无偏步级优势估计（免 critic）。核心洞见：『同题的 N 条组 rollout 本身就是反事实对照——共享前缀但在决策点分叉的 rollout 揭示每个分支动作的因果效应』。实现：(1) state-action signature——把原始交互历史压缩为紧凑可比较标识（action 按『对进度的影响』分类而非工具名，state 按每文件操作集合+内容哈希，解决 SWE 场景组合状态空间与功能重叠问题）；(2) 树上 first-visit MC——Q̂(s,a)=组内访问该 (s,a) 的 rollout 的折扣回报平均（无偏，方差 σ²/N），V̂(s) 访问加权平均，Â=Q̂−V̂ 广播到动作段内所有 token；(3) 先验平滑修正——大量状态仅被访问一次会产生零优势，用组级成功率先验锚定（n_prior=2）把死节点转为有效信号。",
+  "relevance_to_run": "路线 2 面向 agentic（SWE）场景的关键实例：把 TEMPO 的树价值思想搬到多轮工具调用环境，并通过签名设计解决『状态可比较性』这一树信用分配的隐藏前提。其逐级消融（episode→step→state 单调提升）是对『细粒度信用>粗粒度』的实证支撑；先验平滑消融揭示树信用在低访问率下的稀疏性问题。",
+  "contributions": [
+    "明确论证组 rollout 即反事实对照（counterfactual comparisons），树化后 step 级信用无需额外模型",
+    "状态-动作签名系统：效果分类 + 内容哈希 + 100 行分桶，使跨 rollout 状态可比较（树信用在非文本可验证场景的前提工程）",
+    "先验平滑修正：单访问状态零优势问题的锚定解决，消融显示 n_prior=2 贡献 +2.5pp",
+    "逐级消融的单调性证据：GRPO 49.0 → +StepReward 50.4 → Rollout-Tree 52.2（SWE-bench Verified pass@1）"
+  ],
+  "limitations": [
+    "绝对增益 modest（每级 1.4–2.2pp），且依赖领域特定的签名工程（SWE 工具分类表）",
+    "Q̂ 无偏但方差 σ²/N(s,a)：组内多样性与访问率不足时优势退化，靠先验平滑部分弥补",
+    "签名粒度是手工权衡：过粗混合异质回报、过细退化为轨迹级估计",
+    "单任务域（SWE-bench Verified，Qwen3-Coder-30B-A3B）；通用 agentic 场景的可迁移性未证"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Rollout-Tree Monte Carlo Advantage Estimation"},
+    {"kind": "section", "value": "State-Action Signature Design"},
+    {"kind": "section", "value": "Experimental Analysis"}
+  ]
+}

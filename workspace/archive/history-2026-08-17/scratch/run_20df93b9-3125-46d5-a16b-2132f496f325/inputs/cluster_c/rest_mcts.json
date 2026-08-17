@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_882ce140-a082-442e-b04d-e92b1611ec75",
+  "summary": "ReST-MCTS* is an LLM self-training framework in which a value model (PRM) trained to predict a designed 'quality value' guides MCTS* tree search for reasoning; after search, traces are pruned/verified against ground-truth answers and per-step process rewards r_{s_k} plus per-state quality values v_k are inferred from the verified search tree, which are then used both to retrain the value model and to fine-tune the policy on top-k trajectories. The step/state-level credit signal w_{s_k} = (1-v_{k-1})/(m_k+1)(1-2r_{s_k}) combines process reward with 'reasoning distance' m_k = K-k, so credit is assigned tree-granularity: per-step on edges, per-partial-solution on nodes, backed up to ancestors via weighted-average value backprop. Signal source is outcome verification (oracle labels), converted into tree-structured dense process rewards through the search-tree structure.",
+  "relevance_to_run": "Canonical example of tree-level credit: MCTS value backprop (weighted average of children: v_C = sum_i n_i v_i / sum_i n_i), branch/expansion attribution via UCB and greedy MC rollout (v_{C'} = alpha*v_{C'}+(1-alpha)*v_max), and process-reward-guided search where the same tree-derived dense rewards also become value-model training data. Directly relevant to the run themes of tree-level vs outcome-level credit (outcome labels are re-distributed into step/state credit by the tree), and of tree search as both data-collection (self-training corpus) and as the credit-signal generator. Contrast with on-policy RL methods: here policy training is offline self-training/SFT on top-k searched traces, not online policy-gradient credit.",
+  "contributions": [
+    "Proposes MCTS*, a value-guided tree search that uses UCB node selection (v_C + eps*sqrt(ln n_parent/n_C)), branch expansion with value-model scoring, greedy MC rollout with best-value update, and weighted-average value backpropagation",
+    "Defines a novel weighted reward w_{s_k} = (1-v_{k-1})/(m_k+1)(1-2r_{s_k}) and quality value v_k = max(v_{k-1}+w_{s_k},0) combining process reward and reasoning-distance m_k, which serves as the credit target for the value model",
+    "Integrates a self-critic mechanism producing End-of-Inference (EoI) signals to terminate search and give advice for further expansion",
+    "Self-training loop: search -> prune -> verify -> reward inference, generating dense per-step/per-state labels for value model retraining and top-k high-value traces for policy SFT",
+    "Initial value-model training set for math is constructed without human annotation: BFS-generated search trees over MetaMATH solutions verified against gold answers (for science, uses Eq. 22 assuming reference solution is optimal path)",
+    "Shows the initial value model reaches 69.3% accuracy (tolerance 0.1) on a 14k-sample test set"
+  ],
+  "key_results": [
+    "MATH: MCTS* reaches 41.5% vs CoT+Self-Consistency 37.0%, ORM+BoN 33.5%, PRM+BoN 34.5%",
+    "SciEval average: GLM4 with ReST-MCTS* 79.87% vs CoT 74.32% and ToT 78.13%; GPT-3.5-Turbo 62.31% vs CoT 62.24%",
+    "On SciBench with MCTS* as search policy, the ReST-MCTS* value model scores 22.9 (GLM4) and 20.2 (GPT-3.5-turbo), beating ORM (20.2/12.8), PRM (22.0/17.4) and Self-Rewarding (20.2/13.7)",
+    "Under equal token budgets, MCTS* reaches a given accuracy with fewer tokens than Self-Consistency and ORM+BoN, at higher wall-clock cost (MCTS* avg 108s/question vs CoT+SC 41s)",
+    "Tree search underperforms CoT on easy single-choice SciEval items that need few reasoning steps"
+  ],
+  "limitations": [
+    "Relies on ground-truth oracle labels for filtering/verification; unclear generalization to label-free tasks (coding, agents, multi-step planning such as SWE-Agent)",
+    "Value model backbone is small (ChatGLM3-6B / Mistral-7B fine-tunes); larger and more diverse PRM backbones and training sets needed",
+    "A single reward model does not scale to multiple domains; token usage grows rapidly with branch b and iterations T",
+    "Self-training quality depends on value-model-based filtering of top-k traces"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Appendix"}
+  ]
+}

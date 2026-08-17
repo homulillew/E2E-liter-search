@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_4fc14c2a-7d79-47c1-ab4d-bbc83d577bcf",
+  "summary": "ProcessThinker applies rollout-based process rewards to multi-modal (video) LLM reasoning. The policy is constrained to emit step-tagged traces (<step>...<step>), and each prefix p_i=(s_1,...,s_i) is scored by its 'continuation solvability': sample M=4 continuations from the policy conditioned on the prefix and set c_i = empirical success rate of reaching the ground-truth answer. The trajectory process reward is the average of prefix scores R_proc(y) = (1/min(K,K_max)) sum c_i (K_max=6), giving dense credit where early steps get partial credit even if the final answer is wrong. This is combined with a format reward, a bounded step bonus B(K)=alpha*sqrt(clip((K-K_min)/(K_max-K_min),0,1)), and a penalty gate that replaces low process rewards with -B(K) to curb reward hacking, then fed into GRPO with group normalization and KL regularization.",
+  "relevance_to_run": "PRM-free step-level credit via rollouts: the process signal is the policy's own empirical continuation-solvability (M=4 rollouts per prefix), not a trained PRM, an LLM judge (CAPO), a conditional probability model (CRM), or a min-form aggregation (PURE). Granularity is step-level, aggregated by simple averaging over prefixes (summation-form) and turned into advantage by GRPO within-group normalization. Documents a reward-hacking countermeasure (penalty gate with -B(K)) for step rewards, and shows process-only reward outperforms outcome-only and balanced mixtures in a multimodal RLVR setting. Relevant to the run's PRM-free step-signal family and to rollout-based process reward interfaces.",
+  "contributions": [
+    "Rollout-based process reward: prefix-level 'continuation solvability' c_i = empirical success rate over M=4 sampled continuations, averaged across prefixes (R_proc, Eq 2-3)",
+    "Step-tagged reasoning format enforced via teacher-rewritten SFT (19k of Video-R1-CoT-165k, Qwen3-VL-30B-A3B teacher) enabling explicit step-wise scoring",
+    "Reward hacking mitigation: penalty gate replacing sub-threshold process rewards with -B(K) and bounded step bonus B(K) to discourage step inflation",
+    "GRPO recipe with mixed reward r = (r_fmt+beta) + lambda_acc*R_acc + lambda_proc*R_proc + B(K), lambda_acc+lambda_proc=1"
+  ],
+  "key_results": [
+    "ProcessThinker (process-only) avg 59.72 over 4 video benchmarks vs Qwen3-VL-8B-Instruct baseline 56.30 (+3.42); VideoMathQA +6.47, LongVideoBench +3.90",
+    "Process-only (59.72) > outcome+process mixture (57.91) > outcome-only (57.55), supporting denser step credit for long-horizon reasoning",
+    "SFT warm-up alone (ProcessThinker-SFT 53.83) underperforms the base model (56.30): step-tag SFT teaches format but not task success; GRPO post-training is critical",
+    "Setup: G=4 responses per prompt, M=4 continuation rollouts per step, K_max=6, RL on 1,250 prompts; format-invalid responses get r=0 and skip rollouts"
+  ],
+  "limitations": [
+    "Requires ground-truth answers (ans*) to compute continuation solvability, so not applicable in answer-free settings",
+    "M=4 rollouts per step is compute-heavy; process reward is capped at K_max=6 prefixes, coarse for long trajectories",
+    "Multi-modal evaluation only (video benchmarks); step granularity relies on a teacher model's step segmentation",
+    "Simple average aggregation of prefix scores; no analysis of step importance variance or length normalization trade-offs"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

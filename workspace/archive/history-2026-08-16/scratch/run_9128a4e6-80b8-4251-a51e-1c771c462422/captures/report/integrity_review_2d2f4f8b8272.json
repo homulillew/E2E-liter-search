@@ -1,0 +1,19 @@
+{
+  "disposition": "REVISE_DELIVERY",
+  "issues": [
+    "blocking IG-Search 句『Math21k/GPQA 等五个基准…超越结果级与 PRM 基线』无出处：主源为七 QA 基准（NQ/TriviaQA/PopQA/HotpotQA/2Wiki/Musique/Bamboogle），Qwen2.5-3B 平均 EM 0.430 vs 轨迹级基线 MR-Search 0.414，无 PRM 基线",
+    "advisory TEMPO 句『PRM 级基线』无出处：基线为 PPO/GRPO/HEPO",
+    "advisory 摘要判断三/结论判断 3『一切 PRM 系受 FP 硬天花板』未带 scope：定理限于 Best-of-N / 验证器引导选择框架",
+    "advisory PRISM 标签『自训练因果一致性』错误：实为策略感知对比式（Step-Contrastive）重训，FPR 69.34→47.13",
+    "advisory IG-Search 稳定器参数归属错位：死区 δ=0.5，λ=0.1 为非对称负缩放系数",
+    "advisory 『两阶段课程』只匹配 R1-Searcher；ProRAG 为四阶段过程监督管线",
+    "advisory 开放问题 3『仅有的同协议对照』为新增排他断言",
+    "advisory 『取代了 PPO-critic』无条件领域断言，语料内存在 PPO/GRPO 并存比较",
+    "advisory 『普遍拒绝』未限定语料范围",
+    "advisory 结论判断 2『已成熟』强度抬升",
+    "advisory 『13 篇』与列举 14 篇（含 Shapley）不符，需注明口径",
+    "advisory BiCAA 机制『正例前向/负例后向』错误：实为 FSG×HSC 非对称融合",
+    "advisory TreePS-RAG『四模型一致超越 GiGPO』超出主源断言粒度（GiGPO 对比限于 Qwen3 系列）"
+  ],
+  "revise_target": "MANUSCRIPT"
+}

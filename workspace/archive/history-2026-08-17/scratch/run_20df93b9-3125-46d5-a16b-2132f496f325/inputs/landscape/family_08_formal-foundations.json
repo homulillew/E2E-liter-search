@@ -1,0 +1,9 @@
+{
+  "name": "formal-foundations",
+  "core_idea": "信用分配的形式基础：策略梯度基线方差理论（REINFORCE/GPOMDP 的最优常数基线→平均奖励）、GAE 的 γ/λ 偏方差分解，以及从推理 RL 到智能体 RL 的信用分配统一分类法（两阶段范式）。",
+  "representative_paper_refs": [
+    "paper_5cb55f65-328d-444d-a2db-3f165df28194",
+    "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+    "paper_1525edde-4a59-4084-851d-889b75ccda74"
+  ]
+}

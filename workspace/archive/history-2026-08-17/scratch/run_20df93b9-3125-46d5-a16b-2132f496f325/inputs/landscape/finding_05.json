@@ -1,0 +1,41 @@
+{
+  "statement": "在搜索/智能体设定中，纯过程/中间信用不足：BiCAA 去掉结果奖励掉 6.3 点、BEACON 去掉轨迹级优势在 ALFWorld 塌缩到 23.4；IGPO 是唯一声称 IG-only 可与 GRPO 匹敌的例外（仍保留答案轮结果奖励）。VPR 给出理论稀释：步信号信号量 Θ(T) 增长而结果信号 Θ(T·p^T)→0，并证明弱 oracle 有害。",
+  "approach_refs": [
+    "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+    "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_a1d86503-a61f-451e-a499-0622bc141657",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Milestone-Anchored Policy Optimization"
+      }
+    },
+    {
+      "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Information Gain-based Policy Optimization"
+      }
+    }
+  ]
+}

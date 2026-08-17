@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_86f33b87-7432-4a76-a41d-9a854802a20d",
+  "summary": "This is a systematic practitioner's study of multi-turn agentic RL (TextWorld, ALFWorld, SWE-Gym) formulated as a POMDP with token-level credit assignment. It defines the canonical multi-turn PPO recipe: per-turn reward r_t is assigned to the <eos> token of each natural-language action, token-level TD errors delta_t^i = r_t^i + gamma*V(h_t^{i+1}) - V(h_t^i) are computed, and GAE advantages A_t^i = sum_{l}(gamma*lambda)^l*delta_t^{i+l} propagate credit to all preceding tokens via value bootstrapping (state tokens masked out of the loss). It isolates the multi-turn formulation from optimization heuristics by comparing biased methods (PPO, GRPO) against the unbiased estimator RLOO, and studies reward density as a credit-signal source. Granularity: token-level advantage (GAE, value-bootstrapped); signal source: sparse or dense per-turn rewards at command boundaries propagated through a learned value function.",
+  "relevance_to_run": "Directly supplies the survey's practitioner-guidance theme for multi-turn credit assignment: the concrete defaults (per-token GAE + value bootstrap, <eos>-anchored rewards, state-token masking) and the empirical trade-offs that the survey should present as working practice. Provides evidence on the biased-vs-unbiased advantage estimation tension (PPO/GRPO beat RLOO in multi-turn; gap widens in complex envs) and on reward density as a credit-signal design axis (PPO benefits most from dense rewards, RLOO is density-robust) — both are cross-cutting findings for the report's horizontal comparison.",
+  "contributions": [
+    "POMDP formalization of multi-turn agentic RL with token-level credit assignment: reward anchored at <eos> tokens of language actions, TD errors and GAE advantages over all tokens, state tokens masked from the loss.",
+    "A three-pillar empirical study (Environment / Policy / Reward) with a concrete recipe: simpler environments first; SFT priors sharply reduce RL sample complexity; biased PG methods outperform unbiased RLOO in multi-turn; dense rewards help with algorithm-specific optimal density.",
+    "Token-level credit formulation isolates the multi-turn contribution from PPO heuristics by benchmarking against RLOO (and GRPO where computationally required, e.g. SWE-Gym).",
+    "Practical data-budget allocation analysis (SFT vs RL) under a fixed cost budget assuming SFT data costs 10x RL episodes."
+  ],
+  "key_results": [
+    "Reward density (tw-simple, Qwen-7B): PPO reaches 0.58 success with densest rewards (Dense 2, 1.17 steps/reward) vs 0.41 with sparse (10.22); RLOO is stable at ~0.55 across Dense 1 and Dense 2, consistent with its unbiased gradients being less density-sensitive.",
+    "SFT prior + RL: 60 demonstrations + 400 RL episodes reach 85% on w2-o3-q4, nearly matching pure RL (88%, 5000 episodes); under a 1000-unit budget the optimum is 60 SFT + 400 RL (85% in-domain, 59% on w4-o6-q8) vs pure SFT's 95% in-domain / 55% generalization.",
+    "Biased vs unbiased: PPO 88% vs RLOO 51% on w2-o3-q4 (Qwen-1.5B); on w4-o6-q8 PPO 59% vs RLOO 0%; at 7B the gap narrows on simple tasks (98% vs 97%) but PPO retains the edge on complex (72% vs 47%).",
+    "Cross-domain SFT priors (ALFWorld -> TextWorld and reverse) cause rapid policy collapse during multi-turn RL, attributed to conflicting action-outcome priors.",
+    "GRPO does not naturally extend to multi-turn settings; it is compared to PPO only as a biased method under sparse-reward (final-reward-only) settings where SWE-Gym's heavyweight environment makes it computationally advantageous."
+  ],
+  "limitations": [
+    "Findings are derived from text-game / software-engineering environments (TextWorld, ALFWorld, SWE-Gym) with small models (Qwen-1.5B/7B/8B); no coverage of search-agent or tool-calling credit beyond command-boundary rewards.",
+    "Reward-density conclusions depend on the specific TextWorld reward functions; dense rewards can mislead if intermediate signals are poorly designed.",
+    "RLOO comparisons are favorable to PPO partly because of the POMDP/turn structure; the paper explicitly avoids claiming unbiased estimators are generally worse, only that biased methods win in these multi-turn settings.",
+    "No dedicated limitations section in the outline; caveats (e.g., GRPO applicability, cross-domain collapse) are embedded in the empirical sections."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Multi-turn Agentic Reinforcement Learning"},
+    {"kind": "section", "value": "Policy"},
+    {"kind": "section", "value": "Reward"},
+    {"kind": "section", "value": "The Recipe and Conclusion"}
+  ]
+}

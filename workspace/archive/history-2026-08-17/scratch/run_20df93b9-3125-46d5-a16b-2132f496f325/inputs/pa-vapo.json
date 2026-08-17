@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+  "summary": "VAPO (Value-based Augmented PPO) shows that value-based (critic-based) credit assignment can outperform value-free group-relative methods on long-CoT reasoning, reaching AIME 2024 60.4 with Qwen-32B in only 5000 steps without SFT data. It attributes PPO's long-CoT failures to three challenges — value model bias, heterogeneous sequence lengths, and sparse reward signals — and composes six techniques: (1) Value-Pretraining (pretrain the value model with Monte-Carlo returns under a fixed SFT policy to remove initialization bias); (2) Decoupled-GAE (separate advantage computation for value vs policy: lambda_critic=1.0 for an unbiased value target, lambda_policy=0.95 for faster policy convergence); (3) Length-Adaptive GAE (lambda_policy = 1 - 1/(alpha*l) so the sum of TD-error coefficients scales with sequence length l, since with fixed lambda=0.95, 0.95^100 ~ 0.006 makes long-sequence GAE bootstrapping-dominated); (4) Token-Level Policy Gradient Loss (uniform per-token weights 1/sum|o_i|); (5) Clip-Higher (asymmetric clip); (6) Positive Example LM Loss (imitation NLL on sampled correct answers to exploit rare positives) plus Group-Sampling (more generations per prompt for richer within-group contrast).",
+  "relevance_to_run": "Anchor of the value-based outcome/step-level credit route. VAPO is the strongest evidence that restoring a critic (with the right value pretraining and decoupled/length-adaptive GAE) recovers credit quality that group-relative standardization loses on long sequences; its Length-Adaptive GAE is a direct response to GAE's per-token lambda-return bias that SAE and T-PPO also target. Provides the key comparison point against value-free routes (GRPO/DAPO/Dr.GRPO) in the report's cross-route conflict analysis.",
+  "contributions": [
+    "Diagnoses three concrete failure modes of value-based RL on long CoT: value initialization bias (reward-model initialization mismatched with value objective), reward signal decay (fixed-lambda GAE decays TD coefficients to ~0 over 100+ tokens), and sparse-reward exploration inefficiency.",
+    "Length-Adaptive GAE: lambda_policy = 1 - 1/(alpha*l), making the effective number of TD-error terms proportional to sequence length; handles heterogeneous response lengths within a batch.",
+    "Decoupled-GAE: separate lambdas for critic (1.0, unbiased) and policy (0.95), adopting VC-PPO's insight.",
+    "Value-Pretraining via MC returns under a fixed policy to remove value initialization bias.",
+    "Positive Example LM Loss: adds NLL loss on sampled correct responses to maximize utilization when positives are rare, improving sample efficiency on low-accuracy tasks.",
+    "Integrates DAPO's Clip-Higher and token-level loss; introduces Group-Sampling (more generations per prompt) for stronger contrastive credit signals."
+  ],
+  "key_results": [
+    "AIME 2024: 60.4 with Qwen-32B, 5000 steps, no SFT — beating DeepSeek-R1-Zero-Qwen-32B and DAPO by >10 points under identical settings.",
+    "Stable training: no training crashes across multiple runs; reaches SOTA within 5000 steps.",
+    "Value-Pretraining and Decoupled-GAE shown essential (ablated); length-adaptive lambda essential for long-sequence handling."
+  ],
+  "limitations": [
+    "Requires training a value model (extra compute/memory vs critic-free GRPO), plus value pretraining overhead.",
+    "Recipe is empirical; relies on components from VC-PPO/DAPO plus new length-adaptive GAE, with limited formal analysis (a companion theory paper, 2506.03038, analyzes VAPO's limitations).",
+    "Evaluated primarily on math reasoning (AIME); transfer to agentic multi-turn settings untested in this work.",
+    "Sensitive to hyperparameters alpha (bias-variance) and lambda decoupling choices."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "VAPO: Addressing the Challenges in Long-CoT RL"}
+  ]
+}

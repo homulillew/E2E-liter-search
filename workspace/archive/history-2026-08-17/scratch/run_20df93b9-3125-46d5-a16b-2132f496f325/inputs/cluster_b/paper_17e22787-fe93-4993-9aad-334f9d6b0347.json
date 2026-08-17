@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_17e22787-fe93-4993-9aad-334f9d6b0347",
+  "summary": "FineStep performs step-level credit assignment for tool-integrated Text-to-SQL under a Think-Act-Observe paradigm where each step t is (thought o_t, action a_t, tool feedback e_t). It uses a two-part reward: an outcome reward R_out = R_fmt + R_exec (execution match, 0..2) and a process reward r_t_proc = I_hard(a_t)*(1 + r_soft(a_t)) that combines a hard constraint (invalid/repetitive tool calls get 0) with a recall-based soft reward r_soft = |E(a_t) ∩ E(y)|/|E(y)| (cell-level recall of intermediate execution results vs ground truth). Credit assignment then (i) discounts the outcome backward with gamma^(T-t) (gamma=0.98), (ii) reverse-smooths process rewards by back-propagating future potential V_proc_t = (1-beta)r_t + beta*V_proc_{t+1} (beta=0.5), and (iii) normalizes both value sets across ALL valid steps in the group and blends step-level advantages A = lambda*A_out + (1-lambda)*A_proc (lambda=0.5), broadcast to all tokens of a step. Policy update is GRPO-style with step-level advantages and KL, with tool-feedback tokens masked from backprop.",
+  "relevance_to_run": "Agentic/tool-use step-level credit (search-agent structured-credit interface): credit is at the granularity of a full Think-Act-Observe interaction cycle, combining an outcome signal (time-decayed gamma^{T-t}) with an execution-derived process signal (recall of intermediate results), both normalized across the group and blended into a single step advantage. Directly relevant to the run's step-vs-outcome and signal-source themes: signal source is rule-based execution feedback (hard constraint + SQL-result recall), not a learned PRM or LLM judge. Methodologically it sits on the summation/discounted side (contrast with PURE min-form) and shares token-masking of non-generative tokens with IBPO-mask and CAPO. Demonstrates step-level advantage (GRPO-style per-step normalization) for tool-use trajectories in an RLVR setting.",
+  "contributions": [
+    "Multi-granular reward for Text-to-SQL: outcome reward (format + execution) plus process reward r_t_proc = I_hard(a_t)*(1 + r_soft(a_t)) with hard validity constraint and recall-based soft reward on intermediate execution results",
+    "Outcome reward discounting V_out_t = gamma^(T-t)*R_out (temporal proximity, gamma=0.98) to distinguish early foundational vs late outcome-determining steps",
+    "Reverse process reward smoothing V_proc_t = (1-beta)*r_t + beta*V_proc_{t+1} that backtracks future potential to reward exploration actions with low immediate recall",
+    "Step-level advantage estimation: group-level normalization across all valid steps for V_out and V_proc separately, blended A = lambda*A_out + (1-lambda)*A_proc (final answer step uses outcome only) and broadcast per step",
+    "GRPO-style policy update on step-level advantages with KL, masking environment/feedback tokens during backprop so only the model's thoughts/actions are optimized"
+  ],
+  "key_results": [
+    "FineStep best average across BIRD/Spider (+robustness variants): 4B 81.40 (+3.25 over GRPO 78.15), 8B 79.71 (+2.00), 30B-A3B 79.62 (+1.60); beats DAPO, GSPO, GIGPO on most metrics",
+    "Largest gains on hard queries: BIRD Dev hard +6.21 (4B) and +9.65 (8B) over GRPO",
+    "Process reward behavior: lowest hard-constraint violation rates (0.018 4B, 0.014 8B) and highest recall-based rewards (1.739, 1.710); GIGPO (step-level normalization) second-best, GRPO worst",
+    "Ablation (4B BIRD Dev, Pass@8): w/o soft reward -1.89, w/o hard constraint -0.72, no discounting (gamma=1) -1.57, no smoothing (beta=0) -1.83, outcome-only (lambda=1) -1.83, process-only (lambda=0) -1.37 -- outcome and process advantages are complementary",
+    "Hyperparameters peak at beta=0.5, lambda=0.5; FineStep consistently beats GRPO across the hyperparameter range",
+    "Sampling: Pass@8 upper bound 74.6%->79.7% as samples 8->72 while self-consistency voting saturates (68.5%->68.8%)"
+  ],
+  "limitations": [
+    "Requires an executable SQL environment and ground-truth execution results for the recall-based process reward",
+    "Recall-based soft reward assumes intermediate results are supersets of the final answer; precision/F1-based alternatives underperform in this setting",
+    "Ablation-driven reward design (beta, lambda, gamma) with several hand-tuned coefficients; no min-form/alternative aggregation comparison",
+    "Single task family (Text-to-SQL); process reward tied to SQL execution semantics rather than a general-purpose step verifier"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

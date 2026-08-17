@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_a435baa7-56af-4a73-b4df-d26c7f75fca8",
+  "summary": "MCTS-DPO is an iterative preference-learning method in which MCTS acts as an approximate policy improvement operator that decomposes instance-level rewards into step-level signals for preference data collection. Using the current policy, PUCT selection with a lambda-weighted length penalty builds a search tree; the step reward r(s_t,a)=R(s_{t+1})-R(s_t) merges outcome correctness O (+1/-1/0 for correct/incorrect/terminal intermediate) with stepwise self-evaluation C(s_t)=pi_theta(confidence-token) prompted in-context; Q is backed up as Q(s_t,a)=r(s_t,a)+gamma*V(s_{t+1}). At each tree depth the highest- and lowest-Q candidate steps form a preference pair, and the policy is updated with conservative DPO plus adaptive label smoothing alpha = 1/(N(y_w)/N(y_l)+1) computed from MCTS visit counts. Credit granularity is step-level, signal source is outcome verification plus token-level self-evaluation confidence, and training is DPO (offline per-iteration) on MCTS-collected data that is regenerated on-policy each iteration.",
+  "relevance_to_run": "Represents the tree-as-data-collector + offline preference-update route (contrast to TreeRL/DeepSearch's on-policy policy-gradient updates): MCTS converts outcome reward into step preferences, and search statistics (visit counts) are themselves used as preference-reliability weights for label smoothing. Directly relevant to the run theme of branch-point/step attribution from tree backup, and to search-vs-policy interaction (PUCT prior from policy, preference quality depends on policy). Its theoretical finding that iterative online DPO can oscillate (cyclic knowledge loss) and that offline learning is competitive when the initial policy is well-tuned is a cross-paper tension point versus methods claiming on-policy necessity.",
+  "contributions": [
+    "Uses MCTS as an approximate policy improvement operator to elicit step-level preference data from outcome-level rewards without training a reward/value network",
+    "PUCT selection p(a|s_t)=pi_theta(a|x,s_t)/|a|^lambda with length penalty; expansion reward = state-reward difference R(s_{t+1})-R(s_t) where R = outcome correctness + self-evaluation confidence; Q-backup Q(s_t,a)=r(s_t,a)+gamma*V(s_{t+1}), V as visit-weighted average of child Q",
+    "Step-level preference construction: at each tree depth, highest- vs lowest-Q candidate steps form positive/negative pairs (T pairs per tree of depth T); annealing search breadth b1->b2 for efficiency",
+    "Conservative (cDPO) objective with adaptive label smoothing alpha = 1/(N(x,y_w)/N(x,y_l)+1) derived from MCTS visit counts to downweight noisy Q-based labels",
+    "Iterative (online) framework: each iteration re-collects preferences with the updated policy; also integrates ground-truth steps into MCTS when the initial policy is weak",
+    "Theoretical analysis of online DPO's cyclic behavior / periodic knowledge loss"
+  ],
+  "key_results": [
+    "Arithmetic (Mistral-7B + Arithmo SFT): GSM8K 75.9->81.8% and MATH 28.9->34.7% (with ground-truth); without G.T. 80.7/32.2, vs MCTS Offline-DPO 79.9/31.9 and Instance-level Online-DPO 79.7/32.9",
+    "Commonsense: ARC-C 76.4 (vs offline 70.8, instance-level 75.3), AI2Sci-M 88.2, SciQ 88.5 (vs offline 87.4, instance-level 87.6), CSQA 74.8",
+    "Including the 'example answer' in the self-evaluation prompt raises self-eval accuracy sharply (GSM8K 69.5->72.5, MATH 42.3->48.8, ARC-C 48.4->57.5) and AUC",
+    "Ground-truth guidance raises training-signal accuracy from 81.2% to 97.9%",
+    "On MATH, sampling-only test-time scaling beats training-time scaling (sampling >35% vs post-training ~32.2%), while on SciQ the method pushes pass rate to 88.6% vs self-consistency plateau ~84%",
+    "Step-level online learning outperforms instance-level and offline variants on commonsense; gains over SFT/direct tuning are modest on OBQA/CSQA due to knowledge gaps and longer-chain hallucination"
+  ],
+  "limitations": [
+    "No separate reward model: relies on self-evaluation whose reliability depends on in-context example answers; on knowledge-heavy tasks longer MCTS chains can hallucinate and hurt final accuracy",
+    "Iterative online DPO exhibits cyclic performance fluctuation / periodic knowledge loss (theoretically analyzed), and offline is competitive when initial policy is strong in-domain",
+    "On MATH, post-training gains lag sampling-based test-time scaling; evaluated on arithmetic + commonsense only",
+    "Preference pairs use only highest/lowest Q steps at each depth; label quality depends on search quality and visit-count statistics"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "MCTS-Enhanced Iterative Preference Learning"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

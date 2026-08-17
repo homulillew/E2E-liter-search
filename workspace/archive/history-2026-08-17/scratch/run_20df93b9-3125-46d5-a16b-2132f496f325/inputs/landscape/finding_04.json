@@ -1,0 +1,32 @@
+{
+  "statement": "步级过程信用的聚合形式可能是因果变量：PURE 证明 min-form（最差步主导）的 Q 值误差不随步数累积（ε vs ε/(1−γ)），求和形式在长推理中训练塌缩；CRM 在 log 空间求和（S(T)=∏e^{r_t}）实现条件奖励分解并声称对奖励黑客稳健，把失败归因于步分数与结果不一致而非聚合形式。'聚合形式是否是塌缩因变量'在步级路线内存在直接冲突。",
+  "approach_refs": [
+    "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "PURE: Process Supervised Reinforcement Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Methodology"
+      }
+    },
+    {
+      "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Unsupervised Process Reward Models"
+      }
+    }
+  ]
+}

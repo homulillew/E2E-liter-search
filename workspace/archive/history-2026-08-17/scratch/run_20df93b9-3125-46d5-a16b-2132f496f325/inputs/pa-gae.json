@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+  "summary": "Introduces Generalized Advantage Estimation (GAE), the canonical variance-reduced policy gradient estimator for PPO-style methods, and the formal baseline for how value functions enter token-level credit assignment in RLVR. Constructs k-step advantage estimates A_hat_t^(k) = sum_{l=0}^{k-1} gamma^l delta_{t+l}^V from TD residuals delta_t^V = r_t + gamma V(s_{t+1}) - V(s_t), then defines GAE(gamma, lambda) = sum_l (gamma·lambda)^l delta_{t+l}^V as an exponentially weighted average. lambda interpolates between lambda=0 (1-step TD advantage, low variance but biased unless V is exact) and lambda=1 (Monte-Carlo returns minus value baseline, unbiased regardless of V but high variance). Establishes that gamma determines the value scale while lambda only introduces bias through value-function error, with the empirical finding that optimal lambda is far below optimal gamma.",
+  "relevance_to_run": "Provides the formal advantage-estimation backbone for the outcome-level/variance route: PPO/VC-PPO/VAPO/T-PPO and segmental (SAE) and hierarchical (HiPER HAE) estimators are all defined as structured re-weightings or truncations of GAE's lambda-return. The bias-variance decomposition here (gamma vs lambda, value error) is the reference frame the report uses to explain why sparse-reward RLVR breaks vanilla GAE (per-token lambda-return aggregation over long CoTs accumulates value error).",
+  "contributions": [
+    "Defines the exponentially-weighted (TD(lambda)-analogous) advantage estimator GAE(gamma, lambda) and derives its telescoping-sum form.",
+    "Formalizes the gamma-vs-lambda bias-variance roles: gamma fixes value scale and introduces bias independent of value accuracy; lambda introduces bias only through value-function error.",
+    "Combines the estimator with a trust-region (TRPO-style) objective and a learned value function to yield the stable PPO recipe used throughout LLM RL.",
+    "Demonstrates empirical effectiveness on high-dimensional 3D locomotion (running, standing gaits) with neural-network policies."
+  ],
+  "key_results": [
+    "GAE(gamma, lambda) = sum_l (gamma·lambda)^l delta_{t+l}^V; lambda=0 gives 1-step TD advantage, lambda=1 gives returns minus baseline (gamma-just for any V).",
+    "delta_t^V is an unbiased gamma-just estimator of A^{pi,gamma} when V = V^{pi,gamma}.",
+    "Best empirical lambda is much lower than best gamma, because lambda introduces far less bias for a reasonably accurate value function.",
+    "Policy gradient with advantage (g^gamma ~ E[sum_t grad log pi A_hat_t]) is unbiased when lambda=1."
+  ],
+  "limitations": [
+    "Relies on an accurate learned value function for low-bias lambda < 1; value error directly biases advantage estimates.",
+    "Per-token aggregation of lambda-return at every timestep accumulates value error in long sparse-reward rollouts — the failure mode later RLVR work (VC-PPO, SAE, segmental/truncated estimators) targets.",
+    "Classical continuous-control validation; not designed for sparse binary outcome rewards or token-level credit across long reasoning chains."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Advantage Function Estimation"}
+  ]
+}

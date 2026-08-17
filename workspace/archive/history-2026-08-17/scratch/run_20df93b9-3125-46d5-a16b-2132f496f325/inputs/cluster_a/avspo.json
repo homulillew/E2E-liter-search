@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+  "summary": "AVSPO diagnoses and mitigates 'advantage collapse' in GRPO: when a group's rewards are homogeneous (all-correct or all-incorrect under binary rewards), sigma_R = 0 makes every advantage zero (A_i = (r_i - mu)/(sigma+eps) = 0), so the group contributes no gradient. Introduces Advantage Collapse Rate (ACR), the fraction of groups with sigma_R < tau (tau=1e-6), as a zero-overhead real-time diagnostic, and Adaptive Virtual Sample Policy Optimization: when ACR exceeds an adaptively-tuned threshold, synthetic virtual reward samples (continuous in (0,1], K ~ G*ACR^alpha, stratified assignment: r_obs*(1 - k/(K+1)) if r_obs>0, anchor r=0.1 ramp if all-incorrect) are injected into the normalization statistics only (not the gradient), guaranteeing sigma > 0 and restoring non-zero advantages. Granularity: outcome-level group-normalized credit; signal source: binary verifier reward. Proof: sum_i A_i^2 = G*sigma_R^2/(sigma_R+eps)^2 -> 0 as sigma -> 0 (Prop 4.2); AVSPO bias bounded by |A'_i| <= sqrt(G+K) (Prop 4.3).",
+  "relevance_to_run": "Core outcome-level advantage-collapse paper - directly formalizes the variance-collapse failure of GRPO's group standardization under sparse binary rewards, the exact regime of RLVR/verifier RL. Presents a diagnostic (ACR) that predicts final performance (ACR100 correlates r=-0.785 with final accuracy, R^2=0.617), useful for the survey's variance/SNR-control framing. Intervention = baseline/normalization-stats augmentation (not new reward signal, not a critic). Connects to GDPO (multi-reward advantage collapse), DRPO (decoupled credit), and to GSPO/GRPO-lambda debates on the group baseline. Shows augmentation beats filtering (DAPO dynamic-sampling uses 54.4% samples at 1.8x cost; AVSPO keeps 100% at 1.0x).",
+  "contributions": [
+    "Defines advantage collapse: sigma_R=0 in GRPO's standardization zeros all group advantages and the group's gradient (Eqs. 4-5), invisible to standard loss/accuracy diagnostics.",
+    "ACR metric: fraction of groups with reward std below tau; zero computational overhead; shown to predict final performance (ACR100: r=-0.785, p<1e-8; Final Acc = 51.4 - 29.6*ACR100, R^2=0.617).",
+    "AVSPO: adaptive virtual-sample injection into normalization statistics; stratified virtual rewards (Eq. 9) handle both all-incorrect (anchor r=0.1) and all-correct groups; K = max(1, min(G, ceil(G*ACR^alpha))).",
+    "Adaptive threshold tau_adapt (Eq. 10) adjusts intervention by training progress; prop 4.2/4.3 quantify gradient-scaling and bounded bias.",
+    "Shows repairing collapsed groups (100% sample utilization, 1.0x cost) beats filtering (Filter-Drop 62.4% utilization) or DAPO-style dynamic sampling (1.8x cost)."
+  ],
+  "key_results": [
+    "Across Qwen2.5 0.5B-14B + Qwen2.5-Math 1.5B/7B on MATH-500/GSM8K/Minerva/Olympiad/AMC/AIME/MMLU-Pro (500 steps, G=8): AVSPO reduces ACR from 0.28-0.45 (GRPO) to 0.11-0.18 (58-63% relative reduction) with +4 to +6 avg accuracy points vs GRPO; e.g., Qwen2.5-Math-1.5B MATH 67.2 vs 58.6 (+6.1, ACR 0.40->0.15); Qwen2.5-14B avg 54.5 vs 49.9.",
+    "AVSPO beats DCPO (+2.9%), INTUITOR (+6.8%), RENT (+8.9%) on avg over 7 benchmarks.",
+    "Ablation of virtual-sample strategies (Qwen2.5-Math-1.5B): random uniform +3.5%, fixed partial r=0.5 +4.9%, exponential decay +5.6%, stratified (AVSPO) +8.6% with lowest ACR 0.15.",
+    "Mechanism isolation: Error-Only (augment all-wrong) 63.2, Correct-Only (augment all-correct) 60.8, Full AVSPO 67.2 vs GRPO 58.6.",
+    "Adaptive thresholding reaches 60% MATH-500 in 295 steps vs 380 (best fixed tau=0.5), +1.8% final accuracy; alpha=0.5 optimal (alpha=1.0 over-augments, -2.1% accuracy).",
+    "ACR sensitivity: larger models lower ACR; temperature optimal 0.3-0.5; group size 6-8 best; U-shaped difficulty-ACR relation (easy and hard both collapse)."
+  ],
+  "limitations": [
+    "Intervention injects bias into advantage estimates for collapsed groups (bounded but non-zero) - a bias-variance trade-off accepted vs gradient stagnation.",
+    "Virtual rewards are hand-designed (stratified/anchored); the construction strategy materially affects gains (+3.5% to +8.6%).",
+    "Evaluated on math reasoning only (MATH-500 etc.); no agentic/search/tool-use multi-turn settings.",
+    "Assumes binary verifier rewards; behavior with graded or multi-component rewards (see GDPO) not covered.",
+    "Requires tuning alpha, tau_adapt, r_anchor (though reported robust)."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Preliminaries"},
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

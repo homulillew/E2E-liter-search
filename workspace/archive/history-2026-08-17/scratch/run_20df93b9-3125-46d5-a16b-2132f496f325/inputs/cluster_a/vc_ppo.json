@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_809bdb45-624b-4408-b191-f212a05e6208",
+  "summary": "VC-PPO diagnoses why vanilla PPO collapses in long-CoT RLHF: value-model initialization bias (reward-model init produces advantages positively correlated with token position, favoring early tokens -> output-length collapse), and reward-signal decay under GAE lambda<1 that starves early tokens. Fixes = (1) Value-Pretraining: offline-train the value net to convergence with Monte-Carlo returns (lambda=1.0) under a frozen SFT policy; (2) Decoupled-GAE: decouple critic lambda (=1.0, unbiased value target) from actor lambda (0.95 recommended). Token-level advantage credit via a learned state-value baseline; signal source is rule-based answer verifier reward (sparse, at EOS) propagated via GAE.",
+  "relevance_to_run": "Core value-based outcome-credit route: shows learned value baseline (PPO/GAE) is viable in outcome-reward LLM RL if calibrated; directly frames credit assignment as a function of advantage estimator + baseline design (value init + lambda choice). Contrasts with critic-free GRPO (same paper beats GRPO 48.8 vs 38.9 AIME pass@1). Demonstrates bias-variance split: value loss is variance-tolerant (wants lambda=1.0), policy gradient is variance-sensitive (wants lambda<1.0) - a key variance/SNR-control datapoint. Positions value-pretraining against GRPO-style group-mean baselines.",
+  "contributions": [
+    "Identifies PPO's long-CoT failure: advantages positively correlated with token position due to reward-model-to-value init mismatch, causing output-length collapse and validation degradation.",
+    "Value-Pretraining: offline value training to convergence under frozen SFT policy with GAE lambda=1.0 (MC return), producing stable, aligned value initialization.",
+    "Decoupled-GAE: separate actor and critic lambdas; proves plugging an arbitrary value function into the policy gradient introduces no additional bias (Eq. 8).",
+    "VC-PPO algorithm combining Value-Pretraining + Decoupled-GAE."
+  ],
+  "key_results": [
+    "Qwen-32B-Base, 16k context: VC-PPO AIME 2024 pass@1 = 48.8, pass@32 = 73.3 vs GRPO 38.9 / 70.0; GPQA 48.8 vs 49.4; CodeForces 12.8 vs 12.6 (Table 1).",
+    "Vanilla PPO collapses: AIME pass@1 = 5.6 (8k ablation) vs VC-PPO 41.9; output length collapse is the root cause.",
+    "Ablation: VC-PPO w/o Decoupled-GAE drops to 29.4 AIME pass@1; optimal value-pretraining = 100 steps (30.1 vs 20.6 @50 steps, 25.1 @150).",
+    "lambda_actor sweep: lambda=1.0 hurts (29.4); lambda in [0.95,1.0) best (41.3 @0.95, 41.9 @0.99); recommended lambda_actor in [0.95,1.0).",
+    "Internal deployed model reached AIME 74."
+  ],
+  "limitations": [
+    "Requires an extra offline value-pretraining phase (compute + tuning of pretraining steps; 100 steps optimal, more overfits).",
+    "Experiments limited to Qwen-32B and math/code reasoning benchmarks (AIME, GPQA, CodeForces); no agentic/tool-use multi-turn settings.",
+    "Rule-based verifier reward assumed unhackable; KL penalty coefficient set to 0.",
+    "Positional-advantage-bias mechanism and value init analysis specific to value-based PPO, not critic-free group baselines."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Identifying and Addressing PPO's Failure Modes in Long CoT Tasks"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

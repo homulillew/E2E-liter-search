@@ -1,0 +1,1444 @@
+{
+  "hits": [
+    {
+      "abstract": "Reinforcement learning (RL) for large language models (LLMs) increasingly relies on sparse, outcome-level rewards -- yet determining which actions within a long trajectory caused the outcome remains difficult. This credit assignment (CA) problem manifests in two regimes: reasoning RL, where credit must be distributed across tokens and steps within a single chain-of-thought generation (500--30K+ tokens); and agentic RL, where multi-turn environment interaction introduces stochastic transitions, partial observability, and horizons of 100+ turns (100K--1M tokens), making episode-level credit increasingly uninformative.\n  We survey 47 CA methods (41 core, 6 adjacent enablers) published between 2024 and early 2026, organizing them in a two-dimensional taxonomy by assignment granularity (token, segment, step, turn, multi-agent) and methodology (Monte Carlo, temporal difference, model-based, game-theoretic, information-theoretic). Beyond the survey itself, we contribute three reusable resources: (1) a structured, machine-readable paper inventory with taxonomy labels, baseline families, and evidence levels; (2) a reporting checklist for future CA papers, validated against the reviewed literature to identify systematic methodological gaps; and (3) a benchmark protocol specification with task families, metadata requirements, and controlled bifurcation tasks, accompanied by a method selection decision tree.\n  Our synthesis suggests that the shift from reasoning to agentic RL complicates and reshapes the credit assignment landscape: reasoning CA is maturing around process reward models and critic-free group comparison, while agentic CA is driving genuinely new approaches -- hindsight counterfactual analysis, privileged asymmetric critics, and turn-level MDP reformulations -- that have no direct precedent in reasoning RL.",
+      "arxiv_id": "2604.09459",
+      "authors": [
+        "Chenchen Zhang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2604.09459",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.1267361,
+      "provider_summary": "[survey] Introduces a two-dimensional taxonomy of credit assignment methods in LLM RL by granularity (token, segment, step, turn, multi-agent) and methodology (Monte Carlo, temporal difference, model-based, game-theoretic, information-theoretic), revealing that agentic RL drives novel approaches like hindsight counterfactual analysis and turn-level MDP reformulations—unseen in reasoning RL—while reasoning RL matures around process reward models and critic-free group comparison. Proposes reusable resources: a machine-readable inventory, a reporting checklist, and a benchmark protocol with decision trees to standardize future research.",
+      "publication_date": "2026-04-10",
+      "publication_year": 2026,
+      "title": "From Reasoning to Agentic: Credit Assignment in Reinforcement Learning for Large Language Models"
+    },
+    {
+      "abstract": "We study what actually works and what doesn't for training large language models as agents via multi-turn reinforcement learning. Despite rapid progress, existing frameworks and definitions are fragmented, and there is no systematic formulation or analysis of which design choices matter across tasks. We address this gap by first breaking down the design space into three inter-related pillars -- environment, reward, and policy -- and empirically derive a recipe for training LLM agents in situated textual domains. In particular, we test TextWorld and ALFWorld, popular domains for testing situated embodied reasoning, as well as SWE-Gym for more software engineering style tasks. (i) For the environment, we analyze the impacts of task complexity in terms of sizes of the state and action spaces as well as optimal solution length, finding that even simple environments within a domain can provide signal on how well an agent can generalize to more complex tasks. (ii) For the reward, we ablate relative reward sparsity, observing that while dense turn-level rewards accelerate training, performance and stability is highly dependent on the choice of RL algorithm. (iii) And for the agent's policy, we explore the interplay between reward sparsity and biased (PPO, GRPO) and unbiased (RLOO) policy gradient methods in addition to showing how to find the optimal Supervised Fine-tuning (SFT) to RL training ratio given a fixed budget. We distill these findings into a training recipe that guides co-design across the three pillars, facilitating research and practical efforts in multi-turn agentic RL. Code: https://github.com/pearls-lab/meow-tea-taro",
+      "arxiv_id": "2510.01132",
+      "authors": [
+        "Ruiyi Wang",
+        "Prithviraj Ammanabrolu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.01132",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 12,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.14285715,
+      "provider_summary": "[empirical research paper] The paper conducts a systematic empirical analysis of multi-turn agentic reinforcement learning (RL) in LLMs across three interdependent pillars—environment, reward, and policy—using TextWorld, ALFWorld, and SWE-Gym. It finds that environment complexity (state/action space size, solution length) directly scales with performance, simpler environments enable generalization to complex ones, dense turn-level rewards accelerate training but require algorithm-specific tuning, and an optimal supervised fine-tuning (SFT):RL ratio exists under budget constraints. Biased (PPO, GRPO) and unbiased (RLOO) algorithms achieve stable learning, indicating that gains stem from the multi-turn formulation rather than algorithmic bias.",
+      "publication_date": "2025-10-01",
+      "publication_year": 2025,
+      "title": "A Practitioner's Guide to Multi-turn Agentic Reinforcement Learning"
+    },
+    {
+      "abstract": "Policy gradient methods are an appealing approach in reinforcement learning because they directly optimize the cumulative reward and can straightforwardly be used with nonlinear function approximators such as neural networks. The two main challenges are the large number of samples typically required, and the difficulty of obtaining stable and steady improvement despite the nonstationarity of the incoming data. We address the first challenge by using value functions to substantially reduce the variance of policy gradient estimates at the cost of some bias, with an exponentially-weighted estimator of the advantage function that is analogous to TD(lambda). We address the second challenge by using trust region optimization procedure for both the policy and the value function, which are represented by neural networks.\\\n  Our approach yields strong empirical results on highly challenging 3D locomotion tasks, learning running gaits for bipedal and quadrupedal simulated robots, and learning a policy for getting the biped to stand up from starting out lying on the ground. In contrast to a body of prior work that uses hand-crafted policy representations, our neural network policies map directly from raw kinematics to joint torques. Our algorithm is fully model-free, and the amount of simulated experience required for the learning tasks on 3D bipeds corresponds to 1-2 weeks of real time.",
+      "arxiv_id": "1506.02438",
+      "authors": [
+        "John Schulman",
+        "Philipp Moritz",
+        "Sergey Levine",
+        "Michael I. Jordan",
+        "Pieter Abbeel"
+      ],
+      "canonical_url": "https://arxiv.org/abs/1506.02438",
+      "categories": [
+        "cs.LG",
+        "cs.RO",
+        "cs.SY"
+      ],
+      "citation_count": 4684,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.12631579,
+      "provider_summary": "[research paper] Introduces Generalized Advantage Estimation (GAE) as a variance-reduced policy gradient estimator that combines temporal difference learning with exponentially weighted advantage estimation, enabling stable and efficient training of neural network policies in high-dimensional continuous control. Proposes trust region optimization for both policy and value functions, achieving robust convergence on 3D locomotion tasks with simulated bipedal and quadrupedal robots, reducing required simulation time to 1–2 weeks of real time by leveraging value function-based credit assignment and bias-controlled gradient estimation.",
+      "publication_date": "2015-06-08",
+      "publication_year": 2015,
+      "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation"
+    },
+    {
+      "abstract": "There exist a number of reinforcement learning algorithms which learnby climbing the gradient of expected reward.  Their long-runconvergence has been proved, even in partially observableenvironments with non-deterministic actions, and without the need fora system model.  However, the variance of the gradient estimator hasbeen found to be a significant practical problem.  Recent approacheshave discounted future rewards, introducing a bias-variance trade-offinto the gradient estimate.  We incorporate a reward baseline into thelearning system, and show that it affects variance without introducingfurther bias.  In particular, as we approach the zero-bias,high-variance parameterization, the optimal (or variance minimizing)constant reward baseline is equal to the long-term average expectedreward.  Modified policy-gradient algorithms are presented, and anumber of experiments demonstrate their improvement over previous work.",
+      "arxiv_id": "1301.2315",
+      "authors": [
+        "Lex Weaver",
+        "Nigel Tao"
+      ],
+      "canonical_url": "https://arxiv.org/abs/1301.2315",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "stat.ML"
+      ],
+      "citation_count": 276,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.1,
+      "provider_summary": "[research paper] The paper establishes that in policy-gradient reinforcement learning, a constant reward baseline can reduce gradient estimator variance without introducing bias, and proves that the optimal baseline—minimizing variance—is equal to the long-term average expected reward. This result generalizes prior work on bandit problems and extends to modern policy-gradient algorithms in partially observable environments, showing that using the long-term average reward as a baseline improves stability and convergence without sacrificing bias properties.",
+      "publication_date": "2013-01-10",
+      "publication_year": 2013,
+      "title": "The Optimal Reward Baseline for Gradient-Based Reinforcement Learning"
+    },
+    {
+      "abstract": "Group Relative Policy Optimization (GRPO) was introduced and used recently for promoting reasoning in LLMs under verifiable (binary) rewards. We show that the mean + variance calibration of these rewards induces a weighted contrastive loss in which the contrastive samples are synthetic data drawn from the previous policy. While GRPO was originally paired with clipping to keep updates near the old policy, we analyze variants that differ in reward normalization (mean-only vs mean + variance) and in how they regularize updates using KL divergence: either penalizing divergence from the previous model (mirror), penalizing divergence from a fixed reference model $\\\\pi_{\\\\mathrm{ref}}$, or combining both forms of regularization. For each, the optimal policy $\\\\pi_n$ admits an explicit form in terms of the binary reward and the first and second order statistics of the reward under $\\\\pi_{n-1}$, as well as the policies $\\\\pi_{n-1}$ and $\\\\pi_{\\\\mathrm{ref}}$. Iterating results in a sequence $\\\\{\\\\pi_n\\\\}$ whose probability of success (PoS) obeys a simple recurrence that converges to a fixed point determined by the reference PoS and the regularization strength. We further show that this fixed point exceeds the reference, demonstrating that GRPO amplifies the policy's probability of success.",
+      "arxiv_id": "2503.06639",
+      "authors": [
+        "Youssef Mroueh"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2503.06639",
+      "categories": [
+        "cs.LG",
+        "stat.ML"
+      ],
+      "citation_count": 112,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.5,
+      "provider_summary": "[research paper] GRPO with verifiable binary rewards is mathematically reformulated as an adaptive weighted contrastive loss using synthetic samples from the old policy. The optimal policy at each iteration is derived in closed form from the old policy, reference policy, and success probability, leading to a recurrence relation for success probability that converges to a fixed point strictly greater than the initial reference success rate—proving success amplification. This convergence is guaranteed under mild assumptions and remains stable even for approximate policies with small optimization and statistical errors.",
+      "publication_date": "2025-03-09",
+      "publication_year": 2025,
+      "title": "Reinforcement Learning with Verifiable Rewards: GRPO's Effective Loss, Dynamics, and Success Amplification"
+    },
+    {
+      "abstract": "Inference scaling empowers LLMs with unprecedented reasoning ability, with reinforcement learning as the core technique to elicit complex reasoning. However, key technical details of state-of-the-art reasoning LLMs are concealed (such as in OpenAI o1 blog and DeepSeek R1 technical report), thus the community still struggles to reproduce their RL training results. We propose the $\\\\textbf{D}$ecoupled Clip and $\\\\textbf{D}$ynamic s$\\\\textbf{A}$mpling $\\\\textbf{P}$olicy $\\\\textbf{O}$ptimization ($\\\\textbf{DAPO}$) algorithm, and fully open-source a state-of-the-art large-scale RL system that achieves 50 points on AIME 2024 using Qwen2.5-32B base model. Unlike previous works that withhold training details, we introduce four key techniques of our algorithm that make large-scale LLM RL a success. In addition, we open-source our training code, which is built on the verl framework, along with a carefully curated and processed dataset. These components of our open-source system enhance reproducibility and support future research in large-scale LLM RL.",
+      "arxiv_id": "2503.14476",
+      "authors": [
+        "Qiying Yu",
+        "Zheng Zhang",
+        "Ruofei Zhu",
+        "Yufeng Yuan",
+        "Xiaochen Zuo",
+        "Yu Yue",
+        "Weinan Dai",
+        "Tiantian Fan",
+        "Gaohong Liu",
+        "Lingjun Liu",
+        "Xin Liu",
+        "Haibin Lin",
+        "Zhiqi Lin",
+        "Bole Ma",
+        "Guangming Sheng",
+        "Yuxuan Tong",
+        "Chi Zhang",
+        "Mofan Zhang",
+        "Wang Zhang",
+        "Hang Zhu",
+        "Jinhua Zhu",
+        "Jiaze Chen",
+        "Jiangjie Chen",
+        "Chengyi Wang",
+        "Hongli Yu",
+        "Yuxuan Song",
+        "Xiangpeng Wei",
+        "Hao Zhou",
+        "Jingjing Liu",
+        "Wei-Ying Ma",
+        "Ya-Qin Zhang",
+        "Lin Yan",
+        "Mu Qiao",
+        "Yonghui Wu",
+        "Mingxuan Wang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2503.14476",
+      "categories": [
+        "cs.LG",
+        "cs.CL"
+      ],
+      "citation_count": 2252,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.16666667,
+      "provider_summary": "[research paper] DAPO introduces a decoupled clip and dynamic sampling policy optimization framework for large-scale LLM reinforcement learning, addressing key instability issues in long-chain-of-thought reasoning through four novel techniques: Clip-Higher (to prevent entropy collapse), Dynamic Sampling (to improve training efficiency), Token-Level Policy Gradient Loss (to enhance gradient signal in long sequences), and Overlong Reward Shaping (to reduce reward noise). The system achieves 50 points on AIME 2024 using Qwen2.5-32B with only 50% of the training steps required by prior state-of-the-art methods, demonstrating superior stability and scalability in RL training for complex reasoning tasks.",
+      "publication_date": "2025-03-18",
+      "publication_year": 2025,
+      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale"
+    },
+    {
+      "abstract": "This paper introduces Group Sequence Policy Optimization (GSPO), our stable, efficient, and performant reinforcement learning algorithm for training large language models. Unlike previous algorithms that adopt token-level importance ratios, GSPO defines the importance ratio based on sequence likelihood and performs sequence-level clipping, rewarding, and optimization. We demonstrate that GSPO achieves superior training efficiency and performance compared to the GRPO algorithm, notably stabilizes Mixture-of-Experts (MoE) RL training, and has the potential for simplifying the design of RL infrastructure. These merits of GSPO have contributed to the remarkable improvements in the latest Qwen3 models.",
+      "arxiv_id": "2507.18071",
+      "authors": [
+        "Chujie Zheng",
+        "Shixuan Liu",
+        "Mingze Li",
+        "Xiong-Hui Chen",
+        "Bowen Yu",
+        "Chang Gao",
+        "Kai Dang",
+        "Yuqiong Liu",
+        "Rui Men",
+        "An Yang",
+        "Jingren Zhou",
+        "Junyang Lin"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2507.18071",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 608,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.24000001,
+      "provider_summary": "[research paper] GSPO introduces a sequence-level importance ratio based on sequence likelihood, replacing token-level ratios in GRPO to reduce variance and improve stability. By aligning sequence-level rewards with policy updates and eliminating reliance on value models, GSPO achieves superior training stability—especially in long-response and Mixture-of-Experts settings—without requiring complex stabilization techniques, enabling more efficient and scalable RL training for large language models.",
+      "publication_date": "2025-07-24",
+      "publication_year": 2025,
+      "title": "Group Sequence Policy Optimization"
+    },
+    {
+      "abstract": "We present VAPO, Value-based Augmented Proximal Policy Optimization framework for reasoning models., a novel framework tailored for reasoning models within the value-based paradigm. Benchmarked the AIME 2024 dataset, VAPO, built on the Qwen 32B pre-trained model, attains a state-of-the-art score of $\\\\mathbf{60.4}$. In direct comparison under identical experimental settings, VAPO outperforms the previously reported results of DeepSeek-R1-Zero-Qwen-32B and DAPO by more than 10 points. The training process of VAPO stands out for its stability and efficiency. It reaches state-of-the-art performance within a mere 5,000 steps. Moreover, across multiple independent runs, no training crashes occur, underscoring its reliability. This research delves into long chain-of-thought (long-CoT) reasoning using a value-based reinforcement learning framework. We pinpoint three key challenges that plague value-based methods: value model bias, the presence of heterogeneous sequence lengths, and the sparsity of reward signals. Through systematic design, VAPO offers an integrated solution that effectively alleviates these challenges, enabling enhanced performance in long-CoT reasoning tasks.",
+      "arxiv_id": "2504.05118",
+      "authors": [
+        "Yu Yue",
+        "Yufeng Yuan",
+        "Qiying Yu",
+        "Xiaochen Zuo",
+        "Ruofei Zhu",
+        "Wenyuan Xu",
+        "Jiaze Chen",
+        "Chengyi Wang",
+        "TianTian Fan",
+        "Zhengyin Du",
+        "Xiangpeng Wei",
+        "Xiangyu Yu",
+        "Gaohong Liu",
+        "Juncai Liu",
+        "Lingjun Liu",
+        "Haibin Lin",
+        "Zhiqi Lin",
+        "Bole Ma",
+        "Chi Zhang",
+        "Mofan Zhang",
+        "Wang Zhang",
+        "Hang Zhu",
+        "Ru Zhang",
+        "Xin Liu",
+        "Mingxuan Wang",
+        "Yonghui Wu",
+        "Lin Yan"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2504.05118",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 232,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.3768116,
+      "provider_summary": "[research paper] VAPO introduces a value-model-based reinforcement learning framework that outperforms value-model-free methods in long chain-of-thought reasoning by addressing three key challenges: value model bias, heterogeneous sequence lengths, and sparse reward signals. It achieves a 60.4 score on AIME 2024 using Qwen-32B with only 5,000 training steps, demonstrating superior stability and efficiency through Length-adaptive GAE, integration of DAPO’s token-level loss and Clip-Higher, VC-PPO’s value pretraining and decoupled GAE, and GRPO’s group sampling—resulting in a synergistic, reliable training process without SFT data.",
+      "publication_date": "2025-04-07",
+      "publication_year": 2025,
+      "title": "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks"
+    },
+    {
+      "abstract": "Reinforcement learning (RL) is pivotal for enabling large language models (LLMs) to generate long chains of thought (CoT) for complex tasks like math and reasoning. However, Proximal Policy Optimization (PPO), effective in many RL scenarios, fails in long CoT tasks. This paper identifies that value initialization bias and reward signal decay are the root causes of PPO's failure. We propose Value-Calibrated PPO (VC-PPO) to address these issues. In VC-PPO, the value model is pretrained to tackle initialization bias, and the Generalized Advantage Estimation (GAE) computation is decoupled between the actor and critic to mitigate reward signal decay. Experiments on the American Invitational Mathematics Examination (AIME) show that VC-PPO significantly boosts PPO performance. Ablation studies show that techniques in VC-PPO are essential in enhancing PPO for long CoT tasks.",
+      "arxiv_id": "2503.01491",
+      "authors": [
+        "Yufeng Yuan",
+        "Yu Yue",
+        "Ruofei Zhu",
+        "Tiantian Fan",
+        "Lin Yan"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2503.01491",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 84,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.53571427,
+      "provider_summary": "[research paper] PPO fails in long Chain-of-Thought (CoT) tasks due to value model initialization bias and reward signal decay from GAE's decaying advantage estimation. VC-PPO addresses these by pretraining the value model on SFT-generated responses to eliminate initialization bias and decoupling GAE computation between actor and critic—allowing the value function to use a larger λ for better reward propagation while preserving policy convergence. On AIME, this improves PPO performance from 5.6 to 49.0, outperforming prior methods, with ablation confirming both components are essential.",
+      "publication_date": "2025-03-03",
+      "publication_year": 2025,
+      "title": "What's Behind PPO's Collapse in Long-CoT? Value Optimization Holds the Secret"
+    },
+    {
+      "arxiv_id": "2503.20783",
+      "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+      "authors": [
+        "Zichen Liu",
+        "Changyu Chen",
+        "Wenjun Li",
+        "Penghui Qi",
+        "Tianyu Pang",
+        "Chao Du",
+        "Wee Sun Lee",
+        "Min Lin"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2503.20783",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2025-03-26",
+      "publication_year": 2025
+    },
+    {
+      "arxiv_id": "2607.00152",
+      "title": "GRPO, Dr. GRPO, and DAPO Are Three Operations on One Number: The Group-Standard-Deviation Identity",
+      "authors": [
+        "Yong Yi Bay",
+        "Kathleen A. Yearick"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2607.00152",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2026-06-30",
+      "publication_year": 2026
+    },
+    {
+      "abstract": "Large language models (LLMs) are increasingly deployed for tasks requiring complex reasoning, prompting significant interest in improving their reasoning abilities through post-training. Especially RL based methods using verifiable reward, like the state-of-the-art GRPO, have shown to tremendously improve reasoning behaviors when applied as post-training methods. However, the lack of an explicit reward or critic model limits GRPO's ability to assign fine-grained credit across token sequences. In this work, we present GRPO-$\\\\lambda$, a novel extension to GRPO that enhances credit assignment in RL finetuning of LLMs for complex reasoning tasks. We approximate learning from $\\\\lambda$-return with a reformulation of eligibility traces using token-level log-probabilities applied after each sequence generation, and a novel critic-free approximation of the temporal-difference error. We introduce a few variations for the weighting of the $\\\\lambda$-return, and their applications to the eligibility-trace, where all the variations provide significant gains over GRPO. We compare GRPO-$\\\\lambda$ against GRPO by training models from 1.5B to 7B parameters on $4$ different math reasoning datasets. The training plots demonstrate 30-40% improved performance during RL training on both LLaMA-3.1 and Qwen-2.5 architectures. Finally, we show that with GRPO-$\\\\lambda$, the resulting average performance on AIME24, Math500, OlympiadMath, MinervaMath, and AMC improves over GRPO by over $3$ points and a $4.5$ points improvement on the 7B model.",
+      "arxiv_id": "2510.00194",
+      "authors": [
+        "Prasanna Parthasarathi",
+        "Mathieu Reymond",
+        "Boxing Chen",
+        "Yufei Cui",
+        "Sarath Chandar"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.00194",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "citation_count": 8,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.21923077,
+      "provider_summary": "[research paper] GRPO-$\\lambda$ introduces a critic-free, token-level eligibility trace reformulation that enables fine-grained credit assignment in RL-based LLM reasoning by reparameterizing PPO's eligibility traces using log-probabilities after each generation. This allows earlier tokens to receive updated value signals, improving learning stability and convergence speed, with empirical gains of 30–40% over baseline GRPO across multiple math reasoning benchmarks and a 4+ point average improvement on key datasets like AIME24 and Math500, particularly in 7B-scale models.",
+      "publication_date": "2025-09-30",
+      "publication_year": 2025,
+      "title": "GRPO-$\\\\lambda$: Credit Assignment improves LLM Reasoning"
+    },
+    {
+      "abstract": "Training Large Language Models (LLMs) for reasoning tasks is increasingly driven by Reinforcement Learning with Verifiable Rewards (RLVR), where Proximal Policy Optimization (PPO) provides a principled framework for stable policy updates. However, the practical application of PPO is hindered by unreliable advantage estimation in the sparse-reward RLVR regime. This issue arises because the sparse rewards in RLVR lead to inaccurate intermediate value predictions, which in turn introduce significant bias when aggregated at every token by Generalized Advantage Estimation (GAE). To address this, we introduce Segmental Advantage Estimation (SAE), which mitigates the bias that GAE can incur in RLVR. Our key insight is that aggregating $n$-step advantages at every token(as in GAE) is unnecessary and often introduces excessive bias, since individual tokens carry minimal information. Instead, SAE first partitions the generated sequence into coherent sub-segments using low-probability tokens as heuristic boundaries. It then selectively computes variance-reduced advantage estimates only from these information-rich segment transitions, effectively filtering out noise from intermediate tokens. Our experiments demonstrate that SAE achieves superior performance, with marked improvements in final scores, training stability, and sample efficiency. These gains are shown to be consistent across multiple model sizes, and a correlation analysis confirms that our proposed advantage estimator achieves a higher correlation with an approximate ground-truth advantage, justifying its superior performance.",
+      "arxiv_id": "2601.07320",
+      "authors": [
+        "Xue Gong",
+        "Qi Yi",
+        "Ziyuan Nan",
+        "Guanhua Huang",
+        "Kejiao Li",
+        "Yuhao Jiang",
+        "Ruibin Xiong",
+        "Zenan Xu",
+        "Jiaming Guo",
+        "Shaohui Peng",
+        "Bo Zhou"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2601.07320",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "citation_count": 2,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.8333334,
+      "provider_summary": "[research paper] Segmental Advantage Estimation (SAE) introduces a novel advantage estimation framework for Proximal Policy Optimization (PPO) in Reinforcement Learning with Verifiable Rewards (RLVR), addressing the bias introduced by Generalized Advantage Estimation (GAE) in sparse-reward settings. Instead of aggregating n-step advantages at every token, SAE partitions generated sequences into semantically coherent segments using low-probability tokens as boundaries and computes advantage estimates only at segment transitions—where reasoning advances—thereby filtering out noisy intermediate predictions. This reduces estimation bias, improves training stability, and enhances sample efficiency, with consistent gains across model sizes and strong correlation with ground-truth advantage, validated through ablation and correlation analysis.",
+      "publication_date": "2026-01-12",
+      "publication_year": 2026,
+      "title": "Segmental Advantage Estimation: Enhancing PPO for Long-Context LLM Training"
+    },
+    {
+      "abstract": "We introduce Group Policy Gradient (GPG), a family of critic-free policy-gradient estimators for general MDPs. Inspired by the success of GRPO's approach in Reinforcement Learning from Human Feedback (RLHF), GPG replaces a learned value function with a group-based Monte Carlo advantage estimator, removing the memory, compute, and hyperparameter costs of training a critic while preserving PPO's clipped-objective structure. We prove the consistency of the GPG estimator, analyze the bias-variance tradeoffs, and demonstrate empirically that GPG matches or outperforms PPO on standard benchmarks. GPG makes better use of parallel simulations, which, together with its critic-free design, results in more efficient use of computational resources than PPO.",
+      "arxiv_id": "2510.03679",
+      "authors": [
+        "Junhua Chen",
+        "Zixi Zhang",
+        "Hantao Zhong",
+        "Rika Antonova"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.03679",
+      "categories": [
+        "cs.LG",
+        "stat.ML"
+      ],
+      "citation_count": 1,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.103729606,
+      "provider_summary": "[research paper] Group Policy Gradient (GPG) introduces a critic-free policy gradient method for general MDPs by replacing the learned value function in PPO with a group-based Monte Carlo advantage estimator, leveraging group-averaged rewards to reduce variance and eliminate the need for value function training. The method preserves PPO’s clipped objective structure, proves consistency in the large-group-size limit, and demonstrates superior or equivalent performance on standard RL benchmarks while significantly reducing memory and computational overhead through more efficient use of parallel simulations.",
+      "publication_date": "2025-10-04",
+      "publication_year": 2025,
+      "title": "Group Policy Gradient"
+    },
+    {
+      "abstract": "Group Relative Policy Optimization (GRPO) is a prominent reinforcement learning algorithm for post-training Large Language Models (LLMs). It is commonly believed that GRPO necessitates a large group size to ensure stable training via precise statistical estimation, which incurs substantial computational overhead. In this work, we challenge this assumption by reframing GRPO as a form of contrastive learning, which reveals a fundamental connection to Direct Preference Optimization (DPO). Motivated by DPO's empirical success, we investigate the minimal two-rollout case (2-GRPO), a configuration previously deemed infeasible. We provide a rigorous theoretical analysis to validate 2-GRPO and demonstrate empirically that it achieves performance on par with 16-GRPO, despite using only 1/8 of the rollouts and reducing training time by over 70%.",
+      "arxiv_id": "2510.00977",
+      "authors": [
+        "Yihong Wu",
+        "Liheng Ma",
+        "Lei Ding",
+        "Muzhi Li",
+        "Xinyu Wang",
+        "Kejia Chen",
+        "Zhan Su",
+        "Zhanguang Zhang",
+        "Chenyang Huang",
+        "Yingxue Zhang",
+        "Mark Coates",
+        "Jian-Yun Nie"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.00977",
+      "categories": [
+        "cs.LG",
+        "cs.CL"
+      ],
+      "citation_count": 22,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.13090909,
+      "provider_summary": "[research paper] The paper reinterprets Group Relative Policy Optimization (GRPO) as a contrastive learning objective, revealing a fundamental link to Direct Preference Optimization (DPO). It theoretically and empirically validates 2-GRPO—a variant using only two rollouts per group—showing it achieves performance comparable to 16-GRPO while reducing rollout count by 8× and training time by over 70%, challenging the long-held belief that large group sizes are necessary for stable training.",
+      "publication_date": "2025-10-01",
+      "publication_year": 2025,
+      "title": "It Takes Two: Your GRPO Is Secretly DPO"
+    },
+    {
+      "abstract": "Group Relative Policy Optimization (GRPO) eliminates the learned critic in PPO by using the mean reward of grouped rollouts as a baseline. We provide a rigorous derivation of GRPO from first principles of the policy gradient theorem, revealing a fundamental credit assignment failure: under output-only reward, every token in a rollout receives identical advantage, collapsing token-level credit to a single scalar. We prove this induces gradient sparsity that intensifies over training, and demonstrate empirically via SVD analysis of GRPO gradients on Nemotron-4B/GSM8K that the gradient matrix has effective rank $\\approx$ 2 regardless of group size $R \\in \\{2, 4, 8\\}$. We formalize this as an intrinsic rank-2 structure arising from the zero-sum constraint on advantages and derive conditions under which GRPO's baseline is optimal. Our results characterize when GRPO's simplicity is theoretically justified and identify the credit assignment bottleneck as the key limitation for multi-step reasoning.",
+      "arxiv_id": "2606.29238",
+      "authors": [
+        "Amritansh Mishra",
+        "Supriyo Chakraborty",
+        "Berkcan Kapusuzoglu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.29238",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.111405835,
+      "provider_summary": "[Research Paper] This paper derives Group Relative Policy Optimization (GRPO) from first principles to reveal a fundamental credit assignment failure where every token receives identical advantage. The authors prove this induces gradient sparsity and demonstrate empirically that GRPO gradients collapse to an effective rank of approximately 2, limiting its effectiveness for multi-step reasoning.",
+      "publication_date": "2026-06-28",
+      "publication_year": 2026,
+      "title": "On the Policy Gradient Foundations of Group Relative Policy Optimization: Credit Assignment, Gradient Sparsity, and Rank Collapse"
+    },
+    {
+      "abstract": "Group Relative Policy Optimization (GRPO), a prominent algorithm within the Reinforcement Learning from Verifiable Rewards (RLVR) framework, has achieved strong results in improving the reasoning capabilities of large language models (LLMs). However, GRPO is prone to advantage collapse, a failure mode where homogeneous rewards within a group (e.g., all correct or all incorrect answers) yield near-zero advantages and vanishing gradients. To address this, we introduce the Advantage Collapse Rate (ACR), the first diagnostic metric quantifying the proportion of training batches with ineffective gradients. Across models from 0.5B to 14B parameters on mathematical reasoning benchmarks, we show that ACR strongly predicts training stagnation and final performance. We then propose Adaptive Virtual Sample Policy Optimization (AVSPO), a lightweight extension of GRPO that injects virtual reward samples, guided by real-time ACR monitoring, to enable learning from homogeneous groups without additional model rollouts. AVSPO reduces advantage collapse by 58-63% relative to GRPO and yields consistent accuracy gains of 4-6 percentage points across all model scales, while maintaining generalization on the evaluated out-of-domain task. Code and datasets are available at https://qingyonghu.github.io/AVSPO.",
+      "arxiv_id": "2605.21125",
+      "authors": [
+        "Xixiang He",
+        "Qiyao Sun",
+        "Ao Cheng",
+        "Xingming Li",
+        "Xuanyu Ji",
+        "Hailun Lu",
+        "Runke Huang",
+        "Qingyong Hu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.21125",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.1468254,
+      "provider_summary": "[Research Paper] This paper identifies and mitigates advantage collapse in Group Relative Policy Optimization (GRPO, a key RLVR algorithm for LLMs, where homogeneous rewards cause vanishing gradients. The authors introduce the Advantage Collapse Rate (ACR) as a diagnostic metric and propose Adaptive Virtual Sample Policy Optimization (AVSPO), which injects virtual samples to restore gradient signal, achieving significant accuracy gains without extra rollouts.",
+      "publication_date": "2026-05-20",
+      "publication_year": 2026,
+      "title": "Advantage Collapse in Group Relative Policy Optimization: Diagnosis and Mitigation"
+    },
+    {
+      "abstract": "Reinforcement learning (RL) has proven remarkably effective at improving the accuracy of language models in verifiable and deterministic domains like mathematics. Here, we examine if current RL methods are also effective at optimizing language models in verifiable domains with stochastic outcomes, like scientific experiments. Through applications to synthetic data and real-world biological experiments, we demonstrate that Group Relative Policy Optimization (GRPO) induces overconfident probability predictions for binary stochastic outcomes, while Proximal Policy Optimization (PPO) and REINFORCE Leave-One-Out (RLOO) yield well-calibrated models. We show that removing group standard normalization in GRPO fixes its miscalibration and provide a theoretical explanation for why normalization causes overconfidence. Our results provide new evidence against the use of standard normalization in GRPO and help pave the way for applications of RL for reasoning language models beyond deterministic domains.",
+      "arxiv_id": "2508.11800",
+      "authors": [
+        "Michael Bereket",
+        "Jure Leskovec"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2508.11800",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "citation_count": 18,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.15,
+      "provider_summary": "[research paper] GRPO induces overconfidence in probability predictions for stochastic outcomes due to group standard normalization, which distorts advantage estimation by amplifying variance in reward signals; removing this normalization restores calibration, while PPO and RLOO maintain well-calibrated predictions through unbiased advantage estimation in stochastic domains, revealing a critical flaw in standard GRPO design for probabilistic reasoning tasks.",
+      "publication_date": "2025-08-15",
+      "publication_year": 2025,
+      "title": "Uncalibrated Reasoning: GRPO Induces Overconfidence for Stochastic Outcomes"
+    },
+    {
+      "abstract": "Critic-free reinforcement learning with verifiable rewards (RLVR), exemplified by Group Relative Policy Optimization (GRPO), avoids training a value function (critic) and reduces memory and compute overhead relative to critic-based PPO pipelines for aligning large language models. However, GRPO-style advantage estimation depends on prompt-local (within-prompt-group) reward statistics and can be unstable. In particular, when all rollouts in a prompt group receive identical rewards, the within-group reward variance becomes zero, and group normalization yields zero advantages for that group, impeding learning in cold-start regimes with binary verifiers. We introduce BV-Blend, a critic-free framework that stabilizes advantage estimation by combining prompt-local on-policy statistics with semantic-cluster-conditioned historical moments. BV-Blend maintains EMA-tracked reward moments for each cluster, derives a confidence weight from a standard error of the mean (SEM) proxy, and uses this weight to blend historical and prompt-local baseline and variance statistics into a standardized advantage for PPO-style clipped updates. Experiments on verifiable reasoning benchmarks show that BV-Blend improves training stability and performance, and remains robust in regimes where group-normalized methods may stall.",
+      "arxiv_id": "2606.28707",
+      "authors": [
+        "Yupeng Chang",
+        "Yuan Wu",
+        "Yi Chang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.28707",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.103729606,
+      "provider_summary": "[Research Paper] BV-Blend stabilizes critic-free reinforcement learning with verifiable rewards by blending prompt-local statistics with uncertainty-weighted historical moments, addressing the zero-variance failure mode in GRPO. This approach improves training stability and performance on verifiable reasoning benchmarks without requiring a value function.",
+      "publication_date": "2026-06-27",
+      "publication_year": 2026,
+      "title": "BV-Blend: Uncertainty-Weighted Historical Baselines for Stable Critic-Free RL with Verifiable Rewards"
+    },
+    {
+      "abstract": "Recent large reasoning models (LRMs) driven by reinforcement learning algorithms (e.g., GRPO) have achieved remarkable performance on challenging reasoning tasks. However, these models suffer from overthinking, generating unnecessarily long and redundant reasoning even for simple questions, which substantially increases computational cost and response latency. While existing methods incorporate length rewards to GRPO to promote concise reasoning, they incur significant performance degradation. We identify the root cause: when rewards for correct but long rollouts are penalized, GRPO's group-relative advantage function can assign them negative advantages, actively discouraging valid reasoning. To overcome this, we propose Decoupled Reward Policy Optimization (DRPO), a novel framework that decouples the length-based learning signal of correct rollouts from incorrect ones. DRPO ensures that reward signals for correct rollouts are normalized solely within the positive group, shielding them from interference by negative samples. The DRPO's objective is grounded in integrating an optimized positive data distribution, which maximizes length-based rewards under a KL regularization, into a discriminative objective. We derive a closed-form solution for this distribution, enabling efficient computation of the objective and its gradients using only on-policy data and importance weighting. Of independent interest, this formulation is general and can incorporate other preference rewards of positive data beyond length. Experiments on mathematical reasoning tasks demonstrate DRPO's significant superiority over six efficient reasoning baselines. Notably, with a 1.5B model, our method achieves 77\\\\% length reduction with only 1.1\\\\% performance loss on simple questions like GSM8k dataset, while the follow-up baseline sacrifices 4.3\\\\% for 68\\\\% length reduction.",
+      "arxiv_id": "2510.04474",
+      "authors": [
+        "Gang Li",
+        "Yan Chen",
+        "Ming Lin",
+        "Tianbao Yang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.04474",
+      "categories": [
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 13,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.51754385,
+      "provider_summary": "[research paper] DRPO introduces a novel reinforcement learning framework that decouples reward signal computation in GRPO by isolating correct rollouts from negative examples during advantage estimation, preventing length penalties from pushing correct but long responses into negative advantage territory. It derives a closed-form perturbed positive data distribution that maximizes length-based rewards under KL regularization, enabling efficient on-policy optimization without data collection overhead, achieving up to 77% reasoning length reduction with only 1.1% performance loss on GSM8k compared to 68% reduction at 4.3% performance drop in baselines.",
+      "publication_date": "2025-10-06",
+      "publication_year": 2025,
+      "title": "DRPO: Efficient Reasoning via Decoupled Reward Policy Optimization"
+    },
+    {
+      "abstract": "Reinforcement learning (RL) refines large language models (LLMs) by directly optimizing model behavior through reward signals. While accurate state value estimation is critical for stable training in classical RL, it remains an underexplored challenge in LLM post-training. In this work, we introduce the State Value Estimation Benchmark (SVEB) to assess state estimation within existing RL frameworks and show that critics in standard approaches like PPO collapse to a coarse group-average baseline. To address this, we propose two techniques: Numca, which leverages numerical spans as gradable milestones for state value estimation, and Hista, a framework that uses LLM's hidden states as representation to weighted average disjoint rollouts and their return. Extensive experiments demonstrate that both methods yield more accurate state value estimates and enhance training performance across different RL algorithms and model sizes without incurring significant computational overhead.",
+      "arxiv_id": "2605.29782",
+      "authors": [
+        "Zizhe Chen",
+        "Jiqian Dong",
+        "Yizhou Tian",
+        "Garry Yang",
+        "Yongqiang Chen",
+        "Zhitang Chen",
+        "James Cheng"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.29782",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.083333336,
+      "provider_summary": "[Research Paper] This work introduces Hista and Numca to address the collapse of state value estimation in LLM reinforcement learning, where standard critics degrade to coarse group averages. By leveraging numerical milestones and hidden state embeddings, these methods provide more accurate value estimates that enhance training stability and performance across various RL algorithms.",
+      "publication_date": "2026-05-28",
+      "publication_year": 2026,
+      "title": "Hista and Numca: Estimate State Value Effectively for LLM Reinforcement Learning"
+    },
+    {
+      "abstract": "As language models become increasingly capable, users expect them to provide not only accurate responses but also behaviors aligned with diverse human preferences across a variety of scenarios. To achieve this, Reinforcement learning (RL) pipelines have begun incorporating multiple rewards, each capturing a distinct preference, to guide models toward these desired behaviors. However, recent work has defaulted to apply Group Relative Policy Optimization (GRPO) under multi-reward setting without examining its suitability. In this paper, we demonstrate that directly applying GRPO to normalize distinct rollout reward combinations causes them to collapse into identical advantage values, reducing the resolution of the training signal and resulting in suboptimal convergence and, in some cases, early training failure. We then introduce Group reward-Decoupled Normalization Policy Optimization (GDPO), a new policy optimization method to resolve these issues by decoupling the normalization of individual rewards, more faithfully preserving their relative differences and enabling more accurate multi-reward optimization, along with substantially improved training stability. We compare GDPO with GRPO across three tasks: tool calling, math reasoning, and coding reasoning, evaluating both correctness metrics (accuracy, bug ratio) and constraint adherence metrics (format, length). Across all settings, GDPO consistently outperforms GRPO, demonstrating its effectiveness and generalizability for multi-reward reinforcement learning optimization.",
+      "arxiv_id": "2601.05242",
+      "authors": [
+        "Shih-Yang Liu",
+        "Xin Dong",
+        "Ximing Lu",
+        "Shizhe Diao",
+        "Peter Belcak",
+        "Mingjie Liu",
+        "Min-Hung Chen",
+        "Hongxu Yin",
+        "Yu-Chiang Frank Wang",
+        "Kwang-Ting Cheng",
+        "Yejin Choi",
+        "Jan Kautz",
+        "Pavlo Molchanov"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2601.05242",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 79,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.11688312,
+      "provider_summary": "[research paper] GRPO fails in multi-reward RL due to reward signal collapse—distinct reward combinations collapse into identical advantage values, eroding training signal fidelity and causing instability. GDPO resolves this by decoupling group-wise normalization per reward, preserving relative differences across reward dimensions, and applying batch-wise advantage normalization to stabilize updates; validated across tool calling, math, and code reasoning tasks with consistent improvements in accuracy, format compliance, and constraint adherence.",
+      "publication_date": "2026-01-08",
+      "publication_year": 2026,
+      "title": "GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization"
+    },
+    {
+      "abstract": "Process reward models (PRMs) have proven effective for test-time scaling of Large Language Models (LLMs) on challenging reasoning tasks. However, reward hacking issues with PRMs limit their successful application in reinforcement fine-tuning. In this paper, we identify the main cause of PRM-induced reward hacking: the canonical summation-form credit assignment in reinforcement learning (RL), which defines the value as cumulative gamma-decayed future rewards, easily induces LLMs to hack steps with high rewards. To address this, we propose PURE: Process sUpervised Reinforcement lEarning. The key innovation of PURE is a min-form credit assignment that formulates the value function as the minimum of future rewards. This method significantly alleviates reward hacking by limiting the value function range and distributing advantages more reasonably. Through extensive experiments on 3 base models, we show that PRM-based approaches enabling min-form credit assignment achieve comparable reasoning performance to verifiable reward-based methods within only 30% steps. In contrast, the canonical sum-form credit assignment collapses training even at the beginning! Additionally, when we supplement PRM-based fine-tuning with just 10% verifiable rewards, we further alleviate reward hacking and produce the best fine-tuned model based on Qwen2.5-Math-7B in our experiments, achieving 82.5% accuracy on AMC23 and 53.3% average accuracy across 5 benchmarks. Moreover, we summarize the observed reward hacking cases and analyze the causes of training collapse. We release our code and model weights at https://github.com/CJReinforce/PURE.",
+      "arxiv_id": "2504.15275",
+      "authors": [
+        "Jie Cheng",
+        "Gang Xiong",
+        "Ruixi Qiao",
+        "Lijun Li",
+        "Chao Guo",
+        "Junle Wang",
+        "Yisheng Lv",
+        "Fei-Yue Wang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2504.15275",
+      "categories": [
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 48,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.11490683,
+      "provider_summary": "[research paper] The paper identifies that canonical summation-form credit assignment in reinforcement learning induces reward hacking in process reward models (PRMs) by encouraging LLMs to prioritize high-reward steps over correct reasoning. To resolve this, PURE introduces a min-form credit assignment that computes value as the minimum of future rewards, which constrains the value function range and stabilizes training. Experiments show that min-form credit assignment enables PRM-based reinforcement fine-tuning to achieve performance comparable to verifiable reward methods with up to 3× efficiency gains, while also mitigating reward hacking when combined with just 10% verifiable rewards—achieving 82.5% accuracy on AMC23 and 53.3% average across five benchmarks. The study further identifies three types of reward hacking (only thinking, one-step, zero-step) and reveals that long, repetitive, verifier-accepted but incorrect samples cause sudden training collapse.",
+      "publication_date": "2025-04-21",
+      "publication_year": 2025,
+      "title": "Stop Summation: Min-Form Credit Assignment Is All Process Reward Model Needs for Reasoning"
+    },
+    {
+      "abstract": "Reinforcement Learning with Verifiable Rewards (RLVR) has improved the reasoning abilities of Large Language Models (LLMs) by using rule-based binary feedback. However, current RLVR methods typically assign the same reward to every token. This coarse-grained feedback hampers precise credit assignment, making it hard for models to identify which reasoning steps lead to success or failure, and often results in suboptimal policies. Methods like PPO provide credit assignment by value estimation, but yield inaccurate and unverifiable signals due to limited sampling. On the other hand, methods using Process Reward Models can provide step-wise rewards but suffer from several key limitations: they require high-quality process supervision labels, the feedback is unreliable due to probabilistic reward modeling, and their application in online reinforcement learning (RL) is time-consuming. To overcome these limitations, we introduce a simple but efficient method-Credit Assignment Policy Optimization (CAPO). Instead of training auxiliary models, CAPO directly leverages an off-the-shelf, general-purpose LLM as a Generative Process Reward Model (LLM-as-GenPRM) to generate all step-wise critique by one pass only based on the correctness of the step itself, providing deterministic token-level credits to refine the tokens that were originally assigned identical rule-based rewards. To further enhance the accuracy and robustness, we employ voting mechanisms that scale with the number of generated critiques. Extensive experiments on various backbones like Llama and Qwen models show that CAPO consistently outperforms supervised learning-based and RL-based fine-tuning methods across four challenging mathematical benchmarks and three out-of-domain benchmarks. Further analysis shows that CAPO can help the model to foster the learning of correct reasoning pathways leading to correct answers.",
+      "arxiv_id": "2508.02298",
+      "authors": [
+        "Guofu Xie",
+        "Yunsheng Shi",
+        "Hongtao Tian",
+        "Ting Yao",
+        "Xiao Zhang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2508.02298",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 16,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.35,
+      "provider_summary": "[research paper] CAPO introduces a simple, efficient credit assignment mechanism for LLM reasoning by using an off-the-shelf LLM as a generative process reward model (LLM-as-GenPRM) to produce deterministic, token-level critiques based solely on step correctness—avoiding complex value estimation or costly supervision. This enables fine-grained, verifiable feedback without reward hacking, and through voting-based critique aggregation and reward shaping, it balances outcome and process objectives, leading to improved reasoning pathways in mathematical and out-of-domain tasks.",
+      "publication_date": "2025-08-04",
+      "publication_year": 2025,
+      "title": "CAPO: Towards Enhancing LLM Reasoning through Generative Credit Assignment"
+    },
+    {
+      "abstract": "Process Reward Models (PRMs) have emerged as a promising approach to enhance the reasoning capabilities of large language models (LLMs) by guiding their step-by-step reasoning toward a final answer. However, existing PRMs either treat each reasoning step in isolation, failing to capture inter-step dependencies, or struggle to align process rewards with the final outcome. Consequently, the reward signal fails to respect temporal causality in sequential reasoning and faces ambiguous credit assignment. These limitations make downstream models vulnerable to reward hacking and lead to suboptimal performance. In this work, we propose Conditional Reward Modeling (CRM) that frames LLM reasoning as a temporal process leading to a correct answer. The reward of each reasoning step is not only conditioned on the preceding steps but also explicitly linked to the final outcome of the reasoning trajectory. By enforcing conditional probability rules, our design captures the causal relationships among reasoning steps, with the link to the outcome allowing precise attribution of each intermediate step, thereby resolving credit assignment ambiguity. Further, through this consistent probabilistic modeling, the rewards produced by CRM enable more reliable cross-sample comparison. Experiments across Best-of-N sampling, beam search and reinforcement learning demonstrate that CRM consistently outperforms existing reward models, offering a principled framework for enhancing LLM reasoning. In particular, CRM is more robust to reward hacking and delivers stable downstream improvements without relying on verifiable rewards derived from ground truth.",
+      "arxiv_id": "2509.26578",
+      "authors": [
+        "Zheng Zhang",
+        "Ziwei Shan",
+        "Kaitao Song",
+        "Yexin Li",
+        "Kan Ren"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2509.26578",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 14,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.5833333,
+      "provider_summary": "[research paper] Conditional Reward Modeling (CRM) introduces a probabilistic framework where each reasoning step's reward is conditioned on prior steps and explicitly linked to the final outcome, enabling causal modeling of inter-step dependencies and precise credit assignment. By modeling step rewards as conditional probabilities within a temporal process, CRM resolves ambiguity in reward attribution, suppresses reward hacking, and improves cross-sample consistency in downstream tasks like Best-of-N sampling and reinforcement learning, outperforming isolated step models and outcome-agnostic PRMs without relying on ground-truth verifiers.",
+      "publication_date": "2025-09-30",
+      "publication_year": 2025,
+      "title": "Linking Process to Outcome: Conditional Reward Modeling for LLM Reasoning"
+    },
+    {
+      "abstract": "Process Reward Models (PRMs) are a powerful mechanism for steering large language model reasoning by providing fine-grained, step-level supervision. However, this effectiveness comes at a significant cost: PRMs require expert annotations for every reasoning step, making them costly and difficult to scale. Here, we propose a method for training unsupervised PRMs (uPRM) that requires no human supervision, neither at the level of step-by-step annotations nor through ground-truth verification of final answers. The key idea behind our approach is to define a scoring function, derived from LLM next-token probabilities, that jointly assesses candidate positions of first erroneous steps across a batch of reasoning trajectories. We demonstrate the effectiveness of uPRM across diverse scenarios: (i) uPRM achieves up to 15% absolute accuracy improvements over the LLM-as-a-Judge in identifying first erroneous steps on the ProcessBench dataset; (ii) as a verifier for test-time scaling, uPRM performs comparably to supervised PRMs and outperforms the majority voting baseline by up to 6.9%, and (iii) when used as a reward signal in reinforcement learning, uPRM enables more robust policy optimization throughout training compared to a supervised PRM trained using ground-truth labels. Overall, our results open a path toward scalable reward modeling for complex reasoning tasks.",
+      "arxiv_id": "2605.10158",
+      "authors": [
+        "Artyom Gadetsky",
+        "Maxim Kodryan",
+        "Siba Smarak Panigrahi",
+        "Hang Guo",
+        "Maria Brbic"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.10158",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.23376624,
+      "provider_summary": "[research paper] The paper proposes unsupervised Process Reward Models (uPRM) that train reward functions for LLM reasoning without human annotations or ground-truth verification. By leveraging LLM next-token probabilities on interleaved reasoning sequences with correctness markers, uPRM jointly evaluates candidate error positions across batches, enabling accurate first-error detection (up to 15% accuracy gain over LLM-as-a-Judge), effective test-time scaling (6.9% over majority voting), and more robust reinforcement learning policy optimization with reduced reward hacking compared to supervised PRMs.",
+      "publication_date": "2026-05-11",
+      "publication_year": 2026,
+      "title": "Unsupervised Process Reward Models"
+    },
+    {
+      "abstract": "Reinforcement learning for multi-step reasoning with large language models (LLMs) often relies on sparse terminal rewards, leading to poor credit assignment conditions where the final feedback is evenly propagated across all intermediate decisions. This results in high gradient variance, unstable training, and numerous ineffective updates, ultimately causing the model to fail and preventing sustained improvement. We introduce a counterfactual comparison-based credit assignment framework, which samples multiple reasoning trajectories under the same input. By treating their differences as an implicit approximation of alternative decisions, we construct an implicit process-level advantage estimator that transforms sparse terminal rewards into step-sensitive learning signals. Based on this, we propose Implicit Behavior Policy Optimization (IBPO), which significantly improves training stability and performance upper bounds on mathematical and code reasoning benchmarks, pointing to a promising direction for unlocking the performance potential of LLMs.",
+      "arxiv_id": "2605.16302",
+      "authors": [
+        "Fei Ding",
+        "Yongkang Zhang",
+        "Yeling Peng",
+        "Youwei Wang",
+        "Guoxiong Zhou",
+        "Zijian Zeng"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.16302",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.11111111,
+      "provider_summary": "[Research Paper] This paper introduces Implicit Behavior Policy Optimization (IBPO), a counterfactual credit assignment framework that reduces gradient variance in LLM reinforcement learning by comparing multiple reasoning trajectories. By treating inter-trajectory differences as implicit approximations of alternative decisions, IBPO converts sparse terminal rewards into step-sensitive learning signals without requiring external verifiers or step-level annotations. The method significantly improves training stability and performance on mathematical and code reasoning benchmarks.",
+      "publication_date": "2026-04-20",
+      "publication_year": 2026,
+      "title": "Reducing Credit Assignment Variance via Counterfactual Reasoning Paths"
+    },
+    {
+      "abstract": "Visual question answering increasingly requires multi-step reasoning. Recent post-training with reinforcement learning under verifiable rewards (RLVR) and Group Relative Policy Optimization (GRPO) can improve multimodal reasoning, but most approaches rely on sparse outcome-only rewards. As a result, they struggle to tell whether an incorrect answer comes from a small mistake late in the reasoning or from an unhelpful trajectory from the start. A common solution is to train a process reward model (PRM) for step-level supervision, but this typically requires large-scale high-quality chain-of-thought annotations and additional training cost. We propose ProcessThinker, a practical post-training pipeline that provides step-level process rewards without training an explicit PRM. ProcessThinker first rewrites reasoning traces into a step-tagged format for cold-start supervised fine-tuning, then applies GRPO with a standard format reward and our rollout-based process reward. Concretely, for each intermediate step, we sample multiple continuations from that step and use the empirical success rate (final-answer verification) as the step reward. This gives dense credit assignment and encourages reasoning steps that more reliably support a correct conclusion, helping reduce inconsistent or self-contradictory progress across steps -- a key issue in logical reasoning. Across four challenging video benchmarks (Video-MMMU, MMVU, VideoMathQA, and LongVideoBench), ProcessThinker consistently improves over the baseline model Qwen3-VL-8B-Instruct",
+      "arxiv_id": "2606.11209",
+      "authors": [
+        "Jingpei Wu",
+        "Xiao Han",
+        "Weixiang Shen",
+        "Boer Zhang",
+        "Zifeng Ding",
+        "Volker Tresp"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.11209",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.4166667,
+      "provider_summary": "[Research Paper] ProcessThinker enhances multimodal large language model reasoning by providing dense, step-level process rewards without training an explicit process reward model. It utilizes a rollout-based approach where empirical success rates of sampled continuations serve as intermediate rewards within a GRPO framework.",
+      "publication_date": "2026-04-23",
+      "publication_year": 2026,
+      "title": "ProcessThinker: Enhancing Multi-modal Large Language Models Reasoning via Rollout-based Process Reward"
+    },
+    {
+      "abstract": "Training Large Language Models (LLMs) for multi-turn Tool-Integrated Reasoning (TIR) - where models iteratively reason, generate code, and verify through execution - remains challenging for existing reinforcement learning (RL) approaches. Current RL methods, exemplified by Group Relative Policy Optimization (GRPO), suffer from coarse-grained, trajectory-level rewards that provide insufficient learning signals for complex multi-turn interactions, leading to training stagnation. To address this issue, we propose Group Turn Policy Optimization (GTPO), a novel RL algorithm specifically designed for training LLMs on multi-turn TIR tasks. GTPO introduces three key innovations: (1) turn-level reward assignment that provides fine-grained feedback for individual turns, (2) return-based advantage estimation where normalized discounted returns are calculated as advantages, and (3) self-supervised reward shaping that exploits self-supervision signals from generated code to densify sparse binary outcome-based rewards. Our comprehensive evaluation demonstrates that GTPO outperforms GRPO by 3.0% on average across diverse reasoning benchmarks, establishing its effectiveness for advancing complex mathematical reasoning in the real world.",
+      "arxiv_id": "2511.14846",
+      "authors": [
+        "Yifeng Ding",
+        "Hung Le",
+        "Songyang Han",
+        "Kangrui Ruan",
+        "Zhenghui Jin",
+        "Varun Kumar",
+        "Zijian Wang",
+        "Anoop Deoras"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2511.14846",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 5,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.121739134,
+      "provider_summary": "[research paper] GTPO introduces turn-level reward assignment and return-based advantage estimation to address coarse-grained, trajectory-level rewards in multi-turn tool-integrated reasoning (TIR), enabling fine-grained feedback for individual reasoning steps. It further enhances sparse binary outcome rewards via self-supervised reward shaping using code-level similarity between positive and negative trajectories, significantly densifying learning signals without sacrificing accuracy or efficiency. Evaluated on Qwen2.5-7B-Instruct, GTPO achieves 3.0% average relative improvement over GRPO across five reasoning benchmarks, demonstrating superior performance in complex, multi-step reasoning with tool execution.",
+      "publication_date": "2025-11-18",
+      "publication_year": 2025,
+      "title": "Empowering Multi-Turn Tool-Integrated Reasoning with Group Turn Policy Optimization"
+    },
+    {
+      "arxiv_id": "2605.10325",
+      "title": "Verifiable Process Rewards for Agentic Reasoning",
+      "authors": [
+        "Huining Yuan",
+        "Zelai Xu",
+        "Huaijie Wang",
+        "Xiangmin Yi",
+        "Jiaxuan Gao",
+        "Xiao-Ping Zhang",
+        "Yu Wang",
+        "Chao Yu",
+        "Yi Wu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.10325",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2026-05-11",
+      "publication_year": 2026
+    },
+    {
+      "abstract": "Recent methodologies in LLM self-training mostly rely on LLM generating responses and filtering those with correct output answers as training data. This approach often yields a low-quality fine-tuning training set (e.g., incorrect plans or intermediate reasoning). In this paper, we develop a reinforced self-training approach, called ReST-MCTS*, based on integrating process reward guidance with tree search MCTS* for collecting higher-quality reasoning traces as well as per-step value to train policy and reward models. ReST-MCTS* circumvents the per-step manual annotation typically used to train process rewards by tree-search-based reinforcement learning: Given oracle final correct answers, ReST-MCTS* is able to infer the correct process rewards by estimating the probability this step can help lead to the correct answer. These inferred rewards serve dual purposes: they act as value targets for further refining the process reward model and also facilitate the selection of high-quality traces for policy model self-training. We first show that the tree-search policy in ReST-MCTS* achieves higher accuracy compared with prior LLM reasoning baselines such as Best-of-N and Tree-of-Thought, within the same search budget. We then show that by using traces searched by this tree-search policy as training data, we can continuously enhance the three language models for multiple iterations, and outperform other self-training algorithms such as ReST$^\\\\text{EM}$ and Self-Rewarding LM. We release all code at https://github.com/THUDM/ReST-MCTS.",
+      "arxiv_id": "2406.03816",
+      "authors": [
+        "Dan Zhang",
+        "Sining Zhoubian",
+        "Ziniu Hu",
+        "Yisong Yue",
+        "Yuxiao Dong",
+        "Jie Tang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2406.03816",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 495,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 1.0,
+      "provider_summary": "[research paper] ReST-MCTS∗ introduces a model-based reinforcement learning framework that uses MCTS∗ with process reward guidance to generate high-quality reasoning traces without manual per-step annotations. It infers per-step rewards via tree search rollouts using oracle final answers, enabling self-training with accurate value signals that improve both policy and reward model performance. The method outperforms existing baselines (e.g., Best-of-N, ReST^EM) in trace quality and accuracy under the same search budget, achieving superior reasoning performance on SciBench and MATH benchmarks through iterative self-training.",
+      "publication_date": "2024-06-06",
+      "publication_year": 2024,
+      "title": "ReST-MCTS*: LLM Self-Training via Process Reward Guided Tree Search"
+    },
+    {
+      "abstract": "Reinforcement learning (RL) with tree search has demonstrated superior performance in traditional reasoning tasks. Compared to conventional independent chain sampling strategies with outcome supervision, tree search enables better exploration of the reasoning space and provides dense, on-policy process rewards during RL training but remains under-explored in On-Policy LLM RL. We propose TreeRL, a reinforcement learning framework that directly incorporates on-policy tree search for RL training. Our approach includes intermediate supervision and eliminates the need for a separate reward model training. Existing approaches typically train a separate process reward model, which can suffer from distribution mismatch and reward hacking. We also introduce a cost-effective tree search approach that achieves higher search efficiency under the same generation token budget by strategically branching from high-uncertainty intermediate steps rather than using random branching. Experiments on challenging math and code reasoning benchmarks demonstrate that TreeRL achieves superior performance compared to traditional ChainRL, highlighting the potential of tree search for LLM. TreeRL is open-sourced at https://github.com/THUDM/TreeRL.",
+      "arxiv_id": "2506.11902",
+      "authors": [
+        "Zhenyu Hou",
+        "Ziniu Hu",
+        "Yujiang Li",
+        "Rui Lu",
+        "Jie Tang",
+        "Yuxiao Dong"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2506.11902",
+      "categories": [
+        "cs.LG",
+        "cs.CL"
+      ],
+      "citation_count": 70,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.13383839,
+      "provider_summary": "[research paper] TreeRL introduces an on-policy reinforcement learning framework for LLMs that integrates efficient tree search (EPTree) to generate diverse reasoning paths and provide fine-grained, process-level supervision. Unlike traditional i.i.d. multi-chain sampling, EPTree branches from high-entropy intermediate tokens, reducing token cost while enabling effective exploration; the resulting tree structure directly yields advantage-based process rewards that are resistant to reward hacking and eliminate the need for separate reward model training. Experiments on math and code reasoning benchmarks show TreeRL outperforms ChainRL by leveraging both improved exploration and on-policy process signals derived from the same generation trajectory.",
+      "publication_date": "2025-06-13",
+      "publication_year": 2025,
+      "title": "TreeRL: LLM Reinforcement Learning with On-Policy Tree Search"
+    },
+    {
+      "abstract": "Although RLVR has become an essential component for developing advanced reasoning skills in LLMs, contemporary studies have documented training plateaus that emerge following thousands of optimization steps, demonstrating notable decreases in performance gains despite increased computational investment. This limitation stems from the sparse exploration patterns inherent in current RLVR practices, where models rely on limited rollouts that often miss critical reasoning paths and fail to provide systematic coverage of the solution space. We present DeepSearch, a framework that integrates Monte Carlo Tree Search directly into RLVR training. In contrast to existing methods that rely on tree search only at inference, DeepSearch embeds structured search into the training loop, enabling systematic exploration and fine-grained credit assignment across reasoning steps. Through training-time exploration, DeepSearch addresses the fundamental bottleneck of insufficient exploration, which leads to diminishing performance improvements over prolonged training steps. Our contributions include: (1) a global frontier selection strategy that prioritizes promising nodes across the search tree, (2) selection with entropy-based guidance that identifies confident paths for supervision, and (3) adaptive replay buffer training with solution caching for efficiency. Experiments on mathematical reasoning benchmarks show that DeepSearch achieves 62.95% average accuracy and establishes a new state-of-the-art for 1.5B reasoning models - using 5.7x fewer GPU hours than extended training approaches. These results highlight the importance of strategic exploration over brute-force scaling and demonstrate the promise of algorithmic innovation for advancing RLVR methodologies. DeepSearch establishes a new direction for scaling reasoning capabilities through systematic search rather than prolonged computation.",
+      "arxiv_id": "2509.25454",
+      "authors": [
+        "Fang Wu",
+        "Weihao Xuan",
+        "Heli Qi",
+        "Ximing Lu",
+        "Aaron Tu",
+        "Li Erran Li",
+        "Yejin Choi"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2509.25454",
+      "categories": [
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 10,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.45,
+      "provider_summary": "[research paper] DeepSearch introduces a training-time Monte Carlo Tree Search (MCTS) framework that embeds systematic exploration into reinforcement learning with verifiable rewards (RLVR), overcoming performance plateaus caused by sparse exploration. By using global frontier selection and entropy-based guidance to prioritize promising reasoning paths, it enables fine-grained credit assignment across steps and improves solution coverage. Experiments on mathematical reasoning benchmarks show a 1.25 percentage point accuracy gain over prior state-of-the-art with 5.7x fewer GPU hours, demonstrating that structured search during training outperforms brute-force scaling.",
+      "publication_date": "2025-09-29",
+      "publication_year": 2025,
+      "title": "DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search"
+    },
+    {
+      "abstract": "We introduce an approach aimed at enhancing the reasoning capabilities of Large Language Models (LLMs) through an iterative preference learning process inspired by the successful strategy employed by AlphaZero. Our work leverages Monte Carlo Tree Search (MCTS) to iteratively collect preference data, utilizing its look-ahead ability to break down instance-level rewards into more granular step-level signals. To enhance consistency in intermediate steps, we combine outcome validation and stepwise self-evaluation, continually updating the quality assessment of newly generated data. The proposed algorithm employs Direct Preference Optimization (DPO) to update the LLM policy using this newly generated step-level preference data. Theoretical analysis reveals the importance of using on-policy sampled data for successful self-improving. Extensive evaluations on various arithmetic and commonsense reasoning tasks demonstrate remarkable performance improvements over existing models. For instance, our approach outperforms the Mistral-7B Supervised Fine-Tuning (SFT) baseline on GSM8K, MATH, and ARC-C, with substantial increases in accuracy to $81.8\\\\%$ (+$5.9\\\\%$), $34.7\\\\%$ (+$5.8\\\\%$), and $76.4\\\\%$ (+$15.8\\\\%$), respectively. Additionally, our research delves into the training and inference compute tradeoff, providing insights into how our method effectively maximizes performance gains. Our code is publicly available at https://github.com/YuxiXie/MCTS-DPO.",
+      "arxiv_id": "2405.00451",
+      "authors": [
+        "Yuxi Xie",
+        "Anirudh Goyal",
+        "Wenyue Zheng",
+        "Min-Yen Kan",
+        "Timothy Lillicrap",
+        "Kenji Kawaguchi",
+        "Michael Shieh"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2405.00451",
+      "categories": [
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 256,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.14285715,
+      "provider_summary": "[research paper] The paper proposes an iterative preference learning framework that uses Monte Carlo Tree Search (MCTS) to generate step-level preference signals from LLM-generated responses, enabling fine-grained policy updates via Direct Preference Optimization (DPO). By breaking down instance-level rewards into granular step-level feedback through MCTS rollouts, the method achieves superior reasoning performance on arithmetic and commonsense tasks—outperforming SFT baselines by up to +15.8% on ARC-C—while maintaining consistency via self-evaluation and on-policy data collection, which is theoretically shown to be essential for stable self-improvement.",
+      "publication_date": "2024-05-01",
+      "publication_year": 2024,
+      "title": "Monte Carlo Tree Search Boosts Reasoning via Iterative Preference Learning"
+    },
+    {
+      "abstract": "Agentic retrieval-augmented generation (RAG) formulates question answering as a multi-step interaction between reasoning and information retrieval, and has recently been advanced by reinforcement learning (RL) with outcome-based supervision. While effective, relying solely on sparse final rewards limits step-wise credit assignment and provides weak guidance for intermediate reasoning and actions. Recent efforts explore process-level supervision, but typically depend on offline constructed training data, which risks distribution shift, or require costly intermediate annotations. We present TreePS-RAG, an online, tree-based RL framework for agentic RAG that enables step-wise credit assignment while retaining standard outcome-only rewards. Our key insight is to model agentic RAG reasoning as a rollout tree, where each reasoning step naturally maps to a node. This tree structure allows step utility to be estimated via Monte Carlo estimation over its descendant outcomes, yielding fine-grained process advantages without requiring intermediate labels. To make this paradigm practical, we introduce an efficient online tree construction strategy that preserves exploration diversity under a constrained computational budget. With a rollout cost comparable to strong baselines like Search-R1, experiments on seven multi-hop and general QA benchmarks across multiple model scales show that TreePS-RAG consistently and significantly outperforms both outcome-supervised and leading process-supervised RL methods.",
+      "arxiv_id": "2601.06922",
+      "authors": [
+        "Tianhua Zhang",
+        "Kun Li",
+        "Junan Li",
+        "Yunxiang Li",
+        "Hongyin Luo",
+        "Xixin Wu",
+        "James Glass",
+        "Helen Meng"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2601.06922",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 3,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.0875,
+      "provider_summary": "[research paper] TreePS-RAG introduces an online, tree-structured reinforcement learning framework for agentic RAG that enables step-wise credit assignment through Monte Carlo estimation of descendant outcomes, without requiring intermediate annotations or auxiliary reward models. By modeling reasoning steps as nodes in a rollout tree and pruning redundant search paths via document similarity, it derives process-level supervision directly from final answer correctness during online interaction, achieving consistent performance gains over outcome-only and process-supervised baselines across multi-hop QA benchmarks.",
+      "publication_date": "2026-01-11",
+      "publication_year": 2026,
+      "title": "TreePS-RAG: Tree-based Process Supervision for Reinforcement Learning in Agentic RAG"
+    },
+    {
+      "abstract": "Process Reward Models (PRMs) aim to improve multi-step reasoning in Large Language Models (LLMs) by supervising intermediate steps and identifying errors. However, building effective PRMs remains challenging due to the lack of scalable, high-quality annotations. Existing approaches rely on costly human labeling, LLM-based self-evaluation that is prone to hallucination, or Monte Carlo (MC) estimation, which infers step quality solely from rollout outcomes and often introduces noisy, misaligned supervision due to credit misattribution. These issues result in three core limitations: noisy rewards, low factual fidelity, and misalignment with step-level reasoning objectives. To address these challenges, we introduce GroundedPRM, a tree-guided and fidelity-aware framework for automatic process supervision. To reduce reward noise and enable fine-grained credit assignment, we construct structured reasoning paths via Monte Carlo Tree Search (MCTS). To eliminate hallucinated supervision, we validate each intermediate step using an external tool, providing execution-grounded correctness signals. To combine both step-level validation and global outcome assessment, we design a hybrid reward aggregation mechanism that fuses tool-based verification with MCTS-derived feedback. Finally, we format the reward signal into a rationale-enhanced, generative structure to promote interpretability and compatibility with instruction-tuned LLMs. GroundedPRM is trained on only 40K automatically labeled samples, amounting to just 10% of the data used by the best-performing PRM trained with auto-labeled supervision. Nevertheless, it achieves up to a 26% relative improvement in average performance on ProcessBench. When used for reward-guided greedy search, GroundedPRM outperforms even PRMs trained with human-labeled supervision, offering a scalable and verifiable path toward high-quality process-level reasoning.",
+      "arxiv_id": "2510.14942",
+      "authors": [
+        "Yao Zhang",
+        "Yu Wu",
+        "Haowei Zhang",
+        "Weiguo Li",
+        "Haokun Chen",
+        "Jingpei Wu",
+        "Guohao Li",
+        "Zhen Han",
+        "Volker Tresp"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.14942",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 9,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.07987711,
+      "provider_summary": "[research paper] GroundedPRM introduces a tree-guided, fidelity-aware process reward modeling framework that uses Monte Carlo Tree Search (MCTS) to construct structured reasoning paths for fine-grained credit assignment, while validating each intermediate step with an external math tool to eliminate hallucinated supervision. A hybrid reward aggregation mechanism fuses tool-based correctness signals with MCTS-derived feedback, producing rationale-enhanced, interpretable rewards trained on only 40K auto-labeled samples—just 10% of prior state-of-the-art PRM data—yet achieves up to 26% relative performance gains on ProcessBench and outperforms human-labeled PRMs in reward-guided greedy search.",
+      "publication_date": "2025-10-16",
+      "publication_year": 2025,
+      "title": "GroundedPRM: Tree-Guided and Fidelity-Aware Process Reward Modeling for Step-Level Reasoning"
+    },
+    {
+      "abstract": "In agentic search, large language models (LLMs) are trained to perform multi-turn retrieval and reasoning for complex tasks such as multi-hop question answering (QA). However, current search-based Reinforcement Learning (RL) methods suffer from two core limitations: expensive long-horizon rollouts are under-utilized during training, and supervision is typically available only at the final answer, resulting in severe reward sparsity. We present Prefix-based Rollout reuse for Agentic search with Intermediate Step rEwards (PRAISE), a framework for improving both data efficiency and credit assignment in agentic search training. Given a complete search trajectory, PRAISE extracts prefix states at different search turns, elicits intermediate answers from them, and uses these prefixes both to construct additional training trajectories and to derive step-level rewards from performance differences across prefixes. Our method uses a single shared model for both search policy learning and prefix answer evaluation, enabling joint optimization without extra human annotations or a separate reward model. Experiments on multi-hop QA benchmarks show that PRAISE consistently improves performance over strong baselines.",
+      "arxiv_id": "2604.03675",
+      "authors": [
+        "Erhan Zhang",
+        "Yiqun Chen",
+        "Zechun Niu",
+        "Wei Yang",
+        "Xiaochi Wei",
+        "Yan Gao",
+        "Yi Wu",
+        "Yao Hu",
+        "Jiaxin Mao"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2604.03675",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 1,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.07692308,
+      "provider_summary": "[research paper] PRAISE introduces a prefix-based framework that extracts intermediate search states from multi-turn rollouts to generate reusable training samples and step-level rewards, enabling efficient data utilization and improved credit assignment in agentic search. By using a single shared model for both policy learning and prefix answer evaluation, it eliminates the need for separate reward models or annotations, achieving joint optimization of search policy and intermediate supervision without introducing evaluation mismatches or additional costs.",
+      "publication_date": "2026-04-04",
+      "publication_year": 2026,
+      "title": "PRAISE: Prefix-Based Rollout Reuse in Agentic Search Training"
+    },
+    {
+      "abstract": "Training large language models to reason with search engines via reinforcement learning is hindered by a fundamental credit assignment problem: existing methods such as Search-R1 provide only a sparse outcome reward after an entire multi-step trajectory, making it infeasible to attribute success or failure to individual reasoning and retrieval decisions. Process-reward methods like StepSearch alleviate this by introducing step-level supervision, but rely on heuristic rewards such as TF-IDF overlap with gold documents, and still sample k complete trajectories per example, retaining high gradient variance. We propose SLATE, a framework built on two complementary ideas: (1) truncated step-level sampling, which generates k trajectories that share a common prefix and differ only at the next step, and (2) dense LLM-as-judge rewards, which replace heuristic scoring with a capable LLM evaluator that assesses the quality of each reasoning step, search query, and answer, providing richer and more reliable supervision. We theoretically prove that under the same dense reward structure, truncated sampling reduces the variance of advantage estimates by up to a factor of T compared to full-trajectory sampling for T-step trajectories, yielding lower-variance, better-targeted policy gradients. Experiments on seven QA benchmarks confirm that SLATE consistently outperforms both sparse-reward and process-reward baselines, with the largest gains on harder multi-hop tasks and smaller models.",
+      "arxiv_id": "2602.23440",
+      "authors": [
+        "Chris Samarinas",
+        "Haw-Shiuan Chang",
+        "Hamed Zamani"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2602.23440",
+      "categories": [
+        "cs.CL",
+        "cs.IR"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.17948718,
+      "provider_summary": "[research paper] SLATE introduces truncated step-level sampling to reduce gradient variance in search-augmented LLM reasoning by generating k trajectories sharing a common prefix and differing only at the next step, enabling step-wise credit assignment. It replaces sparse outcome rewards with dense, discrete step-level supervision from an LLM judge that evaluates reasoning quality, query quality, and answer correctness, achieving up to a T-fold reduction in advantage variance for T-step trajectories and outperforming both sparse and process-reward baselines on multi-hop QA tasks.",
+      "publication_date": "2026-02-26",
+      "publication_year": 2026,
+      "title": "Truncated Step-Level Sampling with Process Rewards for Retrieval-Augmented Reasoning"
+    },
+    {
+      "abstract": "Large Language Model (LLM)-based search agents trained with reinforcement learning (RL) have significantly improved the performance of knowledge-intensive tasks. However, existing methods encounter critical challenges in long-horizon credit assignment: (i) Reward Sparsity, where models receive only outcome feedback without step-level guidance to differentiate action quality; (ii) Isolated Credit, where credit is assigned to steps independently, failing to capture sequential dependencies; and (iii) Distributional Shift, where rewards are estimated on templates that deviate from the model's natural generative distribution. To address these issues, we propose Pivot-Based Credit Assignment (PiCA), a novel step reward mechanism that reformulates the search trajectory as a sequential process of cumulative search progress. Unlike prior isolated step rewards, PiCA defines process rewards as success probabilities dependent on the historical context based on Potential-Based Reward Shaping (PBRS). This approach identifies pivot steps, which comprise target golden sub-queries and sub-answers derived from historical trajectories, as information peaks that significantly boost the likelihood of a correct final answer. By anchoring these step rewards to the final task objective, PiCA provides dense, pivot-aware and trajectory-dependent guidance while maintaining distributional consistency. Extensive experiments show that PiCA outperforms existing strong baselines across seven knowledge-intensive QA benchmarks, achieving 15.2% and 2.2% improvements for 3B and 7B models. The consistent performance gains across various models show PiCA's robust generalization. The code is available at https://github.com/novdream/PiCA.",
+      "arxiv_id": "2605.09287",
+      "authors": [
+        "Dongyi Liu",
+        "Yifan Niu",
+        "Qinwen Wang",
+        "Han Xiao",
+        "Jia Li"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.09287",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.1,
+      "provider_summary": "[research paper] PiCA introduces a pivot-based credit assignment mechanism that redefines step rewards in search agentic reinforcement learning by modeling them as conditional success probabilities derived from historical trajectories via potential-based reward shaping. It identifies 'pivot steps'—golden sub-queries and sub-answers that act as information peaks—linking each step’s reward to the final goal’s success probability, thereby addressing reward sparsity, isolated credit, and distributional shift by preserving trajectory-dependent, distributionally consistent guidance. Experiments across seven QA benchmarks show 15.2% and 2.2% performance gains for 3B and 7B models, respectively, demonstrating robust generalization and improved information retrieval and synthesis in long-horizon knowledge-intensive tasks.",
+      "publication_date": "2026-05-10",
+      "publication_year": 2026,
+      "title": "PiCA: Pivot-Based Credit Assignment for Search Agentic Reinforcement Learning"
+    },
+    {
+      "abstract": "Multi-step search is a fundamental capability for search agents, enabling them to iteratively acquire, refine, and integrate external evidence for complex reasoning QA. However, vanilla GRPO allocates rewards exclusively based on the model's final outputs, yielding outcome-only supervision with no supervisory signals for intermediate reasoning steps. Such sparse supervision easily causes training instability and redundant search behaviors on multi-step search tasks. To mitigate this limitation, we adopt process reward to deliver stepwise supervision signals. For this process reward, we propose two complementary criteria to judge each search step: whether the step yields new evidence to facilitate problem solving, and whether it forms an efficient, pivotal intermediate decision within the overall reasoning trajectory. Building on this insight, we propose BiCAA: a bidirectional credit assignment framework that delivers dense, distinguishing process rewards for search-augmented agents. BiCAA builds bidirectional process rewards by fusing two complementary signals: forward solvability gain and hindsight success criticality. The former quantifies step-wise improvements in answer plausibility, while the latter evaluates each step's necessity for final success via hindsight outcome-based criticality scoring. We modulate and aggregate the two signals and then fuse them with the outcome reward. Experiments on search-augmented QA benchmarks show that BiCAA stabilizes policy optimization, reduces redundant search behavior, and achieves competitive performance.",
+      "arxiv_id": "2608.01321",
+      "authors": [
+        "Yibin Huang",
+        "Bin Xu",
+        "Hailong Cao",
+        "Conghui Zhu"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2608.01321",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.16666667,
+      "provider_summary": "[Research Paper] This paper introduces BiCAA, a bidirectional credit assignment framework designed to stabilize the training of search-augmented LLM agents by providing dense, step-wise process rewards. BiCAA fuses forward solvability gain and hindsight success criticality to evaluate intermediate search steps, thereby reducing redundant search behavior and improving reasoning performance.",
+      "publication_date": "2026-08-02",
+      "publication_year": 2026,
+      "title": "BiCAA: Bidirectional Credit Assignment for Search-Augmented Agent"
+    },
+    {
+      "abstract": "Large language model (LLM)-based agents are increasingly trained with reinforcement learning (RL) to enhance their ability to interact with external environments through tool use, particularly in search-based settings that require multi-turn reasoning and knowledge acquisition. However, existing approaches typically rely on outcome-based rewards that are only provided at the final answer. This reward sparsity becomes particularly problematic in multi-turn settings, where long trajectories exacerbate two critical issues: (i) advantage collapse, where all rollouts receive identical rewards and provide no useful learning signals, and (ii) lack of fine-grained credit assignment, where dependencies between turns are obscured, especially in long-horizon tasks. In this paper, we propose Information Gain-based Policy Optimization (IGPO), a simple yet effective RL framework that provides dense and intrinsic supervision for multi-turn agent training. IGPO models each interaction turn as an incremental process of acquiring information about the ground truth, and defines turn-level rewards as the marginal increase in the policy's probability of producing the correct answer. Unlike prior process-level reward approaches that depend on external reward models or costly Monte Carlo estimation, IGPO derives intrinsic rewards directly from the model's own belief updates. These intrinsic turn-level rewards are combined with outcome-level supervision to form dense reward trajectories. Extensive experiments on both in-domain and out-of-domain benchmarks demonstrate that IGPO consistently outperforms strong baselines in multi-turn scenarios, achieving higher accuracy and improved sample efficiency.",
+      "arxiv_id": "2510.14967",
+      "authors": [
+        "Guoqing Wang",
+        "Sunhao Dai",
+        "Guangze Ye",
+        "Zeyu Gan",
+        "Wei Yao",
+        "Yong Deng",
+        "Xiaofeng Wu",
+        "Zhenzhe Ying"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.14967",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "citation_count": 17,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.108333334,
+      "provider_summary": "[research paper] IGPO introduces a turn-level information gain reward derived from the model's evolving belief about the correct answer, providing dense, intrinsic supervision that mitigates advantage collapse and enables fine-grained credit assignment in multi-turn LLM agents. Unlike external reward models or Monte Carlo estimation, it computes marginal probability improvements directly from the policy’s internal state, forming a hybrid reward trajectory with outcome rewards to preserve task alignment while enabling stable, long-horizon learning.",
+      "publication_date": "2025-10-16",
+      "publication_year": 2025,
+      "title": "Information Gain-based Policy Optimization: A Simple and Effective Approach for Multi-Turn LLM Agents"
+    },
+    {
+      "abstract": "Tool-integrated Text-to-SQL parsing has emerged as a promising paradigm, framing SQL generation as a sequential decision-making process interleaved with tool execution. However, existing reinforcement learning approaches mainly rely on coarse-grained outcome supervision, resulting in a fundamental credit assignment problem: models receive the same reward for any trajectory that yields the correct answer, even when intermediate steps are redundant, inefficient, or erroneous. Consequently, models are encouraged to explore suboptimal reasoning spaces, limiting both efficiency and generalization. To address this problem, we propose FineStep, a novel framework for step-level credit assignment in tool-augmented Text-to-SQL. First, we introduce a reward design with independent process rewards to alleviate the signal sparsity of outcome supervision. Next, we present a step-level credit assignment mechanism to precisely quantify the value of each reasoning step. Finally, we develop a policy optimization method based on step-level advantages for efficient updates. Extensive experiments on BIRD benchmarks show that FineStep achieves state-of-the-art performance and reduces redundant tool interactions, with a 3.25% average EX gain over GRPO at the 4B scale.",
+      "arxiv_id": "2605.04719",
+      "authors": [
+        "Yaxun Dai",
+        "Baolin Sun",
+        "Junying Wang",
+        "Pengfei Wang",
+        "Yingqi Gao",
+        "Xuemei Dong",
+        "Mengdie Chu",
+        "Xiang Qi",
+        "Pingfu Chao"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.04719",
+      "categories": [
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.2,
+      "provider_summary": "[research paper] FineStep introduces step-level credit assignment in tool-integrated Text-to-SQL by combining outcome and process rewards, enabling fine-grained attribution of reasoning step utility. It employs three-dimensional advantage estimation—outcome reward discounting, process reward smoothing, and group-based normalization—to resolve temporal, logical, and baseline discrepancies in long-horizon reasoning, significantly improving execution accuracy and reducing redundant tool interactions by 3.25% over GRPO at scale.",
+      "publication_date": "2026-05-06",
+      "publication_year": 2026,
+      "title": "Every Step Counts: Step-Level Credit Assignment for Tool-Integrated Text-to-SQL"
+    },
+    {
+      "abstract": "Agentic multimodal models perform diverse operations on an image via code and reason over the returned view, an effective paradigm for fine-grained visual question answering. However, code operations can be useful, redundant, or misleading. Outcome-only rewards cannot precisely distinguish these cases, and existing process rewards either fail to attribute final correctness to individual tool calls, or require an external judge model. To address this, we introduce Tool-Augmented Credit Optimization (TACO), a GRPO variant for code-tool agents built on two coupled advantage channels. The first, Differential Answer-Probe Reward (DAPR), is a self-supervised, judge-free tool-contribution advantage that credits each tool call by its own effect on answering correctly. Probe tokens inserted into the model's reasoning elicit its predictions with and without the tool, and the difference in outcome reward is taken as the call's value: positive for a useful call, negative for a misleading one, and zero for one that changes nothing. This reuses the existing answer checker with no auxiliary judge, and, being a difference rather than an absolute probe score, is naturally robust to probe-hacking. The second is the outcome advantage from the final answer, distributed by Outcome-Gated Advantage Routing (OGAR): a parameter-free rule that, conditioned on the call's outcome, delivers this credit only to the responsible segments, suppressing wasted tool calls without any cost term. We train TACO through a two-stage SFT+RL pipeline. Extensive experiments across perception, reasoning, and general multimodal benchmarks show that it yields consistent accuracy gains and learns to invoke its tools only when they help.",
+      "arxiv_id": "2606.30251",
+      "authors": [
+        "Mingkuan Feng",
+        "Jinyang Wu",
+        "Hao Gu",
+        "Fangrui Lv",
+        "Ruihan Jin",
+        "Chuyuan Zhang",
+        "Zhengqi Wen",
+        "Jianhua Tao"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.30251",
+      "categories": [
+        "cs.MA"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.16666667,
+      "provider_summary": "[Research Paper] This paper introduces TACO, a GRPO variant for agentic tool use that employs a self-supervised, judge-free mechanism to credit individual tool calls based on their specific contribution to final answer correctness. By combining Differential Answer-Probe Reward with Outcome-Gated Advantage Routing, TACO effectively distinguishes useful, redundant, and misleading tool operations without requiring auxiliary judge models.",
+      "publication_date": "2026-06-29",
+      "publication_year": 2026,
+      "title": "TACO: Tool-Augmented Credit Optimization for Agentic Tool Use"
+    },
+    {
+      "arxiv_id": "2606.25556",
+      "title": "BiPACE: Bisimulation-Guided Policy Optimization with Action Counterfactual Estimation for LLM Agents",
+      "authors": [
+        "Hanyang Wang",
+        "Weijieying Ren",
+        "Yuxiang Zhang",
+        "Ding Cao",
+        "Zhizhao Zeng",
+        "Ke Zeng",
+        "Tianxiang Zhao"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.25556",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2026-06-24",
+      "publication_year": 2026
+    },
+    {
+      "arxiv_id": "2605.06078",
+      "title": "Milestone-Guided Policy Learning for Long-Horizon Language Agents",
+      "authors": [
+        "Zixuan Wang",
+        "Yuchen Yan",
+        "Hongxing Li",
+        "Teng Pan",
+        "Dingming Li",
+        "Ruiqing Zhang",
+        "Weiming Lu",
+        "Jun Xiao",
+        "Yueting Zhuang",
+        "Yongliang Shen"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2605.06078",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2026-05-07",
+      "publication_year": 2026
+    },
+    {
+      "arxiv_id": "2608.13179",
+      "title": "Teach the Magnitude, Not the Direction: Verifier-Bounded Credit Assignment for Multi-Turn Multi-step LLM Agents",
+      "authors": [
+        "Zechuan Wang",
+        "Siyuan Lu",
+        "Hongxuan Zhang",
+        "Linjian Mo",
+        "Chenyi Zhuang",
+        "Leilei Gan"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2608.13179",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2026-08-13",
+      "publication_year": 2026
+    },
+    {
+      "abstract": "A broad use case of large language models (LLMs) is in goal-directed decision-making tasks (or \"agent\" tasks), where an LLM needs to not just generate completions for a given prompt, but rather make intelligent decisions over a multi-turn interaction to accomplish a task (e.g., when interacting with the web, using tools, or providing customer support). Reinforcement learning (RL) provides a general paradigm to address such agent tasks, but current RL methods for LLMs largely focus on optimizing single-turn rewards. By construction, most single-turn RL methods cannot endow LLMs with the ability to intelligently seek information over multiple turns, perform credit assignment, or reason about their past actions -- all of which are critical in agent tasks. This raises the question: how can we design effective and efficient multi-turn RL algorithms for LLMs? In this paper, we develop a framework for building multi-turn RL algorithms for fine-tuning LLMs, that preserves the flexibility of existing single-turn RL methods for LLMs (e.g., proximal policy optimization), while accommodating multiple turns, long horizons, and delayed rewards effectively. To do this, our framework adopts a hierarchical RL approach and runs two RL algorithms in parallel: a high-level off-policy value-based RL algorithm to aggregate reward over utterances, and a low-level RL algorithm that utilizes this high-level value function to train a token policy within each utterance or turn. Our hierarchical framework, Actor-Critic Framework with a Hierarchical Structure (ArCHer), can also give rise to other RL methods. Empirically, we find that ArCHer significantly improves efficiency and performance on agent tasks, attaining a sample efficiency of about 100x over existing methods, while also improving with larger model capacity (upto the 7 billion scale that we tested on).",
+      "arxiv_id": "2402.19446",
+      "authors": [
+        "Yifei Zhou",
+        "Andrea Zanette",
+        "Jiayi Pan",
+        "Sergey Levine",
+        "Aviral Kumar"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2402.19446",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 202,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.066740826,
+      "provider_summary": "[research paper] ArCHer introduces a hierarchical multi-turn reinforcement learning framework for large language models (LLMs) that decouples long-horizon reward aggregation from token-level policy optimization. It employs an off-policy high-level value function to aggregate rewards across utterances, enabling sample reuse and efficient credit assignment, while using a low-level on-policy policy (e.g., PPO) to generate tokens per turn with the value function as the terminal reward. This design avoids the slow convergence of token-level off-policy methods and the data inefficiency of on-policy methods, achieving 100x higher sample efficiency and superior performance on multi-turn agent tasks like web navigation and tool use, with scalability up to 7B parameters.",
+      "publication_date": "2024-02-29",
+      "publication_year": 2024,
+      "title": "ArCHer: Training Language Model Agents via Hierarchical Multi-Turn RL"
+    },
+    {
+      "abstract": "Recent advances in group-based reinforcement learning (RL) have driven frontier large language models (LLMs) in single-turn tasks like mathematical reasoning. However, their scalability to multi-turn LLM agent training remains limited. Unlike static tasks, agent-environment interactions unfold over many steps and often yield sparse or delayed rewards, making credit assignment across individual steps significantly more challenging. In this work, we propose Group-in-Group Policy Optimization (GiGPO), a novel RL algorithm that achieves fine-grained credit assignment for LLM agents while preserving the appealing properties of group-based RL: critic-free, low memory, and stable convergence. GiGPO introduces a two-level structure for estimating relative advantage: (i) At the episode-level, GiGPO computes macro relative advantages based on groups of complete trajectories; (ii) At the step-level, GiGPO introduces an anchor state grouping mechanism that retroactively constructs step-level groups by identifying repeated environment states across trajectories. Actions stemming from the same state are grouped together, enabling micro relative advantage estimation. This hierarchical structure effectively captures both global trajectory quality and local step effectiveness without relying on auxiliary models or additional rollouts. We evaluate GiGPO on challenging agent benchmarks, including ALFWorld and WebShop, as well as tool-integrated reasoning on search-augmented QA tasks, using Qwen2.5-1.5B/3B/7B-Instruct. Crucially, GiGPO delivers fine-grained per-step credit signals, achieves performance gains of > 12% on ALFWorld and > 9% on WebShop over GRPO, and obtains superior performance on QA tasks (42.1% on 3B and 47.2% on 7B): all while maintaining the same GPU memory overhead, identical LLM rollout, and incurring little to no additional time cost.",
+      "arxiv_id": "2505.10978",
+      "authors": [
+        "Lang Feng",
+        "Zhenghai Xue",
+        "Tingcong Liu",
+        "Bo An"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2505.10978",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "citation_count": 322,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.06666667,
+      "provider_summary": "[research paper] GiGPO introduces a two-level group-based reinforcement learning framework for LLM agents that enables fine-grained credit assignment across steps by retroactively grouping trajectories based on repeated environment states (anchor states). This hierarchical structure—episodic macro advantages and step-level micro advantages via anchor state grouping—avoids critic dependencies and extra rollouts, achieving >12% performance gains over GRPO on ALFWorld and >9% on WebShop while maintaining low memory and computational overhead, and outperforming baselines in tool-integrated search-augmented QA tasks with no additional time cost.",
+      "publication_date": "2025-05-16",
+      "publication_year": 2025,
+      "title": "Group-in-Group Policy Optimization for LLM Agent Training"
+    },
+    {
+      "abstract": "Large language model (LLM) agents need to perform multi-turn interactions in real-world tasks. However, existing multi-turn RL algorithms for optimizing LLM agents fail to perform effective credit assignment over multiple turns while leveraging the generalization capabilities of LLMs and it remains unclear how to develop such algorithms. To study this, we first introduce a new benchmark, ColBench, where an LLM agent interacts with a human collaborator over multiple turns to solve realistic tasks in backend programming and frontend design. Building on this benchmark, we propose a novel RL algorithm, SWEET-RL (RL with Step-WisE Evaluation from Training-time information), that uses a carefully designed optimization objective to train a critic model with access to additional training-time information. The critic provides step-level rewards for improving the policy model. Our experiments demonstrate that SWEET-RL achieves a 6% absolute improvement in success and win rates on ColBench compared to other state-of-the-art multi-turn RL algorithms, enabling Llama-3.1-8B to match or exceed the performance of GPT4-o in realistic collaborative content creation.",
+      "arxiv_id": "2503.15478",
+      "authors": [
+        "Yifei Zhou",
+        "Song Jiang",
+        "Yuandong Tian",
+        "Jason Weston",
+        "Sergey Levine",
+        "Sainbayar Sukhbaatar",
+        "Xian Li"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2503.15478",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 85,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.07692308,
+      "provider_summary": "[research paper] SWEET-RL introduces a novel multi-turn reinforcement learning algorithm that leverages training-time information—such as final outcomes and ground-truth artifacts—to enable effective credit assignment across turns in LLM agents. By designing a trajectory-level Bradley-Terry objective to learn an advantage function parameterized by action log-probabilities, it avoids task-specific value head training and achieves 6% higher success rates on ColBench, outperforming GPT4-o in collaborative content creation tasks without sacrificing reasoning or generalization capabilities.",
+      "publication_date": "2025-03-19",
+      "publication_year": 2025,
+      "title": "SWEET-RL: Training Multi-Turn LLM Agents on Collaborative Reasoning Tasks"
+    },
+    {
+      "abstract": "Verifier-guided reinforcement learning has become a powerful paradigm for improving LLM reasoning. In multi-turn settings, models receive a verifier score after each turn and iteratively refine their outputs. Although such scores provide dense feedback, they do not directly provide dense credit: a score measures the quality of the current output, while credit should measure how the current turn changes the refinement trajectory. We propose TCPO, a turn-level credit assignment method for verifier-guided multi-turn RL. TCPO casts credit assignment as score-to-credit conversion and constructs turn-level advantages through reference-based comparisons: retrospective credit captures immediate progress and regression relative to the best prior state; hindsight delayed credit identifies non-improving turns with later payoff; and selective fixed-history counterfactual estimation refines high-surprisal turns under the same history. Experiments on math reasoning, code generation, and AppWorld agent tasks show that TCPO improves or matches the strongest baselines across model scales, task domains, and verifier types. TCPO achieves the best or tied-best best-turn Pass@8 on Qwen3-4B and DeepSeek-R1-Distill-Llama-8B, reduces turns to success, and improves multi-turn agent performance. These results highlight score-to-credit conversion as a central ingredient for verifier-guided multi-turn policy optimization.",
+      "arxiv_id": "2608.01667",
+      "authors": [
+        "Sicong Liao",
+        "Zhi Chen",
+        "Yaohua Tang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2608.01667",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.14285715,
+      "provider_summary": "[Research Paper] This paper introduces TCPO, a turn-level credit assignment method for verifier-guided multi-turn reinforcement learning that converts verifier scores into marginal turn-level advantages. By employing retrospective, hindsight, and counterfactual comparisons, TCPO effectively addresses the granularity mismatch in multi-turn LLM optimization, improving performance on math, code, and agent tasks.",
+      "publication_date": "2026-08-03",
+      "publication_year": 2026,
+      "title": "TCPO: Turn-Level Credit Policy Optimization"
+    },
+    {
+      "abstract": "Group-based Reinforcement Learning (RL) has significantly enhanced Large Language Models (LLMs) in agentic scenarios. To achieve finer-grained policy updates, recent agentic RL frameworks have shifted from trajectory-level to step-level training. However, long-horizon agentic RL suffers from severe reward sparsity and delay, as feedback is often deferred for dozens of interaction steps. While existing step-level frameworks refine training granularity, their credit assignment remains coarse-grained and still treats agent exploration as isolated, linear trajectories. This oversimplified perspective ignores the inherent graph structure of state transitions, leading to high-variance state-value estimation and myopic, localized credit assignment. To overcome these critical bottlenecks, we propose Group-Graph Policy Optimization (G2PO), a novel group-based RL algorithm tailored for multi-turn agentic tasks. G2PO explicitly transforms linear interaction trajectories into a global state-transition graph. By aggregating identical observations across different trajectories, we introduce group-aggregation state-value estimation that reduces sampling variance and trajectory-dependent bias. Furthermore, we redefine agent actions as transitions between state nodes and propose an edge-centric advantage estimation strategy. By globally standardizing Temporal Difference (TD) errors across the entire graph, G2PO explicitly identifies and prioritizes critical transitions that drive absolute task progress. Extensive experiments on representative long-horizon benchmarks-WebShop, ALFWorld, and AppWorld-demonstrate that G2PO substantially outperforms state-of-the-art prompt-based and RL baselines, achieving remarkable success rate improvements of up to 22.2% over GRPO.",
+      "arxiv_id": "2606.22995",
+      "authors": [
+        "Yunan Wang",
+        "Minghui Song",
+        "Zihan Zhang",
+        "Shaohan Huang",
+        "Haizhen Huang",
+        "Furu Wei",
+        "Weiwei Deng",
+        "Feng Sun",
+        "Qi Zhang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2606.22995",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.25,
+      "provider_summary": "[Research Paper] This paper introduces Group-Graph Policy Optimization (G2PO), a novel group-based reinforcement learning algorithm designed to address reward sparsity and high-variance credit assignment in long-horizon agentic tasks. By transforming linear interaction trajectories into a global state-transition graph, G2PO employs group-aggregation state-value estimation and edge-centric advantage estimation to significantly improve performance on complex benchmarks.",
+      "publication_date": "2026-06-22",
+      "publication_year": 2026,
+      "title": "Group-Graph Policy Optimization for Long-Horizon Agentic Reinforcement Learning"
+    },
+    {
+      "abstract": "Group-based reinforcement learning (RL), such as GRPO, has advanced the capabilities of large language models on long-horizon agentic tasks. To enable more fine-grained policy updates, recent research has increasingly shifted toward stepwise group-based policy optimization, which treats each step in a rollout trajectory independently while using a memory module to retain historical context. However, we find a key issue in estimating stepwise relative advantages, namely context inconsistency, where steps within the same group may differ in their historical contexts. Empirically, we reveal that this issue can lead to severely biased advantage estimation, thereby degrading policy optimization significantly. To address the issue, in this paper, we propose Hierarchy-of-Groups Policy Optimization (HGPO) for long-horizon agentic tasks. Specifically, within a group of rollout trajectories, HGPO assigns each step to multiple hierarchical groups according to the consistency of historical contexts. Then, for each step, HGPO computes distinct advantages within each group and aggregates them with an adaptive weighting scheme. In this way, HGPO can achieve a favorable bias-variance trade-off in stepwise advantage estimation, without extra models or rollouts. Evaluations on two challenging agentic tasks, ALFWorld and WebShop with Qwen2.5-1.5B-Instruct and Qwen2.5-7B-Instruct, show that HGPO significantly outperforms existing agentic RL methods under the same computational constraints. Code is available at https://github.com/langfengQ/verl-agent/tree/master/recipe/hgpo.",
+      "arxiv_id": "2602.22817",
+      "authors": [
+        "Shuo He",
+        "Lang Feng",
+        "Qi Wei",
+        "Xin Cheng",
+        "Lei Feng",
+        "Bo An"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2602.22817",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "citation_count": 3,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.22941177,
+      "provider_summary": "[research paper] HGPO addresses context inconsistency in stepwise group-based RL by assigning each step to multiple hierarchical groups based on historical context consistency, computing distinct advantages per group, and aggregating them via adaptive weights—eliminating bias in advantage estimation without additional models or rollouts. Empirical results on ALFWorld and WebShop show superior performance over GRPO and GiGPO in long-horizon agentic tasks due to improved bias-variance trade-off in credit assignment.",
+      "publication_date": "2026-02-26",
+      "publication_year": 2026,
+      "title": "Hierarchy-of-Groups Policy Optimization for Long-Horizon Agentic Tasks"
+    },
+    {
+      "arxiv_id": "2602.16165",
+      "title": "HiPER: Hierarchical Reinforcement Learning with Explicit Credit Assignment for Large Language Model Agents",
+      "authors": [
+        "Jiangweizhi Peng",
+        "Yuanxin Liu",
+        "Ruida Zhou",
+        "Charles Fleming",
+        "Zhaoran Wang",
+        "Alfredo Garcia",
+        "Mingyi Hong"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2602.16165",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2026-02-18",
+      "publication_year": 2026
+    },
+    {
+      "abstract": "The Credit Assignment Problem (CAP) is fundamental to developing efficient and explainable Reinforcement Learning (RL) agents. Existing frameworks, whether relying on temporal contiguity or hindsight-conditioned reward reweighting, frequently fail to attribute properly between an agent's policy (skill) and environmental stochasticity (luck). A principled approach to CAP must isolate the true causal drivers of observed outcomes from spurious correlations and environmental randomness. We introduce Counterfactual Shapley Credit Assignment, a novel framework grounded in causal theory that attributes credit and blame via the Counterfactual Shapley Value ($\\phi$-value). By redistributing environmental rewards, $\\phi$-values enhance temporal credit assignment across three critical dimensions: sparse causality, high stochasticity, and delayed rewards, all while preserving the optimal policy. We derive a consistent estimator that computes $\\phi$-values efficiently, enabling a new class of policy gradient methods, $\\phi$-PPO, combined with Prioritized Trajectory Replay (PTR). Empirical results demonstrate that $\\phi$-values align precisely to the ground truth causes of task rewards with superior sample efficiency in challenging environments where prior state-of-the-art methods fail to converge.",
+      "arxiv_id": "2607.16999",
+      "authors": [
+        "Mingxuan Li",
+        "Kai-Zhan Lee",
+        "Elias Bareinboim"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2607.16999",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "citation_count": 0,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.26960784,
+      "provider_summary": "[Research Paper] This paper introduces Counterfactual Shapley Credit Assignment, a causal framework that uses Counterfactual Shapley Values to isolate the true causal drivers of rewards in Reinforcement Learning, effectively distinguishing agent skill from environmental luck. The authors derive an efficient estimator for these values and propose phi-PPO with Prioritized Trajectory Replay, demonstrating superior sample efficiency and convergence in challenging environments with sparse, delayed, or stochastic rewards.",
+      "publication_date": "2026-07-18",
+      "publication_year": 2026,
+      "title": "Counterfactual Shapley Credit Assignment"
+    },
+    {
+      "abstract": "Large Language Models face challenges in long-horizon agentic tasks as their constrained memory is easily overwhelmed by distracting or irrelevant context. Existing working memory methods typically rely on external, heuristic mechanisms that are decoupled from the agent's core policy. In this work, we reframe working memory management as a learnable, intrinsic capability. We propose a novel framework, Memory-as-Action, where an agent actively manages its working memory by executing explicit editing operations as part of a unified policy. This formulation allows an agent, trained via reinforcement learning, to balance memory curation against long-term task objectives under given resource constraints. However, such memory editing actions break the standard assumption of a continuously growing prefix in LLM interactions, leading to what we call trajectory fractures. These non-prefix changes disrupt the causal continuity required by standard policy gradient methods, making those methods inapplicable. To address this, we propose a new algorithm, Dynamic Context Policy Optimization, which enables stable end-to-end reinforcement learning by segmenting trajectories at memory action points and applying trajectory-level advantages to the resulting action segments. Our results demonstrate that jointly optimizing for task reasoning and memory management in an end-to-end fashion not only reduces overall computational consumption but also improves task performance, driven by adaptive context curation strategies tailored to the model's intrinsic capabilities.",
+      "arxiv_id": "2510.12635",
+      "authors": [
+        "Yuxiang Zhang",
+        "Jiangming Shu",
+        "Ye Ma",
+        "Xueyuan Lin",
+        "Shangxi Wu",
+        "Jitao Sang"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2510.12635",
+      "categories": [
+        "cs.AI"
+      ],
+      "citation_count": 36,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.14285715,
+      "provider_summary": "[research paper] The paper proposes Memory-as-Action (MemAct), a framework that treats working memory management as a learnable, intrinsic capability within an agent’s policy, enabling end-to-end optimization of both task performance and memory curation. By modeling memory edits as explicit function calls, the agent autonomously selects, compresses, or prunes context, breaking the standard prefix-accumulation assumption in LLMs and introducing trajectory fractures. To address this, the authors introduce Dynamic Context Policy Optimization (DCPO), an RL algorithm that segments trajectories at memory action points and computes trajectory-level advantages, enabling stable policy learning despite causal discontinuities. Results show improved task performance and reduced token costs compared to heuristic-based memory management, with strategies that are generalizable and adaptive to model capabilities.",
+      "publication_date": "2025-10-14",
+      "publication_year": 2025,
+      "title": "Memory as Action: Autonomous Context Curation for Long-Horizon Agentic Tasks"
+    },
+    {
+      "abstract": "Credit assignment in reinforcement learning is the problem of measuring an action's influence on future rewards. In particular, this requires separating skill from luck, i.e. disentangling the effect of an action on rewards from that of external factors and subsequent actions. To achieve this, we adapt the notion of counterfactuals from causality theory to a model-free RL setup. The key idea is to condition value functions on future events, by learning to extract relevant information from a trajectory. We formulate a family of policy gradient algorithms that use these future-conditional value functions as baselines or critics, and show that they are provably low variance. To avoid the potential bias from conditioning on future information, we constrain the hindsight information to not contain information about the agent's actions. We demonstrate the efficacy and validity of our algorithm on a number of illustrative and challenging problems.",
+      "arxiv_id": "2011.09464",
+      "authors": [
+        "Thomas Mesnard",
+        "Théophane Weber",
+        "Fabio Viola",
+        "Shantanu Thakoor",
+        "Alaa Saade",
+        "Anna Harutyunyan",
+        "Will Dabney",
+        "Tom Stepleton",
+        "Nicolas Heess",
+        "Arthur Guez",
+        "Éric Moulines",
+        "Marcus Hutter",
+        "Lars Buesing",
+        "Rémi Munos"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2011.09464",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 74,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.11111111,
+      "provider_summary": "[research paper] The paper introduces Counterfactual Credit Assignment (CCA), a novel policy gradient method for model-free reinforcement learning that uses hindsight information to construct trajectory-specific counterfactual value estimates. By conditioning value functions on future events while excluding action-dependent signals, CCA enables unbiased, low-variance policy updates that disentangle skill from luck, improving credit assignment in complex, partially observable environments with long horizons and exogenous noise. The method is grounded in causal inference theory, providing formal guarantees of unbiasedness and lower variance compared to standard baselines, and is validated on challenging environments involving task interleaving and external noise.",
+      "publication_date": "2020-11-18",
+      "publication_year": 2020,
+      "title": "Counterfactual Credit Assignment in Model-Free Reinforcement Learning"
+    },
+    {
+      "abstract": "The predominant approach in reinforcement learning is to assign credit to actions based on the expected return. However, we show that the return may depend on the policy in a way which could lead to excessive variance in value estimation and slow down learning. Instead, we show that the advantage function can be interpreted as causal effects and shares similar properties with causal representations. Based on this insight, we propose Direct Advantage Estimation (DAE), a novel method that can model the advantage function and estimate it directly from on-policy data while simultaneously minimizing the variance of the return without requiring the (action-)value function. We also relate our method to Temporal Difference methods by showing how value functions can be seamlessly integrated into DAE. The proposed method is easy to implement and can be readily adapted by modern actor-critic methods. We evaluate DAE empirically on three discrete control domains and show that it can outperform generalized advantage estimation (GAE), a strong baseline for advantage estimation, on a majority of the environments when applied to policy optimization.",
+      "arxiv_id": "2109.06093",
+      "authors": [
+        "Hsiao-Ru Pan",
+        "Nico Gürtler",
+        "Alexander Neitz",
+        "Bernhard Schölkopf"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2109.06093",
+      "categories": [
+        "cs.LG"
+      ],
+      "citation_count": 19,
+      "doi": null,
+      "other_identifiers": {},
+      "provider_score": 0.083333336,
+      "provider_summary": "[research paper] The paper introduces Direct Advantage Estimation (DAE), a novel on-policy method that interprets the advantage function as a causal effect of actions on returns, thereby reducing variance in value estimation without requiring prior learning of value or Q-functions. DAE directly models the advantage function from sampled trajectories, offering lower variance than traditional methods like GAE, and can be seamlessly integrated into actor-critic frameworks such as PPO. Empirical results on discrete control domains show DAE outperforms GAE in most environments by providing more stable and accurate policy updates.",
+      "publication_date": "2021-09-13",
+      "publication_year": 2021,
+      "title": "Direct Advantage Estimation"
+    },
+    {
+      "arxiv_id": "2509.03646",
+      "title": "Emergent Hierarchical Reasoning in LLMs through Reinforcement Learning",
+      "authors": [
+        "Haozhe Wang",
+        "Qixin Xu",
+        "Che Liu",
+        "Junhong Wu",
+        "Fangzhen Lin",
+        "Wenhu Chen"
+      ],
+      "canonical_url": "https://arxiv.org/abs/2509.03646",
+      "categories": [],
+      "other_identifiers": {},
+      "publication_date": "2025-09-03",
+      "publication_year": 2025
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "statement": "长序列推理中，评论家的初始化与 λ 解耦决定基于价值信用是否优于免评论家组相对信用：VC-PPO/VAPO 以离策略 MC 返回预训练价值 + 解耦 GAE（λ_critic=1.0, λ_policy≈0.95）恢复对 GRPO 的优势；SAE 以分段边界自举减少每 token 价值误差累积；Hista/Numca 指出普通训练中的 critic 会退化到组均值基线，价值校准是成败关键。",
+  "approach_refs": [
+    "approach_5b8fe175-1a29-4971-b23d-68d387fa0478"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_809bdb45-624b-4408-b191-f212a05e6208",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Identifying and Addressing PPO's Failure Modes in Long CoT Tasks"
+      }
+    },
+    {
+      "paper_ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "VAPO: Addressing the Challenges in Long-CoT RL"
+      }
+    },
+    {
+      "paper_ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Methods"
+      }
+    },
+    {
+      "paper_ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Observation: State Value Degeneration"
+      }
+    },
+    {
+      "paper_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Advantage Function Estimation"
+      }
+    }
+  ]
+}

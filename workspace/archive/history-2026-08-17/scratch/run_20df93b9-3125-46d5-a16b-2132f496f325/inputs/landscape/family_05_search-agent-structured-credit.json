@@ -1,0 +1,14 @@
+{
+  "name": "search-agent-structured-credit",
+  "core_idea": "搜索智能体结构化信用：把信用分配到检索/工具/枢轴/里程碑动作——信号来源多元（信息增益、结果差分/反事实、成功概率模型、LLM 裁判过程奖励、行为簇对等基线、里程碑锚定）；普通规律是中间/过程信用需锚定到终端结果信号，纯过程信用在搜索设定中不足。",
+  "representative_paper_refs": [
+    "paper_44138cf4-8ce8-4fe8-844f-07eb6ba9671e",
+    "paper_45d6a689-bacd-4508-b781-b7b9e032db30",
+    "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+    "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+    "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd",
+    "paper_e044490e-b247-4759-aac5-93a0778f04aa",
+    "paper_a1d86503-a61f-451e-a499-0622bc141657",
+    "paper_ab5f70fc-ab2f-4ac3-93b8-adf7aa139d54"
+  ]
+}

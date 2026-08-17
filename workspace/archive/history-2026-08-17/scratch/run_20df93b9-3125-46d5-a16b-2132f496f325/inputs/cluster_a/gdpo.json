@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+  "summary": "GDPO targets multi-reward RL: applying GRPO to a summed multi-component reward collapses the credit signal because group standardization of the aggregate maps many distinct reward combinations to the same normalized advantage (e.g., with 2 binary rewards and 2 rollouts, (0,1),(0,2),(1,2) all map to advantage (+-0.7071) and (0,0),(1,1),(2,2) all to (0,0)), losing information about which objective was satisfied and causing training instability/collapse. GDPO instead normalizes EACH reward independently within the group (A_k = (r_k - mean)/std per objective), sums the normalized advantages, then applies a batch-wise re-normalization to keep the scale stable. Granularity: whole-response, outcome-level, per-reward decoupled; signal source: multiple group-standardized rewards (no critic). Also studies priority weighting and conditioning easy rewards on hard rewards for multi-reward credit.",
+  "relevance_to_run": "Baseline-design / variance-control route: shows the standard GRPO standardization creates 'advantage collapse' under multi-reward composition - a precise information-loss failure of the group mean/std baseline. Directly relevant to search agents with composite rewards (correctness + tool-use format + length + execution bug rate). Positions per-reward decoupled normalization vs single-aggregate normalization; shows removing the std term (as Dr.GRPO/DeepSeek-v3.2 do) only marginally restores distinct advantage groups and can destabilize training (GRPO w/o std converges correctness but gets 0% format compliance). Cross-paper link: complements AVSPO (advantage collapse) and DRPO (decoupled positives/negatives).",
+  "contributions": [
+    "Identifies 'reward signal collapse': GRPO's group-wise normalization of the summed multi-reward compresses distinct reward combinations into identical advantages.",
+    "GDPO: per-reward group normalization before aggregation + batch-wise normalization of the advantage sum (Eqs. 4-6); preserves distinct advantage groups as #rollouts or #rewards grows.",
+    "Worked analysis: (0,1) -> (-0.7071,0.7071) vs (0,2) -> (-1.4142,1.4142) under GDPO vs identical (+-0.7071) under GRPO; (1,1,1) from heterogeneous partitions yields non-zero GDPO advantages vs (0,0,0) under GRPO.",
+    "Shows removing std normalization (GRPO w/o std) only slightly increases distinct advantage groups and empirically destabilizes multi-reward training.",
+    "Priority handling: reward weights applied to normalized advantages; conditioning easier rewards on harder ones (R_length only when R_correct=1) more faithfully enforces prioritization."
+  ],
+  "key_results": [
+    "Tool-calling (Qwen2.5-1.5B/3B, ToolRL setup, BFCL-v3, avg of 5 runs): GDPO improves over GRPO - 1.5B Avg Acc 32.81% vs 30.18%, Correct Format 80.66% vs 76.33%; 3B Avg Acc 40.87% vs 39.20%, format 82.23% vs 81.64%.",
+    "GRPO w/o std achieves 0% correct-format on BFCL-v3 (format reward fails to converge) despite correctness gains - removing std does not help.",
+    "Math reasoning (DeepSeek-R1-1.5B/7B, Qwen3-4B-Instruct, DeepScaleR-Preview, rewards accuracy + length<=4000): GDPO > GRPO on accuracy on most tasks with lower Exceed ratios, e.g., 1.5B AIME acc 29.4% vs 23.1% and Exceed 6.5% vs 10.8%; 7B AIME acc 53.1% vs 50.2%, Exceed 0.2% vs 2.1%; up to ~80% reduction in length-exceeding ratio vs base model on AIME.",
+    "GRPO training destabilizes after ~400 steps (correctness declines, max response length grows); GDPO keeps improving.",
+    "Conditioned length reward R_tilde_length: GDPO AIME +4.4% acc and -16.9% exceed vs GRPO with the same reward; reward-weight-only adjustment is unreliable when objective difficulty differs (only w_length=0.25 moves exceed ratios).",
+    "Coding (DeepSeek-R1-7B, Eurus-2-RL): GDPO improves pass rates over GRPO in 2- and 3-reward settings, e.g., CodeContests +2.6% pass, Taco +3.3% pass; 3-objective GDPO lowers length-exceed and bug ratios."
+  ],
+  "limitations": [
+    "Multi-reward focus; single-reward settings see limited benefit by design.",
+    "Batch-wise normalization (Eq. 6) is heuristic - removing it occasionally causes convergence failures (reported in Appendix).",
+    "Evaluation on math/code reasoning and tool-calling (Qwen/DeepSeek families, 1.5B-7B); no long-horizon multi-turn agentic search.",
+    "Whole-response outcome-level credit; no step/token-level process attribution."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "GRPO’s propensity for reward signal collapse in multi-reward RL"},
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

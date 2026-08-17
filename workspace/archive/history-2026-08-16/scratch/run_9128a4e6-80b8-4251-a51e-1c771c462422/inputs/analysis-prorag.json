@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_b847f9d4-df0c-4fde-aa86-85cb1ad3849f",
+  "summary": "ProRAG：四阶段过程监督 RAG 框架。(1) SFT 热身后格式化策略（控制 token <step>/<subquery>/<retrieval>/<subanswer>，格式感知损失 λ>1 强化结构）；(2) MCTS 过程奖励建模——用 SFT 策略为 prior 做 PUCT 树搜索，Q 值按 γ^{T−t} 折扣回溯，再从树中取共享父上下文的兄弟节点对，GPT-4o 逻辑判官构造 8255 个对比步级偏好对训练 PRM（关键：MCTS Q 值仍偏结果导向，兄弟对比才提供真正过程级信号）；(3) PRM 引导的推理精化（105k 高质量轨迹过滤后 SFT）；(4) 过程监督 RL（LoRA、G=8、双粒度权重 β=0.3）。动机：仅最终答案正确性监督导致『过程幻觉』——逻辑错误或冗余检索也能答对。",
+  "relevance_to_run": "路线 3 的『树+过程奖励模型』综合代表：把路线 2 的 MCTS 用于生成训练数据而非直接策略优化，PRM 又回到路线 1 的步级信号——展示两路线在 RAG 场景的整合路径。其『MCTS Q 值不足以做过程监督，需要兄弟节点对比』是树信用→过程监督转化的机制级经验。",
+  "contributions": [
+    "过程幻觉诊断：结果正确但逻辑有误/检索冗余的轨迹在结果监督下被满分奖励",
+    "兄弟节点对比偏好对：共享父上下文的步级偏好（GPT-4o 判官）——比 MCTS Q 值更纯的过程信号",
+    "四阶段课程：热身后格式化 → 树探索建 PRM → PRM 过滤精化 → 过程监督 RL，各阶段分工明确",
+    "统计显著性：PopQA/2Wiki/MuSiQue 上 p<0.05 超最强基线 Search-R1；MuSiQue F1 +4.6"
+  ],
+  "key_results": [
+    "Qwen3-8B 平均 EM 40.7 / F1 49.2，超 Search-R1（最强 RL 基线）平均 F1 +2.5",
+    "PopQA 47.2 EM（超 Search-R1 显著）、2Wiki 46.0、MuSiQue 23.5（+4.6 F1）、Bamboogle 45.6",
+    "MCTS：728 查询、200 simulations、K=5、深度 10、γ=0.99、c_puct=2.5 → 8255 对比对",
+    "基线含 ReasonRAG（离线 MCTS+DPO）、HiPRAG（在线子目标塑形）"
+  ],
+  "limitations": [
+    "数据管线重：GPT-4o 轨迹合成 + MCTS 200 模拟 + GPT-4o 判官标注——成本高于在线纯 RL 方法",
+    "PRM 训练域限 HotpotQA/MuSiQue；兄弟对比对仅在同父节点下采样，深层策略分叉覆盖有限",
+    "四阶段超参多（λ、β、γ、c_puct）；无与 TreePS-RAG/GiGPO 等在线树方法的横评",
+    "LoRA 仅优化最后一阶段；与 2026 年方法（PiCA/BiCAA/STAMP）无对比——处于 2025 基线面"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "3. ProRAG"},
+    {"kind": "section", "value": "4. Experiment"}
+  ]
+}

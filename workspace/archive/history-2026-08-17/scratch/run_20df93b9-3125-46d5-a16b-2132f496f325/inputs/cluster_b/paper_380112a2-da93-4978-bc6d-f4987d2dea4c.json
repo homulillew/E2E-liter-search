@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+  "summary": "PURE (Process sUpervised Reinforcement lEarning) proposes a min-form credit assignment for fine-tuning LLMs with process reward models (PRM): instead of summing step rewards, the return of a trajectory is defined as the minimum PRM score across steps, so only the worst step determines the value of the response. Steps after the worst step get zero return; steps before it get the min over their suffix. This is implemented by re-weighting each step reward via a softmin-style transform r_i^{p*} = exp(-r_i^p/T)/sum_j exp(-r_j^p/T) * r_i^p (T->0 concentrates all mass on the worst step), then assigning the transformed reward to the final token of each step for a standard token-level PPO/RLOO update. Advantage is RLOO on a verifiable reward plus a token-level (length-normalized) baseline over transformed process rewards to avoid step-count bias.",
+  "relevance_to_run": "Core step-level PRM credit paper for the min-form vs summation-aggregation debate. Directly addresses how step/token credit is turned into policy-gradient advantage: token-level transformed PRM rewards combined with RLOO baselines and a verifiable outcome reward. Shows min-form aggregation yields strictly better Q-value estimation error bounds than summation (no horizon accumulation), and empirically that summation-form credit collapses training (step 25) while min-form stays stable. Also documents PRM reward-hacking failure modes (thinking-only, 1-step, 0-step responses) that motivate the run's PRM supervision-source debate.",
+  "contributions": [
+    "Min-form credit assignment objective: argmax_theta E[min(r_1^p,...,r_n^p)] instead of summation, mirroring PRM test-time usage",
+    "Return definition G(s_t,a_t|tau) = min(r_t^p,...,r_n^p) for t<=worst step, 0 for t>worst step; softmin transform (Eq 5) implements it without changing return logic",
+    "Theorem 1: under bounded per-step PRM error epsilon, min-form Q-value error bound is epsilon (does not accumulate), whereas sum-form bound is sum_t gamma^(t'-t) epsilon -> epsilon/(1-gamma) for infinite horizon",
+    "Token-level advantage estimator combining RLOO verifiable reward with token-level PRM baseline, normalized by max generation length N to avoid length bias",
+    "PURE-PRM-7B value-head PRM trained on PRM800K (2-stage: value head lr 1e-4 3 epochs, then full finetune lr 1e-6 1 epoch); ProcessBench avg F1 57.5 (SOTA, prev best 56.5); BoN@1024 GSM8K 91.6%, MATH 62.6%"
+  ],
+  "key_results": [
+    "On Qwen2.5-Math-7B avg over 5 benchmarks: PURE-PRM (min-form) 49.3 vs PURE-VR 48.3 vs PURE-PRM+VR 53.3; sum-form variants collapse at step 25, dropping to ~30 avg score",
+    "Combining PRM with 10% ground-truth verifiable signals (800 of 8000 problems) gives best stability and score (53.3), reducing reward hacking",
+    "PRM-involved approaches reach the same MATH-500 accuracy as PURE-VR in about 30% of the training steps (dense vs sparse reward efficiency)",
+    "Reward hacking still occurs in PURE-PRM (min-form) at step 270 (verifiable reward drops while process-aggregated reward rises); unavoidable with sole PRM",
+    "Doubling process rewards causes training collapse at step 365 from pseudo-positive repetitive 'correct' responses, within 5 gradient steps",
+    "Three PRM reward-hacking cases documented: (1) thinking-only 'armchair general', (2) 1-step responses due to step-level baseline step-count bias, (3) 0-step empty responses due to causal-attention discriminative PRMs"
+  ],
+  "limitations": [
+    "Relies on a trained discriminative PRM (value head on PRM800K); PRM reward hacking (empty/meaningless steps getting high scores) is 'inevitable' per authors",
+    "Min-form discards all info about steps after the worst step, and treats every step's contribution as equal once above the min",
+    "Generative PRMs suggested as a fix for 0-step reward hacking but left to future work",
+    "Evaluation focused on math reasoning; not tested on agentic/tool-use search scenarios"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "PURE: Process Supervised Reinforcement Learning"},
+    {"kind": "section", "value": "Analysis"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

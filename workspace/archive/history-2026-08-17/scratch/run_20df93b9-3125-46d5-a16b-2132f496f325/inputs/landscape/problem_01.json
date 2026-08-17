@@ -1,0 +1,57 @@
+{
+  "statement": "组标准差标准化（GRPO 的方差稳定 arcsine 目标，含难度偏差与校准成本）与无偏原始正确率上升（Dr.GRPO）之间如何权衡？什么 regime（组规模、奖励确定性、难度分布）下标准化值得，以及是否存在同时保留方差控制又不引入偏差的中间路线？",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+    "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "What the Division Optimizes"
+      }
+    },
+    {
+      "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Analysis on Reinforcement Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Theoretical Analysis"
+      }
+    },
+    {
+      "paper_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "GRPO’s propensity for reward signal collapse in multi-reward RL"
+      }
+    },
+    {
+      "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Preliminaries"
+      }
+    },
+    {
+      "paper_ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    }
+  ]
+}

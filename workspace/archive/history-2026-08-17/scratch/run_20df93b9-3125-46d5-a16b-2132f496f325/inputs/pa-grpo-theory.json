@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+  "summary": "First formal analysis of GRPO with verifiable (binary) rewards. Shows the GRPO objective is an adaptive weighted contrastive loss: with binary reward r in {0,1} and success probability p of the old policy, the standardized advantage collapses to A(q,o) = (r - p)/sqrt(p(1-p)), giving positive-example weight omega+ = sqrt((1-p)/p) and negative weight omega- = sqrt(p/(1-p)). When the old policy is good (p>0.5) failures are penalized more than successes are reinforced; when p<0.5 the opposite holds. Analyzes GRPO iterations as a fixed-point recursion on the probability of success p_{n} = h(p_{n-1}) and proves: (Thm 3) any fixed point p* satisfies p* > p_ref (GRPO amplifies success probability); (Thm 4) local convergence of the iteration holds when the KL-regularization beta exceeds a p*-dependent lower bound B(p*) = p*(1-p*)|2p*-1| / (2[p*(1-p*)+eps]^{3/2}).",
+  "relevance_to_run": "This is the formal core of the outcome-level credit route. It reveals precisely what the group-relative advantage 'does' as a credit signal: per-sample standardized reward whose magnitude is a function of the group's success probability — and it explains the advantage-collapse failure mode (when p in {0,1}, the variance p(1-p) = 0 and all advantages vanish), which later work (AVSPO, BV-Blend, GSD identity) addresses. It also grounds the GRPO<->DPO connection (2-GRPO paper) and the KL-regularization requirements that Dr.GRPO/DAPO/GSPO relax.",
+  "contributions": [
+    "Reformulates GRPO with verifiable rewards as an adaptive weighted contrastive loss with p-dependent weights omega+(p)=sqrt((1-p)/p), omega-(p)=sqrt(p/(1-p)).",
+    "Derives the exact advantage values for binary rewards: A = +sqrt((1-p)/p) for correct, -sqrt(p/(1-p)) for incorrect outcomes.",
+    "Proves success amplification (Thm 3): fixed points of GRPO iteration satisfy p* > p_ref for 0 < p_ref < 1.",
+    "Proves local fixed-point convergence (Thm 4) under a KL-regularization bound beta > B(p*), giving the first convergence guarantee for GRPO-style group-relative credit.",
+    "Introduces stabilized GRPO with variance smoothing epsilon to handle the p in {0,1} degeneracy (advantage collapse)."
+  ],
+  "key_results": [
+    "A(q,o) = (r - p)/sqrt(p(1-p)) for binary verifiable rewards; the group-relative credit is fully determined by group success probability p.",
+    "Adaptive weighting: p>0.5 penalizes failures more; p<0.5 reinforces successes more.",
+    "Thm 3: p* > p_ref (success amplification); Thm 4: local convergence iff beta > B(p*) = p*(1-p*)|2p*-1|/(2[p*(1-p*)+eps]^{3/2}).",
+    "Stabilized advantage A = (r - mu)/sqrt(sigma^2 + eps) avoids the zero-variance degeneracy."
+  ],
+  "limitations": [
+    "Analysis restricted to binary verifiable rewards; continuous or stochastic rewards need separate treatment (cf. Uncalibrated GRPO for stochastic outcomes).",
+    "Fixed-point analysis on probability space assumes a sufficiently expressive parametric policy class.",
+    "Convergence is local and prompt-conditional; uniform guarantees require taking sup over prompts, and divergence is observed for small beta (e.g., beta=5, p_ref=0.001).",
+    "Does not address token/step-level credit within a response; GRPO here is outcome-level only."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"},
+    {"kind": "section", "value": "Grpo: Fixed Point Iteration Convergence And Success Amplification"}
+  ]
+}

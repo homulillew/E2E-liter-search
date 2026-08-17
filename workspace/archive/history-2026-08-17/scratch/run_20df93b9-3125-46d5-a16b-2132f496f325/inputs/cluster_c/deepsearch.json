@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a",
+  "summary": "DeepSearch addresses the RLVR exploration bottleneck by integrating Monte Carlo Tree Search into the RL training loop (Tree-GRPO). A modified MCTS with global frontier-based node selection (quality potential, policy-entropy uncertainty bonus, depth bonus) builds step-level search trees; q-values are backed up along selected trajectories with a depth-decay gamma(i,l)=max(i/l,0.1) and a constrained update preserving non-negative q-values on correct paths. Tree-GRPO then trains the policy with node-level advantages A_j,k = q(s_j) - mu_t (mean-only sequence-level normalization over tree terminal rewards), after tanh soft-clipping of intermediate q-values. When no correct terminal is found, the most-confident (lowest trajectory entropy) incorrect path is selected for backprop, exposing systematic errors. Credit granularity is step/node-level within the tree, derived from outcome verification, and injected into an on-policy GRPO-style objective (degrades to vanilla DAPO if all nodes use outcome reward).",
+  "relevance_to_run": "A core exemplar of MCTS backprop-to-branch-points as training credit in RLVR: per-node q-values from rollout backup become the per-step advantage in a GRPO/DAPO-style on-policy objective, with mean-only normalization serving as the baseline. Shows the search-vs-policy interaction (search allocation by frontier quality/uncertainty/depth) and that tree structure both discovers harder trajectories and supplies fine-grained credit; ablation shows fine-grained node-level advantages beat outcome-only rewards. Also contrasts with DeepSearch's own claim that search credit comes from heuristic q-backup (not a learned value model) and from entropy-guided selection of confident mistakes.",
+  "contributions": [
+    "Proposes MCTS with global frontier-based selection (F(s)=lambda1*tanh(Q_parent)+lambda2*H(policy entropy)+lambda3*D(depth)) replacing root-to-leaf UCT traversals, paired with local UCT for sibling comparison",
+    "Defines heuristic q-value backup q(s_i) = q(s_{i-1}) + gamma(i,l)*q(s_end) with depth decay gamma(i,l)=max(i/l,0.1) and a constrained rule keeping intermediate nodes non-negative on correct paths, negative only on paths inevitably wrong",
+    "Tree-GRPO objective: node-level advantages A_j,k = q(s_j) - mu_t with mean-only normalization, tanh soft-clipping q(s_j) = tanh(q/epsilon_q)*q_max for intermediate nodes, Clip-Higher (DAPO-style) clipping, no KL, overlong-buffer penalty at 4096 tokens",
+    "When no correct terminal exists, backprops the most-confident incorrect trajectory (lowest average trajectory entropy) to expose systematic reasoning errors",
+    "Iterative progressive filtering (Pass1@K<25%) with replay buffer of cached correct solutions and a hybrid rollout strategy to focus MCTS compute on hard, unsolved problems",
+    "Shows tree search improves RLVR training (not just inference-time search)"
+  ],
+  "key_results": [
+    "DeepSearch-1.5B avg 62.95% vs previous SOTA Nemotron-Research-Reasoning-Qwen-1.5B v2 61.70% (AIME24 53.65 vs 51.77, AMC 90.39 vs 88.83), Pass@1 with n=32",
+    "Efficiency: DeepSearch reaches 62.95% with +50 steps / 330 GPU hours vs extended DAPO training +1875 steps / 1883.2 GPU hours / 62.02%; claims 5.7x fewer resources and 72x efficiency over Nemotron v2 training",
+    "Ablation (component evolution): base 61.70 -> +Vanilla DeepSearch 60.27 -> +new q-update & fine-grained token scores 61.85 -> +standard advantage normalization 62.27 -> +mean-only normalization 62.32 -> +frontier selection 62.95",
+    "Most-confident incorrect trajectory selection: 62.95 avg vs random incorrect 62.09 and least-confident 61.90 (+0.86/+1.05), only variant improving on all benchmarks",
+    "Global frontier selection vs vanilla UCT: -10.4% iterations (209.6->187.7) and better trajectory reward (-0.82->-0.65); depth bonus sqrt(d/d_T) balances quality and cost, linear d(s) cuts per-tree time 59% but lowers reward to -0.76",
+    "Fewer than ~5% of intermediate q-values saturate under soft clipping; <0.5% near boundaries"
+  ],
+  "limitations": [
+    "Validated mainly on math reasoning; needs approximate verifiers / human-in-the-loop for subjective and non-math domains",
+    "Frontier priority function and expansion width are fixed heuristics tuned offline; making them learnable would require an AlphaZero-style joint search-policy training paradigm (acknowledged open direction)",
+    "Heavy MCTS compute is only made feasible via progressive filtering and replay buffer; per-tree cost remains significant"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "DeepSearch with MCTS"},
+    {"kind": "section", "value": "Adaptive Training Strategy with Replay Buffer"},
+    {"kind": "section", "value": "Experiments"},
+    {"kind": "section", "value": "Limitations and Future Work"}
+  ]
+}

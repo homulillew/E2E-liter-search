@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+  "summary": "A theoretical analysis of GRPO's credit-assignment structure. Theorem 3.1: under output-only reward with gamma=1, GRPO assigns the SAME scalar advantage A_i = r_i - group_mean(s0) to every token in rollout i (Uniform Token-Level Credit) - it provides inter-rollout credit (which rollouts are good) but no intra-rollout credit (which tokens were responsible). The gradient factorizes as g = (1/R) sum_i A_i * psi_i (trajectory score psi_i = sum_t grad log pi(a_t|s_t)), giving each rollout one scalar weight x one direction. Theorem 4.1: advantages are zero-sum (sum A_i = 0), Var(A_i) = (R-1)/R * sigma_r^2, pairwise negative correlation -sigma_r^2/R, and the fraction of epsilon-effective rollouts is bounded by (R-1)sigma_r^2/(R epsilon^2). Gradient magnitude scales with reward std sigma_r: as the policy converges on a prompt (all correct or all wrong), advantages -> 0 (advantage collapse / signal decay), so GRPO is a natural curriculum focusing on boundary prompts. Multi-turn: GRPO subtracts V(s0) from total return at every stage, introducing bias that grows linearly with stage h (no bootstrapping; requires a critic for multi-turn). Empirical: effective gradient rank stays ~2 for R in {2,4,8} on Nemotron-4B GSM8K.",
+  "relevance_to_run": "Foundational formalization of the outcome-level credit route: proves GRPO's credit is uniform across tokens and that its group baseline structure forces zero-sum, negatively-correlated advantages with variance scaling (R-1)/R*sigma_r^2 - the core variance/SNR-control facts of the group baseline. Independently rediscovers 'advantage collapse' (all-correct/all-wrong groups -> zero gradient) which AVSPO/BV-Blend also target, and gives the multi-turn bias formula for GRPO's V(s0)-baseline (same flaw GRPO-lambda quantifies in Lemma 1). Provides an empirical mechanism for why larger groups give diminishing returns (rank ~2 gradients). Directly useful for the survey's formal-credit-assignment framing and for the baseline-design comparisons.",
+  "contributions": [
+    "Theorem 3.1: Uniform Token-Level Credit - GRPO assigns one scalar advantage per rollout to all tokens; no intra-rollout (token/step-level) credit.",
+    "Gradient factorization g = (1/R) sum_i A_i psi_i - rank-reducing structure; each rollout = scalar weight times trajectory direction.",
+    "Theorem 4.1: zero-sum, Var(A_i)=(R-1)/R sigma_r^2, Cov(A_i,A_j)=-sigma_r^2/R, epsilon-effective rollouts bound rho_eps <= (R-1)sigma_r^2/(R epsilon^2).",
+    "Gradient signal decay corollary: |g| scales with sigma_r; advantage collapse when rewards homogenize; GRPO = automatic curriculum on capability boundary.",
+    "Multi-turn bias: GRPO cannot bootstrap v(s_{t+1}); bias_h = sum_{h'<h} r_{h'} + v(s_h) - v(s_0) grows linearly with stage h.",
+    "Empirical rank-collapse evidence via gradient SVD tracking (effective rank ~2)."
+  ],
+  "key_results": [
+    "Nemotron-4B, GSM8K, binary correctness reward, R in {2,4,8}: effective rank of the GRPO gradient matrix stays ~2 throughout training regardless of R (max possible rank 3 for R=4, 7 for R=8).",
+    "Top-1 singular-value fraction: 0.6-0.7 (R=2), 0.7-0.8 (R=4), 0.5-0.6 (R=8) - non-monotonic; R=4 most concentrated, R=8 diffuses.",
+    "Larger groups still improve learning speed (better estimates of the advantage direction psi_plus - psi_minus) despite rank-2 structure; diminishing returns in gradient informativeness.",
+    "Zero-sum advantages: correct rollouts get A_i = 1 - k/R, incorrect get -k/R for k correct of R - gradient vanishes when k close to 0 or R."
+  ],
+  "limitations": [
+    "Analysis assumes output-only reward and gamma=1; does not cover token/step-level reward settings.",
+    "Theoretical derivation and GSM8K/Nemotron-4B evidence only; no agentic/search or multi-turn empirical validation (multi-turn limitation is derived, not tested).",
+    "Rank-collapse measured on linear layer gradients of one model family; whether rank ~2 persists for larger models/tasks is an empirical question.",
+    "Does not propose a new algorithm; diagnostic/analytical contribution only."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Credit Assignment Failure"},
+    {"kind": "section", "value": "Structural Constraints on Advantages"},
+    {"kind": "section", "value": "Sparse Gradient Updates and Rank Collapse"},
+    {"kind": "section", "value": "Multi-Turn Limitation"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

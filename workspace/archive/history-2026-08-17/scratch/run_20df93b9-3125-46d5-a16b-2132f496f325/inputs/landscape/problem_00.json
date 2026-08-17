@@ -1,0 +1,42 @@
+{
+  "statement": "长程智能体 RL 中正确的信用粒度是什么？结果级太稀疏、token 级太嘈杂、轮/步级需要更稠密监督；是否随任务（搜索 vs 推理 vs 工具调用）与地平线长度而变，且各粒度之间是否存在可证明的样本效率/方差权衡？",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+    "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+    "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_1525edde-4a59-4084-851d-889b75ccda74",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "From Reasoning to Agentic"
+      }
+    },
+    {
+      "paper_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_17e22787-fe93-4993-9aad-334f9d6b0347",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Methodology"
+      }
+    }
+  ]
+}

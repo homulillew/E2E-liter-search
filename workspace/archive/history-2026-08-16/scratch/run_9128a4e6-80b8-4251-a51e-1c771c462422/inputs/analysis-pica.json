@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_20a7a8aa-5f3e-4152-b51b-f831e6390632",
+  "summary": "PiCA：基于 pivot 步的搜索智能体信用分配。核心洞察：多步搜索中把中间步标为『致命错误』往往有歧义（模型可自纠恢复），但『pivot 步』（从历史轨迹推导出目标黄金子查询/子答案的步骤）是清晰的进步信号——因此按成功概率增量而非失败可能性来分配信用。机制：(1) 建模 f(t)=P(正确|s_t,a_t) 为成功概率，定义相对成功增益 g(t)=Δf(t)/f(t−1)，f(T)=0/1；(2) PBRS 塑形：势函数 Φ=log f(t)，中间奖励 R=0、γ=1 时过程奖励 r_t=log(1+g(t))——成功概率的 log 比；(3) 奖励模型训练：L_gold（pivot 步显式监督 −log g_t，λ_g 加权）+ L_final（结果隐式监督 −log f(T)）；(4) 策略用 PPO：结果奖励（格式+F1 答案，仅最终 token）+ 步奖励（每个 <search> 回合末 token）。",
+  "relevance_to_run": "路线 3 的 2026 关键前沿：把信用锚点从『错误定位』翻转为『进步里程碑』，理论上是 PRM 思想（成功概率增量）在搜索回合的形式化，且显式处理自纠能力带来的错误歧义——直接回应 agentic 挑战中『非可验证中间状态』问题。与 CriticSearch（事后二元判断）和 BiCAA（双向信用）构成 2026 方法三足。",
+  "contributions": [
+    "pivot 步概念 + 成功概率增量形式的相对成功增益 g(t)，对自纠场景更稳健的信用锚点",
+    "PBRS 理论保证下把过程奖励写成 log(1+g(t))，保持最优策略不变性（reward shaping 不改变最优解）",
+    "奖励模型双监督：pivot 显式 + 结果隐式，无需逐步人工标注全轨迹",
+    "7 基准一致 SOTA（7B 平均 0.426 EM），OOD 增益显著（Bamboogle 0.419 vs Search-R1 0.368、MuSiQue 0.197 vs 0.146）"
+  ],
+  "key_results": [
+    "Qwen2.5-7B：平均 0.426 EM vs TIPS 0.417、Search-R1 0.385、ZeroSearch 0.370、StepSearch 0.345",
+    "Qwen2.5-3B：平均 0.396 vs TIPS 0.336、Search-R1 0.325——小模型相对增益更大",
+    "奖励模型用新 MuSiQue 60K 轨迹 + 步级标注训练（Qwen2.5-3B-Instruct 全参微调）",
+    "PPO+GAE（λ=1, γ=1）配置下 200 步训练；3 次独立运行取平均"
+  ],
+  "limitations": [
+    "奖励模型需 pivot 标注数据（数据生成成本；论文自建 MuSiQue 60K 集）",
+    "f(t) 估计依赖奖励模型泛化；pivot 定义偏向查询/检索回合，纯推理步无显式信用",
+    "基准限于多跳 QA 检索；代码/工具智能体未验证",
+    "与 CriticSearch 等未直接对比（基线表无 CriticSearch/BiCAA）——方法间相对位置需条件化"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

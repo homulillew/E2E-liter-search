@@ -1,0 +1,2196 @@
+{
+  "command": "delivery-view",
+  "ok": true,
+  "result": {
+    "approach_families": [
+      {
+        "core_idea": "步级/词级过程信用：PRM（监督/无监督/滚动式可验证）或免 PRM 的步信号（LLM 裁判、反事实路径对比、续解可解性、工具执行派生 recall），经 min-form 或求和聚合为步/token 优势。聚合形式（min vs sum）、步分数与结果的一致性、以及 PRM 监督信号本身，都是决定信用质量与奖励黑客倾向的变量。",
+        "name": "step-token-process-credit",
+        "ref": "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+        "representative_paper_refs": [
+          "paper_17e22787-fe93-4993-9aad-334f9d6b0347",
+          "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+          "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+          "paper_4fc14c2a-7d79-47c1-ab4d-bbc83d577bcf",
+          "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+          "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+          "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+          "paper_ef3ffd3a-843e-4a6f-afdd-156909edc9c3"
+        ]
+      },
+      {
+        "core_idea": "无偏 MC 结果信用：去掉组标准差除法、仅保留组均值基线（与 RLOO 等价的缩放），把响应级优势还原为精确 PPO/REINFORCE 目标，并以常数生成预算作长度分母。牺牲方差稳定的极端难度加权，换取无长度偏差、无难度偏差的原始正确率上升。",
+        "name": "unbiased-mc-outcome-credit",
+        "ref": "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+        "representative_paper_refs": [
+          "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+          "paper_fda3bb91-9915-4551-86c8-129d30b76570"
+        ]
+      },
+      {
+        "core_idea": "基于价值/评论家的信用：用学习价值函数构造 GAE/λ-return（或分段/层次优势），在长序列与多轮上恢复 token/步级信用。成败关键在于价值初始化（离策略 MC 预训练）、λ 解耦（critic≈1.0, policy≈0.95）、分段边界自举以减少价值误差累积；普通训练中的 critic 可能退化为组均值基线。",
+        "name": "value-based-credit",
+        "ref": "approach_5b8fe175-1a29-4971-b23d-68d387fa0478",
+        "representative_paper_refs": [
+          "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+          "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+          "paper_809bdb45-624b-4408-b191-f212a05e6208",
+          "paper_882a9d34-06df-455f-8926-24f6a7add924"
+        ]
+      },
+      {
+        "core_idea": "因果/反事实/信息论信用：以后见统计量条件化基线把技能与运气分离（CCA/Mesnard）、用反事实 Shapley 值重新分配奖励并保持最优策略（φ-Shapley）、直接回归优势（DAE）、或以记忆/上下文编辑为可信用动作（MemAct）。共同挑战纯时序邻近性（GAE/TD）信用先验，提供因果稀疏或长延迟奖励下的替代归因。",
+        "name": "causal-counterfactual-credit",
+        "ref": "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+        "representative_paper_refs": [
+          "paper_249a4db9-082a-4170-b660-23661c85aeea",
+          "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+          "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36",
+          "paper_b2c3e14b-d6b1-4957-a6cc-d40b36abf103"
+        ]
+      },
+      {
+        "core_idea": "搜索智能体结构化信用：把信用分配到检索/工具/枢轴/里程碑动作——信号来源多元（信息增益、结果差分/反事实、成功概率模型、LLM 裁判过程奖励、行为簇对等基线、里程碑锚定）；普通规律是中间/过程信用需锚定到终端结果信号，纯过程信用在搜索设定中不足。",
+        "name": "search-agent-structured-credit",
+        "ref": "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f",
+        "representative_paper_refs": [
+          "paper_44138cf4-8ce8-4fe8-844f-07eb6ba9671e",
+          "paper_45d6a689-bacd-4508-b781-b7b9e032db30",
+          "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+          "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd",
+          "paper_a1d86503-a61f-451e-a499-0622bc141657",
+          "paper_ab5f70fc-ab2f-4ac3-93b8-adf7aa139d54",
+          "paper_e044490e-b247-4759-aac5-93a0778f04aa",
+          "paper_f5519c01-13d2-484f-84d1-799561e9fed0"
+        ]
+      },
+      {
+        "core_idea": "多轮/多智能体/分层信用：把长程轨迹分解为轮次/段/组/子目标层级——轮次级优势（GTPO/TCPO/SWEET-RL）、组内组相对信用（GiGPO）、状态组图步信用（G2PO）、历史上下文分层分组（HGPO）、显式 Plan-Execute 分层优势估计（HiPER/ArCHer）或对涌现层级 token 的重加权（HICRA）。解决把结果/轮次优势广播到全程导致的早期轮次信用稀释。",
+        "name": "multi-turn-hierarchical-credit",
+        "ref": "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+        "representative_paper_refs": [
+          "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+          "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+          "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+          "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+          "paper_a94be012-bd19-4670-86b9-ee6bc4a8b87a",
+          "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+          "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+          "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+          "paper_edb4267f-f650-48c5-bce6-dce29059ff59"
+        ]
+      },
+      {
+        "core_idea": "结果级组相对信用：在同组响应间减去组均值基线、并（GRPO/DAPO/GSPO 变体）除以组标准差，把单个结果级优势广播到整条响应的所有 token。组内标准化在二元奖励下是方差稳定变换（arcsine），会改变隐式目标并引入题目难度偏差；全对/全错同质组导致优势坍缩。代表方法在基线选择、标准化的保留/移除、同质组处理与最小组规模上分歧显著。",
+        "name": "outcome-group-relative-credit",
+        "ref": "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+        "representative_paper_refs": [
+          "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+          "paper_2208d0b5-cc0f-4f02-a39e-f75a61ab6af3",
+          "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+          "paper_45d4178f-e498-472d-b56c-6559911566bb",
+          "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+          "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+          "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+          "paper_941b4faf-6762-4a0a-a3c2-7aa7d29cc7f8",
+          "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+          "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+          "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+          "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e"
+        ]
+      },
+      {
+        "core_idea": "信用分配的形式基础：策略梯度基线方差理论（REINFORCE/GPOMDP 的最优常数基线→平均奖励）、GAE 的 γ/λ 偏方差分解，以及从推理 RL 到智能体 RL 的信用分配统一分类法（两阶段范式）。",
+        "name": "formal-foundations",
+        "ref": "approach_e5ba53ad-e78f-474c-b47f-ebb80a3d37ff",
+        "representative_paper_refs": [
+          "paper_1525edde-4a59-4084-851d-889b75ccda74",
+          "paper_5cb55f65-328d-444d-a2db-3f165df28194",
+          "paper_91954622-2eaa-4354-9aa3-069254cb37f0"
+        ]
+      },
+      {
+        "core_idea": "树级/MCTS 信用：沿搜索树的节点/分支回传信用（全局+局部优势、MC 叶子值或学习/启发式 q 值、外部工具验证），既能注入在线策略梯度目标（GRPO/DAPO/PPO 式），也能生成离线 SFT/偏好语料。树搜索既是信用信号的生成器也是困难/多样轨迹的发现器；分支选择（熵、边界分数、相似度剪枝）与信用规则是可分离的设计。",
+        "name": "tree-mcts-credit",
+        "ref": "approach_f2e767e3-7783-4d98-aebe-f659cbe4764c",
+        "representative_paper_refs": [
+          "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a",
+          "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2",
+          "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09",
+          "paper_882ce140-a082-442e-b04d-e92b1611ec75",
+          "paper_a435baa7-56af-4a73-b4df-d26c7f75fca8",
+          "paper_bbe93fd3-5e35-4417-822f-637243686037"
+        ]
+      }
+    ],
+    "contract": {
+      "contract_revision": 1,
+      "deliverable_description": "中文技术路线综述报告：面向有 RL 与智能体背景的读者，给出信用分配在 Agent Search RL 中的形式化定位、分粒度技术路线图、代表方法与关键实证数字、横向比较（信用粒度、信号来源、失效模式、方差控制）、冲突与开放问题、证据范围与核验说明。",
+      "mission": "深度调研 Agent Search RL（大语言模型智能体经强化学习/RLVR 训练、以搜索/推理/工具调用为核心）中的信用分配（credit assignment）领域：建立信用分配的形式化基础，梳理结果级、步级/词级、树级、多轮与多智能体、搜索智能体结构化信用几大技术路线的代表方法与实证，刻画与记忆、验证器/奖励模型、长程分解的接口，并明确 2024-2026 前沿覆盖、路线间的冲突与开放问题。",
+      "required_artifacts": [
+        "REPORT"
+      ],
+      "requirements": [
+        {
+          "ref": "requirement_101eec70-7241-40a7-b687-909e923d008f",
+          "statement": "覆盖信用分配的形式化基础与方差/信噪比视角：advantage estimation、baseline、GAE/HGAE 等迹估计，以及 GRPO/PPO/DAPO/GSPO/VAPO/Dr.GRPO 等在线 RL 算法在信用归因机制上的差异与方差控制"
+        },
+        {
+          "ref": "requirement_5f6666ae-b5df-4400-b6f4-e76544563dc4",
+          "statement": "覆盖搜索智能体场景的结构化信用：行为塑形、反事实/因果归因、状态级/结构化价值、多轮与多智能体协作中的信用分配"
+        },
+        {
+          "ref": "requirement_7e1262b2-6f46-4fc2-bd0c-d95a3fe1b699",
+          "statement": "对每条主要路线保留至少一个代表方法与竞争结果，并对冲突结论进行横向对比而非单边采纳"
+        },
+        {
+          "ref": "requirement_848f5de6-a0cc-402f-882f-9429a9a03281",
+          "statement": "对 2024-2026 近期窗口执行至少一次独立 Web 前沿反查，并能在完成前说明最新相关文献日期、检索窗口与反查结果"
+        },
+        {
+          "ref": "requirement_9e737935-a703-4bb9-96a6-3f0d9b630bc7",
+          "statement": "覆盖三种信用粒度的代表方法与实证：结果级（outcome-level）、步级/词级（含 Process Reward Model 与免 PRM 的步级/词级信号）、树级（MCTS/rollout 树信用、分支点归因）"
+        },
+        {
+          "ref": "requirement_c3f85d96-6353-4193-82d4-46571a606f4b",
+          "statement": "覆盖信用分配与记忆、验证器/奖励模型、长程轨迹分解的接口，并纳入 2025-2026 近期前沿方法"
+        },
+        {
+          "ref": "requirement_c8a0ddd1-4413-4145-8208-43050098c148",
+          "statement": "明确覆盖边界与证据边界：结果级/步级/树级/多智能体分类的判据、哪些方法被排除及原因"
+        }
+      ],
+      "scope": "一手文献以 arXiv/OpenReview/会议/期刊为主；时间窗聚焦 2024-2026，经典基础（REINFORCE/PPO/GAE 等）作为背景引用。领域限定为大语言模型智能体 RL 训练中的信用分配——训练信号如何沿动作/轨迹/树被归因回生成过程；包括 RLVR、可验证奖励、过程奖励、MCTS 引导 RL、多轮工具/搜索智能体等。排除：非 LLM RL 的基础理论综述（仅作背景）；神经网络内部信用（反向传播、可解释性归因、activation patching）；非强化学习的多智能体通信协议；纯 SFT/蒸馏路线（除非直接作为 RL 信用信号对照）；提示词工程。"
+    },
+    "delivery_basis": {
+      "completion_check_ref": "check_12e53c32-78a9-457e-9628-77e44a638013"
+    },
+    "findings": [
+      {
+        "approach_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "finding_07c635f1-aa85-4a28-9bd5-024c1b210bba",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+            },
+            "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Credit Assignment Failure"
+            },
+            "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Bridging GRPO and DPO with Contrastive Learning"
+            },
+            "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "What the Division Optimizes"
+            },
+            "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Preliminaries"
+            },
+            "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+            "relation": "CHALLENGES"
+          }
+        ],
+        "statement": "GRPO 的目标本质是对比损失：对二元奖励，组标准化优势化简为 A⁺=√((1−p)/p)、A⁻=−√(p/(1−p))（与 GRPO-theory 自适应权重一致），目标坍缩为正负平均 token 似然的符号差分，权重 √Var(q) 强调不确定 prompt——与 DPO 同属一个对比形式族。由此 G=2 即可（量化优势 {+1,−1,0}；2-GRPO 以 12.5% rollout 保持 16-GRPO 97.6% 性能），与 AVSPO 的最优组大小 [6,8] 及 PG-foundations 的'有效梯度秩≈2'存在开放分歧。"
+      },
+      {
+        "approach_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "finding_446d56ed-248f-4217-8263-4e44375799b5",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Credit Assignment Failure"
+            },
+            "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Dapo"
+            },
+            "paper_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Bridging GRPO and DPO with Contrastive Learning"
+            },
+            "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "What the Division Optimizes"
+            },
+            "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Preliminaries"
+            },
+            "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "二元可验证奖励下，当组内奖励同质（全对或全错）时组标准差 σ=0，标准化优势全部为零、梯度消失（advantage collapse）。各方法独立以虚拟样本注入归一化统计（AVSPO）、语义聚类历史基线混合（BV-Blend）、丢弃同质组（DAPO 动态采样）等方式缓解；零方差结构（Var(A_i)=(R−1)/R·σ_r²、Cov=−σ_r²/R）已获形式证明。"
+      },
+      {
+        "approach_refs": [
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+        ],
+        "ref": "finding_58201cdd-11ac-4b48-a4cb-554aff5259e2",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Information Gain-based Policy Optimization"
+            },
+            "paper_ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Milestone-Anchored Policy Optimization"
+            },
+            "paper_ref": "paper_a1d86503-a61f-451e-a499-0622bc141657",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "在搜索/智能体设定中，纯过程/中间信用不足：BiCAA 去掉结果奖励掉 6.3 点、BEACON 去掉轨迹级优势在 ALFWorld 塌缩到 23.4；IGPO 是唯一声称 IG-only 可与 GRPO 匹敌的例外（仍保留答案轮结果奖励）。VPR 给出理论稀释：步信号信号量 Θ(T) 增长而结果信号 Θ(T·p^T)→0，并证明弱 oracle 有害。"
+      },
+      {
+        "approach_refs": [
+          "approach_5b8fe175-1a29-4971-b23d-68d387fa0478"
+        ],
+        "ref": "finding_6e2d4bd4-7013-41c8-b0cf-85d360c00003",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "VAPO: Addressing the Challenges in Long-CoT RL"
+            },
+            "paper_ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Observation: State Value Degeneration"
+            },
+            "paper_ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Identifying and Addressing PPO's Failure Modes in Long CoT Tasks"
+            },
+            "paper_ref": "paper_809bdb45-624b-4408-b191-f212a05e6208",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Methods"
+            },
+            "paper_ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Advantage Function Estimation"
+            },
+            "paper_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+            "relation": "QUALIFIES"
+          }
+        ],
+        "statement": "长序列推理中，评论家的初始化与 λ 解耦决定基于价值信用是否优于免评论家组相对信用：VC-PPO/VAPO 以离策略 MC 返回预训练价值 + 解耦 GAE（λ_critic=1.0, λ_policy≈0.95）恢复对 GRPO 的优势；SAE 以分段边界自举减少每 token 价值误差累积；Hista/Numca 指出普通训练中的 critic 会退化到组均值基线，价值校准是成败关键。"
+      },
+      {
+        "approach_refs": [
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+        ],
+        "ref": "finding_705eb7d6-948b-4be7-bcc9-83b24ce50394",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Group Turn Policy Optimization"
+            },
+            "paper_ref": "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "SWEET-RL: RL with Step-WisE Evaluation from Training-Time Information"
+            },
+            "paper_ref": "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"
+            },
+            "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "The Emergent Reasoning Hierarchy"
+            },
+            "paper_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Training LLM Agents with G2PO"
+            },
+            "paper_ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "多轮/长程设定中，把结果或轮次优势广播到整条轨迹/整轮会稀释早期轮次信用；轮次级/段级分解（GTPO/TCPO 轮次优势、G2PO 状态组图步信用、HiPER 分层优势估计、HGPO 历史上下文分组、SWEET-RL 直接轮次优势学习）在长而嘈杂的轨迹上增益最大；但 HICRA 表明推理层级可由纯结果 RL 涌现，且更优做法是对规划 token 重加权而非显式构造层级。'层级应被施加还是涌现'以及'组内分组还是评论家'仍是对立设计选择。"
+      },
+      {
+        "approach_refs": [
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "finding_83d7ea75-7f0e-414a-b7eb-96bda7b4f589",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Dapo"
+            },
+            "paper_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Analysis on Reinforcement Learning"
+            },
+            "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "响应级长度归一化（除以 |o_i|）本身是信用分配决策而非中性实现细节：Dr.GRPO 证明它引入响应长度偏差（正确答案偏向更短、错误答案偏向更长），并混淆'长 CoT 涌现'的经验解读；DAPO 的 token 级损失与超长奖励塑形则是在同一轴上的刻意设计。主流开源 PPO 实现的长度归一化与精确 PPO 目标不一致。"
+      },
+      {
+        "approach_refs": [
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "finding_c13b6d58-1ed2-44c3-bfa9-494fd4e549e2",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+            },
+            "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "What the Division Optimizes"
+            },
+            "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Analysis on Reinforcement Learning"
+            },
+            "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "结果级组相对信用中，除以组标准差这一单步操作把隐式优化目标从原始正确率 E_x[p] 变成方差稳定变换 E_x[2·arcsin√p]（GSD identity 大组极限）；其引入的'题目难度偏差' w(p)=1/√(p(1−p)) 恰是该变换的导数，极易/极难问题被过度加权。Dr.GRPO 通过去掉该除法恢复精确 PPO 目标与原始正确率目标。"
+      },
+      {
+        "approach_refs": [
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73"
+        ],
+        "ref": "finding_c734a539-9562-42d6-b964-e45f4f14c8b1",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "PURE: Process Supervised Reinforcement Learning"
+            },
+            "paper_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Unsupervised Process Reward Models"
+            },
+            "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Methodology"
+            },
+            "paper_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "步级过程信用的聚合形式可能是因果变量：PURE 证明 min-form（最差步主导）的 Q 值误差不随步数累积（ε vs ε/(1−γ)），求和形式在长推理中训练塌缩；CRM 在 log 空间求和（S(T)=∏e^{r_t}）实现条件奖励分解并声称对奖励黑客稳健，把失败归因于步分数与结果不一致而非聚合形式。'聚合形式是否是塌缩因变量'在步级路线内存在直接冲突。"
+      },
+      {
+        "approach_refs": [
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+        ],
+        "ref": "finding_e1af09b4-836b-4a9a-87da-486622c65f1d",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Counterfactual Credit Assignment"
+            },
+            "paper_ref": "paper_249a4db9-082a-4170-b660-23661c85aeea",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Counterfactual Credit Assignment"
+            },
+            "paper_ref": "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Information Gain-based Policy Optimization"
+            },
+            "paper_ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Methods"
+            },
+            "paper_ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Advantage Function Estimation"
+            },
+            "paper_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+            "relation": "QUALIFIES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "3. Method: BiPACE"
+            },
+            "paper_ref": "paper_e044490e-b247-4759-aac5-93a0778f04aa",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "反事实/因果归因正成为细粒度信用分配的前沿：φ-Shapley 用反事实 Shapley 值重新分配奖励并证明最优策略保持、方差下降（O(1) 直接传播 vs O(T) TD）；CCA/Mesnard 以后见统计量条件化基线把技能与运气分离；TACO 用工具前后结果差分消除工具增益混杂；BiPACE 用行动反事实基线估计 Q(s,a)−V(s)；IGPO 用信息增益刻画检索边际贡献。它们共同挑战纯时序邻近性（GAE/TD）信用先验。"
+      },
+      {
+        "approach_refs": [
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "finding_e4f3beb5-13c4-487a-906f-39fca2abb626",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "GRPO’s propensity for reward signal collapse in multi-reward RL"
+            },
+            "paper_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Theoretical Analysis"
+            },
+            "paper_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Preliminaries"
+            },
+            "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+            "relation": "CHALLENGES"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Analysis on Reinforcement Learning"
+            },
+            "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "组标准差归一化在随机/不可验证结果下引入策略依赖偏差：Uncalibrated 证明其系统性高估过度自信预测的优势（对过度自信形成正反馈；ECE 0.239/0.292 vs 无 std 的 ≤0.04），GRPO-without-std 近似无偏；但 GDPO 发现去掉 std 对信用多样性帮助甚微且可能破坏格式收敛（BFCL 0% 格式），Dr.GRPO/DeepSeek-V3.2 则直接移除——'方差控制的代价是否值得'在结果级路线内部存在直接冲突。"
+      }
+    ],
+    "lifecycle": "DELIVERY",
+    "open_gaps": [],
+    "open_problems": [
+      {
+        "approach_refs": [
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+        ],
+        "ref": "problem_165a32c3-61ed-4863-98d5-a4be6838da64",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"
+            },
+            "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Actor-Critic Framework with a Hierarchical Structure (ArCHer)"
+            },
+            "paper_ref": "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "The Emergent Reasoning Hierarchy"
+            },
+            "paper_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Training LLM Agents with G2PO"
+            },
+            "paper_ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "层级信用结构应被显式施加（ArCHer/HiPER/G2PO 的子目标/轮次/段分层）还是从纯结果 RL 中涌现再被利用（HICRA 的规划 token 重加权）？显式分层的收益在长而嘈杂的轨迹上更大，在强模型短轨迹上更小——分层的必要性与自动发现层级的方法仍无定论。"
+      },
+      {
+        "approach_refs": [
+          "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "problem_369ad2ab-85a7-4224-8993-cb8887c95afd",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "GRPO’s propensity for reward signal collapse in multi-reward RL"
+            },
+            "paper_ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Theoretical Analysis"
+            },
+            "paper_ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "What the Division Optimizes"
+            },
+            "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Preliminaries"
+            },
+            "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Analysis on Reinforcement Learning"
+            },
+            "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "组标准差标准化（GRPO 的方差稳定 arcsine 目标，含难度偏差与校准成本）与无偏原始正确率上升（Dr.GRPO）之间如何权衡？什么 regime（组规模、奖励确定性、难度分布）下标准化值得，以及是否存在同时保留方差控制又不引入偏差的中间路线？"
+      },
+      {
+        "approach_refs": [
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9",
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "problem_4cb65cea-d554-439a-8954-8ad76f809424",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "From Reasoning to Agentic"
+            },
+            "paper_ref": "paper_1525edde-4a59-4084-851d-889b75ccda74",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Methodology"
+            },
+            "paper_ref": "paper_17e22787-fe93-4993-9aad-334f9d6b0347",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "长程智能体 RL 中正确的信用粒度是什么？结果级太稀疏、token 级太嘈杂、轮/步级需要更稠密监督；是否随任务（搜索 vs 推理 vs 工具调用）与地平线长度而变，且各粒度之间是否存在可证明的样本效率/方差权衡？"
+      },
+      {
+        "approach_refs": [
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+        ],
+        "ref": "problem_58f94b7c-70d6-4c37-a761-0a84b593befd",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"
+            },
+            "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "信用分配与记忆/上下文管理的接口仍停留在粗粒度：MemAct 把记忆编辑作为动作并以段级组相对轨迹优势训练，但明确无法归因单个记忆动作；长程智能体中'哪些上下文保留决策对最终结果有贡献'的细粒度因果归因仍基本是空白。"
+      },
+      {
+        "approach_refs": [
+          "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+        ],
+        "ref": "problem_5b18282a-7934-4f32-9b37-e5efe180eb38",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+            },
+            "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Motivation"
+            },
+            "paper_ref": "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Group Policy Gradient"
+            },
+            "paper_ref": "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Credit Assignment Failure"
+            },
+            "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Bridging GRPO and DPO with Contrastive Learning"
+            },
+            "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Preliminaries"
+            },
+            "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "组相对信用需要多大的组？2-GRPO 证明 G=2 以量化优势即可（12.5% rollout 保持 97.6% 性能），AVSPO 的经验最优组在 [6,8]，而 PG-foundations 显示有效梯度秩≈2、大组收益递减。最小组规模、组内方差控制与 rollout 预算之间的最优配置没有一致答案。"
+      },
+      {
+        "approach_refs": [
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73",
+          "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+          "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+        ],
+        "ref": "problem_b09d5ffa-4c2c-4862-aab1-72d6783202f5",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Unsupervised Process Reward Models"
+            },
+            "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Milestone-Anchored Policy Optimization"
+            },
+            "paper_ref": "paper_a1d86503-a61f-451e-a499-0622bc141657",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "CAPO: The Proposed Approach"
+            },
+            "paper_ref": "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "智能体 RL 中当只有终端结果（或连结果都不可验证）时如何分配信用？'验证器定方向、教师调幅度'式的方向/幅度分离、可验证过程奖励（VPR）、以及过程信用对终端锚的依赖（BiCAA/BEACON）都指向非可验证状态信用是核心开放问题——弱信号源（弱 oracle、无监督过程）会主动有害还是可被稳健利用？"
+      },
+      {
+        "approach_refs": [
+          "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73"
+        ],
+        "ref": "problem_da690901-a077-4cfc-b39d-1ec00ff4b7d8",
+        "sources": [
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Method"
+            },
+            "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "PURE: Process Supervised Reinforcement Learning"
+            },
+            "paper_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Methodology"
+            },
+            "paper_ref": "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Unsupervised Process Reward Models"
+            },
+            "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+            "relation": "SUPPORTS"
+          },
+          {
+            "locator": {
+              "kind": "section",
+              "value": "Methodology"
+            },
+            "paper_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+            "relation": "SUPPORTS"
+          }
+        ],
+        "statement": "PRM-only 奖励是否必然导致奖励黑客？PURE 断言求和/min-form PRM-only 训练终将黑客，uPRM 用无监督联合评分 PRM 在 PURE 框架下成功完成 RL 而其 SFT 孪生塌缩——说明 PRM 的训练信号（而非信用方案）可能决定黑客倾向。可验证/无监督/生成式步信号的可信度与黑客风险如何界定仍开放。"
+      }
+    ],
+    "papers": [
+      {
+        "arxiv_id": "2604.09459",
+        "authors": [
+          "Chenchen Zhang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2604.09459",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-04-10",
+        "publication_year": 2026,
+        "ref": "paper_1525edde-4a59-4084-851d-889b75ccda74",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "From Reasoning to Agentic: Credit Assignment in Reinforcement Learning for Large Language Models"
+      },
+      {
+        "arxiv_id": "2511.14846",
+        "authors": [
+          "Yifeng Ding",
+          "Hung Le",
+          "Songyang Han",
+          "Kangrui Ruan",
+          "Zhenghui Jin",
+          "Varun Kumar",
+          "Zijian Wang",
+          "Anoop Deoras"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2511.14846",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-11-18",
+        "publication_year": 2025,
+        "ref": "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Empowering Multi-Turn Tool-Integrated Reasoning with Group Turn Policy Optimization"
+      },
+      {
+        "arxiv_id": "2605.04719",
+        "authors": [
+          "Yaxun Dai",
+          "Baolin Sun",
+          "Junying Wang",
+          "Pengfei Wang",
+          "Yingqi Gao",
+          "Xuemei Dong",
+          "Mengdie Chu",
+          "Xiang Qi",
+          "Pingfu Chao"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.04719",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-06",
+        "publication_year": 2026,
+        "ref": "paper_17e22787-fe93-4993-9aad-334f9d6b0347",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Every Step Counts: Step-Level Credit Assignment for Tool-Integrated Text-to-SQL"
+      },
+      {
+        "arxiv_id": "2503.06639",
+        "authors": [
+          "Youssef Mroueh"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2503.06639",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-03-09",
+        "publication_year": 2025,
+        "ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Reinforcement Learning with Verifiable Rewards: GRPO's Effective Loss, Dynamics, and Success Amplification"
+      },
+      {
+        "arxiv_id": "2503.15478",
+        "authors": [
+          "Yifei Zhou",
+          "Song Jiang",
+          "Yuandong Tian",
+          "Jason Weston",
+          "Sergey Levine",
+          "Sainbayar Sukhbaatar",
+          "Xian Li"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2503.15478",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-03-19",
+        "publication_year": 2025,
+        "ref": "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "SWEET-RL: Training Multi-Turn LLM Agents on Collaborative Reasoning Tasks"
+      },
+      {
+        "arxiv_id": "2605.10325",
+        "authors": [
+          "Huining Yuan",
+          "Zelai Xu",
+          "Huaijie Wang",
+          "Xiangmin Yi",
+          "Jiaxuan Gao",
+          "Xiao-Ping Zhang",
+          "Yu Wang",
+          "Chao Yu",
+          "Yi Wu"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.10325",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-11",
+        "publication_year": 2026,
+        "ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Verifiable Process Rewards for Agentic Reasoning"
+      },
+      {
+        "arxiv_id": "2504.05118",
+        "authors": [
+          "Yu Yue",
+          "Yufeng Yuan",
+          "Qiying Yu",
+          "Xiaochen Zuo",
+          "Ruofei Zhu",
+          "Wenyuan Xu",
+          "Jiaze Chen",
+          "Chengyi Wang",
+          "TianTian Fan",
+          "Zhengyin Du",
+          "Xiangpeng Wei",
+          "Xiangyu Yu",
+          "Gaohong Liu",
+          "Juncai Liu",
+          "Lingjun Liu",
+          "Haibin Lin",
+          "Zhiqi Lin",
+          "Bole Ma",
+          "Chi Zhang",
+          "Mofan Zhang",
+          "Wang Zhang",
+          "Hang Zhu",
+          "Ru Zhang",
+          "Xin Liu",
+          "Mingxuan Wang",
+          "Yonghui Wu",
+          "Lin Yan"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2504.05118",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-04-07",
+        "publication_year": 2025,
+        "ref": "paper_219fd664-f74b-4fe3-8d12-9d635ed0fbb0",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks"
+      },
+      {
+        "arxiv_id": "2510.00194",
+        "authors": [
+          "Prasanna Parthasarathi",
+          "Mathieu Reymond",
+          "Boxing Chen",
+          "Yufei Cui",
+          "Sarath Chandar"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.00194",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-09-30",
+        "publication_year": 2025,
+        "ref": "paper_2208d0b5-cc0f-4f02-a39e-f75a61ab6af3",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "GRPO-$\\\\lambda$: Credit Assignment improves LLM Reasoning"
+      },
+      {
+        "arxiv_id": "2607.16999",
+        "authors": [
+          "Mingxuan Li",
+          "Kai-Zhan Lee",
+          "Elias Bareinboim"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2607.16999",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-07-18",
+        "publication_year": 2026,
+        "ref": "paper_249a4db9-082a-4170-b660-23661c85aeea",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Counterfactual Shapley Credit Assignment"
+      },
+      {
+        "arxiv_id": "2507.18071",
+        "authors": [
+          "Chujie Zheng",
+          "Shixuan Liu",
+          "Mingze Li",
+          "Xiong-Hui Chen",
+          "Bowen Yu",
+          "Chang Gao",
+          "Kai Dang",
+          "Yuqiong Liu",
+          "Rui Men",
+          "An Yang",
+          "Jingren Zhou",
+          "Junyang Lin"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2507.18071",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-07-24",
+        "publication_year": 2025,
+        "ref": "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Group Sequence Policy Optimization"
+      },
+      {
+        "arxiv_id": "2504.15275",
+        "authors": [
+          "Jie Cheng",
+          "Gang Xiong",
+          "Ruixi Qiao",
+          "Lijun Li",
+          "Chao Guo",
+          "Junle Wang",
+          "Yisheng Lv",
+          "Fei-Yue Wang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2504.15275",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-04-21",
+        "publication_year": 2025,
+        "ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Stop Summation: Min-Form Credit Assignment Is All Process Reward Model Needs for Reasoning"
+      },
+      {
+        "arxiv_id": "2011.09464",
+        "authors": [
+          "Thomas Mesnard",
+          "Théophane Weber",
+          "Fabio Viola",
+          "Shantanu Thakoor",
+          "Alaa Saade",
+          "Anna Harutyunyan",
+          "Will Dabney",
+          "Tom Stepleton",
+          "Nicolas Heess",
+          "Arthur Guez",
+          "Éric Moulines",
+          "Marcus Hutter",
+          "Lars Buesing",
+          "Rémi Munos"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2011.09464",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2020-11-18",
+        "publication_year": 2020,
+        "ref": "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Counterfactual Credit Assignment in Model-Free Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2509.25454",
+        "authors": [
+          "Fang Wu",
+          "Weihao Xuan",
+          "Heli Qi",
+          "Ximing Lu",
+          "Aaron Tu",
+          "Li Erran Li",
+          "Yejin Choi"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2509.25454",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-09-29",
+        "publication_year": 2025,
+        "ref": "paper_3b7bb640-d011-4406-8f60-06ed9bb3196a",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search"
+      },
+      {
+        "arxiv_id": "2602.22817",
+        "authors": [
+          "Shuo He",
+          "Lang Feng",
+          "Qi Wei",
+          "Xin Cheng",
+          "Lei Feng",
+          "Bo An"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2602.22817",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-02-26",
+        "publication_year": 2026,
+        "ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Hierarchy-of-Groups Policy Optimization for Long-Horizon Agentic Tasks"
+      },
+      {
+        "arxiv_id": "2602.23440",
+        "authors": [
+          "Chris Samarinas",
+          "Haw-Shiuan Chang",
+          "Hamed Zamani"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2602.23440",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-02-26",
+        "publication_year": 2026,
+        "ref": "paper_44138cf4-8ce8-4fe8-844f-07eb6ba9671e",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Truncated Step-Level Sampling with Process Rewards for Retrieval-Augmented Reasoning"
+      },
+      {
+        "arxiv_id": "2601.05242",
+        "authors": [
+          "Shih-Yang Liu",
+          "Xin Dong",
+          "Ximing Lu",
+          "Shizhe Diao",
+          "Peter Belcak",
+          "Mingjie Liu",
+          "Min-Hung Chen",
+          "Hongxu Yin",
+          "Yu-Chiang Frank Wang",
+          "Kwang-Ting Cheng",
+          "Yejin Choi",
+          "Jan Kautz",
+          "Pavlo Molchanov"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2601.05242",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-01-08",
+        "publication_year": 2026,
+        "ref": "paper_45d4178f-e498-472d-b56c-6559911566bb",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization"
+      },
+      {
+        "arxiv_id": "2605.09287",
+        "authors": [
+          "Dongyi Liu",
+          "Yifan Niu",
+          "Qinwen Wang",
+          "Han Xiao",
+          "Jia Li"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.09287",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-10",
+        "publication_year": 2026,
+        "ref": "paper_45d6a689-bacd-4508-b781-b7b9e032db30",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "PiCA: Pivot-Based Credit Assignment for Search Agentic Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2510.12635",
+        "authors": [
+          "Yuxiang Zhang",
+          "Jiangming Shu",
+          "Ye Ma",
+          "Xueyuan Lin",
+          "Shangxi Wu",
+          "Jitao Sang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.12635",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-14",
+        "publication_year": 2025,
+        "ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Memory as Action: Autonomous Context Curation for Long-Horizon Agentic Tasks"
+      },
+      {
+        "arxiv_id": "2510.03679",
+        "authors": [
+          "Junhua Chen",
+          "Zixi Zhang",
+          "Hantao Zhong",
+          "Rika Antonova"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.03679",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-04",
+        "publication_year": 2025,
+        "ref": "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Group Policy Gradient"
+      },
+      {
+        "arxiv_id": "2606.11209",
+        "authors": [
+          "Jingpei Wu",
+          "Xiao Han",
+          "Weixiang Shen",
+          "Boer Zhang",
+          "Zifeng Ding",
+          "Volker Tresp"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2606.11209",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-04-23",
+        "publication_year": 2026,
+        "ref": "paper_4fc14c2a-7d79-47c1-ab4d-bbc83d577bcf",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "ProcessThinker: Enhancing Multi-modal Large Language Models Reasoning via Rollout-based Process Reward"
+      },
+      {
+        "arxiv_id": "2606.29238",
+        "authors": [
+          "Amritansh Mishra",
+          "Supriyo Chakraborty",
+          "Berkcan Kapusuzoglu"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2606.29238",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-06-28",
+        "publication_year": 2026,
+        "ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "On the Policy Gradient Foundations of Group Relative Policy Optimization: Credit Assignment, Gradient Sparsity, and Rank Collapse"
+      },
+      {
+        "arxiv_id": "2608.13179",
+        "authors": [
+          "Zechuan Wang",
+          "Siyuan Lu",
+          "Hongxuan Zhang",
+          "Linjian Mo",
+          "Chenyi Zhuang",
+          "Leilei Gan"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2608.13179",
+        "doi": null,
+        "has_analysis": false,
+        "publication_date": "2026-08-13",
+        "publication_year": 2026,
+        "ref": "paper_5af91676-4282-4f6d-8edd-cad939143e22",
+        "research_status": "RETIRED",
+        "retirement_reason": "Primary source unavailable this run: DeepXiv provider has no content for 2608.13179 (empty outline), arXiv HTML 404s, only the abstract is verifiable via WebFetch. Paper is a very recent (2026-08) frontier development directly on-topic (verifier-bounded credit, turn-segmented advantages + entropy-gated self-teacher token modulation for multi-turn agents) and is captured as an abstract-level observation in the report's Web frontier counter-search / recency section, but no mechanism-level PaperAnalysis is possible without the full text, so it is retired rather than cited as primary evidence.",
+        "title": "Teach the Magnitude, Not the Direction: Verifier-Bounded Credit Assignment for Multi-Turn Multi-step LLM Agents"
+      },
+      {
+        "arxiv_id": "1301.2315",
+        "authors": [
+          "Lex Weaver",
+          "Nigel Tao"
+        ],
+        "canonical_url": "https://arxiv.org/abs/1301.2315",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2013-01-10",
+        "publication_year": 2013,
+        "ref": "paper_5cb55f65-328d-444d-a2db-3f165df28194",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "The Optimal Reward Baseline for Gradient-Based Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2510.14967",
+        "authors": [
+          "Guoqing Wang",
+          "Sunhao Dai",
+          "Guangze Ye",
+          "Zeyu Gan",
+          "Wei Yao",
+          "Yong Deng",
+          "Xiaofeng Wu",
+          "Zhenzhe Ying"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.14967",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-16",
+        "publication_year": 2025,
+        "ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Information Gain-based Policy Optimization: A Simple and Effective Approach for Multi-Turn LLM Agents"
+      },
+      {
+        "arxiv_id": "2601.06922",
+        "authors": [
+          "Tianhua Zhang",
+          "Kun Li",
+          "Junan Li",
+          "Yunxiang Li",
+          "Hongyin Luo",
+          "Xixin Wu",
+          "James Glass",
+          "Helen Meng"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2601.06922",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-01-11",
+        "publication_year": 2026,
+        "ref": "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "TreePS-RAG: Tree-based Process Supervision for Reinforcement Learning in Agentic RAG"
+      },
+      {
+        "arxiv_id": "2605.29782",
+        "authors": [
+          "Zizhe Chen",
+          "Jiqian Dong",
+          "Yizhou Tian",
+          "Garry Yang",
+          "Yongqiang Chen",
+          "Zhitang Chen",
+          "James Cheng"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.29782",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-28",
+        "publication_year": 2026,
+        "ref": "paper_7b197087-0a2c-456e-8e9d-6daba8a73478",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Hista and Numca: Estimate State Value Effectively for LLM Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2503.01491",
+        "authors": [
+          "Yufeng Yuan",
+          "Yu Yue",
+          "Ruofei Zhu",
+          "Tiantian Fan",
+          "Lin Yan"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2503.01491",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-03-03",
+        "publication_year": 2025,
+        "ref": "paper_809bdb45-624b-4408-b191-f212a05e6208",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "What's Behind PPO's Collapse in Long-CoT? Value Optimization Holds the Secret"
+      },
+      {
+        "arxiv_id": "2606.30251",
+        "authors": [
+          "Mingkuan Feng",
+          "Jinyang Wu",
+          "Hao Gu",
+          "Fangrui Lv",
+          "Ruihan Jin",
+          "Chuyuan Zhang",
+          "Zhengqi Wen",
+          "Jianhua Tao"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2606.30251",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-06-29",
+        "publication_year": 2026,
+        "ref": "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "TACO: Tool-Augmented Credit Optimization for Agentic Tool Use"
+      },
+      {
+        "arxiv_id": "2510.14942",
+        "authors": [
+          "Yao Zhang",
+          "Yu Wu",
+          "Haowei Zhang",
+          "Weiguo Li",
+          "Haokun Chen",
+          "Jingpei Wu",
+          "Guohao Li",
+          "Zhen Han",
+          "Volker Tresp"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.14942",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-16",
+        "publication_year": 2025,
+        "ref": "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "GroundedPRM: Tree-Guided and Fidelity-Aware Process Reward Modeling for Step-Level Reasoning"
+      },
+      {
+        "arxiv_id": "2510.01132",
+        "authors": [
+          "Ruiyi Wang",
+          "Prithviraj Ammanabrolu"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.01132",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-01",
+        "publication_year": 2025,
+        "ref": "paper_86f33b87-7432-4a76-a41d-9a854802a20d",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "A Practitioner's Guide to Multi-turn Agentic Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2503.14476",
+        "authors": [
+          "Qiying Yu",
+          "Zheng Zhang",
+          "Ruofei Zhu",
+          "Yufeng Yuan",
+          "Xiaochen Zuo",
+          "Yu Yue",
+          "Weinan Dai",
+          "Tiantian Fan",
+          "Gaohong Liu",
+          "Lingjun Liu",
+          "Xin Liu",
+          "Haibin Lin",
+          "Zhiqi Lin",
+          "Bole Ma",
+          "Guangming Sheng",
+          "Yuxuan Tong",
+          "Chi Zhang",
+          "Mofan Zhang",
+          "Wang Zhang",
+          "Hang Zhu",
+          "Jinhua Zhu",
+          "Jiaze Chen",
+          "Jiangjie Chen",
+          "Chengyi Wang",
+          "Hongli Yu",
+          "Yuxuan Song",
+          "Xiangpeng Wei",
+          "Hao Zhou",
+          "Jingjing Liu",
+          "Wei-Ying Ma",
+          "Ya-Qin Zhang",
+          "Lin Yan",
+          "Mu Qiao",
+          "Yonghui Wu",
+          "Mingxuan Wang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2503.14476",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-03-18",
+        "publication_year": 2025,
+        "ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale"
+      },
+      {
+        "arxiv_id": "2601.07320",
+        "authors": [
+          "Xue Gong",
+          "Qi Yi",
+          "Ziyuan Nan",
+          "Guanhua Huang",
+          "Kejiao Li",
+          "Yuhao Jiang",
+          "Ruibin Xiong",
+          "Zenan Xu",
+          "Jiaming Guo",
+          "Shaohui Peng",
+          "Bo Zhou"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2601.07320",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-01-12",
+        "publication_year": 2026,
+        "ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Segmental Advantage Estimation: Enhancing PPO for Long-Context LLM Training"
+      },
+      {
+        "arxiv_id": "2406.03816",
+        "authors": [
+          "Dan Zhang",
+          "Sining Zhoubian",
+          "Ziniu Hu",
+          "Yisong Yue",
+          "Yuxiao Dong",
+          "Jie Tang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2406.03816",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2024-06-06",
+        "publication_year": 2024,
+        "ref": "paper_882ce140-a082-442e-b04d-e92b1611ec75",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "ReST-MCTS*: LLM Self-Training via Process Reward Guided Tree Search"
+      },
+      {
+        "arxiv_id": "1506.02438",
+        "authors": [
+          "John Schulman",
+          "Philipp Moritz",
+          "Sergey Levine",
+          "Michael I. Jordan",
+          "Pieter Abbeel"
+        ],
+        "canonical_url": "https://arxiv.org/abs/1506.02438",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2015-06-08",
+        "publication_year": 2015,
+        "ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation"
+      },
+      {
+        "arxiv_id": "2402.19446",
+        "authors": [
+          "Yifei Zhou",
+          "Andrea Zanette",
+          "Jiayi Pan",
+          "Sergey Levine",
+          "Aviral Kumar"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2402.19446",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2024-02-29",
+        "publication_year": 2024,
+        "ref": "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "ArCHer: Training Language Model Agents via Hierarchical Multi-Turn RL"
+      },
+      {
+        "arxiv_id": "2510.04474",
+        "authors": [
+          "Gang Li",
+          "Yan Chen",
+          "Ming Lin",
+          "Tianbao Yang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.04474",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-06",
+        "publication_year": 2025,
+        "ref": "paper_941b4faf-6762-4a0a-a3c2-7aa7d29cc7f8",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "DRPO: Efficient Reasoning via Decoupled Reward Policy Optimization"
+      },
+      {
+        "arxiv_id": "2605.10158",
+        "authors": [
+          "Artyom Gadetsky",
+          "Maxim Kodryan",
+          "Siba Smarak Panigrahi",
+          "Hang Guo",
+          "Maria Brbic"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.10158",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-11",
+        "publication_year": 2026,
+        "ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Unsupervised Process Reward Models"
+      },
+      {
+        "arxiv_id": "2605.06078",
+        "authors": [
+          "Zixuan Wang",
+          "Yuchen Yan",
+          "Hongxing Li",
+          "Teng Pan",
+          "Dingming Li",
+          "Ruiqing Zhang",
+          "Weiming Lu",
+          "Jun Xiao",
+          "Yueting Zhuang",
+          "Yongliang Shen"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.06078",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-07",
+        "publication_year": 2026,
+        "ref": "paper_a1d86503-a61f-451e-a499-0622bc141657",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Milestone-Guided Policy Learning for Long-Horizon Language Agents"
+      },
+      {
+        "arxiv_id": "2405.00451",
+        "authors": [
+          "Yuxi Xie",
+          "Anirudh Goyal",
+          "Wenyue Zheng",
+          "Min-Yen Kan",
+          "Timothy Lillicrap",
+          "Kenji Kawaguchi",
+          "Michael Shieh"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2405.00451",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2024-05-01",
+        "publication_year": 2024,
+        "ref": "paper_a435baa7-56af-4a73-b4df-d26c7f75fca8",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Monte Carlo Tree Search Boosts Reasoning via Iterative Preference Learning"
+      },
+      {
+        "arxiv_id": "2505.10978",
+        "authors": [
+          "Lang Feng",
+          "Zhenghai Xue",
+          "Tingcong Liu",
+          "Bo An"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2505.10978",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-05-16",
+        "publication_year": 2025,
+        "ref": "paper_a94be012-bd19-4670-86b9-ee6bc4a8b87a",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Group-in-Group Policy Optimization for LLM Agent Training"
+      },
+      {
+        "arxiv_id": "2604.03675",
+        "authors": [
+          "Erhan Zhang",
+          "Yiqun Chen",
+          "Zechun Niu",
+          "Wei Yang",
+          "Xiaochi Wei",
+          "Yan Gao",
+          "Yi Wu",
+          "Yao Hu",
+          "Jiaxin Mao"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2604.03675",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-04-04",
+        "publication_year": 2026,
+        "ref": "paper_ab5f70fc-ab2f-4ac3-93b8-adf7aa139d54",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "PRAISE: Prefix-Based Rollout Reuse in Agentic Search Training"
+      },
+      {
+        "arxiv_id": "2602.16165",
+        "authors": [
+          "Jiangweizhi Peng",
+          "Yuanxin Liu",
+          "Ruida Zhou",
+          "Charles Fleming",
+          "Zhaoran Wang",
+          "Alfredo Garcia",
+          "Mingyi Hong"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2602.16165",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-02-18",
+        "publication_year": 2026,
+        "ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "HiPER: Hierarchical Reinforcement Learning with Explicit Credit Assignment for Large Language Model Agents"
+      },
+      {
+        "arxiv_id": "2508.11800",
+        "authors": [
+          "Michael Bereket",
+          "Jure Leskovec"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2508.11800",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-08-15",
+        "publication_year": 2025,
+        "ref": "paper_b0c915ab-bc50-406f-8132-45d3fc616a45",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Uncalibrated Reasoning: GRPO Induces Overconfidence for Stochastic Outcomes"
+      },
+      {
+        "arxiv_id": "2510.00977",
+        "authors": [
+          "Yihong Wu",
+          "Liheng Ma",
+          "Lei Ding",
+          "Muzhi Li",
+          "Xinyu Wang",
+          "Kejia Chen",
+          "Zhan Su",
+          "Zhanguang Zhang",
+          "Chenyang Huang",
+          "Yingxue Zhang",
+          "Mark Coates",
+          "Jian-Yun Nie"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2510.00977",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-10-01",
+        "publication_year": 2025,
+        "ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "It Takes Two: Your GRPO Is Secretly DPO"
+      },
+      {
+        "arxiv_id": "2109.06093",
+        "authors": [
+          "Hsiao-Ru Pan",
+          "Nico Gürtler",
+          "Alexander Neitz",
+          "Bernhard Schölkopf"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2109.06093",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2021-09-13",
+        "publication_year": 2021,
+        "ref": "paper_b2c3e14b-d6b1-4957-a6cc-d40b36abf103",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Direct Advantage Estimation"
+      },
+      {
+        "arxiv_id": "2607.00152",
+        "authors": [
+          "Yong Yi Bay",
+          "Kathleen A. Yearick"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2607.00152",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-06-30",
+        "publication_year": 2026,
+        "ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "GRPO, Dr. GRPO, and DAPO Are Three Operations on One Number: The Group-Standard-Deviation Identity"
+      },
+      {
+        "arxiv_id": "2506.11902",
+        "authors": [
+          "Zhenyu Hou",
+          "Ziniu Hu",
+          "Yujiang Li",
+          "Rui Lu",
+          "Jie Tang",
+          "Yuxiao Dong"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2506.11902",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-06-13",
+        "publication_year": 2025,
+        "ref": "paper_bbe93fd3-5e35-4417-822f-637243686037",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "TreeRL: LLM Reinforcement Learning with On-Policy Tree Search"
+      },
+      {
+        "arxiv_id": "2509.03646",
+        "authors": [
+          "Haozhe Wang",
+          "Qixin Xu",
+          "Che Liu",
+          "Junhong Wu",
+          "Fangzhen Lin",
+          "Wenhu Chen"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2509.03646",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-09-03",
+        "publication_year": 2025,
+        "ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Emergent Hierarchical Reasoning in LLMs through Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2606.28707",
+        "authors": [
+          "Yupeng Chang",
+          "Yuan Wu",
+          "Yi Chang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2606.28707",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-06-27",
+        "publication_year": 2026,
+        "ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "BV-Blend: Uncertainty-Weighted Historical Baselines for Stable Critic-Free RL with Verifiable Rewards"
+      },
+      {
+        "arxiv_id": "2509.26578",
+        "authors": [
+          "Zheng Zhang",
+          "Ziwei Shan",
+          "Kaitao Song",
+          "Yexin Li",
+          "Kan Ren"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2509.26578",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-09-30",
+        "publication_year": 2025,
+        "ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Linking Process to Outcome: Conditional Reward Modeling for LLM Reasoning"
+      },
+      {
+        "arxiv_id": "2606.22995",
+        "authors": [
+          "Yunan Wang",
+          "Minghui Song",
+          "Zihan Zhang",
+          "Shaohan Huang",
+          "Haizhen Huang",
+          "Furu Wei",
+          "Weiwei Deng",
+          "Feng Sun",
+          "Qi Zhang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2606.22995",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-06-22",
+        "publication_year": 2026,
+        "ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Group-Graph Policy Optimization for Long-Horizon Agentic Reinforcement Learning"
+      },
+      {
+        "arxiv_id": "2606.25556",
+        "authors": [
+          "Hanyang Wang",
+          "Weijieying Ren",
+          "Yuxiang Zhang",
+          "Ding Cao",
+          "Zhizhao Zeng",
+          "Ke Zeng",
+          "Tianxiang Zhao"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2606.25556",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-06-24",
+        "publication_year": 2026,
+        "ref": "paper_e044490e-b247-4759-aac5-93a0778f04aa",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "BiPACE: Bisimulation-Guided Policy Optimization with Action Counterfactual Estimation for LLM Agents"
+      },
+      {
+        "arxiv_id": "2508.02298",
+        "authors": [
+          "Guofu Xie",
+          "Yunsheng Shi",
+          "Hongtao Tian",
+          "Ting Yao",
+          "Xiao Zhang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2508.02298",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-08-04",
+        "publication_year": 2025,
+        "ref": "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "CAPO: Towards Enhancing LLM Reasoning through Generative Credit Assignment"
+      },
+      {
+        "arxiv_id": "2605.21125",
+        "authors": [
+          "Xixiang He",
+          "Qiyao Sun",
+          "Ao Cheng",
+          "Xingming Li",
+          "Xuanyu Ji",
+          "Hailun Lu",
+          "Runke Huang",
+          "Qingyong Hu"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.21125",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-05-20",
+        "publication_year": 2026,
+        "ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Advantage Collapse in Group Relative Policy Optimization: Diagnosis and Mitigation"
+      },
+      {
+        "arxiv_id": "2608.01667",
+        "authors": [
+          "Sicong Liao",
+          "Zhi Chen",
+          "Yaohua Tang"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2608.01667",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-08-03",
+        "publication_year": 2026,
+        "ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "TCPO: Turn-Level Credit Policy Optimization"
+      },
+      {
+        "arxiv_id": "2605.16302",
+        "authors": [
+          "Fei Ding",
+          "Yongkang Zhang",
+          "Yeling Peng",
+          "Youwei Wang",
+          "Guoxiong Zhou",
+          "Zijian Zeng"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2605.16302",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-04-20",
+        "publication_year": 2026,
+        "ref": "paper_ef3ffd3a-843e-4a6f-afdd-156909edc9c3",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Reducing Credit Assignment Variance via Counterfactual Reasoning Paths"
+      },
+      {
+        "arxiv_id": "2608.01321",
+        "authors": [
+          "Yibin Huang",
+          "Bin Xu",
+          "Hailong Cao",
+          "Conghui Zhu"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2608.01321",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2026-08-02",
+        "publication_year": 2026,
+        "ref": "paper_f5519c01-13d2-484f-84d1-799561e9fed0",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "BiCAA: Bidirectional Credit Assignment for Search-Augmented Agent"
+      },
+      {
+        "arxiv_id": "2503.20783",
+        "authors": [
+          "Zichen Liu",
+          "Changyu Chen",
+          "Wenjun Li",
+          "Penghui Qi",
+          "Tianyu Pang",
+          "Chao Du",
+          "Wee Sun Lee",
+          "Min Lin"
+        ],
+        "canonical_url": "https://arxiv.org/abs/2503.20783",
+        "doi": null,
+        "has_analysis": true,
+        "publication_date": "2025-03-26",
+        "publication_year": 2025,
+        "ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+        "research_status": "ACTIVE",
+        "retirement_reason": null,
+        "title": "Understanding R1-Zero-Like Training: A Critical Perspective"
+      }
+    ],
+    "state_revision": 328
+  }
+}

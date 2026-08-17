@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+  "summary": "GTPO reformulates tool-integrated reasoning (TIR) as a turn-level MDP: each turn y_j (thought + code) is an action, so credit is assigned per turn instead of per trajectory. It (i) assigns rule-based turn-level rewards r_{i,j} = r_acc + r_format (format errors penalized -0.1), (ii) computes turn-level advantage via discounted return R_{i,j} = sum gamma^{m-j} r_{i,m} normalized across the group (GRPO-style, per turn j), and (iii) adds self-supervised reward shaping: failed trajectories receive partial rewards equal to the mean embedding similarity of their code against correct trajectories' code (alpha=0.5). The final objective is a GRPO-style clipped policy objective with per-turn advantage, normalized by total tokens.",
+  "relevance_to_run": "Representative of turn-level group credit in multi-turn tool-use agents: turns as the credit unit, group-relative advantage at each turn position, and explicit discounting of future turn rewards (temporal credit). Directly relevant to the run themes of multi-turn credit and turn-level vs token-level advantage, and to variance/signal-source questions (sparse binary vs shaped partial rewards). Its gamma ablation (0.9 optimal vs no discounting) speaks to how far future credit should be propagated in turn-level advantage.",
+  "contributions": [
+    "Turn-level reward assignment replacing trajectory-level reward: per-turn reward r_{i,j} with format-error penalty and final-turn accuracy reward",
+    "Turn-level advantage with discounted return R_{i,j} = sum_{m>=j} gamma^{m-j} r_{i,m}, group-normalized at each turn position (mean/std over G samples)",
+    "Self-supervised reward shaping: partial reward for wrong trajectories = alpha * mean embedding similarity of code content against correct samples' code; no extra external supervision beyond final ground truth",
+    "GRPO-style clipped objective extended to per-turn advantages, normalized by total token count"
+  ],
+  "key_results": [
+    "GTPO avg 51.26% passing rate across AIME 2024/2025, MATH 500, AMC 23, SVAMP vs GRPO 49.78% (~3% relative gain) with identical training setup (Qwen2.5-7B-Instruct)",
+    "Ablation: full GTPO (turn reward + discounting + shaping) best at 46.86% avg (MATH500+AIME2024); removing turn-level reward + shaping causes largest drops",
+    "Discounting factor sweep gamma in {0.5,0.7,0.9,1.0}: gamma=0.9 optimal (46.86% avg); gamma<0.9 reduces passing rate by up to 1.72%; gamma=1.0 (no discounting) worse than 0.9",
+    "Reward shaping: embedding-based similarity on code-only content best (72.47% MATH500 / 21.25% AIME avg 46.86%) vs Difflib on trajectory (45.45%)",
+    "Training dynamics: GTPO reaches ~98% code ratio by step 40 vs GRPO plateauing ~85%; GTPO higher peak accuracy (~40%) but more volatile than GRPO (~25-30% plateau)"
+  ],
+  "limitations": [
+    "Max 3 turns in training limits long-horizon scope",
+    "Turn-level reward shaping relies on an external embedding model and on code-content extraction, which may not extend to non-code tools or free-form tool output",
+    "Per-turn accuracy reward is only nonzero on the final turn, so intermediate-turn credit comes only from discounting + format penalty + shaped partial rewards",
+    "KL coefficient set to 0.0 during training",
+    "Math reasoning / coding TIR domain only"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Group Turn Policy Optimization"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

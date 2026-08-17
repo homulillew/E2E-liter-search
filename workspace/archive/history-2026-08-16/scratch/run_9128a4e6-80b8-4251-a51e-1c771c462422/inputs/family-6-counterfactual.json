@@ -1,0 +1,11 @@
+{
+  "name": "反事实/信息增益信用（该步是否改变了答案概率）",
+  "core_idea": "以『该步对到达正确答案概率的因果贡献』为信用基础：IG-Search 用黄金答案对数似然比 vs 随机反事实定义 IG_t（配死区、非对称负缩放、软裁剪稳定器）；PiCA 识别 pivot 步并用成功概率 f(t) 打分；BiCAA 前向可解性增益 g × 后见成功关键性 ω 非对称融合；ABSeeker 从答案回溯线索并锚定线索步打分；Counterfactual Shapley 给出公理化版本（D1–D4 因果公理 + φ-值 + 最优策略等价）。",
+  "representative_paper_refs": [
+    "paper_803d6564-7709-4618-9ea8-962f59575223",
+    "paper_20a7a8aa-5f3e-4152-b51b-f831e6390632",
+    "paper_23e3e902-4fa3-40f7-b310-fa4f9a6d46d6",
+    "paper_47300afc-8702-498b-befb-84d952f75c47",
+    "paper_527ace41-6f53-4394-93ce-aaf7b4c39c05"
+  ]
+}

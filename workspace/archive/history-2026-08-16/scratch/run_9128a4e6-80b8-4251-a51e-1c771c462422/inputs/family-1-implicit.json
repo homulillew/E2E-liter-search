@@ -1,0 +1,10 @@
+{
+  "name": "结果级隐式信用（GRPO 理论与边界）",
+  "core_idea": "组内相对结果奖励（GRPO 优势）本身就是一种信用分配：GRPO-is-PRM 证明其等价于轨迹级 PRM 估计；RLVR Implicit 的 Logic Prior 定理证明它隐式区分 CoT 正确性；PG Foundations 则刻画其极限——输出级奖励下 token 信用完全均匀（无 intra-rollout 信用）、优势零和+负相关、梯度秩塌缩（有效秩≈2）、以及多轮场景随步数线性增长的偏差。",
+  "representative_paper_refs": [
+    "paper_942d4c7c-a969-47aa-8905-e9e54844190f",
+    "paper_4b40cb19-e681-45d2-92bf-fdb8949218c8",
+    "paper_83622499-de71-4ac7-b60e-e0f5cf79a98e",
+    "paper_c2544e51-d896-4722-b299-5d07dbea1671"
+  ]
+}

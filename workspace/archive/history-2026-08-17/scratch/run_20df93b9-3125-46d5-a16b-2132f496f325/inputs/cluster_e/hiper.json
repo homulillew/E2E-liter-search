@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+  "summary": "HiPER is an explicit hierarchical credit-assignment method for LLM agents based on a Plan-Execute structure: the agent emits <switch> <subgoal> <action> at each turn, realizing three policies (binary switch, high-level subgoal generation, low-level action execution) within a single auto-regressive LLM. It derives a Plan-Execute policy gradient that decomposes into switch/high/low terms and builds Hierarchical Advantage Estimation (HAE): low-level GAE within subgoal segments, high-level GAE at segment boundaries (segments compressed into macro-steps), and a switching advantage A^switch = (q_t - beta_t)*(V^high(s_t) - V^low(s_t, o_{t-1})) measuring the incremental benefit of terminating vs continuing the current subgoal. Two learned critics V^low and V^high (one shared backbone, two heads) are coupled via boundary-aware bootstrapping.",
+  "relevance_to_run": "The clearest representative of true hierarchical credit decomposition in this cluster: credit is explicitly split across subgoal-level (planning/switch) and action-level (execution) signals, with subgoals as intrinsic structure and a switching advantage as an intrinsic-like decision signal. Directly relevant to the run themes of hierarchical credit assignment with subgoal decomposition and intrinsic rewards, and contrasts with the critic-free group-based route (GiGPO/G2PO/HGPO). Theorems on unbiasedness and variance reduction vs flat GAE bear on the turn-level/token-level advantage debate.",
+  "contributions": [
+    "Plan-Execute interface: structured <switch>/<subgoal>/<action> generation realizing switch, high-level (subgoal), and low-level (action) policies in one LLM via autoregressive factorization",
+    "Theorem 4.1: policy gradient decomposes into level-specific terms A^switch, A^high, A^low for switching, subgoal generation, and action execution",
+    "Hierarchical Advantage Estimation (HAE): segment-restricted GAE for low-level actions with boundary-aware bootstrapping (final residual of a segment bootstraps to high-level value at the next switch boundary); high-level GAE over macro-steps with segment reward and duration discount; switching advantage centered by the switch probability beta_t",
+    "Coupled critics: low-level V^low(s,o) and high-level V^high(s) trained on bootstrapped targets, shared backbone with two heads (negligible memory overhead vs PPO)",
+    "Theorem 4.2 (unbiasedness up to GAE bootstrapping and critic error; unbiased at lambda=1 with perfect critics) and Theorem 4.3 (Var(A^HAE) <= Var(A^flat GAE) when subgoals/switching boundaries carry information)"
+  ],
+  "key_results": [
+    "Qwen2.5-1.5B: HiPER ALFWorld avg 95.3% success (vs GiGPO 86.7, GRPO 71.1, PPO 68.2) and WebShop 85.7 score / 71.4% success (vs GiGPO 83.5/67.4), beating GiGPO by +8.6 and +4.0",
+    "Qwen2.5-7B: HiPER ALFWorld avg 97.4% and WebShop 92.2 score / 83.3% success, exceeding GiGPO by ~+7 on both; 100% on Pick/Clean/Cool subtasks",
+    "Largest gains on multi-subtask categories (Look, Pick2) where flat RL baselines lag most, supporting explicit subgoal decomposition",
+    "Sample efficiency: HiPER reaches ~80% ALFWorld success in ~50 steps vs ~140 for PPO/GRPO (2.8x at 7B); ~2.5x speedup at 1.5B; more stable training (smaller oscillations than critic-free GRPO)",
+    "Switching behavior: two-phase learning — exploratory frequent switching early, then consolidation with longer stable subgoal segments; subgoals are learned from outcome-only rewards without external supervision",
+    "Ablation: Plan-Execute prompting alone improves baselines (PPO +13.1%, GiGPO +4.4% on ALFWorld 1.5B); HiPER still best with +4.2% over GiGPO under Plan-Execute"
+  ],
+  "limitations": [
+    "Requires a structured Plan-Execute output format and switch/subgoal/action parsing; base models may initially follow it poorly (base success drops 8.3% to 2.9% under Plan-Execute prompting)",
+    "Depends on learned critics (V^low/V^high); critic estimation error enters the advantage estimates (though bounded by Theorem 4.2)",
+    "Switching advantage relies on interpretable segment boundaries; subgoal text quality/consistency across rollouts is not directly supervised",
+    "Evaluated on ALFWorld/WebShop at 1.5B-7B scale; hyperparameters (lambda^low, lambda^high, gamma) need tuning",
+    "Does not provide within-action (token-level) credit, only turn/action-level within subgoal segments"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

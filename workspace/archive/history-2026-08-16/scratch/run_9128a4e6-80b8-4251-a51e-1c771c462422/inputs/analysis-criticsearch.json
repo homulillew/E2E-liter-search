@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_422d81ea-b65a-40d6-a5d3-13d5cc1cf26a",
+  "summary": "CriticSearch：混合优势——全局结果信号 + 事后批评者（frozen critique LLM）的逐轮动作信用。批评者拿到特权信息（ground-truth 答案 + 完整轨迹）从后见视角逐轮评判每个搜索动作 Good/Bad（例：最终答案正确但含冗余搜索也被标记 Bad），映射为逐轮奖励后按份额归一化为逐轮优势 A^a=r/Σr（防全 Bad 除零），与 GRPO 组归一化的全局优势 A^τ 加权融合 Ã=αA^a+(1−α)A^τ。优势分配给每轮动作段 token。",
+  "relevance_to_run": "路线 3 的 LLM-as-Critic 代表：用特权后见视角解决『中间搜索动作质量不可观察』问题，与 SGPO 的 judge 步级归因（路线 1）同一范式迁到搜索回合；与 PiCA/BiCAA 的因果/双向信用形成对照。其关键证据：无需显式因果建模，事后二元判断即可提供有效逐轮信用（7B 平均 38.4 EM 超 StepSearch 36.2）。",
+  "contributions": [
+    "特权事后批评：gold 答案 + 完整轨迹的 hindsight 逐轮判断，克服前向决策时不可获得的信息不对称",
+    "逐轮份额归一化优势（除以 ΣGood），天然兼容组内全负场景",
+    "全局+逐轮双通道优势加权：结果信号保全局对齐，轮级信号提供稠密信用"
+  ],
+  "key_results": [
+    "Qwen2.5-7B：HotpotQA 44.2/56.0、2Wiki 42.8/50.1、MuSiQue 19.4/28.1、Bamboogle 47.2/59.2（EM/F1）；四基准平均 38.4/48.4",
+    "平均 EM 超 StepSearch（36.2）、ReasonRAG（32.7）、Search-R1-instruct（31.8）、ZeroSearch（25.5）",
+    "α 消融：轮级优势权重 α 越大收敛越快；批评模型与策略同规模（3B/7B-Instruct）即有效",
+    "3B 上平均 34.3/43.8 同样最优"
+  ],
+  "limitations": [
+    "批评者依赖特权信息（gold 答案），评估时不可用；批评者质量是上限瓶颈",
+    "逐轮二元判断粒度粗：Good/Bad 无强度，无『查询质量 vs 文档利用』细分",
+    "搜索回合数与长度受 4K 上下文/4 轮上限约束；多工具场景（代码执行等）未验证",
+    "α 超参需调；公平性上批评者与策略同源 Instruct 模型，存在系统性偏见可能"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methods"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

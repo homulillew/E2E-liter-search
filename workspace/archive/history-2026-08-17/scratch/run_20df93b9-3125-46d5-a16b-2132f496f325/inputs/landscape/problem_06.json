@@ -1,0 +1,48 @@
+{
+  "statement": "PRM-only 奖励是否必然导致奖励黑客？PURE 断言求和/min-form PRM-only 训练终将黑客，uPRM 用无监督联合评分 PRM 在 PURE 框架下成功完成 RL 而其 SFT 孪生塌缩——说明 PRM 的训练信号（而非信用方案）可能决定黑客倾向。可验证/无监督/生成式步信号的可信度与黑客风险如何界定仍开放。",
+  "approach_refs": [
+    "approach_2cfa82d7-cd21-4bb9-a59b-4b2125eb5e73"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "PURE: Process Supervised Reinforcement Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Unsupervised Process Reward Models"
+      }
+    },
+    {
+      "paper_ref": "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Methodology"
+      }
+    },
+    {
+      "paper_ref": "paper_82d3b223-80b4-445b-bd3f-bb967eaccc09",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Methodology"
+      }
+    },
+    {
+      "paper_ref": "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "statement": "多轮/长程设定中，把结果或轮次优势广播到整条轨迹/整轮会稀释早期轮次信用；轮次级/段级分解（GTPO/TCPO 轮次优势、G2PO 状态组图步信用、HiPER 分层优势估计、HGPO 历史上下文分组、SWEET-RL 直接轮次优势学习）在长而嘈杂的轨迹上增益最大；但 HICRA 表明推理层级可由纯结果 RL 涌现，且更优做法是对规划 token 重加权而非显式构造层级。'层级应被施加还是涌现'以及'组内分组还是评论家'仍是对立设计选择。",
+  "approach_refs": [
+    "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_17877b67-bc7a-44a0-b801-80cf3bb1070b",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Group Turn Policy Optimization"
+      }
+    },
+    {
+      "paper_ref": "paper_edb4267f-f650-48c5-bce6-dce29059ff59",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Training LLM Agents with G2PO"
+      }
+    },
+    {
+      "paper_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"
+      }
+    },
+    {
+      "paper_ref": "paper_1c5d3c73-dcfb-4d4f-9748-8bec1c82e544",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "SWEET-RL: RL with Step-WisE Evaluation from Training-Time Information"
+      }
+    },
+    {
+      "paper_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "The Emergent Reasoning Hierarchy"
+      }
+    }
+  ]
+}

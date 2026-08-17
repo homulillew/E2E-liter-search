@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_6f94d276-d17b-44d3-a739-cb41942342bc",
+  "summary": "TRACE：免批评者的回合级信用估计（长时域 agent 后训练）。动机：长时域 agentic RL 中『学批评者』很脆——奖励稀疏、每次工具动作后状态漂移、失败轨迹也含有效动作-观察转换。因此用冻结参考模型（策略初始化副本）测量『黄金答案可预测性』作为状态价值代理：前缀平均黄金答案对数似然 ℓ̄_k，log-ratio 价值 V(S_k)=log(d_0/d_k)（d_k=−ℓ̄_k+ε）度量初始答案似然缺口的相对闭合比例（0.2→0.1 是消除一半不确定性，5.1→5.0 几乎无变化）；在工具调用边界切分轨迹，V 的 TD 变化（K=3 前瞻、γ_td=0.8、终态填充 2.0）作为回合级奖励，与 GRPO 结果优势混合（α_out=1.0、α_turn=0.2）。观察 token 掩码。",
+  "relevance_to_run": "路线 3 的『冻结参考模型探针』代表：与 BiCAA（策略自身似然差）、IG-Search（黄金答案似然反事实）、PiCA（成功概率）同属『答案可预测性』家族，但关键区别是冻结模型——避免策略漂移污染信用信号、免训练奖励模型。其长时域（60 工具回合）受控对比直接验证『结果级 GRPO 之上叠加回合信用』的增量。",
+  "contributions": [
+    "冻结参考模型探针：稳定、免训练的步级信用来源（无奖励模型训练、无 critic 脆弱性）",
+    "log-ratio 价值：相对缺口闭合而非绝对似然变化，解决同一绝对增益在不同进度下含义不同的量纲问题",
+    "受控四法对比：GRPO/GSPO/GiGRPO/TRACE 同骨干同数据同终态奖励，仅梯度信号构造不同",
+    "无冷启动 SFT、无 web 数据、60 工具回合下即超越多个更大 deep-research agent（4B BrowseComp-Plus 35.6 vs CutBill-30B 35.1）"
+  ],
+  "key_results": [
+    "Qwen3-4B：Base 13.4 → GRPO 29.5 → TRACE 34.0（BrowseComp-Plus 7.2→35.6）",
+    "Qwen3-30B-A3B：16.7 → 32.5 → TRACE 38.1；GSPO 33.3、GiGRPO 29.7 均被超",
+    "闭语料训练向开放 web 迁移：30B 上 BrowseComp 12.9、GAIA 52.0、xbench-DS 45.0",
+    "失败轨迹的转信用与全零组处理：GroupNorm 全零时返回 0 的显式保护"
+  ],
+  "limitations": [
+    "训练在合成闭语料（OpenResearcher 多文档链式检索）上进行——合成域到真实 web 的差距仍存在（未追上 TongyiDS 58.4）",
+    "参考模型探针只测『答案可预测性』：对无唯一答案/自由形式任务（代码、开放写作）失效",
+    "α_turn=0.2 权重小、K/γ 超参多；无与 PiCA/BiCAA/STAMP 的横评（基线面为 GSPO/GiGRPO 线）",
+    "60 回合上限的预算约束；回合边界=工具调用边界的切分粒度假设"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Turn-Level Reward Assignment via Credit Estimation"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

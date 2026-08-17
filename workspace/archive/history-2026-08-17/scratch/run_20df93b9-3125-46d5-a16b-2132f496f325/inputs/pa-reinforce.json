@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_5cb55f65-328d-444d-a2db-3f165df28194",
+  "summary": "Classic policy-gradient theory (GPOMDP/REINFORCE lineage) establishing the formal role of reward baselines in credit assignment: subtracting a constant baseline b from the return in the gradient estimator preserves the expected gradient (unbiasedness) while changing its variance. Proves Theorem 1: the constant baseline b* that minimizes the variance of the gradient estimate satisfies lim_{t->inf} lim_{gamma->1} b* = r-bar (the average reward). The variance-minimization criterion reduces to Dayan's 2-armed-bandit result for immediate binary rewards and to a steady-state-averaged criterion as gamma->1.",
+  "relevance_to_run": "This is the formal foundation for the entire baseline-based credit assignment family in Agent Search RL: GRPO's group-mean subtraction, REINFORCE Leave-One-Out (RLOO), and shrinkage/off-policy baseline variants all instantiate the 'baseline controls variance without changing the mean' principle. The gamma->1 optimal-baseline result explains why group-relative (average-reward-like) baselines are the default credit estimator in RLVR, and frames later work on baseline choice (GRPO theory, Uncalibrated GRPO's criticism of std-normalization, shrinkage baselines) as variance/SNR engineering around this classical result.",
+  "contributions": [
+    "Establishes unbiasedness of the baseline-subtracted policy gradient estimator: E[G_t] is invariant to b because E[zeta_t|X_t] = 0.",
+    "Proves the variance-minimizing constant baseline equals the average reward in the gamma->1, t->inf limit (Theorem 1).",
+    "Reduces the optimality criterion to Dayan's binary-immediate-reward result for gamma=0, t=1, giving E[zeta^2 (b* - R)] = 0.",
+    "Provides the variance-reduction justification for baseline design that underlies GPOMDP/REINFORCE-style credit assignment."
+  ],
+  "key_results": [
+    "b* -> r-bar as gamma -> 1 (steady-state average reward) for the gradient-variance-minimizing constant baseline.",
+    "Baseline subtraction does not bias the policy gradient estimate.",
+    "For immediate binary rewards, optimal baseline satisfies E[zeta_1^2 (b* - R_1)] = 0 (Dayan's result)."
+  ],
+  "limitations": [
+    "Constant-baseline analysis only; state/action-dependent baselines (value functions, group-conditional baselines) are beyond its scope.",
+    "Discounted infinite-horizon setting with limit results; finite-horizon, token-level, and group-relative settings need separate analysis (addressed by later GRPO-theory work).",
+    "Binary-reward special case does not speak to the group-standard-deviation normalization debate in GRPO/Dr.GRPO/DAPO."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "The Optimal Baseline"}
+  ]
+}

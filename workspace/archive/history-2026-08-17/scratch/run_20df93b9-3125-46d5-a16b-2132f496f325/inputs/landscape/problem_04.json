@@ -1,0 +1,56 @@
+{
+  "statement": "组相对信用需要多大的组？2-GRPO 证明 G=2 以量化优势即可（12.5% rollout 保持 97.6% 性能），AVSPO 的经验最优组在 [6,8]，而 PG-foundations 显示有效梯度秩≈2、大组收益递减。最小组规模、组内方差控制与 rollout 预算之间的最优配置没有一致答案。",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Bridging GRPO and DPO with Contrastive Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Preliminaries"
+      }
+    },
+    {
+      "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Credit Assignment Failure"
+      }
+    },
+    {
+      "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+      }
+    },
+    {
+      "paper_ref": "paper_2dc9b53d-c70c-42e4-9d32-d24e2a3f6a62",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Motivation"
+      }
+    },
+    {
+      "paper_ref": "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Group Policy Gradient"
+      }
+    }
+  ]
+}

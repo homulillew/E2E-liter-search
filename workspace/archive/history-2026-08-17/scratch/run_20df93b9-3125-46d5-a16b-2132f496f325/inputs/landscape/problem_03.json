@@ -1,0 +1,48 @@
+{
+  "statement": "层级信用结构应被显式施加（ArCHer/HiPER/G2PO 的子目标/轮次/段分层）还是从纯结果 RL 中涌现再被利用（HICRA 的规划 token 重加权）？显式分层的收益在长而嘈杂的轨迹上更大，在强模型短轨迹上更小——分层的必要性与自动发现层级的方法仍无定论。",
+  "approach_refs": [
+    "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_b0333043-de8c-434c-a4bd-069cbbd66420",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "The Emergent Reasoning Hierarchy"
+      }
+    },
+    {
+      "paper_ref": "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Actor-Critic Framework with a Hierarchical Structure (ArCHer)"
+      }
+    },
+    {
+      "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"
+      }
+    },
+    {
+      "paper_ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Training LLM Agents with G2PO"
+      }
+    }
+  ]
+}

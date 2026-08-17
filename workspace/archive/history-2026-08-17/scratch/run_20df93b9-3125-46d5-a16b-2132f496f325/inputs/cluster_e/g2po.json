@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_dc05bfe1-0480-4d52-ba97-e37e35f49a81",
+  "summary": "G2PO provides fine-grained step-level credit assignment for long-horizon agentic RL by building a state-group graph: identical observations across sampled trajectories are clustered into state-group nodes, with actions as edges. It estimates each state-group's value by averaging the discounted outcome rewards of all constituent steps (group-aggregation), which reduces value-estimation variance. Three advantage granularities are computed and combined: node-centric (next-state value vs local reference set), edge-centric (1-step TD error V(G_k') - V(G_k) globally standardized across all transitions, capturing absolute/global significance), and episode-level GRPO-style. Final advantage A = A^EP + w*(A^NC + A^EC); optimized with a GRPO-style clipped objective + KL.",
+  "relevance_to_run": "Key representative of state-graph-based step-level credit for long-horizon agents; directly extends the GiGPO group idea (both are in this paper's baseline set) by adding a graph structure and a globally-normalized edge/TD-credit signal. Relevant to run themes of long-horizon credit over many turns, group-based multi-turn credit, and variance reduction in state-value estimation (group aggregation as variance control). Its edge-centric (TD-error) credit is a structural credit-assignment idea that contrasts with pure group-relative comparisons.",
+  "contributions": [
+    "State-group graph construction: cluster identical environment observations across trajectories into state groups (nodes); agent actions become directed edges",
+    "Group-aggregation state-value estimation: state-group value = average of discounted outcome rewards of all steps in the group, averaging out future-step noise and reducing sampling variance (proofs in Appendix B)",
+    "Multi-granularity advantage: node-centric A^NC (next-state value vs local same-node reference set), edge-centric A^EC (global standardization of 1-step TD errors, structurally equal to TD error when gamma=1), episode-level A^EP",
+    "Combined advantage A = A^EP + w*(A^NC + A^EC); weight w balances step-level fine-grained and episode-level task alignment",
+    "GPU-free advantage estimation pipeline (CPU-only state graph + grouping), preserving GRPO efficiency"
+  ],
+  "key_results": [
+    "Qwen2.5-1.5B: G2PO ALFWorld avg 95.0% success vs GiGPO 86.7%, GRPO 72.8% (+22.2), RLOO 69.7%, PPO 54.4%; WebShop 85.1 score / 71.2% success vs GRPO 75.8/56.8 (+9.3/+14.4)",
+    "Qwen2.5-7B: G2PO ALFWorld avg 96.9% vs GiGPO 90.8%, GRPO 77.6% (+19.3); WebShop 89.8 score / 78.3% success",
+    "AppWorld (Qwen2.5-14B): G2PO 27.6% success / 21.7 score vs GRPO 24.8/20.7, GiGPO 25.7/19.2, PPO 19.1/14.7",
+    "Ablation: every component indispensable; group-aggregation state-value estimation gives significant gains; edge-centric advantage outperforms node-centric-only (global vs local significance)",
+    "Hyperparameter w: performance peaks at w=0.8 on WebShop (too low degenerates to GRPO, too high over-short-sighted)",
+    "Variance analysis: significant fraction of states have non-zero value variance across trajectories, motivating group aggregation",
+    "Efficiency: G2PO tasks complete in fewer interaction turns than GRPO/GiGPO; advantage computation adds only ~1s per training step, ~0.4% of total RL time (CPU-only)"
+  ],
+  "limitations": [
+    "Requires identifiable/recurring environmental observations to form meaningful state groups; hard for fully stochastic or high-entropy observations (mitigated empirically on AppWorld API returns)",
+    "Group-aggregation state value is still derived from terminal outcome rewards with gamma discounting, not a learned value function; can be noisy when state groups are small",
+    "Static weight w and gamma need tuning per benchmark",
+    "Evaluated up to 14B models and mid-scale agent benchmarks",
+    "Node/edge grouping treats same observation as same state, ignoring hidden state beyond the observation (POMDP issue)"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Training LLM Agents with G2PO"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

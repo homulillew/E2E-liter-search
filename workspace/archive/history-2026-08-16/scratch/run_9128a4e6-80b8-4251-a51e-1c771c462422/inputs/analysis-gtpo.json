@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_39f81c69-e1ba-4c3c-9ca2-f99a47aa401f",
+  "summary": "GTPO 与 GRPO-S：把策略熵重利用为『认知努力』启发式做细粒度奖励塑形。核心假设：推理序列中高熵时刻是关键决策点。对成功序列中高熵 token 给予熵奖励加成（奖励有价值探索），对失败序列中低熵（高置信）token 用反熵施加更大惩罚（抑制自信错误）。GTPO 为 token 级、GRPO-S 为序列级实现；并证明 token 级基线估计的方差 ≤ 序列级基线（Var(R̂2) ≤ Var(R̂1)）。",
+  "relevance_to_run": "路线 1 的 token/序列级信用塑形代表：不引入外部 judge 或 PRM，仅用策略自身熵重分配信用，是『免费细粒度信用』路线的代表，与 SGPO（judge 归因）和 GRPO-is-PRM（隐式）形成三足对比。",
+  "contributions": [
+    "提出动态熵加权框架：正样本高熵加成 + 负样本低熵重罚的双重策略",
+    "GTPO（token 级）与 GRPO-S（序列级）两种实现，正负集分别归一化优势",
+    "统计论证：token 级均值基线方差严格不高于序列级均值基线"
+  ],
+  "key_results": [
+    "Qwen2.5-7B AIME2025：GTPO Pass@32 0.2667 vs DAPO 0.1667（相对 +60%）；mean32 0.1667 vs 0.1333",
+    "Qwen2.5-32B AIME2024：GTPO Pass@32 0.6891 vs DAPO 0.5902（+16.8%）；GRPO-S Pass@32 0.6719",
+    "小模型上相对增益更大（7B +60% vs 32B +37.5%），熵信号对探索受限的设置更有效",
+    "AIME2025 Pass@k 在 k>4 后平台化（测试集规模限制）"
+  ],
+  "limitations": [
+    "评估限于 AIME 数学推理，未验证搜索/智能体场景",
+    "熵加权是启发式：高熵≠一定关键，反熵惩罚可能打击合理的不确定性表达",
+    "超参（α1/α2、熵裁剪阈值）需按任务调整"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "DYNAMIC ENTROPY WEIGHTING FOR POLICY OPTIMIZATION"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

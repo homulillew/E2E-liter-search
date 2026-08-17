@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+  "summary": "HGPO addresses the historical-context inconsistency problem in step-level group credit: steps sharing the same current state may have distinct historical contexts in the agent's memory, biasing state-only step advantages. It builds a hierarchy of groups via a k-step context operator C_k(s_t) (the k historical states preceding the current one); steps are grouped at level k if their k-step contexts match, yielding nested groups G^H_0 superset G^H_1 superset ... superset G^H_K, where K=0 degenerates to GiGPO's step grouping and K=K approaches Oracle (same full-prompt) steps. Advantages from each level are computed group-relatively (normalized by group mean/std over discounted stepwise returns) and fused with context-consistent adaptive weights w_k proportional to (k+1)^alpha, biasing toward higher-level (more context-consistent) groups.",
+  "relevance_to_run": "Bridges group-based multi-turn credit and the memory/history interface: credit is grouped not only by current state but by shared historical context in the memory module, addressing the bias-variance trade-off between coarse (large, biased) and Oracle (small, high-variance) groups. Directly relevant to run themes of multi-turn credit, group-based credit, and long-horizon credit, and provides a formal bias-variance interpolation proposition between step-level and Oracle estimators. Also notes larger gains when rollouts are longer/more biased (small models), connecting to long-horizon credit needs.",
+  "contributions": [
+    "Identifies historical-context inconsistency as a source of bias in state-only step-level advantage estimation (steps with same state but different memory histories)",
+    "Context-aware hierarchical grouping: k-step context operator C_k(s_t) and nested hierarchy G^H_0 superset ... superset G^H_K; fully offline via hashmap lookups; K=0 recovers GiGPO step grouping, K=K recovers Oracle (full prompt) grouping",
+    "Adaptive weighting advantage estimation: A^H = sum_k w_k A^H_k with w_k = (k+1)^alpha / sum, fusing coarse-but-low-variance and fine-but-high-variance group estimates",
+    "Proposition 4.1: bias and variance of the HGPO estimator interpolate between step-level (k=0) and Oracle (k=K) estimators, formalizing the bias-variance trade-off",
+    "Empirical finding that trajectory-level advantages are highly biased and low-variance and hurt when added; Oracle-only optimization fails (too few steps)"
+  ],
+  "key_results": [
+    "Qwen2.5-1.5B: HGPO (K=4) ALFWorld in-dist 94.85% / out-dist 92.12%, WebShop 90.64 score / 78.12% success, beating GiGPO (K=4) 93.29/91.53, 86.80/73.24; average gain over GiGPO 4.01% (ALFWorld K=2), 1.08% (ALFWorld K=4), 2.81% (WebShop K=2), 4.36% (WebShop K=4)",
+    "Qwen2.5-7B: HGPO (K=4) ALFWorld in-dist 95.96% / out-dist 94.87%, WebShop 88.49 score / 79.29% success",
+    "Larger gains on smaller/weaker models: average improvement over GiGPO 3.41% (1.5B) vs 0.74% (7B) at K=2; 2.72% vs 0.13% at K=4 — longer, noisier rollouts need hierarchical refinement",
+    "HGPO maintains superior out-of-distribution performance with less degradation than GiGPO on ALFWorld",
+    "Oracle steps are scarce: step utilization ratio falls from ~0.97 (0-context) to 0.52 (2-context, K=2) on ALFWorld and 0.92 to 0.44 on WebShop; Oracle-only training failed",
+    "Alpha analysis: alpha=1 default; alpha=0 better at K=2 but degrades at K=4; alpha=2 slightly hurts (high-level groups high variance due to small sample sizes)",
+    "Compute: HGPO adds ~0.425s per iteration vs GRPO and ~0.472s vs GiGPO, <0.001% of total execution time; small peak-memory increase from hashing"
+  ],
+  "limitations": [
+    "Gains depend on rollout length/noise: modest on strong models (7B) that take few accurate steps",
+    "Higher-level groups have small sample sizes -> high variance; alpha must trade off bias vs variance (default 1)",
+    "Grouping by exact state/context equality requires discrete, recurrent observations; same POMDP caveat as GiGPO/G2PO",
+    "Evaluated on ALFWorld/WebShop at 1.5B-7B scale",
+    "Empirically, trajectory-level advantage fusion hurt performance; design relies solely on step-level hierarchical grouping"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

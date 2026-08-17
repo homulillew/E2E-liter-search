@@ -1,0 +1,48 @@
+{
+  "statement": "GRPO 的目标本质是对比损失：对二元奖励，组标准化优势化简为 A⁺=√((1−p)/p)、A⁻=−√(p/(1−p))（与 GRPO-theory 自适应权重一致），目标坍缩为正负平均 token 似然的符号差分，权重 √Var(q) 强调不确定 prompt——与 DPO 同属一个对比形式族。由此 G=2 即可（量化优势 {+1,−1,0}；2-GRPO 以 12.5% rollout 保持 16-GRPO 97.6% 性能），与 AVSPO 的最优组大小 [6,8] 及 PG-foundations 的'有效梯度秩≈2'存在开放分歧。",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Bridging GRPO and DPO with Contrastive Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+      }
+    },
+    {
+      "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "What the Division Optimizes"
+      }
+    },
+    {
+      "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+      "relation": "CHALLENGES",
+      "locator": {
+        "kind": "section",
+        "value": "Preliminaries"
+      }
+    },
+    {
+      "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Credit Assignment Failure"
+      }
+    }
+  ]
+}

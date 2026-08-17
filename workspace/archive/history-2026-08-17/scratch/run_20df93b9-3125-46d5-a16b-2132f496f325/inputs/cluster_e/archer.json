@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_93a85bc7-5005-4474-b741-7243fa824ac9",
+  "summary": "ArCHer formulates multi-turn LLM generation as a hierarchical MDP with an utterance/turn-level high-level MDP (action = a full utterance/turn, learned via off-policy TD with an utterance-level Q-function and V-function on a replay buffer) and an embedded token-level low-level MDP (action = single token). The token-level actor is trained with REINFORCE where the terminal reward is the utterance-level advantage A(s_c, a^{1:L}) = Q - V; an optional token-level baseline reduces gradient variance. Signal source is a learned critic rather than outcome reward alone: the high-level critic provides the multi-turn advantage that is spread evenly over all tokens of the chosen utterance (same A for every token of the turn).",
+  "relevance_to_run": "Canonical example of hierarchical credit assignment for multi-turn LLM agents: turn-level credit via a TD-trained utterance critic, token-level credit inside the turn via policy gradient. Directly addresses the run theme of hierarchical credit decomposition (high-level low/high-level policies, low-level intrinsic reward = high-level Q) and the tension between turn-level vs token-level advantage. Provides theory arguing coarser (turn-level) critic yields lower advantage-estimation error than token-level critic.",
+  "contributions": [
+    "Hierarchical MDP formulation of multi-turn LLM interaction: high-level (utterance/turn) MDP embedded with low-level (token) MDP; high-level action is variable-length token sequence, low-level action is a single token",
+    "Two-RL-in-parallel framework: sample-efficient TD learning (utterance-level Q/V critics with Polyak target models, double Q-learning, min over Q1,Q2,V1,V2) at high level; on-policy REINFORCE token actor at low level maximizing high-level Q/advantage",
+    "Offline variant: IQL expectile backup for the utterance critic + AWR advantage-weighted actor to handle out-of-distribution actions",
+    "Theoretical analysis: token-level critic advantage-estimation suboptimality is gamma*sqrt(L) larger than utterance-level critic (worst case); utterance-level critic needs weaker Bellman-completeness function-class conditions",
+    "Token-level baseline (MC-regression V-tilde) reduces REINFORCE variance for long/diverse utterances"
+  ],
+  "key_results": [
+    "On Twenty Questions, PPO needs >100k samples to reach average return just above -17, while ArCHer reaches the same reward with <1000 samples (~100x sample efficiency boost)",
+    "ArCHer outperforms filtered BC, CHAI, and token-level PPO on 4 harder tasks (Twenty Questions Subset, Twenty Questions, Guess My City, WebShop); PPO was unstable needing >=1024 on-policy rollouts per gradient step",
+    "On WebShop, GPT-2 trained online with ArCHer outperforms GPT-3.5 with expert-written prompts and ReAct",
+    "Token-level baseline ablation (Guess My City) improves over vanilla ArCHer by a large margin for long diverse utterances",
+    "Offline: ArCHer (IQL+AWR) best at -14.1 return on Twenty Questions vs Filtered BC -15.4, BC -16.8; IQL beats SARSA backup; raw REINFORCE collapses offline (OOD actions)",
+    "ArCHer scales to Mistral-7B actor; critic architecture (RoBERTa vs GPT2) does not affect final performance"
+  ],
+  "limitations": [
+    "Small-scale experiments (GPT-2 100M actor, up to Mistral-7B); no frontier-scale multi-turn agent benchmarks",
+    "Utterance-level critic assigns the SAME utterance-level advantage to every token in a turn, which is coarse and does not localize which token/segment caused failure",
+    "Offline setting requires IQL+AWR-style pessimism; naive REINFORCE collapses",
+    "Token-level baseline adds training overhead (separate GPT2 + MLP per-token value model)"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Actor-Critic Framework with a Hierarchical Structure (ArCHer)"},
+    {"kind": "section", "value": "Theoretical Analysis"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

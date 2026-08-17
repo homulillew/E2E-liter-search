@@ -1,0 +1,33 @@
+{
+  "statement": "结果级组相对信用中，除以组标准差这一单步操作把隐式优化目标从原始正确率 E_x[p] 变成方差稳定变换 E_x[2·arcsin√p]（GSD identity 大组极限）；其引入的'题目难度偏差' w(p)=1/√(p(1−p)) 恰是该变换的导数，极易/极难问题被过度加权。Dr.GRPO 通过去掉该除法恢复精确 PPO 目标与原始正确率目标。",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52",
+    "approach_3b1f54b0-19da-4fe9-9968-bde5a6cb5f5c"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "What the Division Optimizes"
+      }
+    },
+    {
+      "paper_ref": "paper_fda3bb91-9915-4551-86c8-129d30b76570",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Analysis on Reinforcement Learning"
+      }
+    },
+    {
+      "paper_ref": "paper_17f69fe1-7d0b-428b-85f8-c4e6aa2c2540",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Grpo With Verifiable Rewards As An Adaptive Weighted Contrastive Loss"
+      }
+    }
+  ]
+}

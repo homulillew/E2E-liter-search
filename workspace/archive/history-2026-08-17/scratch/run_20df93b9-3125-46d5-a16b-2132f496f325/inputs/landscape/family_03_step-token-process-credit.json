@@ -1,0 +1,14 @@
+{
+  "name": "step-token-process-credit",
+  "core_idea": "步级/词级过程信用：PRM（监督/无监督/滚动式可验证）或免 PRM 的步信号（LLM 裁判、反事实路径对比、续解可解性、工具执行派生 recall），经 min-form 或求和聚合为步/token 优势。聚合形式（min vs sum）、步分数与结果的一致性、以及 PRM 监督信号本身，都是决定信用质量与奖励黑客倾向的变量。",
+  "representative_paper_refs": [
+    "paper_380112a2-da93-4978-bc6d-f4987d2dea4c",
+    "paper_e276e53e-9a79-41cc-8b0b-608dcc0e28ee",
+    "paper_c63b2c4f-1982-48d0-80ea-e4ea8562f8b1",
+    "paper_95347deb-a7aa-493b-8323-7809dd896fb8",
+    "paper_4fc14c2a-7d79-47c1-ab4d-bbc83d577bcf",
+    "paper_ef3ffd3a-843e-4a6f-afdd-156909edc9c3",
+    "paper_1cabfe2d-3a1a-4612-8738-0fab2e228179",
+    "paper_17e22787-fe93-4993-9aad-334f9d6b0347"
+  ]
+}

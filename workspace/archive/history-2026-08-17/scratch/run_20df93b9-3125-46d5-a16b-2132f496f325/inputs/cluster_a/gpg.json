@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_4afb8f2c-6cd8-4eae-b799-bca8d12f6806",
+  "summary": "Group Policy Gradient (GPG) generalizes GRPO's group-variance-reduction to arbitrary RL settings by replacing GRPO's single group-mean baseline with a 'bin value function' baseline: state/timestep-aware binning function f(s,t) partitions states into bins, and the baseline for state s is the mean return over group samples whose bin matches f(s) (first-visit per trajectory). Advantage A_t^n = R_t^n - bhat_N(s_t^n), then used inside standard PPO clipping. GPG is identical to PPO/GRPO except for advantage estimation; f(s)=0 (single bin) with advantage normalization recovers GRPO outcome supervision and REINFORCE++. Process supervision corresponds to f(s,t)=t (per-timestep baseline). Granularity: per-state/per-timestep within outcome-level group baselines; signal source: group returns (on-policy Monte-Carlo), no critic. Proves the GPG gradient estimator is a consistent estimator of the true policy gradient (Prop 2), and that GRPO's estimator converges to the normalized gradient grad(eta)/std(R1).",
+  "relevance_to_run": "Outcome-level variance-control route with a principled baseline-design generalization: shows GRPO is the coarsest member of a family of bin-based baselines and that baseline granularity trades bias vs variance (coarse = low bias/high variance like REINFORCE; fine = lower variance but small-sample bias). Provides formal consistency guarantees for group baselines (unbiasedness in group size) and for GRPO's standardization. Datapoint for baseline design: universal binning consistently underperforms time-based binning; spatial-time binning best at large group sizes. Bridges outcome-level credit (GRPO) to per-timestep process credit (f=t) within one framework.",
+  "contributions": [
+    "GPG: critic-free policy optimization whose only change vs PPO/GRPO is group-estimated state-dependent baselines via a binning function f(s,t).",
+    "Unifies GRPO outcome supervision (f=0 + adv normalization == REINFORCE++) and process supervision (f(s,t)=t per-timestep baseline) as special cases.",
+    "Prop 2: GPG policy-gradient estimator is consistent (in group size N) for the true policy gradient; corollary: GRPO estimator is consistent for the normalized gradient grad eta / std(R1).",
+    "Baseline-validity result (Prop 1, cited): bin value function b(s) = E[V(s') | f(s')=f(s)] is a valid policy-gradient baseline.",
+    "Identifies bin-granularity bias/variance trade-off: coarse bins (low bias, high variance) vs fine bins (low variance, small-sample bias); finer bins become advantageous as group size grows."
+  ],
+  "key_results": [
+    "On Gymnasium (CartPole, CliffWalker, HalfCheetah, LunarLander), 200 iterations, time-binning f(s,t)=t: GPG with group size 128 dominates PPO on all four tasks (e.g., CartPole 495.45 vs 474.20; HalfCheetah 2773.61 vs 1516.90; LunarLander 257.39 vs 200.97; CliffWalker both at -17.00).",
+    "Both methods benefit from more parallel environments, but GPG's gains from parallelism are larger (like GRPO).",
+    "More parallel environments reduce sample efficiency (fewer iterations per fixed step budget) but raise iteration-based performance.",
+    "Ablation on LunarLander: universal binning (f=0) consistently underperforms time-based binning (f=t); spatial binning rarely beats time-based except at large env counts; spatial-time binning (epsilon=1.0) best at 1-4 envs, epsilon=0.5 at 16-32, epsilon=0.2 matches at 128 envs.",
+    "GPG is evaluated on classic RL (Gymnasium), NOT on LLM reasoning benchmarks - a generality test rather than an LLM RLVR result."
+  ],
+  "limitations": [
+    "No LLM/reasoning experiments; validity of bin-based baselines for long-generation LLM RL is extrapolated.",
+    "Group size sensitivity: GPG performance depends strongly on number of parallel environments (group size); small group sizes cap final performance.",
+    "Binning choice is task-specific; no automatic/learned binning, and history-aware binning is noted as possible but not studied (only current-state binning).",
+    "Consistency requires large groups to visit states 'sufficiently often'; infinite-bin settings need care."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Group Policy Gradient"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

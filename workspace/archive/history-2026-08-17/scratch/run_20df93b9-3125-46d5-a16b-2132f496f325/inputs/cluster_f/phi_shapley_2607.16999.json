@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_249a4db9-082a-4170-b660-23661c85aeea",
+  "summary": "phi-Shapley proposes Counterfactual Shapley values (phi-values) computed from the counterfactual Natural Total Effect (NTE) as a principled causal credit assignment method: credit is assigned to each action as its causal contribution to the observed trajectory outcome, compared against a baseline policy (default: self-baseline pi). The MDP is then transformed into a phi-MDP whose reward is the policy-induced Shapley reward r^phi_pi(s,x)=E[phi_t|S_t=s,X_t=x]; gradient equivalence (Lemma 3.5) and optimal-policy equivalence (Theorem 3.7) guarantee any policy-gradient algorithm on the redistributed rewards converges to the same optimum (the phi-MDP is undiscounted to avoid double discounting). Estimation is via coalition sampling over the optimal proposal Q* (Theorem 4.2), TD-lambda bootstrapping with a bias bound (Theorem 4.4), and antithetic/common-random-numbers coupling; integrated into PPO as phi-PPO with Prioritized Trajectory Replay. Granularity: per-action-step causal credit; signal source: explicit counterfactual trajectory simulation under interventions sigma_z.",
+  "relevance_to_run": "Central to the run's Shapley/counterfactual value-decomposition theme: gives a complete Shapley-based causal credit-assignment pipeline with formal desiderata (D1-D4: admissibility, power, normality, effect scaling) and shows how it redistributes rewards into a phi-MDP while preserving optimality. Directly tensions against TD/GAE-style temporal-proximity credit (Prop 3.11: O(1) vs O(T) propagation; the paper argues GAE/PPO fail on naive tabular MDPs due to implicit time-proximity assumptions) — a key cross-paper conflict for the survey. Also bridges to Mesnard's CCA (compared as a baseline) and to the counterfactual-simulation cost that any LLM-agent instantiation would incur (O(TM) value evaluations).",
+  "contributions": [
+    "Defines causal credit assignment via four axioms D1-D4 and proves counterfactual Shapley values satisfy them (Theorem 3.2).",
+    "phi-MDP reward redistribution: replacing r with E[phi_t|S_t,X_t] preserves the gradient in expectation and the optimal policy (Lemma 3.5, Theorem 3.7), with an explicit no-double-discounting caveat (gamma_phi=1).",
+    "Counterfactual simulation rule under Counterfactual Independence (Assumption 3.3): reuse observed values when parents match, resample otherwise; any MDP admits such an SCM representation without changing the optimal policy.",
+    "Efficient estimation: importance-sampling coalition estimator, variance-optimal proposal Q*(z) propto sqrt(c_k) concentrating on extreme coalition sizes (Theorem 4.2), antithetic sampling, and TD-lambda-bootstrapped per-step estimator with bias bound |E[phi_hat]-phi| <= 2*gamma*(1-lambda)/(1-gamma*lambda)*|V-V_pi| (Theorem 4.4).",
+    "Three formal variance-reduction mechanisms: sparse causality (only k' causal terms contribute; Var <= k'(1+(k'-1)rho)sigma^2), high stochasticity (shared exogenous noise cancels; Var[phi_t] propto (1-rho_Y)), and direct propagation (O(1) episodes vs O(T) for TD(0)).",
+    "phi-PPO algorithm with Prioritized Trajectory Replay (PTR) over high-|phi| subtrajectories; batch-std normalization of advantages preserving phi=0 as the no-effect baseline."
+  ],
+  "key_results": [
+    "SkillLuck (T=100, gamma=0.999, M=1, 50 seeds): at sigma=0 several baselines match or exceed phi-PPO; at sigma=3 the ranking reverses and phi-PPO outperforms all baselines while REINFORCE and PPO fail, confirming the shared-noise cancellation benefit.",
+    "Combinatorial Lock (T=5..25, gamma=0.99, M=16): phi-PPO+PTR is the only method that scales beyond T=10; every baseline (PPO, REINFORCE, HCA, CCA, CoCoA, QCA, RUDDER, Synthetic Returns, H-DICE) collapses by T=15; convergence is roughly constant in episode count, consistent with O(1) propagation. Neither PTR nor phi-values alone suffices — both are necessary.",
+    "DoorKey (MiniGrid 5x5, M=4096): phi-values assign near-zero credit to post-door navigation steps under a navigation-only baseline (D1) and split credit among pickup/toggle steps; the key pickup (t=3) receives credit comparable to the door toggle (t=8) despite zero immediate reward, showing credit propagates through dependent subgoal chains.",
+    "Baseline choice determines the causal story: under a uniform-random baseline phi is nearly uniform; under a navigation-only baseline only the non-navigator steps get credit — credit is relative to the baseline policy.",
+    "Efficiency: at M=1 the 2x per-episode cost is offset by >=4x fewer episodes; at M=16 phi-PPO wins on episode count but not total simulation budget."
+  ],
+  "limitations": [
+    "Computational cost: O(TM) value-network evaluations per trajectory vs O(T) for PPO; authors note it is acceptable only when value inference is cheaper than environment simulation and batchable (they use M=1 in practice).",
+    "M=1 approximation noise causes phi-PPO to slightly trail baselines in noiseless regimes; in Combinatorial Lock, large T degrades performance because random coalition swaps are exponentially unlikely to preserve the full optimal path, raising estimator variance.",
+    "Only marginal benefit over TD methods when rewards are dense (k'~T), environments deterministic, or rewards immediate.",
+    "Requires an SCM representation with independent exogenous noise (Counterfactual Independence) and a value function for bootstrapping (bias grows with |V-V_pi| as lambda decreases); experiments are tabular/MiniGrid-style, not LLM or agentic-search domains.",
+    "Evaluated on small MDPs; a baseline-policy choice (pi_base) that determines what 'credit relative to' means is a modeling decision with no canonical default."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Counterfactual Credit Assignment"},
+    {"kind": "section", "value": "Estimating Counterfactual credit for Policy Optimization"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

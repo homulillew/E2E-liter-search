@@ -1,0 +1,10 @@
+{
+  "disposition": "REVISE_DELIVERY",
+  "issues": [
+    "结果级信用章节“优势坍缩、组规模与标准化代价”小节的组规模条目（manuscript 第 52 行“G=2 即可”）：子句“2-GRPO 证明 G=2 与 G=16 的批量梯度方差仅差一个缩放因子”在 Research State 中无出处——对 state.json 全文检索“缩放因子 / 批量梯度 / 梯度方差”均为 0 命中，2-GRPO 的 PaperAnalysis（paper_b27a9bc8）只记录对比损失等价推导、MATH-500 Mean@32 持平（69.28 vs 70.24）、无坍缩消融、AIME/AMC 相当，未记录任何梯度方差缩放关系。该子句是 Manuscript 在 State 之外新增的实质技术断言，违反证据可追溯要求。建议删除该子句，仅保留 State 支持的“多个数学基准上 G=2 与 G=16 相当”。附注：“保留约 97.6% 性能、仅约 12.5% 的 rollout 与约 21% 的训练时间”在 State key_results 中标注为 per abstract，但与其一手表格数据一致（MATH-500 Mean@32 比值 0.99/0.98/0.98，训练时长比值约 1/4、2-GRPO 2.05h/2.43h/7.07h vs 16-GRPO 8.53h/9.30h/38.40h，2/16=12.5%），可保留但建议维持“约”的限定。",
+    "标准化代价段落（manuscript 第 56 行）：“{{paper:uncalibrated|Uncalibrated}}在随机二元奖励下测得…ECE 0.239–0.292”中的“二元”限定超出该论文证据边界——Uncalibrated 的 PaperAnalysis（paper_b0c915ab）明确限定于 log-likelihood / strictly-proper scoring 奖励（概率预测合成任务与 CRISPR 生物学结果），且其 limitation 明确指出对稀疏二元正确性奖励（r∈{0,1}）的结论“may differ”；report-brief 亦仅用“随机结果下”。建议改为“在随机/不可验证结果下”，删去“二元”。",
+    "多轮章节的“长程分解接口”段（manuscript 第 123 行）：“无偏基线在简单任务上更稳定”是对 Practitioner's Guide（paper_86f33b87）RLOO 结果的误读——State key_results 显示 RLOO 的稳定性是针对奖励密度的（Dense 1/Dense 2 上稳定于约 0.55，因其无偏梯度的密度敏感性更低），而在简单任务上 PPO 仍占优（7B 简单任务 PPO 98% vs RLOO 97%；Qwen-1.5B 上 PPO 88% vs RLOO 51%）。建议改写为“无偏基线对奖励密度的敏感性更低（RLOO 在 Dense 1/Dense 2 上稳定于 ~0.55）”，或直接引用 PPO/RLOO 的实证数字，避免“简单任务上更稳定”的表述。",
+    "（次要、语气层面）两处“显著”用语未报告统计显著性检验：CRM 的“在无验证奖励的 RL 中显著超过 PURE”与 Dr.GRPO 的“显著缩短错误响应”。State 中均未记录显著性检验，按指南 §4 建议改以纯数字表述（AIME24 43.3% vs 26.6% 等数字已给出），或限定为该论文作者报告的结果。"
+  ],
+  "revise_target": "MANUSCRIPT"
+}

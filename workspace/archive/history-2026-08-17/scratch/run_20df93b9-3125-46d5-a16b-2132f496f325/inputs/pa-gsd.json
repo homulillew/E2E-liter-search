@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+  "summary": "GSD identity (group standard deviation identity, 'Three Methods, One Operation Apart') gives the exact algebraic form of what separates GRPO from Dr.GRPO and DAPO: the division of the mean-centered reward by the within-group standard deviation sigma. For binary verifiable rewards, sigma = sqrt(k(G-k))/G exactly (Bernoulli). GRPO advantage is A_i=(R_i-mu)/sigma, Dr.GRPO removes the division (A_i=R_i-mu), DAPO keeps GRPO's division but discards sigma=0 groups (k=0 or k=G). Proposition 1 shows mean-centering is just leave-one-out (RLOO) rescaled by (G-1)/G, so the baseline is NOT where these methods differ — the single 'divide by sigma' operation is. The score identity E[(R(y)-b)grad log pi] = grad E[R] = grad p establishes baseline-independence of the expected gradient. Proposition 2 (exact expected gradient): as G->infinity the per-prompt GRPO gradient tends to sqrt(p(1-p)), the gradient of 2*arcsin(sqrt p), while Dr.GRPO tends to p(1-p), the gradient of raw success rate p. Hence GRPO ascends E_x[2 arcsin sqrt(p_x)] (variance-stabilizing transform) and Dr.GRPO ascends the raw accuracy E_x[p_x]; both share the same endpoint but allocate training pressure differently. The 'difficulty bias' that Dr.GRPO observed empirically is exactly the derivative w(p)=partial_p 2 arcsin sqrt p = 1/sqrt(p(1-p)) — a bathtub weight minimal at p=1/2 (w=2) and diverging as p^{-1/2}, (1-p)^{-1/2} near p=0,1; a 5% or 95% prompt receives w ~ 4.6, more than double a coin-flip prompt. This bias is therefore the intrinsic price of variance stabilization, not an implementation artifact.",
+  "relevance_to_run": "Provides the formal unification of the outcome-level credit family: the single operation 'divide by sigma' is the objective-changing step separating GRPO (variance-stabilizing arcsine objective) from Dr.GRPO (raw-accuracy objective) and DAPO (GRPO minus silent groups). It resolves the GRPO-vs-Dr.GRPO conflict in the report by showing they optimize different objectives with the same fixed point, and it explains advantage-collapse (sigma=0, no within-group contrast) as the reason DAPO's dynamic sampling discards all-correct/all-wrong groups. Directly feeds the report's cross-route conflict analysis and the SNR/variance-control thread (GRPO theory's adaptive weights omega^{+}=sqrt((1-p)/p) are the same 1/sqrt(p(1-p)) factor in disguise).",
+  "contributions": [
+    "Score identity: E_y[(R(y)-b) grad log pi(y|x)] = grad E_y[R] = grad p for any baseline b independent of y — frames the whole baseline family as unbiased estimators of the same success-rate gradient.",
+    "Proposition 1: group-mean centering is RLOO rescaled by (G-1)/G, proving the baseline choice is common to GRPO/Dr.GRPO and not the discriminating operation.",
+    "Proposition 2: exact expected per-prompt gradient in the large-group limit — GRPO -> sqrt(p(1-p)) = grad 2 arcsin sqrt(p); Dr.GRPO -> p(1-p) = grad p.",
+    "Identifies GRPO's implicit objective as the variance-stabilizing arcsine transform E[2 arcsin sqrt p] and Dr.GRPO's as raw accuracy E[p]; same fixed point, different training-pressure allocation.",
+    "Proves the difficulty bias w(p) = 1/sqrt(p(1-p)) is the derivative of the transform — an intrinsic property of variance stabilization (bathtub: extremes over-weighted), explaining Dr.GRPO's empirical finding formally.",
+    "Characterizes DAPO as GRPO with sigma=0 groups (silent groups, k in {0,G}) discarded — unifying the dynamic-sampling heuristic with the same single-operation lens."
+  ],
+  "key_results": [
+    "sigma = sqrt(k(G-k))/G exactly for binary rewards; sigma=0 iff k=0 or k=G (no right-versus-wrong contrast).",
+    "GRPO per-prompt update scales with sigma (update size = group disagreement); Dr.GRPO scales with sigma^2; DAPO gates on 0<k<G.",
+    "Large-G limit: GRPO gradient = sqrt(p(1-p)), Dr.GRPO = p(1-p); Monte-Carlo markers on G=64 Bernoulli-logit prompts match the closed forms.",
+    "Difficulty weight w(p)=1/sqrt(p(1-p)): w(0.05)=w(0.95)~4.6 vs w(0.5)=2 — GRPO concentrates training pressure on the easiest and hardest prompts.",
+    "The GRPO-vs-Dr.GRPO gap in finite G is precisely the finite-G attenuation of the exact expected gradient."
+  ],
+  "limitations": [
+    "Analysis is per-prompt and assumes binary rewards with a fixed success probability p; does not directly extend to non-Bernoulli (continuous, stochastic, multi-objective) rewards or per-step/process rewards.",
+    "Exact expected-gradient results are in the G->infinity limit; finite-G behavior is characterized by attenuation but not given a closed-form bound.",
+    "Treats the clipped surrogate and KL penalty as standard regularizers held aside, so interactions between the advantage form and clipping/KL are out of scope.",
+    "Does not address token/step-level credit, tree/MCTS credit, or multi-turn agentic credit; it is a single-prompt, single-response-group analysis."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Three Methods, One Operation Apart"},
+    {"kind": "section", "value": "What the Division Optimizes"}
+  ]
+}

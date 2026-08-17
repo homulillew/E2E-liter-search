@@ -1,0 +1,25 @@
+{
+  "statement": "信用分配与记忆/上下文管理的接口仍停留在粗粒度：MemAct 把记忆编辑作为动作并以段级组相对轨迹优势训练，但明确无法归因单个记忆动作；长程智能体中'哪些上下文保留决策对最终结果有贡献'的细粒度因果归因仍基本是空白。",
+  "approach_refs": [
+    "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+    "approach_b4ae2621-6ba4-454e-ab0c-6c02ebfad4a9"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_46e27df1-5d3d-46b2-81d1-cd61c0b01b36",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_4027f8e8-343e-4e7f-ad4e-873ba85581d4",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Training Agents with HGPO for Long-horizon Agentic Tasks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_2208d0b5-cc0f-4f02-a39e-f75a61ab6af3",
+  "summary": "GRPO-lambda adds token-level GAE eligibility traces to the critic-free GRPO objective. The key theoretical move is a reparameterization of GAE: the policy gradient with A_GAE equals sum_t delta_t sum_{l=0}^{t}(gamma*lambda)^l nabla log pi(a_{t-l}|s_{t-l}), so GAE's lambda weighting can be applied inside a per-token importance ratio pi_ratio^{GAE}(s_t) = exp(sum_l (gamma lambda)^l [log pi_theta(a_{t-l}|...) - log pi_old(a_{t-l}|...)]) without a critic, using GRPO's group-return NAE as the TD error delta_t = A_NAE. This gives early tokens credit for later reward via exponentially-decayed trace weights (lambda controls bias-variance); with lambda=0 it reduces exactly to GRPO. The paper also derives a bias bound for GRPO's V(s0)-baseline (Lemma 1): Delta V(s_t) <= 1 - prod_k sum_{a_k != EOS} pi, i.e., GRPO's baseline is biased for all t>0 because it estimates the value at s0, not s_t. Signal source: outcome-level group-normalized reward (critic-free).",
+  "relevance_to_run": "Direct outcome-level variance/SNR-control route: introduces a token-level temporal credit weighting (GAE trace) on top of a group outcome baseline, contradicting GSPO's claim that token-level weighting is fundamentally broken. Shows GRPO is a special case (lambda=0) of a whole family of per-token GAE-weighted objectives; demonstrates that per-token weighting ('both' style that emphasizes both early and late tokens) improves over plain GRPO. Quantifies the baseline-design flaw of GRPO (V(s0) used for all t) - a core baseline-design datapoint. Variant 'both' trace style is a principled position-aware credit scheme relevant to search-agent credit where intermediate steps matter.",
+  "contributions": [
+    "Theorem 1: reparameterizes GAE policy gradient as a critic-free weighted sum over eligibility traces, enabling GAE lambda-weighting inside GRPO without a value network.",
+    "Lemma 1: upper-bounds GRPO's baseline bias Delta V(s_t) = V(s0) - V(s_t) <= 1 - prod_k sum_{a_k != EOS} pi (bias grows with t and with the probability of early EOS).",
+    "GRPO-lambda objective with per-token clipped ratio pi_ratio^{GAE} weighting action log-probs by (gamma lambda)^l traces; lambda=0 recovers GRPO.",
+    "Two weighting styles (recent, both) and two update mechanisms (epsilon-trace, epsilon-weight); negative advantage clamped to -0.1 for stability.",
+    "Shows the baseline bias bound itself cannot be naively added as a correction (over-corrects, encourages false positives)."
+  ],
+  "key_results": [
+    "On Qwen2.5-Math-1.5B, DeepSeek-R1-Distill-Qwen-1.5B/3B/7B over AIME24/AMC/MATH/Minerva/Olympiad: GRPO-lambda beats GRPO across all sizes; avg benchmark gains e.g. Qwen-1.5B 0.334->0.346, R1-Distill-Qwen-1.5B 0.335->0.363, R1-Distill-LLaMA-3B 0.142->0.200, R1-Distill-Qwen-7B 0.429->0.451.",
+    "Training-accuracy gap between GRPO-lambda and GRPO ~20-50% across datasets/architectures (Figure 4).",
+    "lambda=0.99 optimal across datasets and architectures; 'both' trace style outperforms 'recent' and systematically beats GRPO.",
+    "epsilon-trace and epsilon-weight perform similarly; epsilon-trace preferred (theoretically grounded in GAE).",
+    "Post-training on MathRL-16k: GRPO-lambda improves avg accuracy by 0.0552 over GRPO; best 7B model solves 47.6% of math benchmark questions (Figure 1)."
+  ],
+  "limitations": [
+    "Computational overhead of accumulating log-probs grows linearly with sequence length (noted as negligible).",
+    "Bias-correction via Lemma 1 upper bound proved inconclusive and is not used in the final algorithm.",
+    "Experiments limited to math reasoning (GSM8K, Math-12K, MathRL-16K, ORZ-MATH-57K; 1.5B-7B models), not agentic/search or multi-turn settings.",
+    "Requires SFT pre-formatting and single-reward RL to avoid reward hacking; KL-divergence runs higher than GRPO (though stable)."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "GRPO-$\\lambda$ for rapid reward propagation"},
+    {"kind": "section", "value": "Experiments"},
+    {"kind": "section", "value": "Appendix A GRPO-$\\lambda$ Theory"}
+  ]
+}

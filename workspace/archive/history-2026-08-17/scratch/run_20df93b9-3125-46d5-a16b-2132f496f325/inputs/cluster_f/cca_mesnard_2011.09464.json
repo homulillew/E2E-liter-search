@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+  "summary": "CCA-PG (Counterfactual Policy Gradient) is a model-free counterfactual credit assignment method: at each timestep t it learns a hindsight statistic Phi_t (via a backward RNN or attention) drawn from the whole trajectory (including future observations), conditions a value function V(X_t, Phi_t) on it, and uses V(X_t, Phi_t) as the advantage baseline. Two joint objectives shape Phi_t: (1) a hindsight-baseline regression loss makes Phi_t predictive of the return G_t (so the advantage estimate has no higher variance than the forward estimator); (2) an independence-maximization loss forces Phi_t to be conditionally independent of the credited action A_t given X_t, which preserves unbiasedness and lets the importance-weight term of the general FC-PG estimator drop out. The advantage G_t - V(X_t,Phi_t) thus isolates 'skill' from 'luck' (trajectory-specific exogenous factors). The authors ground this in an SCM abduction-intervention-prediction view (Theorem 4: under faithfulness, the counterfactual return is identifiable from samples and equals the future-conditional Q). Granularity: per-state/action-step advantage; signal source: hindsight/exogenous information captured in the baseline.",
+  "relevance_to_run": "Foundational causal/counterfactual credit assignment for the cluster: introduces hindsight/future-conditional baselines and the core unbiasedness constraint that baseline information must not have been caused by the credited action — directly relevant to the run's counterfactual/causal attribution theme, and the mathematical template (FC-PG vs CCA-PG with vs without importance weights) that later methods for search/LLM agents reuse. Also frames the luck-vs-skill separation that underlies why search success can be spuriously attributed to actions.",
+  "contributions": [
+    "FC-PG theorem: a future-conditional estimator that stays unbiased via an importance-weight ratio pi(a|X_t)/P(a|X_t,Phi_t), requiring that knowing Phi_t not preclude any action.",
+    "CCA-PG theorem: when Phi_t is conditionally independent of A_t given X_t, the importance weight is unnecessary and the hindsight advantage G_t - V(X_t,Phi_t) has no higher mean-square error than the forward G_t - V(X_t).",
+    "Posterior value functions (Generative CCA): a single sample Phi from the exact posterior p(eps|X_t,A_t,Y_t) is conditionally independent of A_t, giving valid hindsight baselines/critics (Theorem 3, Corollaries 1-2).",
+    "Connects CCA to causal counterfactuals: with an underlying SCM and faithfulness, the counterfactual outcome after do(A_t'=a) is identifiable from (X_t, Phi_t, A_t) samples and equals Q(X_t, Phi_t, a) (Theorem 4).",
+    "Model-free, agent-centric learning of hindsight features via backward RNN/attention + adversarial independence maximization (KL-based L_IM, zero iff conditional independence)."
+  ],
+  "key_results": [
+    "Bandit-with-feedback (N=10): vanilla PG degrades sharply as exogenous noise sigma_r grows; CCA-PG is generally unaffected by the noise, but degrades if lambda_IM (independence weight) is too low — leaking action info into Phi collapses learning (advantage ~0).",
+    "High-Variance-Key-to-Door: vanilla actor-critic needs ~3e9 environment steps to reach 80% door-opening probability; CCA-PG solves it quickly and consistently, outperforming actor-critic, State-conditional HCA, and Return-conditional HCA.",
+    "Low-Variance-Key-to-Door: CCA-PG matches actor-critic's perfect performance, while the HCA hindsight baselines struggle (they offer no variance guarantee).",
+    "Task-interleaving (2/4/6 subtask settings): CCA-PG perfectly solves both 'easy' and 'hard' tasks in <5e8 steps; actor-critic still cannot solve 'hard' tasks even after 2e9 steps."
+  ],
+  "limitations": [
+    "The independence constraint between Phi_t and A_t is hard to enforce perfectly; residual leakage biases the gradient (demonstrated by the lambda_IM ablation), and in low-noise regimes CCA-PG can underperform because it over-attributes outcome to chance.",
+    "FC-PG's importance-weight correction can raise variance, so it is not automatically better than plain PG; the paper focuses on the single-action CCA-PG and leaves the all-action (Q-critic) version for future work.",
+    "Requires auxiliary components (backward hindsight network, hindsight predictor for the posterior) and assumes a sampled posterior preserves the independence property; domain is classical MDPs/POMDPs, not LLM/agentic token-level credit.",
+    "Counterfactual identifiability relies on a faithfulness assumption on the SCM; multiple SCMs can induce the same trajectory distribution."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Counterfactual Credit Assignment"},
+    {"kind": "section", "value": "Connections to causality"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

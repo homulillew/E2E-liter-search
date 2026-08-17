@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_71031902-ab32-4ffa-b750-ac7e0c7699c2",
+  "summary": "TreePS-RAG is an online tree-based RL framework for agentic RAG that derives process-level credit assignment from a rollout tree without intermediate annotations or learned value/reward models. It builds a pruned search tree layer-wise (rollout budget N, max depth D, local retention N_retain, branching B_d=ceil(N/|M(d-1)|)) with similarity-based pruning that clusters sibling search children by Jaccard similarity of their top-K retrieved passage sets to retain diverse nodes. Node values are Monte Carlo averages of exact-match outcome rewards over descendant leaves; step advantage A(n_i)=|L(n_i)|^{-1/2}[2*V(n_i)-V(root)-V(parent)] combines global+local advantages with a subtree-size re-weight. The advantage is broadcast to all model-generated tokens in a step (observation tokens masked), and the policy is updated by a standard clipped policy-gradient objective (with KL) compatible with outcome-based RL. Credit granularity is step/token-level, signal source is rule-based EM outcome reward, and tree construction runs online during RL.",
+  "relevance_to_run": "Directly on-theme for tree-level credit in an agentic/search setting: Monte Carlo value estimation over the tree converts sparse outcome rewards into dense step advantages, using the exact global+local advantage form also used by TreeRL (which it cites as Hou et al. 2025 / Tran et al. 2025). Demonstrates that tree search can be made rollout-cost-comparable to standard outcome-based RL (N independent trajectories) via generate-then-prune, i.e., tree credit without extra compute budget. Contrast: pruning here is content-similarity (retrieval Jaccard) rather than value-guided (unlike DeepSearch frontier / ReST-MCTS value), and supervision is MC-from-outcomes, no value function. Shows the ablation value of the process advantage (vs outcome-only).",
+  "contributions": [
+    "Models agentic RAG (ReAct) rollouts as a tree; proposes efficient online tree construction with generate-then-prune, depth-wise budget allocation B_d=ceil(N/|M(d-1)|) keeping total cost ~N trajectories, and N_retain local retention",
+    "Similarity-based pruning: Jaccard similarity of top-K retrieved passage sets between sibling search nodes + hierarchical clustering, keeping diverse search children without auxiliary scoring models or labels",
+    "Process supervision without learned value: node value V(n_i) = mean EM outcome reward over descendant leaves; step advantage A(n_i)=|L(n_i)|^{-1/2}[2*V(n_i)-V(root)-V(parent)] combining global and local advantages with sqrt subtree-size re-weighting",
+    "Token-level training signal: node advantage broadcast to all model-generated tokens of the step, observation tokens masked; objective is a standard clipped PPO-style policy gradient compatible with outcome-based RL",
+    "Async rollout/sampling implementation to keep tree-based RL training cost manageable"
+  ],
+  "key_results": [
+    "Qwen2.5-7B-Instruct: HotpotQA 0.507 (vs GiGPO 0.416, Search-R1-GRPO 0.386), 2Wiki 0.482, MusiQue 0.239, Bamboogle 0.520, TriviaQA 0.676, PopQA 0.485, NQ 0.521",
+    "Qwen3-4B-Instruct-2507 (unified N=8 setting): HotpotQA 0.480, 2Wiki 0.541, MusiQue 0.233, Bamboogle 0.536, TriviaQA 0.680, PopQA 0.488, NQ 0.476 vs Search-R1-GRPO 0.474/0.517/0.225/0.536/0.675/0.462/0.447",
+    "Ablation (Qwen3-4B): full model 0.480/0.541/0.233/0.536/0.680/0.488/0.476; removing process advantage -> 0.463/0.523/0.216/0.472/0.674/0.470/0.454; removing both process advantage and similarity pruning -> 0.430/0.509/0.211/0.464/0.677/0.463/0.450",
+    "Rollout cost comparable to sampling N independent trajectories (Search-R1-style) due to budget control",
+    "Best on the multi-hop QA set (HotpotQA, 2Wiki, MusiQue, Bamboogle) and competitive on general QA across three backbones (Qwen2.5-7B/3B, Qwen3-8B/4B)"
+  ],
+  "limitations": [
+    "Evaluated only on small/medium-scale backbones due to compute; model-agnostic but scaling needs more resources",
+    "Evaluation limited to English, text-only QA benchmarks; multilingual/multimodal not covered",
+    "Tree rollouts add coordination complexity vs fully independent sampling (mitigated by online construction + async rollout); further latency reduction left to future work",
+    "Requires a retriever with top-K passage access for the Jaccard-similarity pruning signal; not directly applicable to settings without explicit retrieval results"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Appendix B Training Objective"},
+    {"kind": "section", "value": "Limitations"}
+  ]
+}

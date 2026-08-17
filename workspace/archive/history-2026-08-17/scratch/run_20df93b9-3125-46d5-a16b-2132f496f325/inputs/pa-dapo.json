@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+  "summary": "DAPO (Decoupled Clip and Dynamic sAmpling Policy Optimization) is the open-source long-CoT RL recipe that popularized outcome-level group-relative credit for reasoning models. Its advantage is the group-standardized outcome reward applied at every token: A_hat_{i,t} = (R_i - mean({R_i}_i=1^G)) / std({R_i}_i=1^G). Four credit/stability techniques: (1) Clip-Higher decouples lower/upper clipping (eps_low, eps_high) and raises eps_high so low-probability 'exploration' tokens can increase probability, countering entropy collapse from the standard eps=0.2 upper clip; (2) Dynamic Sampling over-samples and filters out prompts whose group has accuracy 1 or 0 — where the zero-variance group-standardized advantage yields zero gradients (advantage collapse) — keeping effective gradient signal; (3) Token-Level Policy Gradient Loss renormalizes the objective by total token count so every token contributes equally regardless of response length, preventing long low-quality samples from dominating or evading penalty; (4) Overlong Reward Shaping masks truncated samples' loss and applies soft length-aware punishment to avoid penalizing sound-but-long reasoning.",
+  "relevance_to_run": "DAPO is a central representative of the outcome-level credit route: it demonstrates that how the group-relative advantage is computed (standardization) and how it is applied (per-token vs per-sample loss) is itself a credit-assignment design decision. Its Dynamic Sampling directly targets the advantage-collapse failure mode formalized in GRPO theory (p in {0,1} => zero variance) and addressed later by AVSPO, BV-Blend, and the GSD identity; its token-level loss is the credit-granularity bridge to token-level methods.",
+  "contributions": [
+    "Group-standardized outcome advantage A_hat_{i,t} = (R_i - mean)/std applied uniformly across all tokens of a response.",
+    "Clip-Higher: asymmetric clip ranges (eps_low=0.2, eps_high>0.2) to allow low-probability exploration tokens room to grow, mitigating entropy collapse.",
+    "Dynamic Sampling: filter prompts whose group rewards are all-identical (accuracy 0 or 1), since group standardization then yields zero advantage and zero gradient; keep batch gradient signal consistent.",
+    "Token-Level Policy Gradient Loss: objective weighted by 1/sum_i|o_i| so each token has equal influence; fixes under-credit of patterns inside long responses and over-exposure of repetitive long samples.",
+    "Overlong Reward Shaping: mask truncated-sample loss + soft linear length penalty, avoiding reward noise from length truncation."
+  ],
+  "key_results": [
+    "AIME 2024 SOTA at the time (50 on 32B-scale; the recipe later used as a component in VAPO's 60.4).",
+    "Entropy collapse diagnosed and mitigated via Clip-Higher; response-length growth and gibberish/repetition patterns suppressed by token-level loss + overlong shaping.",
+    "Dynamic sampling keeps the number of effective-gradient prompts stable as training accuracy grows.",
+    "DAPO-Math-17K dataset: web+competition math prompts transformed to integer answers for reliable rule-based reward parsing."
+  ],
+  "limitations": [
+    "Outcome-level credit only: no step/token-level differentiation of where in the reasoning the reward is earned beyond per-token uniform application.",
+    "Group-standardized advantage relies on within-group reward variance; degenerate when groups are homogeneous (handled by dynamic sampling by discarding such prompts rather than re-using them).",
+    "Techniques are empirical recipe components; no formal convergence or bias-variance analysis (supplied later by GRPO-theory and rank-collapse papers)."
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Dapo"}
+  ]
+}

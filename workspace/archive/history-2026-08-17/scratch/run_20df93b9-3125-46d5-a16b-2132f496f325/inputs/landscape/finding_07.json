@@ -1,0 +1,65 @@
+{
+  "statement": "反事实/因果归因正成为细粒度信用分配的前沿：φ-Shapley 用反事实 Shapley 值重新分配奖励并证明最优策略保持、方差下降（O(1) 直接传播 vs O(T) TD）；CCA/Mesnard 以后见统计量条件化基线把技能与运气分离；TACO 用工具前后结果差分消除工具增益混杂；BiPACE 用行动反事实基线估计 Q(s,a)−V(s)；IGPO 用信息增益刻画检索边际贡献。它们共同挑战纯时序邻近性（GAE/TD）信用先验。",
+  "approach_refs": [
+    "approach_8d70379c-77ab-4c37-8df9-60a5b1922082",
+    "approach_94663c7f-8345-4e70-ac2d-5ae1eedd404f"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_249a4db9-082a-4170-b660-23661c85aeea",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Counterfactual Credit Assignment"
+      }
+    },
+    {
+      "paper_ref": "paper_39576672-6c26-4c0e-95fd-64871549eb18",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Counterfactual Credit Assignment"
+      }
+    },
+    {
+      "paper_ref": "paper_819d9c2f-2873-4c92-965e-36ca1d64acbd",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_e044490e-b247-4759-aac5-93a0778f04aa",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "3. Method: BiPACE"
+      }
+    },
+    {
+      "paper_ref": "paper_66f0466c-99ee-40fc-8cac-5790c5f08051",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Information Gain-based Policy Optimization"
+      }
+    },
+    {
+      "paper_ref": "paper_91954622-2eaa-4354-9aa3-069254cb37f0",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Advantage Function Estimation"
+      }
+    },
+    {
+      "paper_ref": "paper_882a9d34-06df-455f-8926-24f6a7add924",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Methods"
+      }
+    }
+  ]
+}

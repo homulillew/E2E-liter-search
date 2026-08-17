@@ -1,0 +1,34 @@
+{
+  "paper_ref": "paper_bd34f3c1-64c9-4000-a5a3-f65f69a97980",
+  "summary": "HICRA argues that RL improves LLM reasoning through an EMERGENT (not imposed) reasoning hierarchy: a two-phase process that first consolidates low-level procedural reliability (execution tokens) and then shifts its learning frontier to high-level strategic planning tokens. It operationalizes the hierarchy with Strategic Grams (SGs) — n-grams (n in [3,5]) that function as reusable strategic scaffolding, identified data-drivenly by semantic clustering and top-20% cluster document frequency. HICRA then modifies the GRPO group-normalized advantage by amplifying credit on planning tokens: A^HICRA = A + alpha*|A| for planning tokens (alpha=0.2), boosting positive credit on successful trajectories and dampening penalties on failures, effectively shaping an anisotropic target distribution that focuses exploration on the strategic subspace. The signal source remains outcome reward (GRPO-style group normalization), re-weighted at token granularity by planning-token membership.",
+  "relevance_to_run": "Directly addresses whether hierarchical reasoning is NECESSARY or EMERGENT in RL: the paper finds the hierarchy emerges from RL (not from imposed subgoal structure), and that concentrating credit on the emergent strategic layer (planning tokens) yields gains over agnostic GRPO. Relevant to the run themes of emergent hierarchical reasoning, token-level vs turn/step-level advantage, and to the cluster tension 'impose hierarchy (ArCHer/HiPER) vs let it emerge and upweight it (HICRA)'. Also relevant to the high-entropy/'fork-token' debate in step/token credit proxies.",
+  "contributions": [
+    "Two-phase emergent reasoning hierarchy: initial procedural consolidation (execution-token perplexity and entropy drop) followed by strategic-planning exploration (semantic entropy of planning moves rises) — shown across 5 model families incl. VLMs",
+    "Strategic Grams (SGs) as a functional, data-driven proxy for planning tokens: n-gram extraction, sentence-transformer semantic clustering, top-20% cluster-document-frequency filtering; no manual annotation or proprietary models",
+    "HICRA advantage: A^HICRA_{i,t} = A_{i,t} + alpha*|A_{i,t}| for planning tokens (alpha=0.2), else A_{i,t} — amplifies planning-token credit on success and dampens penalty on failure",
+    "Strategic-exploration view: policy gradient as target-distribution reshaping; HICRA anisotropically stretches toward the strategic action dimensions, creating a virtuous feedback loop",
+    "Semantic entropy as a diagnostic that outperforms token-level entropy and Pass@K for tracking exploration/strategic diversity"
+  ],
+  "key_results": [
+    "Qwen3-4B-Instruct: HICRA vs GRPO +5.4 AIME24 (73.1 vs 68.5), +5.1 AIME25 (65.1 vs 60.0), +1.0 Math500, +1.7 AMC23; Qwen3-4B-Base +6.1 AIME24, +6.0 Math500, +2.8 AMC23",
+    "Qwen2.5-7B-Base: HICRA 18.8 AIME24 vs GRPO 16.3 (+2.5), 14.8 vs 11.4 AIME25 (+3.4), 55.1 vs 46.7 AMC23 (+8.4), matching/beating ORZ (18.8/14.8/52.4) and SimpleRL",
+    "VLMs: MiMO-VL-Instruct-2508 HICRA +7.0 MathVista (80.7 vs 73.7), +6.1 MathVision (48.9 vs 42.8), +2.4 MathVerse, +2.2 EMMA",
+    "Error analysis: RL's primary benefit is correcting 'Planning & Strategy' errors (larger decrease than procedural errors across models); on Qwen2.5-7B-Base non-planning errors do not decrease, yet accuracy improves",
+    "Entropy Regularization baseline: increases token entropy but fails to improve validation accuracy (stagnates, lowest of the three methods); HICRA boosts semantic entropy instead, correlating with accuracy — indiscriminate exploration is counterproductive",
+    "Planning vs high-entropy 'fork' tokens: a majority of planning tokens are high-entropy, but most high-entropy tokens are NOT planning tokens (<10% of high-entropy tokens serve planning); high entropy alone is an unreliable strategic proxy",
+    "SG set is robust: removing 30% of SGs keeps learning dynamics qualitatively identical",
+    "Semantic entropy stays high while token entropy collapses on MiMO-VL-7B and Pass@8 saturates, showing it is a better exploration diagnostic"
+  ],
+  "limitations": [
+    "Planning-token identification is heuristic (n-gram + clustering + frequency); SG set is a proxy, not a formal plan structure",
+    "Amplification factor alpha (0.2) and SG construction depend on a corpus of successful solutions; performance is uneven across base models (Llama-3.1-8B gains are small/mixed, e.g., -0.6 on AIME24)",
+    "Token-level re-weighting does not change the underlying group/outcome signal; gains come only from concentrating existing outcome credit on planning tokens",
+    "Analysis focus is math reasoning (text + vision); not evaluated on multi-turn agentic/tool-use settings",
+    "Two-phase dynamics may be absent for stronger pre-trained models (e.g., MiMO-VL-Instruct, Qwen3-4B-Instruct), where procedural consolidation is skipped"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "The Emergent Reasoning Hierarchy"},
+    {"kind": "section", "value": "HICRA: Hierarchy-Aware Credit Assignment"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

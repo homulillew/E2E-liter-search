@@ -1,0 +1,56 @@
+{
+  "statement": "二元可验证奖励下，当组内奖励同质（全对或全错）时组标准差 σ=0，标准化优势全部为零、梯度消失（advantage collapse）。各方法独立以虚拟样本注入归一化统计（AVSPO）、语义聚类历史基线混合（BV-Blend）、丢弃同质组（DAPO 动态采样）等方式缓解；零方差结构（Var(A_i)=(R−1)/R·σ_r²、Cov=−σ_r²/R）已获形式证明。",
+  "approach_refs": [
+    "approach_c20d5d78-1387-45af-b5ab-7f73542c9f52"
+  ],
+  "sources": [
+    {
+      "paper_ref": "paper_e29e0009-4a40-45ca-b4d6-f5da17d89a5e",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Preliminaries"
+      }
+    },
+    {
+      "paper_ref": "paper_bfdb0826-24b0-490b-91a7-770ac20d2a26",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Method"
+      }
+    },
+    {
+      "paper_ref": "paper_872c5742-607e-4e1d-9441-7d40efc28f89",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Dapo"
+      }
+    },
+    {
+      "paper_ref": "paper_527bba04-8ffc-4910-86ad-665ee892af9e",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "Credit Assignment Failure"
+      }
+    },
+    {
+      "paper_ref": "paper_b6662fed-3512-4ab6-96f9-0b1827d945a8",
+      "relation": "SUPPORTS",
+      "locator": {
+        "kind": "section",
+        "value": "What the Division Optimizes"
+      }
+    },
+    {
+      "paper_ref": "paper_b27a9bc8-4a5a-43d1-82fb-df0ab4542a02",
+      "relation": "QUALIFIES",
+      "locator": {
+        "kind": "section",
+        "value": "Bridging GRPO and DPO with Contrastive Learning"
+      }
+    }
+  ]
+}
