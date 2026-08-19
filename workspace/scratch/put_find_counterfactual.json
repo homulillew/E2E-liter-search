@@ -1,0 +1,1 @@
+{"command": null, "error": {"message": "argument --expected-revision: invalid int value: 'REV'", "type": "AdapterInputError"}, "ok": false}

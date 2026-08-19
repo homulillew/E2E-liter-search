@@ -1,0 +1,29 @@
+=== FINDING SOURCES ===
+finding_00133a30-7dc5-43a1-9ae6-91614a8e2f8d: 
+finding_0c269e1e-62ec-4f4d-844d-229d56bac7c5: 
+finding_319fdeb0-39f3-49e1-8637-50219e1cc300: 
+finding_3a0b86a7-b5e1-4aac-a4de-3a8a64654344: 
+finding_4812a0f4-04de-448d-896c-aeb409701bf6: 
+finding_9fd5313a-ff97-4e22-8888-f36dc5652663: 
+finding_afb68480-904e-4322-8bcd-dfb840a47f75: 
+finding_e79768a1-2ef8-4430-87f6-3b5daaa7397f: 
+finding_fb4472f0-4e9e-48ae-a2dc-eb7256c431fb: 
+
+=== OPEN PROBLEM SOURCES ===
+problem_bfe9b7ce-5929-4bd3-b362-36cad82c4a4e: 
+problem_ce42b064-9f3b-4de2-8622-59a8f8f5e9cc: 
+problem_d6664736-5430-4fa8-8ce6-ff9d83318355: 
+problem_d9c3f9d4-1fb0-41a6-8267-aa80821411e9: 
+problem_fc24706d-06ea-47b6-b9b4-adae490e4664: 
+
+=== APPROACH FAMILIES ===
+Over-Search Mitigation & Efficiency Regularization [approach_0c6b422c-95ce-473c-b026-c67a59f781ea]: 
+Turn-Level Reward Design & Advantage Decomposition [approach_331290c1-ffd0-40a8-a596-9f952c5f63b7]: 
+Prefix-Based & Marginal Gain Credit [approach_7165800d-e6dd-47c7-8487-faf8547db893]: 
+Counterfactual & Provenance Credit Assignment [approach_8ec05378-8c24-4acc-b874-01b44cebf20c]: 
+Process Reward Modeling (PRM, MCTS, Judge & Critic-Guided) [approach_972e4205-af40-48fd-bbf4-43db529911bc]: 
+Outcome-Only Trajectory-Level Baseline [approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee]: 
+Bidirectional, Multi-Reward & Planner-Centric Credit [approach_acda87bd-4664-47fa-9c29-8816c227800e]: 
+Retrospective Critic Credit Assignment [approach_b6d28149-b830-4085-9f0b-96be68eca2c7]: 
+Information-Theoretic & Potential-Based Reward Shaping [approach_d7896612-ccc1-4192-8f8d-be6228837e32]: 
+Graph & Tree-Based Structural Credit [approach_dc821247-18ac-41e8-a8de-5bef43ddbbca]: 

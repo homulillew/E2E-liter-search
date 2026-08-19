@@ -1,0 +1,14 @@
+{
+  "statement": "过程奖励与过度搜索存在根本张力：奖励'获取信息'（IGPO 信息增益）或'检索步骤'（PRAISE 前缀增益）天然鼓励更多检索，但冗余检索不改善结果且增加成本。SAAS/R1-Searcher++ 用搜索边界/组统计缓解，但这是在过程奖励上叠加抑制而非解决根因。开放问题：能否设计'只奖励有信息增益的检索'的过程奖励——即区分'带来新信息的搜索'与'冗余搜索'？这需要可靠的步骤级信息价值估计，而现有方法（logprob 信息增益、judge 反事实）在结果奖励接近零时要么失效要么引入偏差。",
+  "approach_refs": [
+    "approach_d7896612-ccc1-4192-8f8d-be6228837e32",
+    "approach_0c6b422c-95ce-473c-b026-c67a59f781ea",
+    "approach_7165800d-e6dd-47c7-8487-faf8547db893"
+  ],
+  "sources": [
+    {"paper_ref": "paper_41e2995f-3082-49df-a791-88178533e405", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_3f275fd2-8f0a-4b1b-8c94-c1921f6b7ba7", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_3574cb23-5a44-439b-a833-c62f09a606f0", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.2 Process Evaluation"}}
+  ]
+}

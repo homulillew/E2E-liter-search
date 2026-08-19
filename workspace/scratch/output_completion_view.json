@@ -1,0 +1,1 @@
+{"command": "completion-view", "error": {"message": "Completion Checker view requires COMPLETION_CHECK lifecycle", "type": "CapabilityUnavailableError"}, "ok": false}

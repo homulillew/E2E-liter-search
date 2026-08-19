@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_298a922c-d05a-4437-bb4e-c182f5fc5cec",
+  "summary": "GiGPO（Group-in-Group Policy Optimization）为多轮 agent 训练提供细粒度信用分配同时保留 group-based RL 的优点（critic-free、低内存、稳定收敛）。两层结构：episode 级基于完整轨迹组计算宏观相对优势 A^E(τ_i)（Eq. 3，F_norm 取 std 时等价 GRPO、取 1 时等价 RLOO）；步骤级用锚状态分组机制（anchor state grouping）跨轨迹识别重复环境状态，把从同一状态 s̃ 出发的 (动作, 折扣回报) 对聚类为步骤级组 G^S(s̃)（Eq. 7），做微观相对优势 A^S(a_t)。最终逐 token 优势为加性组合 A(a_t)=A^E(τ_i)+ω·A^S(a_t)（Eq. 8，ω=1）。锚状态分组通过 hashmap 离线查找完成，无需额外 rollout；QA 文本状态用最长公共子序列相似度 >0.9 判等。两层捕获整体轨迹质量与单步有效性，无需辅助模型或额外 rollout。",
+  "relevance_to_run": "代表'group-in-group 两层优势分解'路线，是 GraphGPO（per-state 步骤组）的先驱与同源——GiGPO 的'锚状态分组：跨轨迹识别重复状态、从同状态动作聚类'正是 GraphGPO per-state group 的思想（GraphGPO 自述是其图上推广）。GiGPO 的核心创新是'仅用已采样轨迹重组为步骤组，无需额外 rollout/critic'：因 N 条 rollout 共享同一初始状态，会在中间状态碰撞，GiGPO 利用这些碰撞免费构造步骤级反事实基线 A^S（hashmap 查找，开销 <0.002% 迭代时间）。其 critic-free + 低内存 + 稳定是相对 CAPO（需 critic）的工程优势。评测含 ALFWorld/WebShop/search-augmented QA，跨场景证据强。",
+  "contributions": [
+    "group-in-group 两层优势：episode 级宏观优势 A^E（Eq. 3，F_norm∈{std,1} 可切换 GRPO/RLOO）+ 步骤级微观优势 A^S（Eq. 7），加性组合 A=A^E+ωA^S（Eq. 8，ω=1）",
+    "锚状态分组机制：因 N 条 rollout 共享初始状态会在中间状态碰撞，通过 hashmap 离线查找把同状态 (动作,折扣回报) 对聚类为步骤级组，免费构造步骤级反事实基线，无需额外 rollout",
+    "critic-free、低内存、稳定收敛：锚状态分组 0.01s/迭代 + 步骤优势算术 0.53s，合计 <0.002% 迭代时间，GPU 内存与 rollout 成本与 GRPO 完全等价",
+    "ALFWorld 1.5B/7B 超 GRPO +13.3/+12.6 pp，WebShop +10.6/+9.1 pp；search-augmented QA 3B 42.1%、7B 47.2% 平均 EM"
+  ],
+  "key_results": [
+    "ALFWorld：1.5B GiGPO 86.7% vs GRPO 72.8%（+13.3 pp）；7B GiGPO 90.8% vs GRPO 77.6%（+12.6 pp）",
+    "WebShop：1.5B GiGPO 83.1 分/65.0% 成功 vs GRPO 75.8/56.8%；7B GiGPO 84.4/72.8% vs GRPO 79.3/66.1%",
+    "search-augmented QA 平均 EM：3B GiGPO 42.1 vs Search-R1 32.5 vs ZeroSearch 31.7；7B GiGPO 47.2 vs Search-R1 38.5；Bamboogle（OOD）7B 68.9 vs Search-R1 36.8",
+    "消融：去掉 A^E（episode 项）所有任务显著下降；去掉 A^S（step 项）在 Cool/Pick2/WebShop 等复杂任务明显下降；ω 敏感性在 WebShop 1.5B 峰值 0.8（68.3% 成功），[0.4,1.2] 区间相对不敏感",
+    "VLM 消融：Qwen2.5-VL-3B 上 Sokoban 81.0% vs GRPO 67.1%，EZPoints 100% vs 86.9%",
+    "计算开销：锚状态分组 0.01s/迭代 + 步骤优势 0.53s，合计 <0.002% 的 362.83s 总迭代时间"
+  ],
+  "limitations": [
+    "锚状态匹配依赖环境状态等价性判定：QA 文本状态用最长公共子序列相似度 >0.9 判等，阈值选择可能匹配不足或过度，自然语言状态等价性本质困难",
+    "步骤级组依赖状态跨轨迹重复：稀疏访问状态无组可建，信用信号缺失；组大小随状态而异，小组基线估计方差大",
+    "ω 需手调：实验固定 ω=1，敏感性峰值在 0.8，虽 [0.4,1.2] 相对不敏感但仍需按任务调",
+    "加性组合 A^E+ωA^S 缺乏理论最优性论证：两层权重为何加性而非乘性或其他组合未给理论依据"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "3.2 Step-level advantage via anchor-state grouping (Eq. 7)"},
+    {"kind": "equation", "value": "Eq. 8: A(a_t) = A^E(τ_i) + ω·A^S(a_t), ω=1"},
+    {"kind": "equation", "value": "Eq. 3: A^E(τ_i) = (R(τ_i)-mean)/F_norm, F_norm∈{std,1}"},
+    {"kind": "table", "value": "Table 1: ALFWorld/WebShop (1.5B/7B)"},
+    {"kind": "table", "value": "Table 2: Search-augmented QA (3B/7B)"}
+  ]
+}

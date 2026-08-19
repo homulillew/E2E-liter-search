@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_f2f5d4a3-bdf0-4e52-a559-fa0107d08a7c",
+  "summary": "TACO（Tool-Augmented Credit Optimization）针对代码工具视觉 agent，用两个耦合组件增强 GRPO：(1) DAPR（Differential Answer-Probe Reward）：在工具调用前后插入轻量探针（prefill <answer> 头并贪婪解码短答案），工具前探针 a1（工具关闭，仅 Think1 后）、工具后探针 a2（工具开启，含工具观察 IMG 后），工具值 Δ=r_out(a2)-r_out(a1)∈{-2..2}，Δ>0 有用调用、Δ<0 误导、Δ=0 无改变。相减消除工具前基线（模型'已知'的部分），直接针对工具增益混淆（MED 指出的问题），且抗探针 hacking（两探针读同一 Think1，预写答案同时抬高 a1/a2 在 Δ 中抵消）。(2) OGAR（Outcome-Gated Advantage Routing）：双通道——精度通道 A1=GRPO归一化(R_acc)（最终答案+格式）、过程通道 A2=GRPO归一化(Δ)，用 Δ 作门把最终答案优势路由到正确 token，原则'每段只由其控制的 outcome 评分'。",
+  "relevance_to_run": "代表'差分探针 + 工具增益消除'路线，机制独特且与 BiCAA（前向可解性增益 g=f_t-f_{t-1}）、IGPO（信息增益 r=π(a|q,o_≤t)-π(a|q,o_≤t-1)）同属'前后差分'但 TACO 的差分对象是'答案探针的正确性变化'而非策略概率或答案似然——更直接对齐任务效用。'相减消除工具前基线'是对'工具调用到底贡献了什么'的干净回答，直接针对 MED 指出的工具增益混淆。抗探针 hacking（两探针读同一前缀，预写在 Δ 中抵消）是工程巧思。OGAR 的'每段只由其控制的 outcome 评分'与 token loss masking（检索内容不计梯度）思想一致但更细（区分工具调用 token 与推理 token）。局限：评测在代码工具视觉 agent（非搜索 QA），迁移性需验证；探针需额外两次解码。",
+  "contributions": [
+    "DAPR 差分答案探针奖励：工具前后探针答案正确性差 Δ=r_out(a2)-r_out(a1)，消除工具前基线，针对工具增益混淆",
+    "抗探针 hacking：两探针读同一 Think1，预写答案同时抬高 a1/a2 在 Δ 中抵消，只有工具分支把错误答案变正确才获正 Δ",
+    "OGAR 双通道：精度通道（最终答案+格式）+ 过程通道（Δ），用 Δ 作门把最终答案优势路由到正确 token",
+    "'每段只由其控制的 outcome 评分'原则，区分工具调用 token 与推理 token 的信用"
+  ],
+  "key_results": [
+    "（方法节未含完整实验表，实验数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "评测在代码工具视觉 agent（图像+Python 工具），非搜索增强 QA，与本次调研核心场景不同，迁移性需验证",
+    "探针需额外两次贪婪解码，训练开销增加",
+    "DAPR 假设单工具调用或最终调用后探针，多次工具调用的中间信用分配未明确",
+    "Δ∈{-2..2} 离散且依赖 r_out 的 {-1,0,1} 答案检查器，对开放答案任务（非精确匹配）适用性受限",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "3.2 Differential Answer-Probe Reward (DAPR)"},
+    {"kind": "section", "value": "3.3 Outcome-Gated Advantage Routing (OGAR)"}
+  ]
+}

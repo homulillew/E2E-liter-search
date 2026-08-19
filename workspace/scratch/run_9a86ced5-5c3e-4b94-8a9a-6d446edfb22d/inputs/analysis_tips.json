@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_2c2a8f08-d4f5-4eba-a132-b5c264976742",
+  "summary": "TIPS（Turn-level Information-Potential reward Shaping）用冻结的当前策略滞后快照作 teacher，定义答案势 Φ(S)=log Σ_m p_teacher(A^(m)|S)（teacher 生成任一正确答案的对数概率），回合级奖励 Δ_k=α[Φ(S_k)-Φ(S_{k-1})] 即该轮检索使 teacher 对正确答案置信度的对数增量。将每轮视为 token 段、整轮视为单一动作，证明 Δ_k 是 segment-level Potential-Based Reward Shaping 项，在原始 outcome 奖励下不改变最优策略。teacher 周期性刷新以防信念过时。",
+  "relevance_to_run": "与 PiCA 同属'基于势函数的奖励塑形（PBRS）'路线，但关键差异在 teacher 来源：TIPS 用策略自身的滞后快照（self-referential，无需训练独立奖励模型），PiCA 用训练的奖励模型估计 f(t)。TIPS 显式证明 segment-level PBRS 的策略不变性（附录 F），把信用分配问题转化为'该轮检索对正确答案的信息贡献'，并给出信息论解释（Δ_k 是证据与答案正确性的 scaled pointwise mutual information）。与 IGPO 也有形式相似（都用策略对答案的概率变化），但 IGPO 是回合级信息增益奖励直接替代，TIPS 是 PBRS 塑形项叠加在 outcome 奖励上且保证不改变最优策略。",
+  "contributions": [
+    "答案势 Φ(S)=log Σ p_teacher(A|S)：teacher 为当前策略的冻结滞后快照，度量当前对话状态产生任一正确答案的对数概率",
+    "回合级信息奖励 Δ_k=α[Φ(S_k)-Φ(S_{k-1})]：该轮检索使 teacher 答案置信度的对数增量，正为有效、负为误导",
+    "证明 Δ_k 是 segment-level PBRS 项：每轮视为 token 段、整轮视为单一动作，在原始 outcome 奖励下不改变最优策略（policy invariance）",
+    "信息论解释：Δ_k 是回合 k 证据与答案正确性的 scaled pointwise mutual information",
+    "teacher 周期性刷新机制平衡新鲜度与开销，无需外部 judge"
+  ],
+  "key_results": [
+    "Qwen2.5-3B/7B-Instruct，VeRL 多轮 QA 框架，E5+2018 Wikipedia，每轮 3 段，最多 4 轮，PPO+GAE（λ=1,γ=1,β=0.001,ε=0.2），NQ+HotpotQA 训练，500 步",
+    "7 个 QA benchmark（ID: NQ/HotpotQA；OOD: TriviaQA/PopQA/2Wiki/MuSiQue/Bamboogle），EM 与 F1",
+    "7B 平均 EM 41.71，优于 PPO(37.28)、GRPO(28.54)、MT-GRPO*(30.42)、MT-PPO(29.49)；7B 平均 F1 51.24 vs PPO 45.07",
+    "3B 平均 EM 33.60，优于 PPO(30.15)、GRPO(30.86)、MT-GRPO*(26.35)、MT-PPO(28.19)",
+    "稳定性：TIPS 收敛到高准确率且保持稳定，PPO 晚期漂移、GRPO 崩塌（训练 EM 图）"
+  ],
+  "limitations": [
+    "teacher 是策略自身滞后快照，与 IGPO 同样存在'让模型更确信≠真正获取信息'的自我确认偏误风险，尽管 PBRS 保证不改变最优策略，但塑形信号质量受 teacher 估计质量限制",
+    "需枚举正确答案集合 A 并对每个做 teacher forward，答案集合大或开放域时计算开销与定义困难",
+    "PBRS 策略不变性保证基于势函数定义在状态上，但 Φ 依赖 teacher 的概率估计，teacher 与策略分布的漂移可能削弱保证",
+    "最多 4 轮检索，未评估长 horizon（50-100+ turns）场景"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"},
+    {"kind": "section", "value": "Appendix F Segment-level PBRS: Definitions and Policy Invariance"}
+  ]
+}

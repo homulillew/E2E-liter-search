@@ -1,0 +1,10 @@
+{
+  "name": "Process Reward Modeling (PRM, MCTS, Judge & Critic-Guided)",
+  "core_idea": "训练或调用独立的过程奖励模型（PRM）评估步骤/状态质量，用于信用分配。AgentRM 系统比较三路过程奖励建模：显式（MCTS Monte Carlo Q 值估计 + value head）、隐式（outcome 模型对数似然比导出优势）、LLM-as-judge（免训练）；VPR 用可验证过程奖励（verifiable process rewards）做 agentic 推理；CW-GRPO 用 LLM-judge 合取奖励做检索效用门控；CAPO 用批评器引导的动作对齐（critic-guided action-aligned）策略优化。共同点：引入外部评估器（训练的 RM、MCTS、judge、critic）提供步骤信号，区别于从轨迹本身导出信用的方法。AgentRM 的三路对比为该路线选择提供实证框架。",
+  "representative_paper_refs": [
+    "paper_40c2efe0-f557-445f-a2f1-34fb1c46a39a",
+    "paper_8191af3d-c7c3-4199-8bfe-e5745fc7d4b1",
+    "paper_6680fa71-f97b-4379-876e-9cb45ff964b0",
+    "paper_a0c90780-0fb6-42cb-a900-e01be7dc4d6e"
+  ]
+}

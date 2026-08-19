@@ -1,0 +1,330 @@
+=== PAPERS (38) ===
+paper_416bd7e2-d5ad-47a3-b82c-97176d0a3eef
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 提出将 RL 扩展到带搜索引擎的多轮交互：LLM 在生成中用 <search>query</search> 触发检索，结果以 <information>...</information> 注入上下文，迭代直到 <answer> 或达到最大动作预算 | 对检索到的 token 应用 loss masking（I(y_t)=0），使检索内容不参与策略梯度，这是该范式下对'外部信息不应获得信用'的基本处理 | 采用纯 outcome 奖励 r=EM(a_pred, a_gold)，不使用格式奖励或神经奖励模型，避免奖励黑客与大规模 RL 对奖励形式的敏感性 | 在 GRPO 中以组内平均奖励为 baseline，轨迹级 advantage 广播到该轨迹所有生成 token；PPO 则用 GAE + 学习的价值函数 V_phi 做 token 级优势估计
+  key_results: 在 Qwen2.5-3B/7B（Base/Instruct）上，于 7 个 QA 基准（NQ、TriviaQA、PopQA、HotpotQA、2WikiMultiHopQA、Musique、Bamboogle）评测，检索用 2018 Wikipedia dump + E5 检索器、top-3 段落，指标为 Exact Match | PPO 与 GRPO 对比（Appendix F）：GRPO 收敛更快但长时间训练会出现 reward collapse；PPO 训练更稳定但收敛更慢；两者最终奖励性能相当 | 默认 RL 方法为 PPO；GRPO 因无需额外价值函数而更简洁但稳定性较差 | RL 微调（带搜索引擎）优于无检索推理、推理时检索（RAG/IRCoT/Search-o1）、SFT 与 rejection sampling 等基线
+    KL: {"kind": "section", "value": "Search-R1"}
+    KL: {"kind": "section", "value": "Appendix F Comparison of PPO and GRPO in Search-R1"}
+    KL: {"kind": "section", "value": "Main Results"}
+paper_4af115e6-2a01-4699-a39f-707b0dc998aa
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 理论证明 GRPO 隐式诱导 PRM：定义过程集 B(G) 为共享相同前缀的轨迹集合，每个过程步骤的隐式奖励 R̂(λ) = 该过程集中轨迹结局奖励的均值 | 指出该隐式 PRM 仅在轨迹共享初始子轨迹时非平凡（不等价于纯 ORM）；无前缀共享时退化为轨迹级 | 实证展示真实条件下丰富的重叠前缀结构频繁出现，说明 GRPO 确实'秘密地'是非平凡 PRM | 提出 λ-GRPO 显式利用前缀树结构做步骤级信用分配
+  key_results: 在 DeepSeek-R1-Distill-Qwen-1.5B 与 Llama-3.2-1B-Instruct 上，OpenRS 数据集训练 1000 步，group size 6，batch 4，max 4096 token | 在 AIME24/MATH-500/AMC23/Minerva/OlympiadBench 五个推理 benchmark 评测 | Qwen-1.5B 上 λ-GRPO 平均 0.5576（β=0）/0.5739（β=0.04）优于 GRPO 的 0.4837/0.5394 | Llama-1B 上改进较小且部分 benchmark 不稳定，反映方法效果与模型容量相关
+    KL: {"kind": "section", "value": "The PRM in the Machine"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_4c011ab8-8aa9-4073-af29-7fb73f764e81
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 两阶段奖励设计：Stage-1 用检索奖励（是否发起搜索）+ 格式奖励，Stage-2 用 F1 答案奖励 + 格式惩罚，构成一种课程化的奖励塑造 | RAG-based rollout：用 <begin_of_query></end_of_query> 触发检索，<begin_of_documents></end_of_documents> 注入结果 | Retrieval mask-based loss calculation：将检索文档 token 在训练时 mask，使外部内容不影响策略梯度（与 Search-R1 的 token masking 思路一致） | 数据选择：按 rollout 难度分 easy/medium/difficult 三级构造训练集
+  key_results: 基于 Qwen2.5-7B-Instruct，训练数据来自 HotpotQA 与 2WikiMultiHopQA，按难度筛选 | Stage-1 检索奖励为 0.5（n≥1）/0（n=0），格式奖励 0.5/0；Stage-2 答案奖励为 F1=2*IN/(PN+RN)，格式错误惩罚 -2 | 两阶段设计使模型先学会'何时搜索'再学会'如何用搜索结果推理'
+    KL: {"kind": "section", "value": "Method"}
+paper_daab10e0-c204-4508-8670-1a0ccbc452c6
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 搜索增强 LLM 的 outcome-only GRPO 范式：从零训练无需标注推理链，rollout 迭代文本推理/搜索查询/检索结果 | 检索结果掩码：检索结果非策略生成，GRPO loss 中掩码，只对生成 token（推理+查询）计梯度 | <search>/<result> 标签模板驱动 rollout 格式，base 与 instruct 模型两套模板 | 证明纯 outcome RL 可激发搜索推理能力，无需 SFT 搜索链
+  key_results: （方法节为范式描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "2.1 Reinforcement Learning"}
+    KL: {"kind": "section", "value": "Retrieval Result Masking"}
+paper_298a922c-d05a-4437-bb4e-c182f5fc5cec
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: group-in-group 两层优势：episode 级宏观优势 A^E（Eq. 3，F_norm∈{std,1} 可切换 GRPO/RLOO）+ 步骤级微观优势 A^S（Eq. 7），加性组合 A=A^E+ωA^S（Eq. 8，ω=1） | 锚状态分组机制：因 N 条 rollout 共享初始状态会在中间状态碰撞，通过 hashmap 离线查找把同状态 (动作,折扣回报) 对聚类为步骤级组，免费构造步骤级反事实基线，无需额外 rollout | critic-free、低内存、稳定收敛：锚状态分组 0.01s/迭代 + 步骤优势算术 0.53s，合计 <0.002% 迭代时间，GPU 内存与 rollout 成本与 GRPO 完全等价 | ALFWorld 1.5B/7B 超 GRPO +13.3/+12.6 pp，WebShop +10.6/+9.1 pp；search-augmented QA 3B 42.1%、7B 47.2% 平均 EM
+  key_results: ALFWorld：1.5B GiGPO 86.7% vs GRPO 72.8%（+13.3 pp）；7B GiGPO 90.8% vs GRPO 77.6%（+12.6 pp） | WebShop：1.5B GiGPO 83.1 分/65.0% 成功 vs GRPO 75.8/56.8%；7B GiGPO 84.4/72.8% vs GRPO 79.3/66.1% | search-augmented QA 平均 EM：3B GiGPO 42.1 vs Search-R1 32.5 vs ZeroSearch 31.7；7B GiGPO 47.2 vs Search-R1 38.5；Bamboogle（OOD）7B 68.9 vs Search-R1 36.8 | 消融：去掉 A^E（episode 项）所有任务显著下降；去掉 A^S（step 项）在 Cool/Pick2/WebShop 等复杂任务明显下降；ω 敏感性在 WebShop 1.5B 峰值 0.8（68.3% 成功），[0.4,1.2] 区间相对不敏感 | VLM 消融：Qwen2.5-VL-3B 上 Sokoban 81.0% vs GRPO 67.1%，EZPoints 100% vs 86.9% | 计算开销：锚状态分组 0.01s/迭代 + 步骤优势 0.53s，合计 <0.002% 的 362.83s 总迭代时间
+    KL: {"kind": "section", "value": "3.2 Step-level advantage via anchor-state grouping (Eq. 7)"}
+    KL: {"kind": "equation", "value": "Eq. 8: A(a_t) = A^E(τ_i) + ω·A^S(a_t), ω=1"}
+    KL: {"kind": "equation", "value": "Eq. 3: A^E(τ_i) = (R(τ_i)-mean)/F_norm, F_norm∈{std,1}"}
+    KL: {"kind": "table", "value": "Table 1: ALFWorld/WebShop (1.5B/7B)"}
+    KL: {"kind": "table", "value": "Table 2: Search-augmented QA (3B/7B)"}
+paper_41033fde-9b8e-4930-a2c2-582e305071e0
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: agentic RAG 推理建模为 rollout 树，每步骤 (r_i,a_i,o_i) 为节点，Monte Carlo 估计 V(n_i)=(1/|L(n_i)|)·Σ_{j∈L(n_i)} R_j 在后代叶 outcome 上估计步骤效用 | 过程优势 A(n_i)=(1/√|L(n_i)|)·[2V(n_i)−V(root)−V(p(n_i))]：全局锚 V(root)+局部锚 V(p(n_i))，1/√|L(n_i)| 正则化小子树高方差，仅用 outcome 奖励无需中间标注 | 在线树构造（N=8, D=4, N_retain=2，动态分支≈[8,4,2,1]）+ Jaccard 检索段落相似度层次聚类剪枝保持探索多样性，rollout 成本与 Search-R1 相当 | 跨 7 个 QA benchmark、4 个模型规模一致显著优于 outcome 与过程监督基线；优势在多跳与小模型上最大（7B HotpotQA +9.1 EM vs GiGPO）
+  key_results: Qwen2.5-7B：HotpotQA 0.507、2Wiki 0.482、MuSiQue 0.239、Bamboogle 0.520、TriviaQA 0.676、PopQA 0.485、NQ 0.521（全 7 项最优） | vs GiGPO（7B）：HotpotQA +9.1 EM（0.507 vs 0.416）、MuSiQue +5.0（0.239 vs 0.189）；vs Search-R1-GRPO（7B）：HotpotQA +12.1 | Qwen2.5-3B：HotpotQA 0.462、2Wiki 0.456、MuSiQue 0.215（vs GiGPO HotpotQA +9.3） | Qwen3-8B/4B：TreePS-RAG 在多数 benchmark 超 Search-R1-GRPO 与 GiGPO | 消融（Qwen3-4B）：去掉过程优势 HotpotQA 0.480→0.463；去掉过程优势+相似度剪枝→0.430，多跳退化最大；增大树（分支[9,7,5,1], N_retain=3）平均 0.490→0.495 微增 | 训练：VeRL+SGLang，8×H20，约 68h；12K 训练实例（HotpotQA 10K + NQ 2K），2018 Wikipedia 语料，E5 检索 Top-3
+    KL: {"kind": "section", "value": "Method: Monte Carlo value estimation V(n_i)=(1/|L(n_i)|)·Σ R_j"}
+    KL: {"kind": "equation", "value": "Process advantage A(n_i)=(1/√|L(n_i)|)·[2V(n_i)−V(root)−V(p(n_i))]"}
+    KL: {"kind": "section", "value": "Algorithm 1: Phase 1 tree construction (Jaccard pruning), Phase 2 reward/advantage"}
+    KL: {"kind": "table", "value": "Main results: Qwen2.5-7B/3B, Qwen3-8B/4B across 7 QA benchmarks (EM)"}
+paper_76b8af20-e006-4572-96af-3dcea023cad8
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 树结构 rollout：节点为完整 agent 交互步骤，前缀共享使固定预算下 rollout 数量增加（预算 E[B_tree]=M·B+L·N·B/2） | 树结构天然产生步骤级过程监督：分叉点子分支共享前缀 ℋ_<t 但后缀发散，回报差异归因于后缀决策，仅需 outcome 奖励 | intra-tree（同父兄弟分支，Eq. 6）+ inter-tree（跨树）两层组相对优势，加性组合 Â_tree=Â_Intra+Â_Inter（Eq. 7） | 理论证明（Prop 3.1）intra-tree 组相对优化在二元奖励下等价于步骤级 DPO（Eq. 11 vs Eq. 10 仅权重 w 不同：p_θ(win)·p_θ(loss) vs σ(β·log-ratio)）
+  key_results: 多跳 QA（Qwen2.5-3B，预算≈4）：Tree-GRPO 平均 36.8 vs GRPO 31.8（+16%）；HotpotQA 42.4 vs 39.0，2Wiki 43.7 vs 36.3，MuSiQue 17.8 vs 15.2，Bamboogle 43.2 vs 36.8 | 跨模型规模（多跳平均）：1.5B Tree-GRPO 19.1 vs GRPO 11.3（+69%）；3B +38%；14B 45.3 vs 41.8（+8.4%） | 预算效率（3B，预算≈2）：树基多跳平均 31.6 vs 链基 14.9（+112%） | Web-Agent（Qwen2.5-14B GAIA）：Tree-GRPO 21.0 vs GRPO 16.4（+28%） | 优势组件消融（3B 预算≈4）：intra-tree 单独崩溃；inter-tree 单独 33.8（+6.3%）；intra+inter 完整 36.8（+16%）——证实两层组合必要性，小分支 intra-tree 基线不可靠 | 树粒度消融：token/句子级树搜索平均 22.2（低于链 GRPO 31.8）；agent 步骤级树搜索 36.8——步骤级粒度关键 | 工具调用：树基方法多跳 QA 平均工具调用 2.4→3.0
+    KL: {"kind": "section", "value": "3.2 Advantage Estimation (Eq. 6 intra-tree, Eq. 7 combined)"}
+    KL: {"kind": "section", "value": "3.3 Implicit Step-Level Preference Learning (Prop 3.1, Eq. 10-12)"}
+    KL: {"kind": "equation", "value": "Eq. 4 budget E[B_tree]=M·B+L·N·B/2; Eq. 11 intra-tree gradient vs Eq. 10 step-DPO gradient"}
+    KL: {"kind": "table", "value": "Table 4: advantage-component ablation (intra/inter/combined, budget 4 & 8)"}
+paper_8191af3d-c7c3-4199-8bfe-e5745fc7d4b1
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 把密集可验证 oracle 转为 RL 密集回合级监督 r_t^VPR=𝒱(s_t,a_t)，三种实例化（search/constraint/posterior verification） | 回合级 GRPO：A_{i,t}=(r_{i,t}^VPR−μ_t)/(σ_t+δ)，γ=0 无跨回合 bootstrap，无 KL 惩罚，K=128 轨迹/步 | 理论 Prop 3：乘性成功机制下 VPR 梯度 Θ(T) 线性增长 vs OR 梯度 Θ(T·p^T) 指数衰减，形式化长 horizon 信用分配优势 | 理论 Prop 2：不完美 verifier 偏差线性 ‖ĝ−g*‖≤G·ε̄，收益取决于 verifier 可靠性
+  key_results: 域内（5 runs×1024 games）：VPR 在所有指标胜出；扫雷 SR 10.39 vs OR 3.91 vs Base 0.78（密集后验 verifier 在 outcome 近零处起决定作用）；数独 SR 56.25 vs OR 48.44；井字棋 1st -0.09 vs OR -0.18 | OOD 通用推理（7 benchmark 平均）：扫雷训练 VPR 62.59 vs Base 60.92（+1.67）；OR/MC-PR 增益 +0.24~+0.53 一致低于 VPR | OOD agent：扫雷训练 VPR ALFWorld SR 28.61（+4.48 vs Base）；数独训练 WebShop 分 34.29（+6.87） | oracle 质量消融（井字棋 MCTS N）：N=100 使训练比 Base 更差（-0.48 vs -0.31，OOD 58.47 vs 60.92）——弱 oracle 有害，与 Prop 2 线性偏差界一致；N=10000 默认最优 | 训练：Qwen3-4B thinking，100 GRPO 步，组 128 轨迹，8×H100，ROLL+vLLM+Megatron
+    KL: {"kind": "section", "value": "Method: r_t^VPR=𝒱(s_t,a_t), three verifier instantiations"}
+    KL: {"kind": "equation", "value": "Turn-level GRPO A_{i,t}=(r_{i,t}^VPR−μ_t)/(σ_t+δ), γ=0"}
+    KL: {"kind": "proposition", "value": "Prop 2: ‖ĝ−g*‖≤G·ε̄ (linear bias); Prop 3: Θ(T) vs Θ(T·p^T)"}
+    KL: {"kind": "table", "value": "Table 1 in-domain; Table 4/5 oracle-quality ablation (MCTS N)"}
+paper_a0c90780-0fb6-42cb-a900-e01be7dc4d6e
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 动作边界状态价值估计：critic 在完整动作最后 token V_φ(s^(t)_{M_t}) 评估状态，GAE 沿动作步时间线 Â_t^Act=Σ(γλ)^l·δ_{t+l}，优势分配给整个动作单元而非 token | 动作感知策略比 w_t^Act=exp(μ̂+(1/√L_t)·Σ(z_i−μ̂))：α=1/2 批均值中心化，1/√L_t 归一化使比率方差与动作长度无关，i.i.d. 近似下归一化和方差 σ² 与 L_t 无关 | 保持 token 级梯度计算兼容：∇(w_t^Act·Â_t^Act)=(w_t^Act·Â_t^Act)/√L_t·Σ∇log π，L_t=1 退化为标准 token 比率 | 跨多跳 QA / 学术论文搜索（RealResearchQuery）/ ALFWorld/WebShop 四类任务验证，动作级 GAE 与长度校准均有消融支撑
+  key_results: Qwen3-4B：HotpotQA 64.12、2Wiki 66.48、MuSiQue 27.16、R²Q F1 0.318/Rec 0.590、ALFWorld Seen 92.86/Unseen 86.57、WebShop 78.12/58.20（全 9 项最优） | vs GiGPO（4B）：HotpotQA +5.98、2Wiki +5.21、MuSiQue +3.66、ALFWorld Seen +4.29、WebShop +10.99 | vs GRPO（4B）：HotpotQA +7.51、WebShop Succ +14.0 | Qwen3-1.7B：HotpotQA 45.19、2Wiki 56.64、MuSiQue 21.89、ALFWorld Seen 75.71、WebShop 70.40（全 9 项最优） | 策略比消融（4B ALFWorld/WebShop）：token 级 84.29/73.80、乘积 74.29/68.72、均值 89.29/75.14、√ 90.71/76.18、动作感知中心化√+μ̂ 92.86/78.12 | GAE 粒度消融（WebShop γ=0.99）：动作级 78.12（143.37 act tokens）vs token 级 71.86（248.41 act tokens） | 训练成本：CAPO 189.54 s/iter vs PPO 195.37 s/iter（critic 101.18 vs 104.60），开销与 PPO 相当 | 工具使用（4B 论文搜索）：CAPO act tokens 2646.35（最少）、search 3.21、expand 19.84（最多），F1 0.318 vs 次优 0.306
+    KL: {"kind": "section", "value": "Method: action-level GAE Â_t^Act=Σ(γλ)^l·δ_{t+l}, V_φ at action boundary"}
+    KL: {"kind": "equation", "value": "Action-aware ratio w_t^Act=exp(μ̂+(1/√L_t)·Σ(z_i−μ̂)), α=1/2"}
+    KL: {"kind": "table", "value": "Table 1 main (1.7B/4B); Table 2 policy-ratio ablation; Table 3 GAE granularity"}
+    KL: {"kind": "table", "value": "Table 6 training cost (CAPO 189.54 vs PPO 195.37 s/iter)"}
+paper_1ef699eb-9ca5-4b14-b4de-467ef09f0eb0
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 自诱导 outcome 势：NLI 双向蕴含把自采答案聚类为语义 outcome 模式，无需任务特定 gold verifier | 可靠性感知目标分布 q_θ(c|q)：用证据支持 r(c,q)（检索观察对簇答案的 NLI 支持均值）温度校正簇频率，区分可靠与不可靠答案簇 | 回合过程奖励为势差 r_t,proc=q_θ(c|q)·[log p̃_θ(c|τ≤t)−log p̃_θ(c|τ≤t−1)]，多参考代理 p̃_θ（N=3 参考），望远镜性保证不改变最优策略 | 信息势 shaping 从 gold-answer 监督推广到无 verifier 设定，避免 GRPO 广播 rollout 级优势
+  key_results: 4B 平均 EM：SIOP 0.360 vs TTRL 0.344（+1.6）、EMPO 0.353（+0.7）、GRPO(gold) 0.371（−1.1）、IGPO(gold) 0.369（−0.9） | 8B 平均 EM：SIOP 0.388 匹配 gold GRPO 0.388；TTRL 0.374（+1.4）、EMPO 0.377（+1.1）；落后 gold IGPO 1.3 | 2Wiki 上 SIOP 超 EMPO +6.6% EM | 消融（4B）：去多参考 0.343（−1.7）、去校正 0.347（−1.3）、去两者 0.340（−2.0）、去过程奖励 λ=0 0.346（−1.4） | 信用分配消融：用 GRPO 广播替代回合级优势（同过程奖励单标量）EM 0.360→0.351，F1 0.445→0.428，损失集中于多跳（2Wiki/MuSiQue），证实增益来自逐回合信用而非仅密集奖励 | 训练：Qwen3-4B/8B，verl+vLLM，8×A800-80GB，NQ+2Wiki+TriviaQA 训练，7 benchmark 评测（EM+F1）
+    KL: {"kind": "section", "value": "Method: Semantic clustering via bidirectional NLI entailment"}
+    KL: {"kind": "equation", "value": "Turn process reward r_t,proc = q_θ(c|q)·[log p̃_θ(c|τ≤t) − log p̃_θ(c|τ≤t−1)]"}
+    KL: {"kind": "equation", "value": "Reliability-calibrated target q_θ(c|q) = [m(c|q)·exp(η·r(c,q))]/Σ"}
+    KL: {"kind": "proposition", "value": "Prop 1 (telescoping): cumulative Σ r_t,proc path-independent"}
+    KL: {"kind": "table", "value": "Table 1: 4B/8B Avg EM vs GRPO/IGPO/TTRL/EMPO; Table 3 credit-assignment ablation"}
+paper_c4e986ce-bfcb-49fb-b901-85596af6b064
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 转移级 rubric 信用：从动作诱导转移 ξ=(s,a,s') 直接导出步骤监督，无需学习评估器或成功锚点，解决早期 RL 冷启动（85.6% 组无成功轨迹） | 三 rubric 维度：Evidence（信息获取，正）、Execution（有效执行，正）、Invalidity（无效倒退，负），二元判定 ℱ=h^c_{b,m}(ω_{b,m},g_b) 确定性计算，rollout/优化时无 LLM 调用 | Foundational r^F=Σq（局部转移质量）+ Breakthrough r^B=Φ_{i,t}−Φ_{i,t−1}（累积覆盖指示 C_{i,t,j}，只奖励首次覆盖增量），显式抑制冗余；组合 r^TRCA=(1−λ)r^F+λr^B（λ=0.8） | 步骤级优势 A^S 在相似决策上下文组 G^S(s̃) 内归一化 + A^E（无成功轨迹归零），A^TRCA=A^E+A^S，仅广播到 <action> token
+  key_results: ALFWorld 1.5B：TRCA 92.0% vs GiGPO 86.7（+5.3）、GraphGPO 91.7（+0.3）、GRPO 77.9（+14.1）；WebShop 1.5B 分 90.5/成功 78.4 vs GiGPO 83.1/65.0（+7.4/+13.4） | ALFWorld 7B：TRCA 94.5 vs GiGPO 90.8（+3.7）、GraphGPO 93.3（+1.2）；WebShop 7B 分 92.9/成功 83.8 vs GiGPO 84.4/72.8（+8.5/+11.0） | SearchQA 3B 平均 EM：TRCA 45.4 vs GiGPO 42.1（+3.3）、IGPO 37.2（+8.2）、Search-R1 32.5（+12.9）；7 项全优（NQ 46.7、HotpotQA 40.5、MuSiQue 18.0、Bamboogle 64.8） | SearchQA 7B 平均：TRCA 48.4 vs GiGPO 47.2、IGPO 46.7 | 样本效率（1.5B ALFWorld）：3.84K 轨迹 TRCA Pick_two 69.2% 超 GRPO 6.40K 的 46.7%；Pick_cool 53.8% 接近 GRPO 57.7% 用 40% 更少样本 | 消融：去 r^B 比 r^F 下降更大（r^B 更重要）；λ 敏感性 ALFWorld λ=0.8 最优 92.0%，λ=1.0 降至 88.3% | 诊断：96.5% rollout 终端失败，85.6% 组无成功轨迹（A^E 常归零，A^S 承载），72.2% 失败轨迹动作仍有诊断性转移信号
+    KL: {"kind": "section", "value": "Method: rubric ℱ_{i,t,j}=h^c_{b,m}(ω_{b,m}(x),g_b(s,a,s'))"}
+    KL: {"kind": "equation", "value": "Breakthrough r^B_{i,t}=Φ_{i,t}−Φ_{i,t−1}=(1−C_{i,t−1,j})·ℱ_{i,t,j}; combined r^TRCA=(1−λ)r^F+λr^B, λ=0.8"}
+    KL: {"kind": "equation", "value": "A^TRCA=A^E+A^S, A^E zeroed when no successful trajectory"}
+    KL: {"kind": "table", "value": "Table 1 ALFWorld/WebShop (1.5B/7B); Table 2 SearchQA (3B/7B)"}
+paper_e91f3bfa-36d0-432f-b245-f0567833be09
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 诊断多跳搜索 agent GRPO 训练不稳定两根因：粗粒度优势致 43.97% 正确中间步骤被错误惩罚 + 正负优势不平衡致崩溃（高 PPL>50 占 7.37%） | Soft Advantage Penalization：silver 文档代理 D^silver=∪_{正确 rollout} D_r，步骤正确性 c_s=|D_s∩D^silver|/|D_s|，校准 Ã_s=A_s·(1−c_s)（A_s<0 下调，A_s≥0 不变），正优势不动 | Advantage Rebalance：组内 r_g=|A_g^-|/A_g^+，重平衡 Ã_g^+=λ·r_g·A_g^+（λ=1.0 等量，超参无关反平衡） | Decoupling Special Token：<search> 共享前缀受冲突信号致格式崩溃，前置到 prompt 排除出优化 token 集 | 轻量：仅用标准 rollout 信号，silver 代理 89%/83% 验证准确，比 DeepSeek judge 仅差 0.04 EM 省 67% 时间/200% GPU
+  key_results: Qwen2.5-7B 平均 F1：CalibAdv 56.70 vs Search-R1 49.15（+11.80%）、LLD 54.70、Tree-GRPO 52.47、GiGPO 47.79；HotpotQA 63.09、2Wiki 56.91、MuSiQue 33.36、Bamboogle 62.25 | Qwen2.5-3B 平均：CalibAdv 52.26 vs Search-R1 49.64（无崩溃 vs 292/410 步崩溃） | Llama-3.2-3B 平均：CalibAdv 51.34 vs Search-R1 44.75（无崩溃 vs 40/205 步崩溃） | 组件消融（7B）：GRPO 49.15 → +PreThink 52.63 → +SoftPen 56.25 → +AdvReb 56.70 | 训练崩溃修复：高 PPL>50 输出占比 7.37% → 0.00%；CalibAdv 三模型均无崩溃（Search-R1/Tree-GRPO 有崩溃点） | silver 代理验证：c_s=1 步骤 89% 人工/83% LLM 验证准确；用 DeepSeek-V3.2 judge 替代仅 56.70→56.74 微增但 67% 额外时间/200% GPU | λ=1.0 最优：更大抑制探索，更小致崩溃 | 训练：HotpotQA+2Wiki 训练，7 QA benchmark，2018 Wikipedia，E5-Base-V2+ms-marco-MiniLM 重排 Top-3，8×H20
+    KL: {"kind": "section", "value": "§3.2 Soft Advantage Penalization: Ã_s=A_s·(1−c_s), c_s=|D_s∩D^silver|/|D_s|"}
+    KL: {"kind": "section", "value": "§3.3 Advantage Rebalance: Ã_g^+=λ·r_g·A_g^+, r_g=|A_g^-|/A_g^+"}
+    KL: {"kind": "section", "value": "§3.4 Decoupling Special Token"}
+    KL: {"kind": "table", "value": "Table 1 F1 (7B/3B/Llama-3B); Table 2 component ablation; 43.97% mis-penalization stat"}
+paper_f476918d-617a-4d54-86ab-dedcaebc4b0e
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 证据条件自蒸馏：实例级支持证据（search 动作）+ golden answer（answer 动作）作特权信息，teacher 在动作对齐上下文 x̃=P(a,c^priv)‖x 重打分，特权按动作类型路由 | teacher-student log-ratio δ=sg[log π(y|x̃)−log π(y|x)] 经 tanh(τδ) 有界映射，ΔA^priv=λ|A|·g_τ(δ)·m^act，硬界 |ΔA^priv|≤λ|A|，λ<1 保符号（只调幅度不翻方向） | 动作 span 局部化：m^act=1 仅 <search>/<answer> content token，仅 6.7%-15.1% response token 被调制，推理/检索段落 token 保留未调制信用 | 无独立蒸馏目标、推理时无改变：teacher 即同一模型在特权上下文，特权上下文部署时移除，架构与原策略完全相同
+  key_results: Qwen2.5-7B 平均 EM：EviSD 50.8 vs SDAR 49.0（+1.8）、RLSDSkill/SDAR 49.0、Search-E1 48.2、GiGPO 47.2、PiCA 42.6、TIPS 41.7、Search-R1 39.6 | Qwen2.5-3B 平均 EM：EviSD 47.2 vs RLSDAns 44.9（+2.3）、Search-E1 44.0、SDAR 43.4、Search-R1 33.6 | 组件消融（7B 全 EM）：完整 50.8；去动作 span mask（全响应调制）43.7（−7.1，最关键）；仅答案作所有动作特权 48.7（−2.1）；响应级辅助损失 45.0（−5.8） | 证据质量敏感性（1.7B）：2 gold 文档 44.2；1 gold+1 relevant 44.2；2 relevant 干扰文档 43.6（仅 −0.6，对不完美证据鲁棒） | 搜索效率（7B）：EviSD 1.87 searches/trajectory vs SDAR 2.16、RLSD 2.27——更少搜索更高准确率 | token 覆盖：仅 6.7%-15.1% response token 被调制（动作 span 局部化实证） | 超参稳定：λ∈[0.1,0.3] 稳定，τ=5 最优（τ=10 下降）；默认 λ=0.2, τ=5（7B 选，3B/1.7B 不变迁移） | 训练：Qwen2.5-7B/3B + Qwen3-1.7B，GRPO 300 步，8 rollout/question，128 question/步，2018 Wikipedia，E5 Top-3，≤4 searches/episode
+    KL: {"kind": "section", "value": "Method: privileged context x̃=P(a,c^priv)‖x, teacher-student δ=sg[log π(y|x̃)−log π(y|x)]"}
+    KL: {"kind": "equation", "value": "ΔA^priv=λ|A|·tanh(τδ)·m^act, |ΔA^priv|≤λ|A|, λ<1 sign-preserving"}
+    KL: {"kind": "section", "value": "Action-span localization m^act=1 only for <search>/<answer> content tokens"}
+    KL: {"kind": "table", "value": "Table 1 (7B)/Table 2 (3B) EM; Table 3 component ablation (action-span −7.1)"}
+paper_40c2efe0-f557-445f-a2f1-34fb1c46a39a
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 三路过程奖励建模系统对比：显式（MCTS Monte Carlo Q 值）、隐式（outcome 模型对数似然比导出优势）、LLM-as-judge（免训练） | 显式建模 MCTS 启发算法：UCB Selection、动作 token 合并 Expansion、n 轨迹 Simulation 均值、值 Backpropagation | 带 value head 语言模型，MSE 损失训练，访问数<λ 过滤保证估计质量 | 奖励模型用于测试时搜索增强策略决策（非训练时信用分配）
+  key_results: （方法节未含完整实验表，实验数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "3.2 Reward Modeling"}
+    KL: {"kind": "section", "value": "3.2.1 Explicit Reward Modeling"}
+paper_6680fa71-f97b-4379-876e-9cb45ff964b0
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 合取门控贡献信号 p=u·v：检索效用与推理正确性皆真才算贡献，二元瓶颈把每轮当作离散门 | LLM judge rubric 校准：97 个搜索轮人工标注，达 95% 人类专家一致率 | 非对称成功/失败处理：成功轨迹温度 softmax 强调关键轮，失败轨迹均匀权重——基于失败归因模糊性论证 | 贡献权重重分配 GRPO 轨迹级优势，无需学习 critic
+  key_results: Qwen3-1.7B 与 Qwen3-8B，AgentGym-SearchQA-test 7 子集（General QA: NQ/TriviaQA/PopQA；Multi-Hop: HotpotQA/2wiki/Musique/Bamboogle），Avg@4 EM | Qwen3-8B CW-GRPO 总体 31.38，较 Search-R1-GRPO(29.88) 相对 +5.0%；超过 DeepSeek-V3.2-Thinking(25.19)、Qwen3-32B(25.50) | Qwen3-1.7B CW-GRPO 22.31，较 Search-R1-GRPO(21.00) 相对 +6.3%，低容量模型增益更显著 | Multi-Hop QA 增益最显著
+    KL: {"kind": "section", "value": "Contribution-Weighted GRPO"}
+    KL: {"kind": "section", "value": "Experimental Results"}
+paper_d58cda55-b94f-410e-a628-a2a5cbb2af6d
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 训练时 ER 图构建：为每个 query-answer 对合成实体-关系图，节点为任务相关实体、边为证据关系、标注答案节点 v*，作为不可观测潜在任务图的可观测代理；经结构检查与 LLM 验证 | 图距离贡献分：c_q(v)=k^{-d_q(v,v*)}，d_q 为到答案节点的最短路径边数，k=2 衰减——离答案越近贡献越大 | GDCR 两阶段步骤奖励：thought 阶段对新引用实体 ΔC_t=T_t\T_{t-1} 求和 r^cite=Σ c_q(v)；observation 阶段对新检索实体 ΔO_t 求和 r^obs=Σ c_q(v)，保持步骤级（仅计新增，避免重复计分） | SAPO：将 GDCR 步骤级奖励转化为步骤优势的策略优化算法，与 outcome 奖励结合 | RQ1 验证图距离作为进展先验：跟踪历史最佳最短路径距离 d^best_t，验证正确轨迹比错误轨迹更早到达离答案节点更近的实体
+  key_results: 模型 Qwen3-8B 与 Qwen3-30B-A3B-thinking-2507，冷启动 SFT + RL；RL 仅用 1000 个图增强 QA 对 + 500 开发样本，8B 用 group size 8、32k 上下文 | 评测四个深度研究 benchmark：BrowseComp、BrowseComp-ZH、xbench-DS、GAIA（text-only 103 样本），GPT-4o 作 LLM-as-judge | 主要基线为同架构/数据/上下文的 GRPO outcome-reward 训练，以及 ARPO（分支采样策略优化）作为 tree-sampling 代表，SAPO 与 ARPO 使用相同 rollout 预算以做受控对比 | 注：RQ2 主结果表与 RQ3 的详细数值因 DeepXiv 源返回窗口在 RQ1 表处截断（3334 字符上限）未完整获取，定量结论以机制与设置为准
+    KL: {"kind": "section", "value": "Methodology"}
+    KL: {"kind": "section", "value": "Experiment"}
+paper_f083b301-d47d-49d5-aee4-85511789d527
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 聚合状态转移图：把一组 rollout 所有轨迹合并为有向图，相同状态合并，边含动作与代价，提供全局环境动态结构 | 最小代价到目标距离 d(s)=min(c(s,a)+d(s'))，不可达为 +∞（实践中替换为 d_max+1 避免过强惩罚限制探索） | 图基步骤奖励 R^G=r_succ·ω^(d(s')+c(s,a))：距离折扣，离目标越近且代价越低奖励越大 | per-state 步骤组 G^G(s)={从 s 出发的所有边}，组归一化优势 A^G=(R^G-μ)/σ，是 GiGPO group-in-group 的图上推广 | 信用跨轨迹传播：失败轨迹中通向目标的好动作获正信用，成功轨迹中通向死胡同的坏动作不被奖励
+  key_results: Qwen2.5-1.5B/7B-Instruct 与 Qwen2.5-VL-3B，ALFWorld（6 类家务 3827 实例）、WebShop（1.1M 产品）、Sokoban（VLM 迷宫） | ALFWorld：1.5B GraphGPO 平均 92.71%（较 GRPO +14.85%），7B 平均 95.31%（+11.98%），优于 PPO/RLOO/GRPO/GiGPO | WebShop：成功率较 GRPO +7.30%(1.5B)/+5.31%(7B) | Sokoban：较 GRPO +19.88%，较 GiGPO +10.06% | 开销小：图构建 0.108s + 图优势计算 0.025s（Dijkstra 单次最短路径），内存仅用观测确定性分量构建状态
+    KL: {"kind": "section", "value": "Proposed Method"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_2c2a8f08-d4f5-4eba-a132-b5c264976742
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 答案势 Φ(S)=log Σ p_teacher(A|S)：teacher 为当前策略的冻结滞后快照，度量当前对话状态产生任一正确答案的对数概率 | 回合级信息奖励 Δ_k=α[Φ(S_k)-Φ(S_{k-1})]：该轮检索使 teacher 答案置信度的对数增量，正为有效、负为误导 | 证明 Δ_k 是 segment-level PBRS 项：每轮视为 token 段、整轮视为单一动作，在原始 outcome 奖励下不改变最优策略（policy invariance） | 信息论解释：Δ_k 是回合 k 证据与答案正确性的 scaled pointwise mutual information | teacher 周期性刷新机制平衡新鲜度与开销，无需外部 judge
+  key_results: Qwen2.5-3B/7B-Instruct，VeRL 多轮 QA 框架，E5+2018 Wikipedia，每轮 3 段，最多 4 轮，PPO+GAE（λ=1,γ=1,β=0.001,ε=0.2），NQ+HotpotQA 训练，500 步 | 7 个 QA benchmark（ID: NQ/HotpotQA；OOD: TriviaQA/PopQA/2Wiki/MuSiQue/Bamboogle），EM 与 F1 | 7B 平均 EM 41.71，优于 PPO(37.28)、GRPO(28.54)、MT-GRPO*(30.42)、MT-PPO(29.49)；7B 平均 F1 51.24 vs PPO 45.07 | 3B 平均 EM 33.60，优于 PPO(30.15)、GRPO(30.86)、MT-GRPO*(26.35)、MT-PPO(28.19) | 稳定性：TIPS 收敛到高准确率且保持稳定，PPO 晚期漂移、GRPO 崩塌（训练 EM 图）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Experiments"}
+    KL: {"kind": "section", "value": "Appendix F Segment-level PBRS: Definitions and Policy Invariance"}
+paper_41e2995f-3082-49df-a791-88178533e405
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 定义信息增益回合奖励：r_{i,t}=π_θ(a|q,o_{i,≤t})-π_θ(a|q,o_{i,≤t-1})，即当前轮使策略对 ground-truth 答案概率的边际提升，对 reward 应用 stop-gradient | 识别 advantage collapse 现象：当所有 G 个 rollout 全成功或全失败时，归一化组相对优势塌缩为零，样本几乎无学习信号 | 信息增益奖励在 teacher forcing 下始终有效（即使无 rollout 答对），提供密集监督，尤其利于训练早期 | 无需额外 critic 或奖励模型，仅用策略自身概率计算
+  key_results: Qwen2.5-7B-Instruct，verl 框架，每步 32 prompt × 16 rollout，最大 10 轮，使用 Google search API（非本地 Wikipedia 语料） | 7 个 QA benchmark（ID: NQ/TQ/HotpotQA/2Wiki；OOD: Musique/Bamboogle/PopQA），指标 word-level F1 | IGPO 平均 F1 58.7，优于最强 outcome 方法 DeepResearcher（53.9，+4.8）与 step-reward 方法 GiGPO（47.2） | 对比 RL 算法（PPO/GRPO/RLOO/Reinforce++/GSPO）IGPO 均更优
+    KL: {"kind": "section", "value": "Information Gain-based Policy Optimization"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_c1b85993-4d42-43b2-b4a4-8d9b0f96720f
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 将 Potential-Based Reward Shaping（PBRS）引入搜索 agent：势函数 Φ(s_t)=log f(t)，步骤奖励 r_t=Φ(s_t)-Φ(s_{t-1})=log(1+g(t))，γ=1 时等价于相对成功增益的对数 | 相对成功增益 g(t)=(f(t)-f(t-1))/f(t-1)：归一化的成功概率增量，g>0 为有效进展、g<0 为引入错误，成功概率可分解为 f(t)=f(0)∏(1+g(k)) | Pivot 步显式监督：对推导出 golden 子查询/子答案的 pivot 步用 L_gold=-Σ log(g_t) 强制正进展，结合 outcome 隐式监督 L_outcome 让奖励模型自主为非 pivot 中间步打分 | 训练独立奖励模型（Qwen2.5-3B）估计 f(t)，再用于 PPO+GAE 的搜索 agent 训练
+  key_results: 奖励模型 Qwen2.5-3B-Instruct 在新 MuSiQue（~60K 轨迹+步骤标注）上全参微调；搜索 agent Qwen2.5-3B/7B-Instruct，E5 检索器+2018 Wikipedia，每步 3 文档，最多 4 轮，PPO+GAE（λ=1,γ=1,β=0.001,ε=0.2），NQ+HotpotQA 训练 | 7 个 QA benchmark（ID: NQ/HotpotQA；OOD: TriviaQA/PopQA/2Wiki/MuSiQue/Bamboogle），EM 与 F1 | 3B 平均 EM 0.396，优于 Search-R1(0.325)、TIPS(0.336)、StepSearch(0.296)、ZeroSearch(0.318)；7B 平均 EM 0.426，优于 TIPS(0.417)、Search-R1(0.385) | 在多跳任务 MuSiQue/Bamboogle 上优势显著（7B Bamboogle EM 0.419 vs Search-R1 0.368）
+    KL: {"kind": "section", "value": "Methodology"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_12d3d3cc-0b6b-4877-be73-b08c181c8570
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 反事实 Shapley φ-values：模拟器重放保持外生噪声 U，信用=Y-Y^z，度量动作因果贡献 | 五公理化属性框架：D1 Admissibility、D2 Power、D3 Normality、D4 Effect scaling、D5 Efficiency | 技能-运气分离：B^π(s,x,s')=V(s')-E[V(S')] 度量环境对转移的贡献，区分 agent 因果与环境随机 | 系统比较四类信用分配方法（时序/记忆/事后/反事实），仅 φ-values 满足全部五属性
+  key_results: Fork MDP（T=100, σ=10, 仅 X_1 因果）上公理满足性表：φ-values 满足 D1-D5 全部；TD/Options/UVFA/Horde 违反 D1/D3/D5；HCA/H-DICE/CCA 部分满足；DT/RUDDER/SECRET 大量违反 | QCA(exact) 满足 D1/D2/D4 但违反 D3/D5；COCOA 满足 D1 但违反 D2
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Appendix G Credit Assignment Methods: Detailed Comparison"}
+paper_add92f65-bed4-488e-8466-6c8cb94c25fd
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 引文溯源信用：支持文档归因到最早暴露步骤 step(d)=min{t:d∈A_t}，credit 只给首次发现动作，credit_t=min(C,E_t+U_t) 有界 | 总信用上界 B(τ)=(n_e+n_u)·δ 只依赖证据图大小而非轨迹长度——多步轨迹把同一预算分得更稀疏而非累积更多调制 | 符号保持乘性优势调制 M_c(A)=A(1+sign(A)c)，λ_{i,m}=1+sign(A_i)·credit_t∈[1-C,1+C]，保证每 token 梯度重缩放但永不符号翻转 | 论证乘性形式优于加性（加性需轨迹相关条件|A|>c·A_ref，近一致 rollout 会失败）与幂形式（|A|>1 时衰减违反语义） | 正交性：STAMP 在 GRPO/E-GRPO/C-GRPO 三种奖励设计上均加性增益，证明信用分配与奖励设计解耦
+  key_results: Qwen3-30B-A3B-Thinking-2507，Serper+Jina 实时 web 工具，SFT 3000 query（Seed Pro 2.0 生成 1500 轨迹）+ RL 2600 query，GRPO rollout 32×8，64K 上下文，GPT-5.1 作 judge | BrowseComp/BrowseComp-ZH/xbench-DS 三个深度搜索 benchmark | 受控对比（同 SFT/数据/超参/搜索引擎，仅奖励设计不同）：GRPO+STAMP 总体 +2.6（BC +2.0, BC-ZH +5.5, xbench +3.0） | 正交性：E-GRPO+STAMP +1.2、C-GRPO+STAMP +2.4，三种奖励设计上均加性增益 | 消融：URL+Judge 验证（73.0 xbench）显著优于字符串匹配（65.0）
+    KL: {"kind": "section", "value": "Methodology"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_c87508b9-20d2-42ca-a2c2-75f5a153b313
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 原子证据单元 e + 反事实贡献 Δ_e=P̂(R=1|I_e=1)-P̂(R=1|I_e=0) 的信用定义 | 轮次信用 r_t=avg Δ_e over evidence at turn t，将证据级反事实聚合到轮次 | fetch 轮时间衰减 r̃_t=r_t·Ω^(T_n-t-1)，建模长周期信息利用递减 | 事后批量信用分配：rollout 后用 LLM-judge 估计反事实贡献，再分配到轮次 | 视觉接地长周期信息搜索场景（快照 vs HTML）的信用分配应用
+  key_results: （方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Counterfactual Contribution"}
+paper_f2f5d4a3-bdf0-4e52-a559-fa0107d08a7c
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: DAPR 差分答案探针奖励：工具前后探针答案正确性差 Δ=r_out(a2)-r_out(a1)，消除工具前基线，针对工具增益混淆 | 抗探针 hacking：两探针读同一 Think1，预写答案同时抬高 a1/a2 在 Δ 中抵消，只有工具分支把错误答案变正确才获正 Δ | OGAR 双通道：精度通道（最终答案+格式）+ 过程通道（Δ），用 Δ 作门把最终答案优势路由到正确 token | '每段只由其控制的 outcome 评分'原则，区分工具调用 token 与推理 token 的信用
+  key_results: （方法节未含完整实验表，实验数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "3.2 Differential Answer-Probe Reward (DAPR)"}
+    KL: {"kind": "section", "value": "3.3 Outcome-Gated Advantage Routing (OGAR)"}
+paper_39101eb9-f3a9-437e-bca7-279358fb12b1
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 三参考轮级信用分解：回顾（前序最佳 m）、事后（未来最佳 u）、反事实（同历史替代）三参考互补 | 回顾信用 c_ret 三项：改进 Δ=[r-m]_+、保持 I_keep（成功后维持最佳）、回归惩罚（成功后退步），显式处理成功后维持/退步 | 事后估计 c_hin：成功前非改进轮（b 门控）用留一未来最佳基线，处理回顾信用为零的轮 | 预算反事实优化：高 surprisal（信用不确定代理）的轮才采样替代，计算效率优先 | prompt-轮组归一化 + 早轮先验加权 + GRPO 裁剪目标
+  key_results: （方法节未含完整实验表，实验数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "3.0.1 Retrospective Credit"}
+    KL: {"kind": "section", "value": "Hindsight Estimation"}
+paper_54e721df-bfc7-4fd9-8abb-7a5dafaa8730
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 冻结参考模型 π_ref 作探针估计前缀对 gold answer 的对数似然 ℓ̄_k，不优化、不随策略更新漂移，避免成为另一个学习的奖励模型 | 对数比状态值 V(S_k)=log(d_0/d_k)：度量相对初始答案似然差距的闭合比例，解决原始对数似然增益在不同接近度下不可比的问题 | TD 信用 δ_k=log(d_k/d_{k+1})：差距减半时 δ=log 2，闭合比例的自然度量；K 步折扣 c^(K) 处理延迟信用 | 回合奖励 = TD 信用 + 终端连接的 outcome 优势，最终优势 Â=α_out·A^out+α_turn·r^turn，outcome 仍是最终仲裁者 | 在工具调用边界切分，最多 60 轮，明确针对长 horizon
+  key_results: Qwen3-4B-Thinking-2507 与 Qwen3-30B-A3B-Thinking-2507，ReAct harness，OpenResearcher 离线语料+FAISS(Qwen3-Embedding-8B)，browser.search/open/find 三动作，最多 60 轮，无 SFT/mid-training/live-web，batch 128×8 rollout | 4 个长 horizon benchmark：BrowseComp-Plus(闭网)、BrowseComp、GAIA、xbench-DeepSearch | 4B：TRACE 平均 34.0，优于 GRPO(29.5)、GSPO(28.2)、GiGRPO(26.5)、Base(13.4)；BrowseComp-Plus 35.6 vs GRPO 30.0 | 30B-A3B：TRACE 平均 38.1，优于 GRPO(32.5)、GSPO(33.3)、GiGRPO(29.7)、Base(16.7)；BrowseComp-Plus 42.6 vs GRPO 36.4 | 4B TRACE 在 BrowseComp-Plus 上超过若干更大的深度研究 agent
+    KL: {"kind": "section", "value": "Turn-Level Reward Assignment via Credit Estimation"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_90921b97-1e06-4734-989e-c50cf9fa2902
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 统一 GRPO/RLOO/REINFORCE 为轨迹级优势 TrajAdv(R_i) 框架 | 指出'先求和再归一化'（R_i=R_i^O+R_i^T）丢失每轮贡献的根本缺陷 | 轮次级优势分解 A_{i,t}=TurnAdv(R_i^O,R_i^T)：结果与轮次优势分别组归一化 | 两轮公式：A_{i,1}=A_i^T+λ·A_i^O，A_{i,2}=A_i^O，λ 控制首轮结果信用权重 | '先归一化再组合'原则：保留每轮独立贡献，避免强结果奖励淹没轮次信号
+  key_results: （方法节为机制与公式描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Turn-Level Advantage"}
+paper_22dc2703-0f67-4cbd-b25c-4013d4550c00
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 前缀污染诊断：hidden-state 探针在前序步骤含错误时 AUROC 显著下降，编码信念一致性而非接地正确性 | 信念一致性 vs 接地正确性区分：预训练目标优化与前缀连贯而非客观正确，故 naive 探针奖励错误延续、惩罚修复步骤 | attention 特征结构鲁棒性：捕获信息路由（是否关注任务相关 token）而非累积内容，污染下保持接地正确性对齐 | 两阶段架构：Stage1 hidden-state 信念一致性（冻结）+ Stage2 attention 修正头（干净/污染混合训练），干净下保留 hidden-state 优势、污染下 attention 修正
+  key_results: 受控诊断集（连贯性与正确性反相关）：hidden-state 探针 AUROC 降至随机以下，attention 探针保持高于随机 | GTA/ToolBench 步骤级正确性预测：Multi-layer hidden-state AUROC 0.9082/0.7821（干净），attention AUROC 0.8709/0.6847 但 ECE 更优 | Hidden+Attn 简单拼接无效（hidden-state 反向信号抵消 attention 正确信号），需自适应整合
+    KL: {"kind": "section", "value": "3.1 Motivation"}
+    KL: {"kind": "section", "value": "3.2 Prefix-Aware Internal Reward Model (PAIR)"}
+paper_b8f0f118-6ae6-41b0-b278-ee820d5a105a
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 前缀 rollout 复用：一次线性 rollout 生成 T+1 个样本（原轨迹 + T 个前缀回答），无额外推理成本 | 边际增益过程奖励 r_t^proc=α(v_t-v_{t-1})：相邻前缀回答评分差作为步骤信用 | token 级奖励分配 ρ_k：搜索段末尾赋过程奖励，答案段赋结果奖励 | 前缀回答评分 v_t=R(ỹ_t,y) 提供'若在此步停止并回答'的反事实信号 | PPO + critic 架构，复用前缀样本获终端奖励 r_t^ans=v_t
+  key_results: （方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Process Reward"}
+paper_3574cb23-5a44-439b-a833-c62f09a606f0
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 两阶段：SFT 冷启动（拒绝采样，<internal>/<external> 标签，外部文档掩码）+ RL 动态知识获取 | 组奖励 R_group：基于正确响应检索调用次数标准差 σ 与最小调用数 t_min，鼓励减少检索依赖、提升推理效率 | CEM hacking 防护：答案≤10词才计正确，防止长答案覆盖 ground truth 的虚假高 CEM | 内部/外部知识自适应：LLM 学会何时用参数知识何时检索
+  key_results: （方法节未含完整实验表，实验数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "4.2 RL for Dynamic Knowledge Acquisition"}
+    KL: {"kind": "section", "value": "4.2.1 Internal Knowledge Utilization Encouragement"}
+paper_3f275fd2-8f0a-4b1b-8c94-c1921f6b7ba7
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 动态搜索边界建模：在演化策略下对比搜索禁用/启用 rollout，分类 NoSearch/NeedSearch/Undetermined，边界随策略改进动态变化 | 边界感知奖励：NoSearch 零容忍 -αN_i，NeedSearch 仅惩罚超 N_min 的冗余搜索 -αmax(0,N_i-N_min)，搜索奖励仅答案正确时激活 | N_min 估计：正确轨迹中最小搜索次数，量化'多少搜索算冗余' | 阶段式优化：顺序课程先推理后搜索正则化，防止过度抑制搜索的 reward hacking
+  key_results: （方法节未含完整实验表，实验数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "3.1 Search Boundary Modeling"}
+    KL: {"kind": "section", "value": "3.2 Boundary-Aware Reward"}
+paper_1739c468-4168-41c4-a576-55b5fe762de4
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: Retrospective Critic：冻结 critique LLM 输入 (问题, 完整轨迹, gold answer)，经思考后对每个搜索动作输出 Good/Bad，利用前向决策时不可得的特权信息做事后归因 | 回合级优势归一化：A^a_{i,t} = r^a_{i,t} / (Σ r^a_{i,u} + ε)，避免全 Bad 时的数值问题 | 混合优势：Ã = α A^a + (1-α) A^τ，保留全局任务信号同时注入密集的回合级信用 | 全局奖励含格式奖励的四种组合（答案对/错 × 格式对/错），格式错误用 λ_f 折扣
+  key_results: 基于 Search-R1 框架，策略模型 Qwen2.5-3B-Base / 7B-Base，critique 模型为同规模 Instruct（3B/7B） | 训练数据 HotpotQA，语料 2018 Wikipedia dump + E5 检索器，每步 k=3 文档，最大上下文 4K token，最多 4 轮搜索 | 在 HotpotQA/2WikiMultiHopQA/MuSiQue/Bamboogle 四个多跳 QA 上评测（EM 与 F1） | 3B 上 CriticSearch 平均 EM 34.3 / F1 43.8，优于 Search-R1-instruct（23.9/32.1）与 StepSearch（29.6/38.3） | 7B 上 CriticSearch 平均 EM 38.4 / F1 48.4，优于 Search-R1-base（35.5/44.8）与 StepSearch-base（36.2/46.0）
+    KL: {"kind": "section", "value": "Methods"}
+    KL: {"kind": "section", "value": "Experiment"}
+paper_c57af5ce-d664-4145-9f81-ac94133047bd
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: Answer-Backtracked Clue Recovery：从 (query, verified answer) 用主动 ReAct 循环回溯恢复中间证据线索集，线索锚定在实际 web 内容，经验证后作参考点 | Clue-Anchored Step Scoring rubric：发现/验证正确线索 +0.8、排除错误候选 +0.4、错误驳回正确线索 -0.8、提交正确答案 +1.0、提交错误答案 -1.0，基准 1.0，clip[0,2]，同一行为可多次累计 | 步骤奖励直接作策略优化信号，保留成功与失败轨迹——失败轨迹中的有用步骤仍获正奖励 | 奖励分布实证：~10% 失败轨迹步骤奖励>1.0（发现有用线索）、~4% 成功轨迹步骤奖励<1.0（含错误），量化 outcome-only 的信用错配
+  key_results: Qwen3.5-4B 主干，OpenSeeker 训练数据，最多 200 步/轨迹；SFT 8.5K 轨迹 3 epoch，RL 1000 问题×8 rollout；线索恢复与评分用 DeepSeek-V4-Flash | 5 个 benchmark：BrowseComp、BrowseComp-ZH、xbench-2505、xbench-2510、GAIA-text，最多 200 工具调用，跑 3 次取均 | 4B 搜索 agent 中 ABSeeker 全 benchmark 最优：BrowseComp 55.3、BrowseComp-ZH 52.9、xbench-2505 77.0、xbench-2510 46.0、GAIA-text 81.6 | 仅 4B 即在 xbench-2505 与 GAIA-text 上超过所有报告的 30B agent，在 BrowseComp/BrowseComp-ZH 上超过若干 30B 系统；仅用 BrowseComp 风格问题训练即泛化到 xbench/GAIA
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_458b65d4-3c48-458e-a488-14ea5bf58a32
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 规划器-回答器角色解耦：π_P 生成类型化 DAG 计划 G，π_A 执行计划并回答，分离规划与执行信用 | 两阶段规划：G_0 参数化猜测 → G_1 检索现实修正，显式建模'计划-现实'差距 | 规划器奖励三组分：rubric 覆盖率 C_rub（余弦相似）、搜索质量 Q_search（覆盖+区分度 D_search=1-s̄_pair）、图表达力 E_graph | 解耦顺序 RL：J_P 与 J_A 独立优化，解决角色纠缠、稀疏性、表达力不足 | DAG 计划结构：search/aggregate/answer 类型化节点，比线性轨迹或树更丰富 | 角色条件 LoRA + GRPO + token 掩码的工程实现
+  key_results: （方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Planner Reward"}
+paper_cf675027-c96b-4d7f-982f-a3d068aa873d
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 多奖励设计：答案 r^α（F1）、证据 r^e、格式 r^f，分离不同维度信用 | 跨家族冻结模型证据评估：r^e=F1(α_cf, α_gold)，α_cf 由不同家族冻结模型 π_cf 生成，缓解策略偏差 | 细粒度掩码：检索文档（observation）掩码，模型生成证据（original_evidence）不掩码，鼓励知识利用 | POMDP 建模 + rollout 结构化（CoT/search/observation/evidence/answer） | 总奖励 r_φ=r^α+r^e+r^f 的多奖励组合
+  key_results: （方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Multi-Reward Design"}
+paper_fbd00816-a47f-4415-bb76-056822fc5519
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 前向可解性增益 g_{i,t}=f_{i,t}-f_{i,t-1}，f=(1/N)Σ log π(a|q,o_{≤t})：该轮检索使 ground-truth 答案对数似然的边际变化，密集步骤级监督 | 后向 hindsight success criticality h_{i,t}=exp((1/N_t)Σ log π(o_{i,t}|q,o_{<t},a))：以 ground-truth 答案为条件的动作几何均值似然，事后度量步骤重要性；归一化得 ω_{i,t} | 非对称加权融合：g≥0 时 r=ω·g（关键正进展放大）、g<0 时 r=ω⁻¹·g（关键步减罚、冗余步重罚），抑制冗余搜索 | 统一优势估计：过程奖励与 outcome 奖励分别组归一化，outcome 不折扣、过程奖励几何折扣，A_{i,t}=r̂^O+αΣγ^k r̂_{i,k} | 步级分析实证双向信号判别力：g>0&ω>1 步 useful 78.4%，g<0&ω<1 步 useful 仅 24.3%
+  key_results: Qwen2.5-7B-Instruct 与 Qwen3-8B，E5-base-v2+本地 Wikipedia，每轮 3 段，最多 10 轮，group size 16，α=0.25 | 7 个 QA benchmark（ID: NQ/TQ/HotpotQA/2Wiki；OOD: MuSiQue/Bamboogle/PopQA），word-level F1 | Qwen2.5-7B 平均 F1 52.1，优于 HCAPO(48.3)、IGPO(45.7)；Qwen3-8B 平均 53.3（vs GRPO 50.9、CoT+RAG 46.5） | 消融：w/o FSG 48.5、w/o HSC 49.3、w/o outcome 45.8（完整 52.1），三组件均必要 | α 敏感性：α=0.25 最优 52.1，α=0（纯 outcome）45.4，α=1（过程奖励过重）44.8
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Experiments"}
+paper_221495a4-73d2-47b2-899c-2b12bce6af06
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 统一控制条件下四算法（Search-R1/GiGPO/IGPO/Tree-GRPO）×三模型×两格式的系统对比 | 揭示语料完整性（Wiki-18 缺失 295k 文档）比奖励设计更决定性能，噪声梯度来自参数记忆猜对 | 过程评估框架：训练 vs 未训练模型的查询召回与重叠率对比，揭示搜索行为分化 | 四方法搜索行为刻画：IGPO 过度搜索冗余高、GiGPO 少搜索高召回、Search-R1 多样探索低重叠、Tree-GRPO 居中 | 训练协议三因素实证：数据多样性利稳定性、off-policy 敏感性因模型而异、搜索预算超训练无收益 | 揭示现有多跳 benchmark 复杂度不足以区分高预算长周期方法
+  key_results: Wiki-18 缺失致 3,321/9,000 训练实例不可检索；Search-R1 866、GiGPO 890、IGPO 698、Tree-GRPO 859 个噪声组（参数记忆猜对） | 补全语料后方法排名变化：Search-R1 从 Wiki-fixed 第一降到 Wiki-18 第三，说明不完整语料掩盖真实差异 | outcome 奖励 5 设定中 3 个最高 EM，仍是强基线 | GiGPO 一设定最佳（Qwen3-8B Search-R1 格式 45.44），子组优势是可靠过程信用 | Tree-GRPO 全设定 >40 EM 但从不超 45，稳定但天花板低 | IGPO 方差最大：Qwen3-8B Hermes 49.12 vs Qwen2.5-Base 29.70（基座模型 ICL 弱致 logprob 启发式失效） | 过程评估：3/4 方法训练后召回下降；GiGPO 召回 +10 但轮数最少 1.67；IGPO 3 轮冗余最高；Search-R1 低重叠多样探索 | 搜索预算：4-turn 训练比 32-turn 训练高约 5%（Search-R1/GiGPO/IGPO），Tree-GRPO 恒定 44%，长周期训练不稳定
+    KL: {"kind": "section", "value": "4.1 Retrieval Corpus"}
+    KL: {"kind": "section", "value": "4.2 Reward Design"}
+    KL: {"kind": "section", "value": "4.2.2 Process Evaluation"}
+    KL: {"kind": "section", "value": "4.3 Training Protocol"}
+paper_198220e5-64df-43cf-82e9-713f1d47df4f
+  title: 
+  arxiv_id: None
+  canonical_url: None
+  contributions: 法律搜索长周期 benchmark：新加坡法院判例 2300 Q&A，需多轮检索与引用支持 | outcome-shaped 分段奖励四档带：正确+引用[1.0,2.0]（轮数越少越高）、'我不知道'[0.0,1.0]、错误但部分文档[-1.0,0.0]+0.1/正确文档、格式错误[-2.0,-1.0] | 文档级部分信用：错误答案仍按找到的正确文档数给 +0.1，缓解稀疏奖励 | 效率正则化：正确档内搜索轮数越少奖励越高，抑制过度搜索 | YaRN 128k 上下文扩展 + LoRA 适配长周期法律文档
+  key_results: （方法节为奖励设计描述，具体 benchmark 数值需读 Experiments 节获取）
+    KL: {"kind": "section", "value": "Method"}
+    KL: {"kind": "section", "value": "Reward Design"}

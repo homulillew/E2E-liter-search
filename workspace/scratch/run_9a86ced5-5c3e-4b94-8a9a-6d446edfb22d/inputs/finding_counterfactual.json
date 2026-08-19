@@ -1,0 +1,12 @@
+{
+  "statement": "反事实信用分配（Shapley/ICA/STAMP/TACO）提供因果归因的理论基础，但依赖反事实估计质量且计算开销大。Shapley 提供公理化基础（Shapley 值的公平性公理），ICA 用 LLM-judge 估计反事实概率 P̂(R=1|I_e=1)/P̂(R=1|I_e=0)，STAMP 用 provenance 追踪 token 来源，TACO 用差分答案探针。共同局限：反事实估计由 judge/logprob 提供，估计偏差直接污染信用；二元证据开关（ICA）或简化探针（TACO）忽略步骤间交互；事后批量计算需额外 judge 调用。反事实方法在因果归因上最强，但在可扩展性与估计可靠性上最弱。",
+  "approach_refs": [
+    "approach_8ec05378-8c24-4acc-b874-01b44cebf20c"
+  ],
+  "sources": [
+    {"paper_ref": "paper_12d3d3cc-0b6b-4877-be73-b08c181c8570", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_c87508b9-20d2-42ca-a2c2-75f5a153b313", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_add92f65-bed4-488e-8466-6c8cb94c25fd", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_f2f5d4a3-bdf0-4e52-a559-fa0107d08a7c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

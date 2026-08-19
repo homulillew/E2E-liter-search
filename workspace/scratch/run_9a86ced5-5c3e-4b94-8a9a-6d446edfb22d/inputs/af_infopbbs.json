@@ -1,0 +1,10 @@
+{
+  "name": "Information-Theoretic & Potential-Based Reward Shaping",
+  "core_idea": "用信息论量（信息增益、互信息、KL 散度）或势函数（potential-based reward shaping, PBRS）为搜索步骤定义过程奖励，将'检索带来多少新信息'量化为信用。IGPO 用正确答案 logprob 的信息增益作为每步奖励；PiCA 用枢轴点（pivot）势函数做 PBRS；TIPS 用轮次级信息势奖励塑造；SIOP 用自诱导结果势（self-induced outcome potential）做轮次级信用。PBRS 的理论保证（势函数差不改变最优策略）使这类方法可安全添加过程信号而不扭曲目标。但 Protocols 实证发现 IGPO 信息增益在结果奖励接近零时会主导更新方向，导致过度搜索。",
+  "representative_paper_refs": [
+    "paper_41e2995f-3082-49df-a791-88178533e405",
+    "paper_c1b85993-4d42-43b2-b4a4-8d9b0f96720f",
+    "paper_2c2a8f08-d4f5-4eba-a132-b5c264976742",
+    "paper_1ef699eb-9ca5-4b14-b4de-467ef09f0eb0"
+  ]
+}

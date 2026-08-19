@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_6680fa71-f97b-4379-876e-9cb45ff964b0",
+  "summary": "CW-GRPO（Contribution-Weighted GRPO）用 LLM judge 按 rubric 对每个搜索轮评两个二元信号——检索效用 u（是否获取新颖任务相关证据）与推理正确性 v（是否逻辑一致），合取门控 p=u·v（两者皆真才算有贡献），转为贡献权重 c 重分配 GRPO 轨迹级优势。关键设计：成功轨迹用温度控制 softmax c=exp(αp)/Σexp(αp') 强调关键轮；失败轨迹用均匀权重 c=1/(T-1)——因为失败归因本质模糊（可能是语料/检索器限制而非 agent 决策错误），差异化权重会引入虚假监督。LLM judge 经校准达 95% 人类一致率。",
+  "relevance_to_run": "代表'LLM-as-judge 合取门控 + 非对称成功/失败处理'路线。与 CriticSearch（critic 二元 Good/Bad）同用 LLM judge，但 CW-GRPO 把评判分解为检索效用与推理正确性两个正交维度的合取——更细且因果对齐。与 STAMP（乘性符号保持调制）同属'重分配轨迹优势'，但 CW-GRPO 用 LLM judge 的离散信号而非引文溯源。其最有价值的洞察是失败轨迹的信用模糊性论证：失败常因语料/检索器限制而非 agent 错误，故失败轨迹不应做轮级差异化归因——这是对'失败轨迹也要精细信用分配'假设的直接挑战，与 ABSeeker（失败轨迹中有用步骤仍获正奖励）形成对立观点。",
+  "contributions": [
+    "合取门控贡献信号 p=u·v：检索效用与推理正确性皆真才算贡献，二元瓶颈把每轮当作离散门",
+    "LLM judge rubric 校准：97 个搜索轮人工标注，达 95% 人类专家一致率",
+    "非对称成功/失败处理：成功轨迹温度 softmax 强调关键轮，失败轨迹均匀权重——基于失败归因模糊性论证",
+    "贡献权重重分配 GRPO 轨迹级优势，无需学习 critic"
+  ],
+  "key_results": [
+    "Qwen3-1.7B 与 Qwen3-8B，AgentGym-SearchQA-test 7 子集（General QA: NQ/TriviaQA/PopQA；Multi-Hop: HotpotQA/2wiki/Musique/Bamboogle），Avg@4 EM",
+    "Qwen3-8B CW-GRPO 总体 31.38，较 Search-R1-GRPO(29.88) 相对 +5.0%；超过 DeepSeek-V3.2-Thinking(25.19)、Qwen3-32B(25.50)",
+    "Qwen3-1.7B CW-GRPO 22.31，较 Search-R1-GRPO(21.00) 相对 +6.3%，低容量模型增益更显著",
+    "Multi-Hop QA 增益最显著"
+  ],
+  "limitations": [
+    "LLM judge 仍是 LLM-as-judge，95% 一致率虽高但剩余 5% 偏差会直接污染信用，且 judge 本身有推理开销",
+    "失败轨迹均匀权重的设计与 ABSeeker（失败轨迹有用步骤仍获正奖励）观点对立，哪种更优缺乏直接对比",
+    "合取门控的二元瓶颈丢失部分贡献信息（如部分有用、推理有小瑕疵但方向对）",
+    "温度 α 为超参，未充分讨论敏感性",
+    "增益幅度较小（相对 5-6.3%），且 base model/数据差异使严格排序受限"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Contribution-Weighted GRPO"},
+    {"kind": "section", "value": "Experimental Results"}
+  ]
+}

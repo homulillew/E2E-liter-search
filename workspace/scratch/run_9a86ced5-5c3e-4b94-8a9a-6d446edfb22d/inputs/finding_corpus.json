@@ -1,0 +1,11 @@
+{
+  "statement": "检索语料完整性比奖励设计更决定性能：Protocols 实证发现 Wiki-18 缺失 295,331 支撑文档导致 3,321/9,000 训练实例无法检索金证据，模型靠参数记忆'猜对'产生噪声梯度（Search-R1 866、GiGPO 890、IGPO 698、Tree-GRPO 859 个噪声组）。补全语料后方法排名才显现（Search-R1 从 Wiki-fixed 第一降到 Wiki-18 第三）。这意味着信用分配方法的对比必须在干净语料上进行，否则被语料噪声掩盖——不完整语料让'明显可分的方法收敛到近乎相同性能'。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_dc821247-18ac-41e8-a8de-5bef43ddbbca",
+    "approach_d7896612-ccc1-4192-8f8d-be6228837e32"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.1 Retrieval Corpus"}}
+  ]
+}

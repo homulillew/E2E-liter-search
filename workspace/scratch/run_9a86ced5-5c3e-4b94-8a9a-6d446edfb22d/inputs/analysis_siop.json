@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_1ef699eb-9ca5-4b14-b4de-467ef09f0eb0",
+  "summary": "SIOP（Self-Induced Outcome Potential）针对无 verifier 长 horizon agent 的回合级信用分配：把最终答案的语义簇当作潜在未来 outcome 状态。每个 query 采样 K 个 rollout，用 NLI 双向蕴含判定把最终答案聚类为语义 outcome 模式 c∈𝒞(q)（y⇒y' 且 y'⇒y 同簇），簇经验质量 m(c|q)=|S_c|/K。用证据支持可靠性 r(c,q)（检索观察对簇答案的 NLI 支持均值）做温度校正得目标分布 q_θ(c|q)=[m(c|q)·exp(η·r(c,q))]/Σ。回合过程奖励为势差：r_t,proc=q_θ(c^(k)|q)·[log p̃_θ(c^(k)|τ≤t)−log p̃_θ(c^(k)|τ≤t−1)]，其中 p̃_θ 为多参考代理（N=3）。势差望远镜性保证不改变最优策略。把信息势 shaping 从 gold-answer 监督推广到无任务特定 gold verifier 的设定，避免标准 GRPO 的广播 rollout 级优势。",
+  "relevance_to_run": "代表'自诱导 outcome 势 + 无 verifier 回合信用'路线，与 TIPS/PiCA（信息势 shaping）同源但 SIOP 的关键创新是'无 verifier'——用自采答案的语义簇（NLI 双向蕴含聚类）+ 证据支持可靠性校正替代 gold answer 作未来状态，使信息势 shaping 在无标准答案的开放任务上可用。这是对'信用分配方法依赖 gold answer/verifier'这一普遍限制（BiCAA/TRACE/TIPS/EviSD 都依赖 gold answer）的直接突破。势差 r_t,proc=q_θ·Δlog p̃_θ 是信息势 shaping 的无 verifier 推广：奖励增加可靠未来状态后验支持的回合。可靠性校正 q_θ（+1.3% EM）与多参考代理 p̃_θ（+1.7% EM）是区分 SIOP 与原始多数投票（TTRL）/语义熵（EMPO）的关键。",
+  "contributions": [
+    "自诱导 outcome 势：NLI 双向蕴含把自采答案聚类为语义 outcome 模式，无需任务特定 gold verifier",
+    "可靠性感知目标分布 q_θ(c|q)：用证据支持 r(c,q)（检索观察对簇答案的 NLI 支持均值）温度校正簇频率，区分可靠与不可靠答案簇",
+    "回合过程奖励为势差 r_t,proc=q_θ(c|q)·[log p̃_θ(c|τ≤t)−log p̃_θ(c|τ≤t−1)]，多参考代理 p̃_θ（N=3 参考），望远镜性保证不改变最优策略",
+    "信息势 shaping 从 gold-answer 监督推广到无 verifier 设定，避免 GRPO 广播 rollout 级优势"
+  ],
+  "key_results": [
+    "4B 平均 EM：SIOP 0.360 vs TTRL 0.344（+1.6）、EMPO 0.353（+0.7）、GRPO(gold) 0.371（−1.1）、IGPO(gold) 0.369（−0.9）",
+    "8B 平均 EM：SIOP 0.388 匹配 gold GRPO 0.388；TTRL 0.374（+1.4）、EMPO 0.377（+1.1）；落后 gold IGPO 1.3",
+    "2Wiki 上 SIOP 超 EMPO +6.6% EM",
+    "消融（4B）：去多参考 0.343（−1.7）、去校正 0.347（−1.3）、去两者 0.340（−2.0）、去过程奖励 λ=0 0.346（−1.4）",
+    "信用分配消融：用 GRPO 广播替代回合级优势（同过程奖励单标量）EM 0.360→0.351，F1 0.445→0.428，损失集中于多跳（2Wiki/MuSiQue），证实增益来自逐回合信用而非仅密集奖励",
+    "训练：Qwen3-4B/8B，verl+vLLM，8×A800-80GB，NQ+2Wiki+TriviaQA 训练，7 benchmark 评测（EM+F1）"
+  ],
+  "limitations": [
+    "语义聚类用 NLI 双向蕴含判定，NLI 模型质量直接影响簇划分；低成功率 query 簇少且噪声大，自诱导势依赖足够多 rollout 产生有意义答案簇",
+    "证据支持可靠性 r(c,q) 用 NLI 判检索观察对答案的支持，NLI 在抽象/多跳推理上可能失效，可靠性校正引入 NLI 偏差",
+    "多参考代理 p̃_θ 用 N=3 参考答案，参考答案选择与权重 α_y^(c) 影响信号质量，摘要/全文未详述参考选择机制",
+    "落后 gold 监督 IGPO 0.9-1.3% EM：无 verifier 仍有代价，可靠性校正未完全弥补 gold answer 信息缺失"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method: Semantic clustering via bidirectional NLI entailment"},
+    {"kind": "equation", "value": "Turn process reward r_t,proc = q_θ(c|q)·[log p̃_θ(c|τ≤t) − log p̃_θ(c|τ≤t−1)]"},
+    {"kind": "equation", "value": "Reliability-calibrated target q_θ(c|q) = [m(c|q)·exp(η·r(c,q))]/Σ"},
+    {"kind": "proposition", "value": "Prop 1 (telescoping): cumulative Σ r_t,proc path-independent"},
+    {"kind": "table", "value": "Table 1: 4B/8B Avg EM vs GRPO/IGPO/TTRL/EMPO; Table 3 credit-assignment ablation"}
+  ]
+}

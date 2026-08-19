@@ -1,0 +1,36 @@
+{
+  "paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06",
+  "summary": "Retrieval, Reward, and Training Protocols 是一项控制变量实证研究，系统比较四种搜索 agent 训练算法（Search-R1、GiGPO、IGPO、Tree-GRPO）在三个因素下的表现：检索语料完整性（Wiki-18 vs Wiki-fixed）、奖励设计（outcome vs process）、训练协议（数据多样性、off-policy 程度、搜索预算）。关键发现：(1) 语料完整性比奖励设计更决定性能——Wiki-18 缺失 295,331 支撑文档导致 3,321 训练实例无法检索金证据，模型靠参数记忆'猜对'产生噪声梯度（Search-R1 866、GiGPO 890、IGPO 698、Tree-GRPO 859 个噪声组）；补全后方法间差异才显现。(2) outcome 奖励仍是强基线（5 设定中 3 个最高 EM），GiGPO 子组优势是可靠的过程信用方法，Tree-GRPO 稳定但天花板低（从不超 45），IGPO 方差最大（Qwen3-8B 49.12 vs Qwen2.5-Base 29.70）。(3) 过程评估揭示搜索行为分化：IGPO 过度搜索（3 轮，冗余高）、GiGPO 少搜索高召回（1.67 轮，召回 +10）、Search-R1 多样探索（低重叠）、Tree-GRPO 居中；4 方法中 3 个训练后召回反而下降，说明搜索 agent 未必是更好的查询生成器。(4) 训练协议：数据多样性主要利于稳定性而非最终性能；off-policy 敏感性因模型而异（Qwen3-8B 敏感、Qwen2.5-7B-Instruct 稳定）；搜索预算超过训练预算无收益，长周期训练不稳定，现有多跳 benchmark 复杂度不足以区分高预算方法。",
+  "relevance_to_run": "本调研最关键的交叉验证证据来源——在统一控制条件下直接比较四条信用分配路线（outcome-only Search-R1、子组优势 GiGPO、信息增益 IGPO、树比较 Tree-GRPO），为本调研的路线对比提供实证锚点。其发现直接支撑多个 Finding：(1)'outcome 仍是强基线'挑战步骤级信用方法的必要性，呼应本调研对'GRPO 隐式步骤信用是否足够'的开放问题；(2) GiGPO 子组优势的可靠性支持'组内组分层信用'路线；(3) IGPO 信息增益导致过度搜索的发现，是 IGPO 路线的关键局限证据，呼应 SAAS/R1-Searcher++ 的过度搜索缓解主题；(4) Tree-GRPO'稳定但天花板低'揭示树比较信用的保守性；(5) 语料完整性 > 奖励设计的发现，提示信用分配方法对比必须在干净语料上进行，否则被语料噪声掩盖。过程评估的'训练后召回下降'是对'搜索 agent 是否真正学到更好搜索'的根本性质疑。作为实证研究而非方法创新，其价值在为路线对比提供受控证据。",
+  "contributions": [
+    "统一控制条件下四算法（Search-R1/GiGPO/IGPO/Tree-GRPO）×三模型×两格式的系统对比",
+    "揭示语料完整性（Wiki-18 缺失 295k 文档）比奖励设计更决定性能，噪声梯度来自参数记忆猜对",
+    "过程评估框架：训练 vs 未训练模型的查询召回与重叠率对比，揭示搜索行为分化",
+    "四方法搜索行为刻画：IGPO 过度搜索冗余高、GiGPO 少搜索高召回、Search-R1 多样探索低重叠、Tree-GRPO 居中",
+    "训练协议三因素实证：数据多样性利稳定性、off-policy 敏感性因模型而异、搜索预算超训练无收益",
+    "揭示现有多跳 benchmark 复杂度不足以区分高预算长周期方法"
+  ],
+  "key_results": [
+    "Wiki-18 缺失致 3,321/9,000 训练实例不可检索；Search-R1 866、GiGPO 890、IGPO 698、Tree-GRPO 859 个噪声组（参数记忆猜对）",
+    "补全语料后方法排名变化：Search-R1 从 Wiki-fixed 第一降到 Wiki-18 第三，说明不完整语料掩盖真实差异",
+    "outcome 奖励 5 设定中 3 个最高 EM，仍是强基线",
+    "GiGPO 一设定最佳（Qwen3-8B Search-R1 格式 45.44），子组优势是可靠过程信用",
+    "Tree-GRPO 全设定 >40 EM 但从不超 45，稳定但天花板低",
+    "IGPO 方差最大：Qwen3-8B Hermes 49.12 vs Qwen2.5-Base 29.70（基座模型 ICL 弱致 logprob 启发式失效）",
+    "过程评估：3/4 方法训练后召回下降；GiGPO 召回 +10 但轮数最少 1.67；IGPO 3 轮冗余最高；Search-R1 低重叠多样探索",
+    "搜索预算：4-turn 训练比 32-turn 训练高约 5%（Search-R1/GiGPO/IGPO），Tree-GRPO 恒定 44%，长周期训练不稳定"
+  ],
+  "limitations": [
+    "仅比较 4 种方法，未覆盖 PRM/PBRS/反事实等更多路线",
+    "过程评估的'训练后召回下降'基于 2,000 采样与未训练模型对比，可能受采样偏差影响",
+    "多跳 benchmark 复杂度不足的结论基于现有数据集，未提出新长周期 benchmark",
+    "off-policy 敏感性仅测两模型，模型选择对结论影响大",
+    "未涉及检索结果噪声、工具调用失败等信用污染子问题"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "4.1 Retrieval Corpus"},
+    {"kind": "section", "value": "4.2 Reward Design"},
+    {"kind": "section", "value": "4.2.2 Process Evaluation"},
+    {"kind": "section", "value": "4.3 Training Protocol"}
+  ]
+}

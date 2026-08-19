@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_4c011ab8-8aa9-4073-af29-7fb73f764e81",
+  "summary": "R1-Searcher 提出两阶段 outcome-based RL 训练 LLM 在推理中调用外部检索系统：Stage-1 用检索奖励（n≥1 次调用给 0.5）+ 格式奖励鼓励模型学会发起搜索；Stage-2 移除检索奖励、改用 F1 答案奖励 + 格式惩罚，让模型学会在推理中有效整合检索。基于 Reinforce++ 修改，采用 RAG-based rollout 与 retrieval mask-based loss。",
+  "relevance_to_run": "代表信用分配的早期'奖励塑造/课程化'路线：在缺乏中间标注时，通过分阶段切换奖励函数（先鼓励搜索行为本身，再要求答案正确）间接引导中间搜索动作的信用，而非显式做步骤级归因。与 Search-R1 的纯 outcome 路线形成对比，说明早期工作已意识到纯 outcome 信号不足以让模型学会搜索。",
+  "contributions": [
+    "两阶段奖励设计：Stage-1 用检索奖励（是否发起搜索）+ 格式奖励，Stage-2 用 F1 答案奖励 + 格式惩罚，构成一种课程化的奖励塑造",
+    "RAG-based rollout：用 <begin_of_query></end_of_query> 触发检索，<begin_of_documents></end_of_documents> 注入结果",
+    "Retrieval mask-based loss calculation：将检索文档 token 在训练时 mask，使外部内容不影响策略梯度（与 Search-R1 的 token masking 思路一致）",
+    "数据选择：按 rollout 难度分 easy/medium/difficult 三级构造训练集"
+  ],
+  "key_results": [
+    "基于 Qwen2.5-7B-Instruct，训练数据来自 HotpotQA 与 2WikiMultiHopQA，按难度筛选",
+    "Stage-1 检索奖励为 0.5（n≥1）/0（n=0），格式奖励 0.5/0；Stage-2 答案奖励为 F1=2*IN/(PN+RN)，格式错误惩罚 -2",
+    "两阶段设计使模型先学会'何时搜索'再学会'如何用搜索结果推理'"
+  ],
+  "limitations": [
+    "Stage-1 的检索奖励仅按调用次数 n≥1 给分，不区分查询质量，可能鼓励冗余搜索",
+    "奖励仍为 outcome 级（F1/调用与否），无步骤级信用归因",
+    "两阶段切换是人工课程设计，非从轨迹中自动推导的信用"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"}
+  ]
+}

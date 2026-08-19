@@ -1,0 +1,7 @@
+{
+  "blind_read_digest": "8fc70b572a11de2bb245d6313eb13fe6751ca2322cbea0ca213ae1bbffccefd9",
+  "brief_digest": "f3237f870f3ea319160e9e5b55f790cdcaf11dff9e54eba58b8b56a1d16ba63d",
+  "manuscript_digest": "8111aceb72256abae273805bc8ac9ce86db1859c73d1735233d2891e7b490478",
+  "rationale": "Phase 1 Blind Read 冻结无 blocking_issues：新鲜读者仅凭渲染报告即可获得三层可复述理解——(1) 问题与基础范式（检索结果掩码 + outcome-only 广播优势 + GRPO 隐式步骤信用，后者把核心问题重构为'显式净增益是否超过隐式基线'）；(2) 10 条路线按机制亲缘分组的公式级机制差异（结构比较/过程奖励/信息势/反事实/轮次奖励/前缀增益/过度搜索/回顾critic/双向多奖励），每条路线点明信用粒度、可计算性成本与相对 outcome-only 基线的差异；(3) 以 Protocols 统一控制对比为主轴的实证证据（语料完整性决定排名、查询召回率反降、信息增益致过度搜索、outcome-only 仍是强基线、长周期量尺不足）+ 5 个开放问题 + 中心判断。报告全程保留实验条件并区分单篇与多篇一致证据。Phase 2 核验 Brief 是否覆盖 Contract 的 7 项交付关切：(1) 代表性方法具体设计——promise/focus 以公式级机制差异承诺；(2) 近期前沿 + 双通道——Protocols(2026) 与 2025-2026 语料满足；(3) 主要技术路线（PRM/步骤级优势分解/奖励塑造/离线偏好）——10 路线按机制分组覆盖；(4) 信用粒度区分（动作/步骤/工具调用/查询质量）——'信用粒度'框架 + 公式级定位；(5) 主要矛盾/开放问题——5 个开放问题覆盖稀疏-长轨迹、噪声污染、奖励黑客、标注成本、迁移性；(6) 证据边界区分——arc 明确区分单篇与多篇一致；(7) 保留实验条件——promise(2) 与 focus(2) 明确。Brief 内部自洽且未遗漏任何必需交付关切，冻结 Blind Read 无阻断项，手稿忠实实现 Brief 的 arc。Reader PASS。",
+  "repair_target": null
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Graph & Tree-Based Structural Credit",
+  "core_idea": "将搜索轨迹建模为图或树结构，利用结构关系（图距离、树分叉点、子组比较）分配步骤信用。GDCR 用图距离度量步骤间依赖做信用分配；GraphGPO 用图结构扩展 GRPO 的组比较；Tree-GRPO 在 rollout 树的分叉点比较不同分支做步骤级信号；TreePS-RAG 用树 Monte Carlo 估计步骤效用；GiGPO 用组内组（group-in-group）分层信用——先轨迹级组归一化再步骤级子组归一化。'GRPO is Secretly a PRM' 揭示 GRPO 前缀共享树 B(G) 本身已隐式提供步骤信用，这类方法显式利用树/图结构增强该信号。Protocols 实证发现 Tree-GRPO 稳定但天花板低（从不超 45 EM），树比较提供保守信号。",
+  "representative_paper_refs": [
+    "paper_d58cda55-b94f-410e-a628-a2a5cbb2af6d",
+    "paper_f083b301-d47d-49d5-aee4-85511789d527",
+    "paper_76b8af20-e006-4572-96af-3dcea023cad8",
+    "paper_41033fde-9b8e-4930-a2c2-582e305071e0",
+    "paper_298a922c-d05a-4437-bb4e-c182f5fc5cec"
+  ]
+}

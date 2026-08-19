@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_40c2efe0-f557-445f-a2f1-34fb1c46a39a",
+  "summary": "AgentRM（Enhancing Agent Generalization with Reward Modeling）研究 agent 任务的可泛化奖励模型，比较三种过程奖励建模：(1) 显式奖励建模：把过程奖励定义为 Q 值（从状态起的期望累积奖励），用 MCTS 启发算法在搜索树上 Monte Carlo 估计——Selection（UCB 选子节点）、Expansion（采样 k 动作，相同 token 合并）、Simulation（从新节点生成 n 完整轨迹取 outcome 均值）、Backpropagation（值回传更新 V/N）；提取状态值 V(s_t) 训练带 value head 的语言模型（MSE 损失），过滤访问数<λ 的状态。(2) 隐式奖励建模：过程奖励定义为优势（动作相对替代的相对收益），从 outcome 奖励训练的模型对数似然比导出，无需过程奖励标注。(3) LLM-as-judge：免训练，依赖 LLM 通用判断能力。奖励模型用于测试时搜索增强策略决策。",
+  "relevance_to_run": "代表'MCTS 显式过程奖励 + 隐式优势 + LLM judge 三路对比'路线，是过程奖励建模方法的系统比较。其显式建模的 MCTS Monte Carlo Q 值估计与 TreePS-RAG（树 Monte Carlo 步骤效用）、Tree-GRPO（树分叉点步骤信号）、GraphGPO（图距离）同属结构化 rollout 信用估计，但 AgentRM 用 MCTS（UCB+合并+回传）而非简单树/图。隐式建模（从 outcome 模型对数似然比导出优势）呼应'GRPO is Secretly a PRM'（前缀共享隐式步骤信用）。三路对比（显式/隐式/judge）为信用分配方法的选择提供实证框架。局限：MCTS 开销大、需访问数过滤；评测在 Webshop/Alfworld/Sciworld（非搜索 QA），且奖励模型用于测试时搜索而非训练时信用分配，定位略有不同。",
+  "contributions": [
+    "三路过程奖励建模系统对比：显式（MCTS Monte Carlo Q 值）、隐式（outcome 模型对数似然比导出优势）、LLM-as-judge（免训练）",
+    "显式建模 MCTS 启发算法：UCB Selection、动作 token 合并 Expansion、n 轨迹 Simulation 均值、值 Backpropagation",
+    "带 value head 语言模型，MSE 损失训练，访问数<λ 过滤保证估计质量",
+    "奖励模型用于测试时搜索增强策略决策（非训练时信用分配）"
+  ],
+  "key_results": [
+    "（方法节未含完整实验表，实验数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "MCTS 构建开销大（ω 迭代×k 动作×n 模拟），且需访问数<λ 过滤，稀疏访问状态估计不可靠",
+    "评测在 Webshop/Alfworld/Sciworld（具身/科学实验 agent），非搜索增强 QA，与本次调研核心场景不同",
+    "奖励模型用于测试时搜索而非训练时信用分配，定位与多数训练时信用方法不同",
+    "三路对比的结论（哪种最优）需读 Experiments 节，方法节未给",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "3.2 Reward Modeling"},
+    {"kind": "section", "value": "3.2.1 Explicit Reward Modeling"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "statement": "长周期搜索场景暴露纯 outcome 奖励的不足，催生部分信用与效率正则化设计：RL Long-Horizon 在法律搜索用分段奖励带（正确+引用[1.0,2.0]、'我不知道'[0.0,1.0]、错误但部分文档[-1.0,0.0]+0.1/正确文档、格式错误[-2.0,-1.0]），在轨迹级用部分信用缓解稀疏性；ICA 对 fetch 轮引入时间衰减 r̃_t=r_t·Ω^(T_n-t-1) 建模信息利用递减；DecomposeR 用 DAG 计划节点信用替代线性轨迹步骤信用。但 Protocols 实证发现现有多跳 benchmark 复杂度不足以区分高预算长周期方法（4-turn 训练比 32-turn 训练高约 5%），且长周期训练不稳定——长周期信用分配方法的评估缺乏合适量尺。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_8ec05378-8c24-4acc-b874-01b44cebf20c",
+    "approach_acda87bd-4664-47fa-9c29-8816c227800e"
+  ],
+  "sources": [
+    {"paper_ref": "paper_198220e5-64df-43cf-82e9-713f1d47df4f", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Reward Design"}},
+    {"paper_ref": "paper_c87508b9-20d2-42ca-a2c2-75f5a153b313", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.3.3 Max Turns"}}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_3574cb23-5a44-439b-a833-c62f09a606f0",
+  "summary": "R1-Searcher++ 教 LLM 自适应利用内部（参数知识）与外部（检索）知识，两阶段：SFT 冷启动（拒绝采样合成正确响应，<internal>/<external> 标签，外部文档 token 掩码 M_i=0）+ RL 动态知识获取。RL 奖励含格式奖励 R_format（0/-2）、答案奖励 R_answer（CEM 且答案≤10词为1，防 CEM hacking）、组奖励 R_group（鼓励减少检索依赖：基于正确响应中检索调用次数的标准差 σ 与最小调用数 t_min，σ² 反映检索必要性变异，t_min 反映最小充分检索）。组奖励机制：正确且调用少获正奖励，缓解对外部检索的过度依赖，提升推理效率。",
+  "relevance_to_run": "代表'检索效率组奖励'路线，与 SAAS（边界感知奖励抑制冗余搜索）共享'减少不必要检索'目标但 R1-Searcher++ 用组统计（σ/t_min）而非搜索边界建模。其'组奖励'是 GRPO 框架内自然融入效率正则化的方式——用同 prompt 多 rollout 的检索次数统计做组级信号。CEM hacking 防护（答案≤10词）是对奖励 hacking 的工程处理。与信用分配主线关系：R1-Searcher++ 在轨迹级调节检索量而非步骤级分配信用，属效率正则化；但其'内部 vs 外部知识自适应'与 SAAS 的 NoSearch/NeedSearch 边界、CW-GRPO 的检索效用门控同属'搜索决策质量'主题。R1-Searcher（前作）是两阶段奖励 shaping 的代表，R1-Searcher++ 是其效率增强版。",
+  "contributions": [
+    "两阶段：SFT 冷启动（拒绝采样，<internal>/<external> 标签，外部文档掩码）+ RL 动态知识获取",
+    "组奖励 R_group：基于正确响应检索调用次数标准差 σ 与最小调用数 t_min，鼓励减少检索依赖、提升推理效率",
+    "CEM hacking 防护：答案≤10词才计正确，防止长答案覆盖 ground truth 的虚假高 CEM",
+    "内部/外部知识自适应：LLM 学会何时用参数知识何时检索"
+  ],
+  "key_results": [
+    "（方法节未含完整实验表，实验数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "组奖励在轨迹级调节检索量，非步骤级信用分配，无法区分同一轨迹内不同检索的质量",
+    "t_min 依赖正确轨迹存在，早期 RL 成功轨迹稀少时不可靠（与 SAAS/TRCA 的冷启动问题同类）",
+    "CEM≤10词 的硬阈值对需要长答案的任务不适用",
+    "σ² 组奖励的权重与格式/答案奖励的平衡为超参",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "4.2 RL for Dynamic Knowledge Acquisition"},
+    {"kind": "section", "value": "4.2.1 Internal Knowledge Utilization Encouragement"}
+  ]
+}

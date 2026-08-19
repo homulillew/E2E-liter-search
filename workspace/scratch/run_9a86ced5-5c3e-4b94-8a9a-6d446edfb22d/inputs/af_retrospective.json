@@ -1,0 +1,8 @@
+{
+  "name": "Retrospective Critic Credit Assignment",
+  "core_idea": "在 rollout 完成后回溯分析轨迹，识别对最终结果有贡献的关键步骤（或失败步骤），用回溯信号为步骤分配信用。CriticSearch 用回顾式批评器在失败轨迹中定位关键搜索决策并生成反思信号；ABSeeker 用答案回溯评分细则（answer-backtracked rubric）从最终答案正确性回溯到各搜索步骤的贡献。区别于前向过程奖励（PRAISE 的前缀增益），回溯式从结果反推步骤贡献，天然处理'哪步导致了成功/失败'。",
+  "representative_paper_refs": [
+    "paper_1739c468-4168-41c4-a576-55b5fe762de4",
+    "paper_c57af5ce-d664-4145-9f81-ac94133047bd"
+  ]
+}

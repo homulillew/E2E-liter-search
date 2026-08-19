@@ -1,0 +1,12 @@
+{
+  "statement": "信息增益类过程奖励（IGPO）会导致过度搜索：当最终答案错误或结果奖励接近零时，信息增益奖励主导整个轨迹的更新方向，推动模型向过度搜索行为偏移。Protocols 实证显示 IGPO 平均搜索轮数（3.0）近乎 GiGPO（1.67）的两倍，且冗余检索高。这揭示了过程奖励的根本副作用——奖励'获取信息'本身会鼓励冗余检索，催生 SAAS、R1-Searcher++ 等过度搜索缓解方法。",
+  "approach_refs": [
+    "approach_d7896612-ccc1-4192-8f8d-be6228837e32",
+    "approach_0c6b422c-95ce-473c-b026-c67a59f781ea"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.2 Process Evaluation"}},
+    {"paper_ref": "paper_41e2995f-3082-49df-a791-88178533e405", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_3f275fd2-8f0a-4b1b-8c94-c1921f6b7ba7", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

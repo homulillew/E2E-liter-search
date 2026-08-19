@@ -1,15 +1,18 @@
 """Semantic report orchestration over the certified Delivery boundary.
 
-This module implements the certified report pipeline:
+This module defines the shared report contracts and a compatibility/reference
+in-process pipeline:
 
     Research State
         ↓ Completion PASS / DeliveryBasis
-    Report Constructor → Report Brief
+    Report Construction Context → Report Constructor → Report Brief
         ↓
-    Writer → Manuscript
+    Authoring WRITE → Manuscript
         ↓
-    Report Reviewer (fresh instance, two-phase cold reading)
-        ├─ Blocking Issues → earliest repair layer (MANUSCRIPT / BRIEF / RESEARCH)
+    deterministic Presentation → Reader Surface
+        ↓
+    Fresh Reader (fresh instance, two-phase cold reading)
+        ├─ Blocking Issues → earliest repair layer (MANUSCRIPT / BRIEF)
         └─ no Blocking Issues → Reader PASS (brief_digest + manuscript_digest)
         ↓
     Research Integrity Reviewer
@@ -18,11 +21,12 @@ This module implements the certified report pipeline:
         └─ REOPEN_RESEARCH → RESEARCH
     ...
 
-The pipeline is an Action loop, not a Report FSM. Python enforces legal call
-order, stable-ref validation, freshness/digests, the blind context boundary,
-fresh reviewer instances, repair routing, and the render/publish gate. It never
-judges article quality, scores cognition, or decides which classification is
-better — those remain Agent (semantic) responsibilities.
+The production authority is ``CertifiedReportDelivery`` and its staged command
+surface. The in-process ``ReportPipeline`` remains useful for compatibility,
+tests, and embedding; it shares the same value objects and deterministic
+validators. Neither path judges article quality, scores cognition, or decides
+which classification is better — those remain Agent (semantic)
+responsibilities.
 """
 
 from __future__ import annotations
@@ -39,7 +43,13 @@ from typing import Protocol, TypeAlias
 from my_search_harness.domain.model import DeliveryBasis, SourceLocator
 
 from .capabilities import DeliveryCapabilities
-from .context import DeliveryView, InspectResult
+from .context import (
+    ContractContext,
+    DeliveryView,
+    InspectResult,
+    ReportAuthoringContext,
+    ReportConstructionContext,
+)
 from .delivery import PublishReportResult, _ReportPublicationAuthorization
 from .source_access import ReadSourceResult, SourceAccessAttemptError
 
@@ -102,132 +112,98 @@ class ReportManuscript:
 
 
 # ---------------------------------------------------------------------------
-# Report Brief — the single report-semantic middle layer
+# Report Brief — the lean editorial design middle layer (v0.6)
 # ---------------------------------------------------------------------------
-# Report Brief replaces NarrativePlan. It is a Delivery work product, not a
-# Research Domain entity: it is NOT stored in ResearchRun, has no stable
-# identity, no independent lifecycle, and no ArtifactKind. Its freshness binds
-# the DeliveryBasis (not a generic state_revision). Sections carry stable-ref
-# validation; material is a lightweight value object (no MaterialRole enum).
-
-
-@dataclass(slots=True, frozen=True, kw_only=True)
-class BriefMaterial:
-    """High-density distilled fact/condition/number/limit with its evidence refs.
-
-    A Delivery-specific distillation, not new Research truth and not a cache of
-    raw SourceContent. ``role`` is an optional natural-language hint
-    ("mechanism contrast", "limitation", ...); there is intentionally no
-    MaterialRole enum.
-    """
-
-    content: str
-    role: str | None = None
-    research_refs: tuple[str, ...] = ()
-    source_ref: str | None = None
-    locator: SourceLocator | None = None
-
-
-@dataclass(slots=True, frozen=True, kw_only=True)
-class ReportBriefSection:
-    title: str
-    purpose: str
-    reader_takeaway: str
-    argument_flow: str
-    requirement_refs: tuple[str, ...] = ()
-    research_refs: tuple[str, ...] = ()
-    material: tuple[BriefMaterial, ...] = ()
-    evidence_boundary: str | None = None
+# The Report Brief is a Delivery work product, not a Research Domain entity:
+# it is NOT stored in ResearchRun, has no stable identity, no independent
+# lifecycle, and no ArtifactKind. v0.6 shrinks it to five editorial fields.
+# The Constructor owns only these; Authoring owns the manuscript realization.
+# There is no section/material IR, no outline_depth, no semantic_moves —
+# Claude owns semantic judgment; Python owns only the deterministic invariant
+# that the five fields are present and non-empty.
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ReportBrief:
+    """Lean editorial design: who it is for and what it must deliver.
+
+    Five fields, no semantic IR. ``audience`` and ``promise`` name the reader
+    and the claim the report must land. ``frame`` is the conceptual vantage
+    point. ``arc`` is a natural-language description of how the reader's
+    understanding develops; ``focus`` is a natural-language statement of where
+    attention is allocated. Both are non-empty strings — the only
+    deterministic invariant is presence; the meaning is the Constructor's
+    semantic judgment.
+    """
+
     audience: str
-    report_goal: str
-    reader_takeaway: str
-    narrative_logic: str
-    sections: tuple[ReportBriefSection, ...]
-    terminology: tuple[tuple[str, str], ...] = ()
-    intentional_omissions: tuple[str, ...] = ()
+    promise: str
+    frame: str
+    arc: str
+    focus: str
 
 
 # ---------------------------------------------------------------------------
-# Reviewer result types
+# Reviewer result types (v0.6)
 # ---------------------------------------------------------------------------
 
 
 class RepairTarget(StrEnum):
-    """The earliest layer qualified to fix a blocking issue.
-
-    Precedence (most-upstream fault wins) is enforced by the pipeline, not by
-    the Reviewer. POSSIBLE_RESEARCH_ISSUE is a discovery/escalation signal,
-    never a confirmed Research fault — the Reader has no research authority.
-    """
+    """The earliest Delivery layer qualified to fix a Reader blocker."""
 
     MANUSCRIPT = "MANUSCRIPT"
     BRIEF = "BRIEF"
-    POSSIBLE_RESEARCH_ISSUE = "POSSIBLE_RESEARCH_ISSUE"
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
-class BlockingIssue:
-    """A root-cause reader/argument failure that blocks the report promise.
+class ReaderIssue:
+    """A reader-observed failure with no repair-layer authority.
 
-    One issue per cognitive root cause (symptoms with the same root are
-    consolidated). No score, no severity rank — the pipeline routes by target
-    layer and precedence, never by "which problem is worse".
+    Phase 1 (Blind Read) emits these without attribution. No score, no
+    severity, no per-issue ``repair_target`` — attribution is a Phase 2
+    top-level decision.
     """
 
-    problem: str
+    observation: str
     reader_effect: str
-    why_blocking: str
-    repair_target: RepairTarget
-    location: str | None = None
-    brief_ref: str | None = None
-    suggested_repair_direction: str | None = None
-
-
-@dataclass(slots=True, frozen=True, kw_only=True)
-class BlindBlockingIssue:
-    """A Phase 1 reader failure with no repair-layer authority."""
-
-    problem: str
-    reader_effect: str
-    why_blocking: str
     location: str | None = None
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class BlindReadResult:
-    """Frozen Phase 1 reconstruction of what a first reader actually understood.
+    """Frozen Phase 1 record of what a first reader actually understood.
 
     Bound to the manuscript digest it read. Produced before the Brief is
     exposed to the same review; Phase 2 must not rewrite or reinterpret it.
+    v0.6 keeps only the received understanding, the digest binding, and the
+    blind blocking issues — no reverse outline, no material economy, no
+    professional-finish score.
     """
 
-    core_understanding: str
-    domain_model: str
-    comparison_coordinates: str
-    reverse_outline: str
+    received_understanding: str
     manuscript_digest: str
-    blocking_issues: tuple[BlindBlockingIssue, ...] = ()
+    blocking_issues: tuple[ReaderIssue, ...] = ()
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ReportReviewResult:
     """Phase 2 attribution for one frozen Blind Read.
 
-    ``blocking_issues == ()`` is the only semantic PASS condition.
+    ``repair_target is None`` is the only semantic PASS condition; a PASS may
+    carry an empty ``rationale``. A non-None target requires a non-empty
+    ``rationale``. Attribution is a single top-level decision — Phase 2 does
+    not re-collect blocking issues; the frozen Blind Read already records them.
     """
 
     blind_read_digest: str
     brief_digest: str
     manuscript_digest: str
-    blocking_issues: tuple[BlockingIssue, ...] = ()
+    repair_target: RepairTarget | None
+    rationale: str = ""
 
 
 # ---------------------------------------------------------------------------
-# Integrity review (disposition kept stable; REVISE_DELIVERY now carries a target)
+# Integrity review (disposition kept stable; REVISE_DELIVERY carries a target)
 # ---------------------------------------------------------------------------
 
 
@@ -244,6 +220,37 @@ class ResearchIntegrityReview:
     # Required for REVISE_DELIVERY: the earliest faulty Delivery layer.
     # Ignored for PASS / REOPEN_RESEARCH (must be None).
     revise_target: RepairTarget | None = None
+
+
+# ---------------------------------------------------------------------------
+# Constructor operational input and neutral Brief-repair projection
+# ---------------------------------------------------------------------------
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class BriefRepairFeedback:
+    """Neutral problem statement a rebuilt Brief must address.
+
+    A deterministic projection of stored downstream review, not Research
+    truth, review history, or another report-semantic IR. v0.6.1 drops the
+    ``resolution_condition`` field — the problem statement alone carries the
+    operational requirement; the Constructor decides the repair.
+    """
+
+    problem: str
+    location: str | None = None
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class BriefRepairContext:
+    previous_brief: ReportBrief
+    feedback: tuple[BriefRepairFeedback, ...]
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class ReportConstructionInput:
+    context: ReportConstructionContext
+    repair: BriefRepairContext | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -294,7 +301,7 @@ def _delivery_basis_key(basis: DeliveryBasis) -> str:
 
 
 def brief_digest(brief: ReportBrief) -> str:
-    """A canonical digest of the Report Brief's semantic content."""
+    """A canonical digest of the Report Brief's editorial content."""
 
     return _digest(_canonical(brief))
 
@@ -389,34 +396,6 @@ class DeliveryEvidenceAccess:
 
 
 # ---------------------------------------------------------------------------
-# Citation metadata projection for the Writer (narrowest read-only surface)
-# ---------------------------------------------------------------------------
-
-
-@dataclass(slots=True, frozen=True, kw_only=True)
-class CitationMetadata:
-    """Narrow read-only navigation/citation metadata for the Writer.
-
-    The Writer must NOT receive the full DeliveryView or broad evidence access.
-    This projection carries only the per-paper metadata needed to write
-    canonical citations and first-use navigation links.
-    """
-
-    papers: tuple[tuple[str, str, str | None], ...]
-    """Each entry: (paper_ref, title, canonical_url_or_None)."""
-
-
-def citation_metadata_for(view: DeliveryView) -> CitationMetadata:
-    """Project the narrowest citation/navigation metadata from a DeliveryView."""
-
-    return CitationMetadata(
-        papers=tuple(
-            (paper.ref, paper.title, paper.canonical_url) for paper in view.papers
-        )
-    )
-
-
-# ---------------------------------------------------------------------------
 # Capture sink — observability without authority
 # ---------------------------------------------------------------------------
 
@@ -486,11 +465,12 @@ class LocalReportCaptureSink:
 
 
 class ReportConstructor(Protocol):
-    """Construct the Report Brief: select, expand, organize, omit.
+    """Construct the lean Report Brief: audience, promise, frame, arc, focus.
 
-    Reads Research Contract, Delivery View, Delivery Basis, and the Report
-    Quality Standard. Does NOT read the Report Writing Guide (language is not
-    its job). May targeted inspect/read source to recover explanatory detail,
+    Reads the narrow Report Construction Context and the Report Construction
+    Guide. A rebuild also receives the previous Brief plus neutral repair
+    conditions. Does NOT read the Report Writing Guide (language is not its
+    job). May targeted inspect/read source to recover explanatory detail,
     but must not produce new consensus, stronger generalization, new approach
     relationships, or contract-facing research judgments — those require
     reopening RESEARCH via ``ResearchEscalationRequired``.
@@ -498,52 +478,59 @@ class ReportConstructor(Protocol):
 
     def construct(
         self,
-        view: DeliveryView,
-        quality_standard: str,
+        construction_input: ReportConstructionInput,
+        construction_guide: str,
         evidence: DeliveryEvidenceAccess,
     ) -> ReportBrief: ...
 
 
 class ReportWriter(Protocol):
-    """Implement the Brief as a natural, professional manuscript.
+    """Authoring WRITE action: implement the Brief as a finished manuscript.
 
-    Reads the Report Brief, the Report Writing Guide, and the narrow citation
-    metadata. Does NOT receive the full DeliveryView or broad evidence access.
-    If the Brief is insufficient, raise ``BriefInsufficient`` to return to the
-    Constructor rather than re-doing research or re-designing the report.
+    Reads the Report Brief, the Report Writing Guide, and the thin Report
+    Authoring Context. Does NOT receive the full DeliveryView or broad
+    evidence access. If the Brief is insufficient, raise ``BriefInsufficient``
+    to return to the Constructor rather than re-doing research or re-designing
+    the report. This and ``ReportReviser`` are compatibility action facets of
+    one Authoring authority, not independent semantic roles.
     """
 
     def write(
         self,
         brief: ReportBrief,
         writing_guide: str,
-        citation_metadata: CitationMetadata,
+        authoring_context: ReportAuthoringContext,
     ) -> ReportManuscript: ...
 
 
 class ReportReviewer(Protocol):
-    """One-use two-phase cold reader for a single manuscript version.
+    """Cold reader for a single manuscript version, run in two fresh phases.
 
-    Phase 1 (Blind Read) receives only deliverable/audience/quality standard/
-    review guide/manuscript — never the Brief or Writing Guide. Phase 2 (Brief
-    Check) receives the frozen Blind Read result plus the Brief. The runtime
-    guarantees Phase 1 is frozen before Phase 2 sees the Brief.
+    Phase 1 (Blind Read) receives deliverable/audience/review guide/reader
+    surface/manuscript digest — never the Brief or Writing Guide. Phase 2
+    (Brief Check) receives the frozen Blind Read result, the Brief, the
+    Contract, and the review guide — never the manuscript or reader surface.
+    The Contract lets Phase 2 detect a Brief that is internally coherent but
+    omits a required delivery concern. The runtime runs each phase on a fresh
+    instance so Phase 2 cannot confirm "I see you fixed what I asked" instead
+    of re-reading cold; the only bridge between the two phases is the frozen
+    Blind Read result.
     """
 
     def blind_read(
         self,
         deliverable_description: str,
         audience: str,
-        quality_standard: str,
         review_guide: str,
-        manuscript: ReportManuscript,
+        reader_surface: str,
+        manuscript_digest: str,
     ) -> BlindReadResult: ...
 
     def brief_check(
         self,
         blind_read: BlindReadResult,
         brief: ReportBrief,
-        manuscript: ReportManuscript,
+        contract: ContractContext,
         review_guide: str,
     ) -> ReportReviewResult: ...
 
@@ -551,7 +538,7 @@ class ReportReviewer(Protocol):
 class ReportReviewerFactory(Protocol):
     """Create a reviewer with no authority carried over from earlier reviews.
 
-    A fresh instance is required for every manuscript version so the reviewer
+    A fresh instance is created for each phase of one review so the reviewer
     cannot confirm "I see you fixed what I asked" instead of re-reading cold.
     """
 
@@ -559,21 +546,22 @@ class ReportReviewerFactory(Protocol):
 
 
 class ReportReviser(Protocol):
-    """Fix explicit Manuscript blockers; no broad research/source authority.
+    """Authoring REVISE action: fix explicit Manuscript blockers.
 
-    Reads the Brief, current manuscript, reader/integrity issues, the Writing
-    Guide, and narrow citation metadata. If an issue belongs to the Brief, it
-    must be routed back to the Constructor; if it needs new research judgment,
-    it must be escalated — the Reviser does neither itself.
+    Reads the Brief, current manuscript, plain repair notes, the Writing
+    Guide, and the thin Report Authoring Context. If an issue belongs to the
+    Brief, it must be routed back to the Constructor; if it needs new research
+    judgment, it must be escalated — Authoring does neither itself. This is the
+    same authority as ``ReportWriter`` with a repair-shaped input.
     """
 
     def revise(
         self,
         brief: ReportBrief,
         manuscript: ReportManuscript,
-        issues: tuple[BlockingIssue, ...],
+        issues: tuple[str, ...],
         writing_guide: str,
-        citation_metadata: CitationMetadata,
+        authoring_context: ReportAuthoringContext,
     ) -> ReportManuscript: ...
 
 
@@ -608,16 +596,26 @@ class ReportCitationRenderer(Protocol):
 
 
 class BriefInsufficient(ReportPipelineError):
-    """Writer/Reviewer found the Brief cannot carry the report promise.
+    """Authoring or Fresh Reader found the Brief cannot carry the promise.
 
     Routes back to the Report Constructor (BRIEF), not to research by itself.
     """
 
-    def __init__(self, rationale: str) -> None:
+    def __init__(
+        self,
+        rationale: str,
+        *,
+        feedback: tuple[BriefRepairFeedback, ...] = (),
+    ) -> None:
         if not isinstance(rationale, str) or not rationale:
             raise ValueError("brief-insufficient rationale must be non-empty")
         super().__init__(rationale)
         self.rationale = rationale
+        selected_feedback = feedback or (
+            BriefRepairFeedback(problem=rationale),
+        )
+        validate_brief_repair_feedback(selected_feedback)
+        self.feedback = selected_feedback
 
 
 class ReportResourceExhausted(ReportPipelineError):
@@ -643,20 +641,8 @@ class ReportResearchReopenedResult:
     rationale: str
 
 
-@dataclass(slots=True, frozen=True, kw_only=True)
-class ResearchConfirmationRequiredResult:
-    """Reader suspicion awaiting a separate actor with Research Authority."""
-
-    rationale: str
-    issues: tuple[BlockingIssue, ...]
-    brief_digest: str
-    manuscript_digest: str
-
-
 ReportPipelineResult: TypeAlias = (
-    PublishedReportPipelineResult
-    | ReportResearchReopenedResult
-    | ResearchConfirmationRequiredResult
+    PublishedReportPipelineResult | ReportResearchReopenedResult
 )
 
 
@@ -668,15 +654,19 @@ ReportPipelineResult: TypeAlias = (
 # ReportResourceExhausted — never interpreted as PASS. Defaults are generous;
 # the host may lower them for bounded environments.
 _DEFAULT_MAX_CONSTRUCTOR_REBUILDS = 8
-_DEFAULT_MAX_READER_ROUNDS = 12
 _DEFAULT_MAX_INTEGRITY_ROUNDS = 12
 
 
 class ReportPipeline:
-    """Run the report semantic stages with deterministic invariants.
+    """Compatibility/reference runner for the report semantic stages.
 
     It is an Action pipeline, not a Report FSM. No new lifecycle mode is
-    introduced; everything here runs inside the existing DELIVERY mode.
+    introduced; everything here runs inside the existing DELIVERY mode. The
+    persisted staged ``CertifiedReportDelivery`` path remains production
+    authority. v0.6 removes the automatic Reader convergence loop: Authoring
+    WRITE is followed by exactly one Reader decision; a MANUSCRIPT or BRIEF
+    route returns to the host rather than auto-revising until PASS. The host
+    (Claude) owns re-authoring.
     """
 
     def __init__(
@@ -689,21 +679,22 @@ class ReportPipeline:
         reviser: ReportReviser,
         integrity_reviewer: ResearchIntegrityReviewer,
         citation_renderer: ReportCitationRenderer,
-        quality_standard: str,
+        construction_guide: str,
         writing_guide: str,
         review_guide: str,
         integrity_guide: str,
         capture_sink: ReportCaptureSink | None = None,
         max_constructor_rebuilds: int = _DEFAULT_MAX_CONSTRUCTOR_REBUILDS,
-        max_reader_rounds: int = _DEFAULT_MAX_READER_ROUNDS,
         max_integrity_rounds: int = _DEFAULT_MAX_INTEGRITY_ROUNDS,
     ) -> None:
         self._validate_guides(
-            quality_standard, writing_guide, review_guide, integrity_guide
+            construction_guide,
+            writing_guide,
+            review_guide,
+            integrity_guide,
         )
         for name, value in (
             ("max_constructor_rebuilds", max_constructor_rebuilds),
-            ("max_reader_rounds", max_reader_rounds),
             ("max_integrity_rounds", max_integrity_rounds),
         ):
             if not isinstance(value, int) or isinstance(value, bool) or value < 1:
@@ -715,13 +706,12 @@ class ReportPipeline:
         self._reviser = reviser
         self._integrity_reviewer = integrity_reviewer
         self._citation_renderer = citation_renderer
-        self._quality_standard = quality_standard
+        self._construction_guide = construction_guide
         self._writing_guide = writing_guide
         self._review_guide = review_guide
         self._integrity_guide = integrity_guide
         self._capture = capture_sink or NoopReportCaptureSink()
         self._max_constructor_rebuilds = max_constructor_rebuilds
-        self._max_reader_rounds = max_reader_rounds
         self._max_integrity_rounds = max_integrity_rounds
 
     def run(self, run_id: str) -> ReportPipelineResult:
@@ -730,8 +720,6 @@ class ReportPipeline:
         evidence = DeliveryEvidenceAccess(self._delivery, run_id, view.state_revision)
         try:
             return self._run_delivery(run_id, view, evidence)
-        except _ResearchConfirmationSignal as exc:
-            return exc.result
         except ResearchEscalationRequired as exc:
             return self._reopen(run_id, evidence.state_revision, exc.rationale)
 
@@ -745,9 +733,16 @@ class ReportPipeline:
     ) -> ReportPipelineResult:
         basis_key = _delivery_basis_key(view.delivery_basis)
         rejected_brief_digest: str | None = None
+        construction_context = self._delivery.report_construction_context(run_id)
+        repair_context: BriefRepairContext | None = None
 
         for _ in range(self._max_constructor_rebuilds):
-            brief = self._construct_brief(view, evidence)
+            brief = self._construct_brief(
+                view,
+                construction_context,
+                repair_context,
+                evidence,
+            )
             b_digest = brief_digest(brief)
             if rejected_brief_digest == b_digest:
                 raise ReportPipelineError(
@@ -756,15 +751,19 @@ class ReportPipeline:
             self._capture.capture(run_id, "report_brief.json", _brief_json(brief))
 
             try:
-                manuscript, reader_pass = self._writer_then_reader(
+                manuscript, reader_pass = self._write_then_review(
                     run_id, view, brief, b_digest
                 )
-            except BriefInsufficient:
+            except BriefInsufficient as exc:
                 # Reader (or integrity re-review) routed a blocker to the Brief:
                 # rebuild the Brief via a fresh Constructor pass. The most
                 # upstream fault wins, so a BRIEF route always returns here
                 # rather than revising the manuscript or reopening research.
                 rejected_brief_digest = b_digest
+                repair_context = BriefRepairContext(
+                    previous_brief=brief,
+                    feedback=exc.feedback,
+                )
                 continue
             # Reader PASS obtained for the current Brief/Manuscript pair.
             integrity_outcome = self._integrity_loop(
@@ -779,6 +778,10 @@ class ReportPipeline:
             )
             if isinstance(integrity_outcome, _BriefRebuild):
                 rejected_brief_digest = b_digest
+                repair_context = BriefRepairContext(
+                    previous_brief=brief,
+                    feedback=integrity_outcome.feedback,
+                )
                 continue  # Integrity routed to BRIEF → new Constructor pass.
             if isinstance(integrity_outcome, _ResearchReopen):
                 raise ResearchEscalationRequired(integrity_outcome.rationale)
@@ -799,109 +802,69 @@ class ReportPipeline:
     def _construct_brief(
         self,
         view: DeliveryView,
+        construction_context: ReportConstructionContext,
+        repair_context: BriefRepairContext | None,
         evidence: DeliveryEvidenceAccess,
     ) -> ReportBrief:
-        brief = self._constructor.construct(view, self._quality_standard, evidence)
+        brief = self._constructor.construct(
+            ReportConstructionInput(
+                context=construction_context,
+                repair=repair_context,
+            ),
+            self._construction_guide,
+            evidence,
+        )
         self._validate_brief(view, brief)
         return brief
 
-    def _writer_then_reader(
+    def _write_then_review(
         self,
         run_id: str,
         view: DeliveryView,
         brief: ReportBrief,
         b_digest: str,
     ) -> tuple[ReportManuscript, ReaderPass]:
-        """Write a manuscript, then run the Reader gate to PASS.
+        """Write a manuscript, then run the Reader gate exactly once.
 
-        Raises ``ResearchEscalationRequired`` (RESEARCH route) or
-        ``BriefInsufficient`` (BRIEF route) so the outer loop can react; the
-        MANUSCRIPT route is handled internally by ``_review_until_reader_pass``.
-        The Writer is invoked exactly once here; downstream re-reads after a
-        revision or an integrity repair never re-write the manuscript.
+        v0.6 removes the automatic revise→re-read convergence loop. The Reader
+        returns a single decision: PASS, or a repair target (MANUSCRIPT/BRIEF).
+        A BRIEF route raises ``BriefInsufficient`` for the outer loop. A
+        MANUSCRIPT route is returned to the host — this compatibility runner
+        does not auto-revise. Authoring WRITE is invoked exactly once here.
         """
 
         manuscript = self._write_manuscript(brief)
         self._capture.capture(run_id, "manuscript_pre_reader.md", manuscript.markdown)
-        return self._review_until_reader_pass(run_id, view, brief, b_digest, manuscript)
-
-    def _review_until_reader_pass(
-        self,
-        run_id: str,
-        view: DeliveryView,
-        brief: ReportBrief,
-        b_digest: str,
-        manuscript: ReportManuscript,
-    ) -> tuple[ReportManuscript, ReaderPass]:
-        """Run the Reader gate on ``manuscript`` to PASS.
-
-        Reviews the given manuscript with a fresh reviewer. On a MANUSCRIPT
-        blocker, revises and re-reviews the revision with another fresh
-        reviewer until PASS — each revision gets its own cold read. BRIEF
-        blockers raise ``BriefInsufficient``; RESEARCH blockers raise
-        ``ResearchEscalationRequired``. The manuscript is never re-written
-        here; only the Reviser touches it.
-        """
-
-        current = manuscript
-        for _ in range(self._max_reader_rounds):
-            result = self._fresh_review(run_id, view, brief, current)
-            if not result.blocking_issues:
-                return current, ReaderPass(
-                    brief_digest=b_digest,
-                    manuscript_digest=result.manuscript_digest,
-                )
-            target = self._route_issues(result.blocking_issues)
-            if target is RepairTarget.BRIEF:
-                raise BriefInsufficient(
-                    "report reviewer routed a blocking issue to the Brief"
-                )
-            if target is RepairTarget.POSSIBLE_RESEARCH_ISSUE:
-                raise _ResearchConfirmationSignal(
-                    ResearchConfirmationRequiredResult(
-                        rationale=(
-                            "report reviewer flagged a possible research issue; "
-                            "a stage with Research Authority must confirm it"
-                        ),
-                        issues=result.blocking_issues,
-                        brief_digest=b_digest,
-                        manuscript_digest=result.manuscript_digest,
-                    )
-                )
-            # MANUSCRIPT → Reviser. A fresh reviewer re-reads the revision.
-            rejected_manuscript_digest = manuscript_digest(current)
-            current = self._reviser.revise(
-                brief=brief,
-                manuscript=current,
-                issues=result.blocking_issues,
-                writing_guide=self._writing_guide,
-                citation_metadata=self._current_citation_metadata(),
+        result = self._fresh_review(run_id, view, brief, manuscript)
+        if result.repair_target is None:
+            return manuscript, ReaderPass(
+                brief_digest=b_digest,
+                manuscript_digest=result.manuscript_digest,
             )
-            self._validate_manuscript(current)
-            if manuscript_digest(current) == rejected_manuscript_digest:
-                raise ReportPipelineError(
-                    "Manuscript repair must produce a new Manuscript version"
-                )
-            self._capture.capture(
-                run_id, "manuscript_post_revision.md", current.markdown
+        if result.repair_target is RepairTarget.BRIEF:
+            raise BriefInsufficient(
+                result.rationale or "report reviewer routed a blocking issue to the Brief",
+                feedback=self._repair_feedback_from_reader(result),
             )
+        # MANUSCRIPT route: no auto-convergence in v0.6. Surface the outcome
+        # as a resource stop so the host re-authoring is the only path forward.
         raise ReportResourceExhausted(
-            "reader gate exceeded the revision resource budget; "
-            "this is a resource stop, not a PASS"
+            "Reader routed a MANUSCRIPT repair; v0.6 has no automatic "
+            "convergence — re-author and re-run"
         )
 
     def _write_manuscript(self, brief: ReportBrief) -> ReportManuscript:
-        # The Writer receives only the Brief + Writing Guide + narrow citation
-        # metadata. It does NOT get the full DeliveryView or evidence access.
-        citation_meta = self._current_citation_metadata()
-        manuscript = self._writer.write(brief, self._writing_guide, citation_meta)
+        # Authoring receives only the Brief + Writing Guide + thin Authoring
+        # Context. It does NOT get the full DeliveryView or evidence access.
+        authoring_context = self._current_authoring_context()
+        manuscript = self._writer.write(brief, self._writing_guide, authoring_context)
         self._validate_manuscript(manuscript)
         return manuscript
 
-    def _current_citation_metadata(self) -> CitationMetadata:
-        # Citation metadata is a narrow projection of the current DeliveryView.
-        # Re-resolved per write so a reconstructed Brief sees consistent metadata.
-        return citation_metadata_for(self._delivery.view(self._current_run_id))
+    def _current_authoring_context(self) -> ReportAuthoringContext:
+        # Thin projection of the current DeliveryView for Authoring. Re-resolved
+        # per write so a reconstructed Brief sees consistent context.
+        return self._delivery.report_authoring_context(self._current_run_id)
 
     # -- reader gate (two-phase, fresh instance, version-bound) -----------------
 
@@ -912,16 +875,17 @@ class ReportPipeline:
         brief: ReportBrief,
         manuscript: ReportManuscript,
     ) -> ReportReviewResult:
-        reviewer = self._reviewer_factory.create()
         m_digest = manuscript_digest(manuscript)
+        reader_surface = self._reader_surface(view, manuscript)
         # Phase 1 — Blind Read. NO Brief, NO Writing Guide. Audience is a narrow
-        # projection of the Brief (the audience string only).
-        blind = reviewer.blind_read(
+        # projection of the Brief (the audience string only). Fresh instance.
+        phase1 = self._reviewer_factory.create()
+        blind = phase1.blind_read(
             deliverable_description=view.contract.deliverable_description,
             audience=brief.audience,
-            quality_standard=self._quality_standard,
             review_guide=self._review_guide,
-            manuscript=manuscript,
+            reader_surface=reader_surface,
+            manuscript_digest=m_digest,
         )
         self._validate_blind_read(blind, m_digest)
         self._capture.capture(
@@ -929,11 +893,16 @@ class ReportPipeline:
             f"blind_review_{m_digest[:12]}.json",
             _blind_read_json(blind),
         )
-        # Phase 2 — Brief Check. Only after Phase 1 is frozen.
-        result = reviewer.brief_check(
+        # Phase 2 — Brief Check. Only after Phase 1 is frozen. Fresh instance:
+        # the only bridge to Phase 1 is the frozen Blind Read result. Phase 2
+        # receives NO manuscript and NO reader surface. It receives the
+        # Contract so it can detect a Brief that is internally coherent but
+        # omits a required delivery concern.
+        phase2 = self._reviewer_factory.create()
+        result = phase2.brief_check(
             blind_read=blind,
             brief=brief,
-            manuscript=manuscript,
+            contract=view.contract,
             review_guide=self._review_guide,
         )
         b_digest = brief_digest(brief)
@@ -1002,15 +971,20 @@ class ReportPipeline:
             # REVISE_DELIVERY — route to the earliest faulty Delivery layer.
             target = self._require_integrity_revise_target(review)
             if target is RepairTarget.BRIEF:
-                return _BriefRebuild()
-            # MANUSCRIPT → Reviser → Reader again → loop back to Integrity.
+                return _BriefRebuild(
+                    feedback=tuple(
+                        BriefRepairFeedback(problem=issue)
+                        for issue in review.issues
+                    )
+                )
+            # MANUSCRIPT → Authoring REVISE → Reader again → Integrity.
             current_ms = self._revise_for_integrity(
                 run_id, view, current_brief, current_ms, review
             )
             # Integrity-triggered manuscript edit invalidates the old Reader
             # PASS; re-run the Reader gate (review only — never re-write) on
-            # the Reviser's output before looping back to Integrity.
-            current_ms, reader_pass = self._review_until_reader_pass(
+            # Authoring's revised output before looping back to Integrity.
+            current_ms, reader_pass = self._review_after_integrity_repair(
                 run_id, view, current_brief, current_b_digest, current_ms
             )
             current_b_digest = reader_pass.brief_digest
@@ -1021,6 +995,38 @@ class ReportPipeline:
             "this is a resource stop, not a PASS"
         )
 
+    def _review_after_integrity_repair(
+        self,
+        run_id: str,
+        view: DeliveryView,
+        brief: ReportBrief,
+        b_digest: str,
+        manuscript: ReportManuscript,
+    ) -> tuple[ReportManuscript, ReaderPass]:
+        """Re-run the Reader gate once on an integrity-repaired manuscript.
+
+        v0.6 has no automatic convergence: a single fresh review either PASSes
+        or surfaces a repair target. A MANUSCRIPT route here is a resource
+        stop (the host must re-author); a BRIEF route raises
+        ``BriefInsufficient`` for the outer loop.
+        """
+
+        result = self._fresh_review(run_id, view, brief, manuscript)
+        if result.repair_target is None:
+            return manuscript, ReaderPass(
+                brief_digest=b_digest,
+                manuscript_digest=result.manuscript_digest,
+            )
+        if result.repair_target is RepairTarget.BRIEF:
+            raise BriefInsufficient(
+                result.rationale or "report reviewer routed a blocking issue to the Brief",
+                feedback=self._repair_feedback_from_reader(result),
+            )
+        raise ReportResourceExhausted(
+            "Reader routed a MANUSCRIPT repair after integrity; v0.6 has no "
+            "automatic convergence — re-author and re-run"
+        )
+
     def _revise_for_integrity(
         self,
         run_id: str,
@@ -1029,21 +1035,14 @@ class ReportPipeline:
         manuscript: ReportManuscript,
         integrity: ResearchIntegrityReview,
     ) -> ReportManuscript:
-        issues = tuple(
-            BlockingIssue(
-                problem=text,
-                reader_effect=text,
-                why_blocking=text,
-                repair_target=RepairTarget.MANUSCRIPT,
-            )
-            for text in integrity.issues
-        )
+        # Integrity issues are plain repair notes — they are NOT reader-observed
+        # failures, so they are not wrapped into fake ReaderIssue objects.
         revised = self._reviser.revise(
             brief=brief,
             manuscript=manuscript,
-            issues=issues,
+            issues=integrity.issues,
             writing_guide=self._writing_guide,
-            citation_metadata=self._current_citation_metadata(),
+            authoring_context=self._current_authoring_context(),
         )
         self._validate_manuscript(revised)
         if manuscript_digest(revised) == manuscript_digest(manuscript):
@@ -1056,32 +1055,42 @@ class ReportPipeline:
     # -- routing & render/publish ----------------------------------------------
 
     @staticmethod
-    def _route_issues(issues: tuple[BlockingIssue, ...]) -> RepairTarget:
-        """Compute the single repair target by precedence.
-
-        Most-upstream fault wins: POSSIBLE_RESEARCH_ISSUE > BRIEF > MANUSCRIPT.
-        Python only routes; it does not compute "which problem is worse".
-        """
-
-        targets = {issue.repair_target for issue in issues}
-        if RepairTarget.POSSIBLE_RESEARCH_ISSUE in targets:
-            return RepairTarget.POSSIBLE_RESEARCH_ISSUE
-        if RepairTarget.BRIEF in targets:
-            return RepairTarget.BRIEF
-        if RepairTarget.MANUSCRIPT in targets:
-            return RepairTarget.MANUSCRIPT
-        raise ReportPipelineError("blocking issues carry no repair target")
-
-    @staticmethod
     def _require_integrity_revise_target(
         integrity: ResearchIntegrityReview,
     ) -> RepairTarget:
         target = integrity.revise_target
-        if target is None or target is RepairTarget.POSSIBLE_RESEARCH_ISSUE:
+        if target is None:
             raise ReportPipelineError(
                 "REVISE_DELIVERY requires a MANUSCRIPT or BRIEF target"
             )
         return target
+
+    def _reader_surface(
+        self,
+        view: DeliveryView,
+        manuscript: ReportManuscript,
+    ) -> str:
+        """Run the shared deterministic Presentation boundary for Reader input."""
+
+        rendered = self._citation_renderer.render(view, manuscript)
+        if not isinstance(rendered, str) or not rendered.strip():
+            raise ReportPipelineError(
+                "presentation renderer must return a non-empty Reader Surface"
+            )
+        return rendered
+
+    @staticmethod
+    def _repair_feedback_from_reader(
+        review: ReportReviewResult,
+    ) -> tuple[BriefRepairFeedback, ...]:
+        """Project a BRIEF-routed Reader review into neutral repair feedback."""
+
+        if not review.rationale or not review.rationale.strip():
+            raise ReportPipelineError("Brief repair requires a non-empty rationale")
+        feedback = (
+            BriefRepairFeedback(problem=review.rationale),
+        )
+        return feedback
 
     def _render_and_publish(
         self,
@@ -1145,13 +1154,13 @@ class ReportPipeline:
 
     @staticmethod
     def _validate_guides(
-        quality_standard: str,
+        construction_guide: str,
         writing_guide: str,
         review_guide: str,
         integrity_guide: str,
     ) -> None:
         for name, value in (
-            ("quality_standard", quality_standard),
+            ("construction_guide", construction_guide),
             ("writing_guide", writing_guide),
             ("review_guide", review_guide),
             ("integrity_guide", integrity_guide),
@@ -1160,126 +1169,15 @@ class ReportPipeline:
                 raise ValueError(f"{name} must be a non-empty string")
 
     @staticmethod
-    def _research_refs(view: DeliveryView) -> set[str]:
-        return {
-            *(approach.ref for approach in view.approach_families),
-            *(finding.ref for finding in view.findings),
-            *(problem.ref for problem in view.open_problems),
-            *(gap.ref for gap in view.open_gaps),
-            *(paper.ref for paper in view.papers),
-        }
-
-    @staticmethod
     def _validate_brief(view: DeliveryView, brief: object) -> None:
         if not isinstance(brief, ReportBrief):
             raise ReportPipelineError("constructor must return ReportBrief")
-        if (
-            not brief.audience
-            or not brief.report_goal
-            or not brief.reader_takeaway
-            or not brief.narrative_logic
-            or not brief.sections
-        ):
-            raise ReportPipelineError(
-                "ReportBrief requires audience, report_goal, reader_takeaway, "
-                "narrative_logic, and sections"
-            )
-        research_refs = ReportPipeline._research_refs(view)
-        requirement_refs = {r.ref for r in view.contract.requirements}
-        paper_refs = {paper.ref for paper in view.papers}
-        for section in brief.sections:
-            if not isinstance(section, ReportBriefSection):
-                raise ReportPipelineError("ReportBrief contains an invalid section")
-            if (
-                not section.title
-                or not section.purpose
-                or not section.reader_takeaway
-                or not section.argument_flow
-            ):
+        for field_name in ("audience", "promise", "frame", "arc", "focus"):
+            value = getattr(brief, field_name)
+            if not isinstance(value, str) or not value.strip():
                 raise ReportPipelineError(
-                    "ReportBriefSection requires title, purpose, "
-                    "reader_takeaway, and argument_flow"
+                    f"ReportBrief.{field_name} must be non-empty text"
                 )
-            for ref_list, label in (
-                (section.requirement_refs, "requirement_refs"),
-                (section.research_refs, "research_refs"),
-            ):
-                if not isinstance(ref_list, tuple) or not all(
-                    isinstance(ref, str) and ref for ref in ref_list
-                ):
-                    raise ReportPipelineError(
-                        f"ReportBriefSection {label} must be a tuple of non-empty strings"
-                    )
-            missing_req = set(section.requirement_refs) - requirement_refs
-            if missing_req:
-                raise ReportPipelineError(
-                    f"ReportBrief has unknown requirement refs: {sorted(missing_req)!r}"
-                )
-            missing_research = set(section.research_refs) - research_refs
-            if missing_research:
-                raise ReportPipelineError(
-                    f"ReportBrief has unknown research refs: {sorted(missing_research)!r}"
-                )
-            if not isinstance(section.material, tuple) or not all(
-                isinstance(m, BriefMaterial) for m in section.material
-            ):
-                raise ReportPipelineError(
-                    "ReportBriefSection material must be a tuple of BriefMaterial"
-                )
-            for material in section.material:
-                if (
-                    not isinstance(material.content, str)
-                    or not material.content.strip()
-                ):
-                    raise ReportPipelineError("BriefMaterial content must be non-empty")
-                if material.role is not None and (
-                    not isinstance(material.role, str) or not material.role.strip()
-                ):
-                    raise ReportPipelineError(
-                        "BriefMaterial role must be a non-empty string"
-                    )
-                if not isinstance(material.research_refs, tuple) or not all(
-                    isinstance(ref, str) and ref for ref in material.research_refs
-                ):
-                    raise ReportPipelineError(
-                        "BriefMaterial research_refs must be a tuple of non-empty strings"
-                    )
-                missing_material = set(material.research_refs) - research_refs
-                if missing_material:
-                    raise ReportPipelineError(
-                        f"BriefMaterial has unknown research refs: "
-                        f"{sorted(missing_material)!r}"
-                    )
-                if material.source_ref is not None and (
-                    not isinstance(material.source_ref, str)
-                    or material.source_ref not in paper_refs
-                ):
-                    raise ReportPipelineError(
-                        "BriefMaterial source_ref must be a retained paper ref"
-                    )
-                if material.locator is not None and material.source_ref is None:
-                    raise ReportPipelineError(
-                        "BriefMaterial locator requires source_ref"
-                    )
-                if material.locator is not None and (
-                    not isinstance(material.locator, SourceLocator)
-                    or not isinstance(material.locator.kind, str)
-                    or not material.locator.kind.strip()
-                    or not isinstance(material.locator.value, str)
-                    or not material.locator.value.strip()
-                ):
-                    raise ReportPipelineError("BriefMaterial locator is invalid")
-        if not isinstance(brief.terminology, tuple) or not all(
-            isinstance(term, tuple)
-            and len(term) == 2
-            and all(isinstance(value, str) and value for value in term)
-            for term in brief.terminology
-        ):
-            raise ReportPipelineError("ReportBrief terminology is invalid")
-        if not isinstance(brief.intentional_omissions, tuple) or not all(
-            isinstance(omit, str) and omit for omit in brief.intentional_omissions
-        ):
-            raise ReportPipelineError("ReportBrief intentional_omissions is invalid")
 
     @staticmethod
     def _validate_manuscript(manuscript: object) -> None:
@@ -1298,40 +1196,40 @@ class ReportPipeline:
     def _validate_blind_read(blind: object, expected_manuscript_digest: str) -> None:
         if not isinstance(blind, BlindReadResult):
             raise ReportPipelineError("reviewer blind_read must return BlindReadResult")
-        for field_name in (
-            "core_understanding",
-            "domain_model",
-            "comparison_coordinates",
-            "reverse_outline",
-        ):
-            value = getattr(blind, field_name)
-            if not isinstance(value, str) or not value.strip():
-                raise ReportPipelineError(
-                    f"BlindReadResult.{field_name} must be a non-empty string"
-                )
+        value = blind.received_understanding
+        if not isinstance(value, str) or not value.strip():
+            raise ReportPipelineError(
+                "BlindReadResult.received_understanding must be a non-empty string"
+            )
         if blind.manuscript_digest != expected_manuscript_digest:
             raise ReportPipelineError(
                 "BlindReadResult must bind to the manuscript digest it read"
             )
         if not isinstance(blind.blocking_issues, tuple) or not all(
-            isinstance(issue, BlindBlockingIssue) for issue in blind.blocking_issues
+            isinstance(issue, ReaderIssue) for issue in blind.blocking_issues
         ):
             raise ReportPipelineError(
-                "BlindReadResult blocking_issues must contain BlindBlockingIssue"
+                "BlindReadResult blocking_issues must contain ReaderIssue"
             )
         for issue in blind.blocking_issues:
-            for field_name in ("problem", "reader_effect", "why_blocking"):
-                value = getattr(issue, field_name)
-                if not isinstance(value, str) or not value.strip():
-                    raise ReportPipelineError(
-                        f"BlindBlockingIssue.{field_name} must be a non-empty string"
-                    )
-            if issue.location is not None and (
-                not isinstance(issue.location, str) or not issue.location.strip()
-            ):
+            ReportPipeline._validate_reader_issue(issue)
+
+    @staticmethod
+    def _validate_reader_issue(issue: object) -> None:
+        if not isinstance(issue, ReaderIssue):
+            raise ReportPipelineError("ReaderIssue is invalid")
+        for field_name in ("observation", "reader_effect"):
+            value = getattr(issue, field_name)
+            if not isinstance(value, str) or not value.strip():
                 raise ReportPipelineError(
-                    "BlindBlockingIssue.location must be a non-empty string or None"
+                    f"ReaderIssue.{field_name} must be a non-empty string"
                 )
+        if issue.location is not None and (
+            not isinstance(issue.location, str) or not issue.location.strip()
+        ):
+            raise ReportPipelineError(
+                "ReaderIssue.location must be a non-empty string or None"
+            )
 
     @staticmethod
     def _validate_review_result(
@@ -1355,25 +1253,33 @@ class ReportPipeline:
             raise ReportPipelineError(
                 "ReportReviewResult binds the wrong manuscript digest"
             )
-        if not isinstance(result.blocking_issues, tuple) or not all(
-            isinstance(issue, BlockingIssue) for issue in result.blocking_issues
+        # PASS condition: no repair target. A PASS may carry an empty rationale.
+        if result.repair_target is None:
+            if not isinstance(result.rationale, str):
+                raise ReportPipelineError(
+                    "ReportReviewResult.rationale must be a string"
+                )
+            # Phase 2 cannot paper over a frozen blind FAIL: a frozen Blind
+            # Read with blocking issues forbids a Phase 2 PASS. The invariant
+            # is examined on the frozen Blind, not on Phase-2 output.
+            if frozen_blind_read.blocking_issues:
+                raise ReportPipelineError(
+                    "Phase 2 cannot PASS while the frozen Blind Read has blocking issues"
+                )
+            return
+        # A repair target requires a non-empty rationale. Phase 2 only
+        # attributes; it does not re-collect blocking issues.
+        if not isinstance(result.repair_target, RepairTarget):
+            raise ReportPipelineError("ReportReviewResult repair_target is invalid")
+        if (
+            result.repair_target is not RepairTarget.MANUSCRIPT
+            and result.repair_target is not RepairTarget.BRIEF
         ):
+            raise ReportPipelineError("ReportReviewResult repair_target is invalid")
+        if not isinstance(result.rationale, str) or not result.rationale.strip():
             raise ReportPipelineError(
-                "blocking_issues must be a tuple of BlockingIssue"
+                "ReportReviewResult.rationale must be non-empty text for a repair target"
             )
-        if frozen_blind_read.blocking_issues and not result.blocking_issues:
-            raise ReportPipelineError(
-                "Phase 2 cannot PASS while the frozen Blind Read has blocking issues"
-            )
-        for issue in result.blocking_issues:
-            for field_name in ("problem", "reader_effect", "why_blocking"):
-                value = getattr(issue, field_name)
-                if not isinstance(value, str) or not value.strip():
-                    raise ReportPipelineError(
-                        f"BlockingIssue.{field_name} must be a non-empty string"
-                    )
-            if not isinstance(issue.repair_target, RepairTarget):
-                raise ReportPipelineError("BlockingIssue repair_target is invalid")
 
     @staticmethod
     def _validate_integrity_review(review: object) -> None:
@@ -1412,17 +1318,11 @@ class ReportPipeline:
 # ---------------------------------------------------------------------------
 
 
-class _ResearchConfirmationSignal(ReportPipelineError):
-    """Stop Delivery without granting a Reader authority to reopen Research."""
-
-    def __init__(self, result: ResearchConfirmationRequiredResult) -> None:
-        super().__init__(result.rationale)
-        self.result = result
-
-
 @dataclass(slots=True, frozen=True, kw_only=True)
 class _BriefRebuild:
     """Integrity routed to BRIEF: outer loop must rebuild the Brief."""
+
+    feedback: tuple[BriefRepairFeedback, ...]
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -1496,6 +1396,31 @@ def validate_report_review(
         expected_brief_digest,
         expected_manuscript_digest,
     )
+
+
+def validate_brief_repair_feedback(feedback: object) -> None:
+    """Validate neutral operational feedback for one Brief reconstruction."""
+
+    if (
+        not isinstance(feedback, tuple)
+        or not feedback
+        or not all(isinstance(item, BriefRepairFeedback) for item in feedback)
+    ):
+        raise ReportPipelineError(
+            "Brief repair feedback must be a non-empty tuple of BriefRepairFeedback"
+        )
+    for item in feedback:
+        value = getattr(item, "problem")
+        if not isinstance(value, str) or not value.strip():
+            raise ReportPipelineError(
+                "BriefRepairFeedback.problem must be non-empty text"
+            )
+        if item.location is not None and (
+            not isinstance(item.location, str) or not item.location.strip()
+        ):
+            raise ReportPipelineError(
+                "BriefRepairFeedback.location must be non-empty text or None"
+            )
 
 
 def validate_integrity_review(review: object) -> None:

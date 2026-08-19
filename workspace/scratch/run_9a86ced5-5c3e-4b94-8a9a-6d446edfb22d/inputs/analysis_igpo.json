@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_41e2995f-3082-49df-a791-88178533e405",
+  "summary": "IGPO（Information Gain-based Policy Optimization）针对搜索 agent 多轮 RL 提出：以每轮交互后策略生成 ground-truth 答案概率的边际增量作为回合级信息增益奖励 r_{i,t}=π(a|q,o_{≤t})-π(a|q,o_{≤t-1})，在 teacher forcing 下计算，最后一轮用 outcome 奖励。该奖励始终产生有效信号，即使所有 rollout 都答错也能提供学习信号，解决 GRPO 的 advantage collapse 问题。",
+  "relevance_to_run": "代表'信息论信用分配'路线：把信用定义为'该轮搜索/推理使策略对正确答案的置信度增加了多少'，无需外部奖励模型或 critic，仅用策略自身对 ground-truth 的概率。直接针对 outcome-only RL 的两个失败模式——advantage collapse（全对/全错时优势塌缩为零）与跨回合依赖被掩盖。与 CriticSearch 的外部 critic 路线形成对比：IGPO 的信用信号来自策略内部概率变化，是 self-referential 的。",
+  "contributions": [
+    "定义信息增益回合奖励：r_{i,t}=π_θ(a|q,o_{i,≤t})-π_θ(a|q,o_{i,≤t-1})，即当前轮使策略对 ground-truth 答案概率的边际提升，对 reward 应用 stop-gradient",
+    "识别 advantage collapse 现象：当所有 G 个 rollout 全成功或全失败时，归一化组相对优势塌缩为零，样本几乎无学习信号",
+    "信息增益奖励在 teacher forcing 下始终有效（即使无 rollout 答对），提供密集监督，尤其利于训练早期",
+    "无需额外 critic 或奖励模型，仅用策略自身概率计算"
+  ],
+  "key_results": [
+    "Qwen2.5-7B-Instruct，verl 框架，每步 32 prompt × 16 rollout，最大 10 轮，使用 Google search API（非本地 Wikipedia 语料）",
+    "7 个 QA benchmark（ID: NQ/TQ/HotpotQA/2Wiki；OOD: Musique/Bamboogle/PopQA），指标 word-level F1",
+    "IGPO 平均 F1 58.7，优于最强 outcome 方法 DeepResearcher（53.9，+4.8）与 step-reward 方法 GiGPO（47.2）",
+    "对比 RL 算法（PPO/GRPO/RLOO/Reinforce++/GSPO）IGPO 均更优"
+  ],
+  "limitations": [
+    "信息增益奖励依赖 ground-truth 答案 a 的 teacher forcing，训练时可用但本质是监督信号，非纯 RL 自主探索",
+    "用策略自身概率变化作奖励，可能强化'让模型更确信'而非'真正获取信息'，存在自我确认偏误风险",
+    "使用 Google search API 而非可控本地语料，结果可复现性受外部 API 影响",
+    "未报告与 CriticSearch 等外部 critic 方法的直接对比"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Information Gain-based Policy Optimization"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

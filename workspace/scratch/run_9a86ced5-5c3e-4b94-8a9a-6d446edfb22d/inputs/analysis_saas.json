@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_3f275fd2-8f0a-4b1b-8c94-c1921f6b7ba7",
+  "summary": "SAAS（Self-Aware RL for Over-Search Mitigation）针对搜索 agent 的过度搜索问题（不必要/冗余检索），通过三组件训练 agent 学会何时搜索何时停止：(1) 搜索边界建模：对每个问题 q 在演化策略下对比搜索禁用组 G_d（仅参数知识）与搜索启用组 G_e（可检索），按成功数 n_d/n_e 分类为 NoSearch（n_d≥δ，参数知识足够）、NeedSearch（n_d=0 且 n_e>0，必须检索）、Undetermined（其余）；(2) 边界感知奖励：NoSearch 零容忍惩罚 R_search=-αN_i（N_i 为搜索次数），NeedSearch 仅惩罚超过最小充分搜索数 N_min 的冗余搜索 R_search=-αmax(0,N_i-N_min)，且搜索奖励仅在答案完全正确时激活（I[F1=1]）；(3) 阶段式优化：顺序课程先优先推理再搜索正则化，防止过度抑制搜索的 reward hacking。",
+  "relevance_to_run": "代表'过度搜索抑制 + 搜索边界建模'路线，与 R1-Searcher++（组奖励减少检索依赖）、BiCAA（非对称加权抑制冗余）、CW-GRPO（检索效用要求新颖性）共享冗余抑制目标，但 SAAS 的独特点是'搜索边界随策略演化动态变化'——问题初期需检索、策略改进后可能参数知识即可解，故边界需在演化策略下重新估计而非静态标注。其 NoSearch/NeedSearch/Undetermined 三分与 N_min（正确轨迹最小搜索数）估计是对'多少搜索算冗余'的量化回答。边界感知奖励仅在答案正确时激活搜索惩罚，避免抑制有用搜索。与信用分配主线的关系：SAAS 在轨迹级调节搜索量而非步骤级分配信用，属'搜索效率正则化'而非细粒度信用分配，但解决的冗余搜索问题与信用分配的冗余步骤识别互补。",
+  "contributions": [
+    "动态搜索边界建模：在演化策略下对比搜索禁用/启用 rollout，分类 NoSearch/NeedSearch/Undetermined，边界随策略改进动态变化",
+    "边界感知奖励：NoSearch 零容忍 -αN_i，NeedSearch 仅惩罚超 N_min 的冗余搜索 -αmax(0,N_i-N_min)，搜索奖励仅答案正确时激活",
+    "N_min 估计：正确轨迹中最小搜索次数，量化'多少搜索算冗余'",
+    "阶段式优化：顺序课程先推理后搜索正则化，防止过度抑制搜索的 reward hacking"
+  ],
+  "key_results": [
+    "（方法节未含完整实验表，实验数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "搜索边界建模需额外 G_d/G_d 两组 rollout，训练开销翻倍",
+    "N_min 估计依赖正确轨迹存在，早期 RL 成功轨迹稀少时 N_min 不可靠（与 TRCA 指出的锚点方法冷启动问题同类）",
+    "δ 阈值（判定参数知识足够）为超参，未讨论原则化选择",
+    "轨迹级搜索量调节而非步骤级信用分配，无法区分同一轨迹内不同搜索的质量",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "3.1 Search Boundary Modeling"},
+    {"kind": "section", "value": "3.2 Boundary-Aware Reward"}
+  ]
+}

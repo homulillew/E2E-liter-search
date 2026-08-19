@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_90921b97-1e06-4734-989e-c50cf9fa2902",
+  "summary": "MT-GRPO（Reinforcing Multi-Turn Reasoning via Turn-Level Reward Design）统一 GRPO/RLOO/REINFORCE 为轨迹级优势 TrajAdv(R_i)，指出已有方法的根本缺陷：将轮次奖励与结果奖励先求和再轨迹归一化（R_i=R_i^O+R_i^T），丢失每轮贡献信息。MT-GRPO 的核心是轮次级优势分解：A_{i,t}=TurnAdv(R_i^O,R_i^T)，将结果优势与轮次优势分别组归一化后再组合。两轮场景：A_{i,1}=A_i^T+λ·A_i^O，A_{i,2}=A_i^O，其中 A_i^T（轮次奖励组归一化）与 A_i^O（结果奖励组归一化）独立计算。关键洞察：先归一化再组合 vs 先组合再归一化产生不同的信用分配——先组合再归一化让强结果奖励淹没轮次信号，先归一化再组合保留每轮独立贡献。",
+  "relevance_to_run": "代表'轮次级奖励设计的优势分解'路线，是本调研中从数学上澄清'何时该分离轮次与结果信用'的方法。与 MT-GRPO 的关系：它直接回应 Protocols 实证研究的发现——'已有方法将轮次+结果奖励求和后轨迹归一化丢失每轮贡献'。与 PRAISE（相邻前缀增益 r_t^proc=α(v_t-v_{t-1})）的区别：PRAISE 用前缀回答值差估计过程奖励，MT-GRPO 用组归一化分离轮次与结果优势；两者都追求步骤级信用但机制不同（值差 vs 优势分解）。与 TCPO（三参考轮次信用）同属轮次级信用路线，但 MT-GRPO 是优势分解框架，TCPO 是三参考点相对信用。MT-GRPO 的'先归一化再组合'原则对设计任何多信号信用分配（过程+结果、效率+正确性）都有方法论意义。",
+  "contributions": [
+    "统一 GRPO/RLOO/REINFORCE 为轨迹级优势 TrajAdv(R_i) 框架",
+    "指出'先求和再归一化'（R_i=R_i^O+R_i^T）丢失每轮贡献的根本缺陷",
+    "轮次级优势分解 A_{i,t}=TurnAdv(R_i^O,R_i^T)：结果与轮次优势分别组归一化",
+    "两轮公式：A_{i,1}=A_i^T+λ·A_i^O，A_{i,2}=A_i^O，λ 控制首轮结果信用权重",
+    "'先归一化再组合'原则：保留每轮独立贡献，避免强结果奖励淹没轮次信号"
+  ],
+  "key_results": [
+    "（方法节为机制与公式描述，具体 benchmark 数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "两轮公式向多轮推广（A_{i,t} 的一般形式）需读完整方法，摘要仅给两轮",
+    "λ 权重超参控制首轮结果信用，需调参且任务敏感",
+    "轮次奖励 R_i^T 的设计本身（用什么信号定义轮次奖励）未在方法节详述，依赖外部轮次奖励定义",
+    "组归一化依赖同 prompt 多 rollout，rollout 数少时归一化不稳定",
+    "本分析基于 Method 节，完整实验数值与多轮推广未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Turn-Level Advantage"}
+  ]
+}

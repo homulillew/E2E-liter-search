@@ -1,0 +1,11 @@
+{
+  "statement": "搜索 agent 训练后未必是更好的查询生成器：Protocols 过程评估显示 4 种方法中 3 种训练后查询召回率反而下降（Search-R1 -4.50、Tree-GRPO -2.79、IGPO -0.53），仅 GiGPO 提升 +10。这质疑'信用分配方法是否真正改善了搜索能力'——模型可能学会用更多轮次补偿低质量查询（IGPO），或学会探索多样方向而非单步高质量检索（Search-R1 低重叠）。信用分配塑造的搜索行为分化明显：IGPO 过度搜索冗余高、GiGPO 少搜索高召回、Search-R1 多样探索低重叠、Tree-GRPO 居中。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_dc821247-18ac-41e8-a8de-5bef43ddbbca",
+    "approach_d7896612-ccc1-4192-8f8d-be6228837e32"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.2 Process Evaluation"}}
+  ]
+}

@@ -1,0 +1,1 @@
+{"command": "completion-read-source", "error": {"failure_kind": "SOURCE_UNAVAILABLE", "message": "DeepXiv source access requires an arXiv identifier", "type": "SourceAccessRejectedError"}, "ok": false}

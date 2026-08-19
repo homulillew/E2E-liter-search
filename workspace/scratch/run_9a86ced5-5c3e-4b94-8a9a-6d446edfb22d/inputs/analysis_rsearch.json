@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_cf675027-c96b-4d7f-982f-a3d068aa873d",
+  "summary": "R-Search（Empowering LLM Reasoning with Search via Multi-Reward RL）将搜索 agent 建模为 POMDP，rollout 结构为 CoT + <search> + <observation> + <original_evidence> + <answer>。核心是多奖励设计：答案奖励 r^α（F1）、证据奖励 r^e、格式奖励 r^f。证据奖励的关键创新是跨家族冻结模型评估：r^e=F1(α_cf, α_gold)，其中 α_cf 由与策略模型不同家族的冻结模型 π_cf 从共享证据生成，而非策略模型自己生成——这缓解策略模型对自身答案的偏差（policy bias）。总奖励 r_φ=r^α+r^e+r^f。掩码策略：检索文档（observation）掩码不计梯度（外部内容），但模型生成的证据段（original_evidence）不掩码保留在损失中——这是刻意设计，鼓励模型学习知识利用能力。",
+  "relevance_to_run": "代表'多奖励 + 跨家族证据评估'路线，是本调研中从奖励设计角度解决信用偏差的独特方法。与多数方法（单结果奖励或加过程奖励）的区别：R-Search 用多奖励（答案+证据+格式）分离不同维度信用，且证据奖励用跨家族冻结模型评估——这是'用独立评估器避免策略自评偏差'的思路。与 CW-GRPO（LLM-judge 合取奖励）的区别：CW-GRPO 用 judge 做检索效用门控，R-Search 用跨家族模型做证据质量评估；两者都用外部评估器但目标不同（门控 vs 评估）。与 ReSearch/Search-R1 的掩码区别：R-Search 对检索文档掩码但对模型生成证据不掩码，这是比 ReSearch 更细粒度的掩码——区分'外部内容'与'模型生成的知识利用'。跨家族评估的思路呼应 AgentRM 的'独立奖励模型'主题，但 R-Search 用冻结跨家族模型而非训练专门 RM。多奖励分离（答案/证据/格式）与 MT-GRPO 的'轮次/结果优势分离'同属多信号分离思路，但 R-Search 是奖励级分离，MT-GRPO 是优势级分离。",
+  "contributions": [
+    "多奖励设计：答案 r^α（F1）、证据 r^e、格式 r^f，分离不同维度信用",
+    "跨家族冻结模型证据评估：r^e=F1(α_cf, α_gold)，α_cf 由不同家族冻结模型 π_cf 生成，缓解策略偏差",
+    "细粒度掩码：检索文档（observation）掩码，模型生成证据（original_evidence）不掩码，鼓励知识利用",
+    "POMDP 建模 + rollout 结构化（CoT/search/observation/evidence/answer）",
+    "总奖励 r_φ=r^α+r^e+r^f 的多奖励组合"
+  ],
+  "key_results": [
+    "（方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "跨家族冻结模型 π_cf 的选择是超参，不同家族模型对证据评估质量不同",
+    "多奖励权重隐含等权（r_φ=r^α+r^e+r^f），未给权重调节，可能非最优",
+    "证据段不掩码鼓励知识利用，但若模型生成错误证据会强化错误知识",
+    "跨家族评估增加推理开销（需额外冻结模型前向）",
+    "POMDP 建模的'部分可观测'在实现中如何体现（observation 是否真不可观测）需读细节",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Multi-Reward Design"}
+  ]
+}

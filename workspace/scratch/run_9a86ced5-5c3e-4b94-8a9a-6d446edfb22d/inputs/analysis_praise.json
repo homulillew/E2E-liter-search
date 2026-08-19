@@ -1,0 +1,26 @@
+{
+  "paper_ref": "paper_b8f0f118-6ae6-41b0-b278-ee820d5a105a",
+  "summary": "PRAISE（Prefix-Based Rollout Reuse in Agentic Search Training）通过前缀 rollout 复用与中间步骤奖励实现步骤级信用分配。前缀状态 s_t=(q,(c,a,o)_{t'=1}^t)，对每个前缀生成前缀答案 ỹ_t~π_ans(·|s_t) 并评分 v_t=R(ỹ_t,y)。过程奖励 r_t^proc=α(v_t-v_{t-1})（相邻前缀增益），将轨迹级结果奖励分解为各步骤的边际贡献。token 级奖励 ρ_k：搜索段末尾 m_t 处赋过程奖励 r_t^proc，答案段 m_ans 处赋结果奖励 v_t。复用的前缀样本获终端奖励 r_t^ans=v_t。采用 PPO 配 critic。一次 rollout 生成 T+1 个样本（原轨迹 + T 个前缀回答），无额外推理成本。关键：前缀回答评分提供'若在此步停止并回答，结果如何'的反事实信号。",
+  "relevance_to_run": "代表'前缀 rollout 复用 + 边际增益过程奖励'路线，是本调研中高效步骤级信用分配的典型方法。与 ICA（信息感知信用）的区别：PRAISE 用前缀回答的相邻增益 α(v_t-v_{t-1})，ICA 用反事实证据贡献 Δ_e=P̂(R=1|I_e=1)-P̂(R=1|I_e=0)；PRAISE 是'若在此停止回答'的边际信号，ICA 是'若移除此证据'的反事实信号。与 Tree-GRPO/GiGPO（树/子组比较）的区别：PRAISE 不需多分支 rollout，一次线性 rollout 通过前缀回答复用生成 T+1 信号，计算效率高。与 MT-GRPO（优势分解）的区别：PRAISE 用值差估计过程奖励，MT-GRPO 用组归一化分离优势。PRAISE 的'前缀回答评分'是本调研中'反事实步骤信用'的轻量实现——不需真正移除步骤，只需'从此步开始回答'。其 PPO+critic 架构与多数 GRPO 方法不同，需训练 value function。",
+  "contributions": [
+    "前缀 rollout 复用：一次线性 rollout 生成 T+1 个样本（原轨迹 + T 个前缀回答），无额外推理成本",
+    "边际增益过程奖励 r_t^proc=α(v_t-v_{t-1})：相邻前缀回答评分差作为步骤信用",
+    "token 级奖励分配 ρ_k：搜索段末尾赋过程奖励，答案段赋结果奖励",
+    "前缀回答评分 v_t=R(ỹ_t,y) 提供'若在此步停止并回答'的反事实信号",
+    "PPO + critic 架构，复用前缀样本获终端奖励 r_t^ans=v_t"
+  ],
+  "key_results": [
+    "（方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "前缀回答评分 v_t 依赖答案评分函数 R 的质量，R 不准则过程奖励不准",
+    "相邻前缀增益 α(v_t-v_{t-1}) 假设步骤贡献可加，忽略步骤间交互",
+    "PPO + critic 需训练 value function，比 GRPO 方法多一个模型与训练开销",
+    "前缀回答 ỹ_t~π_ans(·|s_t) 的生成需额外前向推理（虽称无额外成本，但 T 次前缀回答有计算量）",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Process Reward"}
+  ]
+}

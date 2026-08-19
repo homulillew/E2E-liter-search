@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_54e721df-bfc7-4fd9-8abb-7a5dafaa8730",
+  "summary": "TRACE（Turn-level Reward Assignment via Credit Estimation）是无 critic 的长 horizon 信用分配：用冻结参考模型 π_ref（策略初始化的副本）估计前缀状态对 gold answer 的平均对数似然 ℓ̄_k，转为对数比状态值 V(S_k)=log(d_0/d_k)（d_k=-ℓ̄_k+ε，度量相对初始答案似然差距的闭合比例），以 TD 差分 δ_k=V(S_{k+1})-V(S_k)=log(d_k/d_{k+1}) 作为回合级信用（差距减半时 δ=log 2），K 步折扣得 c^(K)，回合奖励 r^turn=c^(K)+终端连接的 outcome 优势，最终优势 Â=α_out·A^out+α_turn·r^turn。在工具调用边界切分 rollout，outcome 奖励仍是任务成功的最终仲裁者。",
+  "relevance_to_run": "代表'冻结参考模型 + 对数比状态值 + TD 信用'路线，与 TIPS/PiCA/BiCAA 同属'用模型对答案的概率作进展度量'的大类，但有两个关键独特点：(1) 用冻结参考模型而非策略自身或其滞后快照——避免自我确认偏误且保持探针稳定；(2) 对数比变换 V=log(d_0/d_k) 解决'相同原始增益在不同接近度下意义不同'问题（0.2→0.1 移除一半不确定性，5.1→5.0 几乎不变），把信用归一化为'闭合的初始差距比例'。TD 框架使其天然处理长 horizon 的延迟信用。TRACE 明确针对长 horizon（最多 60 工具轮），弥补多数方法仅评估 4-10 轮的空白。",
+  "contributions": [
+    "冻结参考模型 π_ref 作探针估计前缀对 gold answer 的对数似然 ℓ̄_k，不优化、不随策略更新漂移，避免成为另一个学习的奖励模型",
+    "对数比状态值 V(S_k)=log(d_0/d_k)：度量相对初始答案似然差距的闭合比例，解决原始对数似然增益在不同接近度下不可比的问题",
+    "TD 信用 δ_k=log(d_k/d_{k+1})：差距减半时 δ=log 2，闭合比例的自然度量；K 步折扣 c^(K) 处理延迟信用",
+    "回合奖励 = TD 信用 + 终端连接的 outcome 优势，最终优势 Â=α_out·A^out+α_turn·r^turn，outcome 仍是最终仲裁者",
+    "在工具调用边界切分，最多 60 轮，明确针对长 horizon"
+  ],
+  "key_results": [
+    "Qwen3-4B-Thinking-2507 与 Qwen3-30B-A3B-Thinking-2507，ReAct harness，OpenResearcher 离线语料+FAISS(Qwen3-Embedding-8B)，browser.search/open/find 三动作，最多 60 轮，无 SFT/mid-training/live-web，batch 128×8 rollout",
+    "4 个长 horizon benchmark：BrowseComp-Plus(闭网)、BrowseComp、GAIA、xbench-DeepSearch",
+    "4B：TRACE 平均 34.0，优于 GRPO(29.5)、GSPO(28.2)、GiGRPO(26.5)、Base(13.4)；BrowseComp-Plus 35.6 vs GRPO 30.0",
+    "30B-A3B：TRACE 平均 38.1，优于 GRPO(32.5)、GSPO(33.3)、GiGRPO(29.7)、Base(16.7)；BrowseComp-Plus 42.6 vs GRPO 36.4",
+    "4B TRACE 在 BrowseComp-Plus 上超过若干更大的深度研究 agent"
+  ],
+  "limitations": [
+    "冻结参考模型的对数似然仍依赖 gold answer，训练时可用推理时不可用——信用探针是训练辅助",
+    "对数比变换的偏移 ε 与折扣 K、γ_td、权重 α_out/α_turn 均为超参，论文用 ε=0.1, K=3, γ=0.8 但未给原则化选择",
+    "参考模型是策略初始化副本，其估计质量受初始化能力限制；对初始化难以评分的困难 query 信用信号可能噪声大",
+    "闭网 BrowseComp-Plus 与开网 benchmark 混合评测，横向对比受检索环境差异影响"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Turn-Level Reward Assignment via Credit Estimation"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

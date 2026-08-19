@@ -1,0 +1,1 @@
+{"command": "view", "error": {"message": "after must be a non-empty string", "type": "AdapterInputError"}, "ok": false}

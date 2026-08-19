@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_1739c468-4168-41c4-a576-55b5fe762de4",
+  "summary": "CriticSearch 用一个冻结的 critique LLM 以回溯（hindsight）视角对多轮搜索轨迹的每个搜索动作做 Good/Bad 二元判断，将其转化为回合级优势 A^a，再与 GRPO 的全局轨迹级优势 A^τ 加权混合（α A^a + (1-α) A^τ）作为混合优势，在 Search-R1 框架上为搜索 agent 提供密集的步骤级信用。",
+  "relevance_to_run": "代表'外部回溯评判器（retrospective critic）'信用分配路线：用特权信息（gold answer + 完整轨迹）做事后归因，把'哪个搜索动作有用/冗余'的判断显式化为回合级奖励。直接针对 Search-R1 轨迹级广播优势的粗粒度问题，是过程奖励建模在搜索 agent 上的具体实例。",
+  "contributions": [
+    "Retrospective Critic：冻结 critique LLM 输入 (问题, 完整轨迹, gold answer)，经思考后对每个搜索动作输出 Good/Bad，利用前向决策时不可得的特权信息做事后归因",
+    "回合级优势归一化：A^a_{i,t} = r^a_{i,t} / (Σ r^a_{i,u} + ε)，避免全 Bad 时的数值问题",
+    "混合优势：Ã = α A^a + (1-α) A^τ，保留全局任务信号同时注入密集的回合级信用",
+    "全局奖励含格式奖励的四种组合（答案对/错 × 格式对/错），格式错误用 λ_f 折扣"
+  ],
+  "key_results": [
+    "基于 Search-R1 框架，策略模型 Qwen2.5-3B-Base / 7B-Base，critique 模型为同规模 Instruct（3B/7B）",
+    "训练数据 HotpotQA，语料 2018 Wikipedia dump + E5 检索器，每步 k=3 文档，最大上下文 4K token，最多 4 轮搜索",
+    "在 HotpotQA/2WikiMultiHopQA/MuSiQue/Bamboogle 四个多跳 QA 上评测（EM 与 F1）",
+    "3B 上 CriticSearch 平均 EM 34.3 / F1 43.8，优于 Search-R1-instruct（23.9/32.1）与 StepSearch（29.6/38.3）",
+    "7B 上 CriticSearch 平均 EM 38.4 / F1 48.4，优于 Search-R1-base（35.5/44.8）与 StepSearch-base（36.2/46.0）"
+  ],
+  "limitations": [
+    "依赖 gold answer 作为特权信息，训练时可用但推理时不可用，critique 信号是事后监督而非前向价值估计",
+    "critique LLM 的 Good/Bad 判断本身是 LLM 评判（LLM-as-judge），可能引入评判偏差且未报告评判一致性验证",
+    "二元 Good/Bad 粒度较粗，无法表达部分贡献或负面误导的程度",
+    "需要额外同规模 critique 模型的推理开销",
+    "α 权重为超参，论文未充分讨论其敏感性"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methods"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

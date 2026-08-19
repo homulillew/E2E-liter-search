@@ -1,0 +1,11 @@
+{
+  "statement": "树/子组比较类信用（Tree-GRPO、GiGPO）提供保守但稳定的信号：Tree-GRPO 在所有设定中 >40 EM 但从不超 45，呈现'稳定但天花板低'模式——树分叉点比较避免灾难性失败但缺乏进一步提升能力；GiGPO 子组优势则更可靠，一设定最佳且搜索行为更高效（少搜索高召回）。两者都利用结构比较做步骤信用，但 Tree-GRPO 的跨分支比较是相对信号，'既不强惩罚额外轮次也不单独激励每步'，导致中间行为无主导偏向。",
+  "approach_refs": [
+    "approach_dc821247-18ac-41e8-a8de-5bef43ddbbca"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.1 Outcome Evaluation"}},
+    {"paper_ref": "paper_76b8af20-e006-4572-96af-3dcea023cad8", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_298a922c-d05a-4437-bb4e-c182f5fc5cec", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_c57af5ce-d664-4145-9f81-ac94133047bd",
+  "summary": "ABSeeker（Answer-Backtracked Credit, ABC）为长 horizon 搜索 agent 提供步骤级信用：Stage 1 Answer-Backtracked Clue Recovery——给定 (query, verified answer)，用一个主动 ReAct 循环（同样做 web 搜索访问页面）从答案向 query 回溯，恢复一组可验证的中间证据线索 C={c_1..c_K}，形成连接 query 到 answer 的证据链；Stage 2 Clue-Anchored Step Scoring——对每步用评分 rubric（发现/验证正确线索 +0.8、排除错误候选 +0.4、错误驳回正确线索 -0.8、提交正确答案 +1.0、提交错误答案 -1.0，基准 1.0，clip[0,2]）相对线索集打分，作为步骤奖励直接用于策略优化。保留成功与失败轨迹。",
+  "relevance_to_run": "代表'答案回溯锚点 + rubric 评分'路线：信用锚点不是 critic 判断或策略概率，而是从 ground-truth 答案回溯出的具体证据线索——一种'反向工程正确搜索路径'的信用构造。与 CriticSearch（critic 事后 Good/Bad）、GDCR（图距离）、TIPS/PiCA（势函数）都不同：ABSeeker 的信用来自一个显式恢复的证据链，每步是否推进了该链由 rubric 判定。其奖励分布分析直接量化了 outcome-only 的两大失败：~10% 失败轨迹步骤仍发现有用线索（被 outcome 零奖励惩罚）、~4% 成功轨迹步骤有错误（被 outcome 一奖励强化），是信用分配必要性的有力实证。",
+  "contributions": [
+    "Answer-Backtracked Clue Recovery：从 (query, verified answer) 用主动 ReAct 循环回溯恢复中间证据线索集，线索锚定在实际 web 内容，经验证后作参考点",
+    "Clue-Anchored Step Scoring rubric：发现/验证正确线索 +0.8、排除错误候选 +0.4、错误驳回正确线索 -0.8、提交正确答案 +1.0、提交错误答案 -1.0，基准 1.0，clip[0,2]，同一行为可多次累计",
+    "步骤奖励直接作策略优化信号，保留成功与失败轨迹——失败轨迹中的有用步骤仍获正奖励",
+    "奖励分布实证：~10% 失败轨迹步骤奖励>1.0（发现有用线索）、~4% 成功轨迹步骤奖励<1.0（含错误），量化 outcome-only 的信用错配"
+  ],
+  "key_results": [
+    "Qwen3.5-4B 主干，OpenSeeker 训练数据，最多 200 步/轨迹；SFT 8.5K 轨迹 3 epoch，RL 1000 问题×8 rollout；线索恢复与评分用 DeepSeek-V4-Flash",
+    "5 个 benchmark：BrowseComp、BrowseComp-ZH、xbench-2505、xbench-2510、GAIA-text，最多 200 工具调用，跑 3 次取均",
+    "4B 搜索 agent 中 ABSeeker 全 benchmark 最优：BrowseComp 55.3、BrowseComp-ZH 52.9、xbench-2505 77.0、xbench-2510 46.0、GAIA-text 81.6",
+    "仅 4B 即在 xbench-2505 与 GAIA-text 上超过所有报告的 30B agent，在 BrowseComp/BrowseComp-ZH 上超过若干 30B 系统；仅用 BrowseComp 风格问题训练即泛化到 xbench/GAIA"
+  ],
+  "limitations": [
+    "线索恢复依赖 verified answer 与一个强 LLM（DeepSeek-V4-Flash）做主动 ReAct 回溯，训练时可用但推理时不可用，且回溯本身成本高",
+    "rubric 评分由 LLM 打分（LLM-as-judge），引入评判偏差，未报告评分一致性",
+    "rubric 的 delta 值（+0.8/+0.4/-0.8 等）为人工设计，未讨论敏感性或自动校准",
+    "线索集的完备性决定信用上界：若回溯遗漏关键线索，相关步骤无法获信用",
+    "评测为深度研究 benchmark（BrowseComp/GAIA），与多跳 QA 主流 setup 不同，横向对比受限"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

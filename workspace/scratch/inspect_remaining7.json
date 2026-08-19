@@ -1,0 +1,1 @@
+{"command": "completion-inspect", "error": {"message": "Completion Checker capability requires COMPLETION_CHECK; found RESEARCH", "type": "CapabilityUnavailableError"}, "ok": false}

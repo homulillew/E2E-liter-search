@@ -1,0 +1,8 @@
+{
+  "name": "Over-Search Mitigation & Efficiency Regularization",
+  "core_idea": "针对搜索 agent 过度搜索（over-search）问题——模型学会冗余检索以获取边际信息增益或满足过程奖励——设计效率正则化或搜索边界感知奖励。SAAS 用自感知强化学习建模搜索边界（NoSearch/NeedSearch），抑制不必要的检索；R1-Searcher++ 用组奖励（基于正确响应中检索调用次数的标准差 σ 与最小调用数 t_min）鼓励减少检索依赖，并加 CEM hacking 防护（答案≤10词）。Protocols 实证发现 IGPO 信息增益导致过度搜索（3 轮、冗余高），验证了过度搜索是过程奖励的副作用。这类方法在轨迹级调节检索量，区别于步骤级信用分配，但回应'过程奖励可能鼓励冗余搜索'的根本问题。",
+  "representative_paper_refs": [
+    "paper_3f275fd2-8f0a-4b1b-8c94-c1921f6b7ba7",
+    "paper_3574cb23-5a44-439b-a833-c62f09a606f0"
+  ]
+}

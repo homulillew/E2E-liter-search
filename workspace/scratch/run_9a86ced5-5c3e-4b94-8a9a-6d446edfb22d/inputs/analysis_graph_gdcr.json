@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_d58cda55-b94f-410e-a628-a2a5cbb2af6d",
+  "summary": "本论文提出基于图的步骤级信用分配：为每个 query 构建训练时实体-关系（ER）图作为潜在任务图的可观测代理，以实体到答案节点的最短路径距离定义图距离贡献分 c_q(v)=k^{-d_q(v,v*)}（k=2 衰减），再据此定义 Graph-Distance Contribution Reward（GDCR）——分两阶段对每步的'新引用实体'（thought 中首次显式引用）与'新检索实体'（observation 中新出现）求和打分，最后用 Step Advantage Policy Optimization（SAPO）将该步骤级奖励转化为优势进行策略优化。核心直觉：离答案节点越近的实体代表越强的进展，应给予越大的步骤级信用。",
+  "relevance_to_run": "代表'图建模信用分配'路线：把'该搜索动作是否推进了任务'转化为图上的几何进展——实体到答案节点的最短路径距离。与 CriticSearch（外部 LLM 回溯评判）、IGPO（策略内部信息增益）形成第三种独立路线：信用信号来自一个外部构建的结构化知识图（ER 图），而非评判器或策略自身概率。其'进展=向答案节点移动'的假设是对搜索 agent 信用分配的一种具体可操作化，直接针对 outcome-only 奖励无法区分'接近答案的搜索'与'远离答案的搜索'的问题。",
+  "contributions": [
+    "训练时 ER 图构建：为每个 query-answer 对合成实体-关系图，节点为任务相关实体、边为证据关系、标注答案节点 v*，作为不可观测潜在任务图的可观测代理；经结构检查与 LLM 验证",
+    "图距离贡献分：c_q(v)=k^{-d_q(v,v*)}，d_q 为到答案节点的最短路径边数，k=2 衰减——离答案越近贡献越大",
+    "GDCR 两阶段步骤奖励：thought 阶段对新引用实体 ΔC_t=T_t\\T_{t-1} 求和 r^cite=Σ c_q(v)；observation 阶段对新检索实体 ΔO_t 求和 r^obs=Σ c_q(v)，保持步骤级（仅计新增，避免重复计分）",
+    "SAPO：将 GDCR 步骤级奖励转化为步骤优势的策略优化算法，与 outcome 奖励结合",
+    "RQ1 验证图距离作为进展先验：跟踪历史最佳最短路径距离 d^best_t，验证正确轨迹比错误轨迹更早到达离答案节点更近的实体"
+  ],
+  "key_results": [
+    "模型 Qwen3-8B 与 Qwen3-30B-A3B-thinking-2507，冷启动 SFT + RL；RL 仅用 1000 个图增强 QA 对 + 500 开发样本，8B 用 group size 8、32k 上下文",
+    "评测四个深度研究 benchmark：BrowseComp、BrowseComp-ZH、xbench-DS、GAIA（text-only 103 样本），GPT-4o 作 LLM-as-judge",
+    "主要基线为同架构/数据/上下文的 GRPO outcome-reward 训练，以及 ARPO（分支采样策略优化）作为 tree-sampling 代表，SAPO 与 ARPO 使用相同 rollout 预算以做受控对比",
+    "注：RQ2 主结果表与 RQ3 的详细数值因 DeepXiv 源返回窗口在 RQ1 表处截断（3334 字符上限）未完整获取，定量结论以机制与设置为准"
+  ],
+  "limitations": [
+    "依赖训练时为每个 query 合成 ER 图并标注答案节点，需要 ground-truth 答案与图构建管线，训练时可用但推理时不可用——信用信号是训练辅助而非前向价值估计",
+    "ER 图质量直接决定信用质量：图构建的错误/缺失边会直接污染步骤奖励，论文提及结构检查与 LLM 验证但未报告图构建的召回/精度",
+    "'离答案节点越近=进展越大'假设对多跳/探索性搜索可能过强：某些必要搜索可能暂时远离答案节点（如排除假设、收集反证），会被该奖励惩罚",
+    "仅 1000 个图增强训练样本，规模受限；评测 benchmark 为深度研究型（BrowseComp/GAIA），与多数搜索 agent 工作用的多跳 QA（HotpotQA/NQ）不同，横向对比受限",
+    "RQ2/RQ3 完整定量结果未在本次源读取中获取（源窗口截断），SAPO 相对 GRPO/ARPO 的具体提升幅度未确认"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiment"}
+  ]
+}

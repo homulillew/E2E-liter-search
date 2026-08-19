@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_add92f65-bed4-488e-8466-6c8cb94c25fd",
+  "summary": "STAMP（Step-level Trace-guided Advantage Modulation with Provenance）用引文溯源（citation provenance）为深度搜索 agent 做步骤级信用分配，且不改变轨迹级奖励。机制：(1) 训练时证据图 G 的目标实体/关系经 LLM 验证器 J 判定被引文档是否支持；(2) 引文溯源把每个支持文档归因到其最早暴露步骤 step(d)=min{t: d∈A_t}（credit 只给首次发现动作，不给后续重读）；(3) 有界步骤信用 credit_t=min(C, E_t+U_t)，总信用上界只依赖证据图大小而非轨迹长度；(4) 符号保持优势调制 λ_{i,m}=1+sign(A_i)·credit_t，乘性作用于 GRPO 轨迹级优势 A_i，保证每 token 梯度被重缩放但永不符号翻转——正轨迹放大证据步骤、负轨迹衰减证据步骤而非转为正监督。",
+  "relevance_to_run": "代表'引文溯源 + 符号保持优势调制'路线，机制上独树一帜：信用锚点是'该步骤首次暴露了最终被引证的文档'（discovery attribution），而非 critic 判断、策略概率、图距离或回溯线索。其'符号保持调制'是把步骤信用注入 GRPO 的一种优雅方式——不引入独立局部奖励（避免被组归一化抹平时间定位），而是在优势层乘性重缩放，且数学保证不翻转轨迹级信号方向。关键设计论点：在深度搜索中 query 构造是主要瓶颈，故 credit 给 discovery 而非 consume 动作。STAMP 自称正交于奖励设计，在 outcome/entity/rubric 三种基线上均加性增益，是'信用分配与奖励设计解耦'的实证支撑。",
+  "contributions": [
+    "引文溯源信用：支持文档归因到最早暴露步骤 step(d)=min{t:d∈A_t}，credit 只给首次发现动作，credit_t=min(C,E_t+U_t) 有界",
+    "总信用上界 B(τ)=(n_e+n_u)·δ 只依赖证据图大小而非轨迹长度——多步轨迹把同一预算分得更稀疏而非累积更多调制",
+    "符号保持乘性优势调制 M_c(A)=A(1+sign(A)c)，λ_{i,m}=1+sign(A_i)·credit_t∈[1-C,1+C]，保证每 token 梯度重缩放但永不符号翻转",
+    "论证乘性形式优于加性（加性需轨迹相关条件|A|>c·A_ref，近一致 rollout 会失败）与幂形式（|A|>1 时衰减违反语义）",
+    "正交性：STAMP 在 GRPO/E-GRPO/C-GRPO 三种奖励设计上均加性增益，证明信用分配与奖励设计解耦"
+  ],
+  "key_results": [
+    "Qwen3-30B-A3B-Thinking-2507，Serper+Jina 实时 web 工具，SFT 3000 query（Seed Pro 2.0 生成 1500 轨迹）+ RL 2600 query，GRPO rollout 32×8，64K 上下文，GPT-5.1 作 judge",
+    "BrowseComp/BrowseComp-ZH/xbench-DS 三个深度搜索 benchmark",
+    "受控对比（同 SFT/数据/超参/搜索引擎，仅奖励设计不同）：GRPO+STAMP 总体 +2.6（BC +2.0, BC-ZH +5.5, xbench +3.0）",
+    "正交性：E-GRPO+STAMP +1.2、C-GRPO+STAMP +2.4，三种奖励设计上均加性增益",
+    "消融：URL+Judge 验证（73.0 xbench）显著优于字符串匹配（65.0）"
+  ],
+  "limitations": [
+    "依赖训练时证据图 G 的构建与目标实体/关系标注，以及 LLM 验证器 J，训练时可用推理时不可用",
+    "最早暴露归因（discovery over consume）是强归纳偏置：对'先发现后丢弃再重读'或'consume 才是关键'的场景可能错配，论文承认 learned attribution 留给未来",
+    "credit 上界依赖证据图完备性：遗漏的目标实体/关系无法产生信用",
+    "符号保持调制在 A_i=0 时调制消失（同奖励 rollout 无信号），未处理 advantage collapse 场景",
+    "增益幅度较小（+1.2~+2.6），且评测为深度搜索 benchmark，与多跳 QA 主流 setup 不同"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

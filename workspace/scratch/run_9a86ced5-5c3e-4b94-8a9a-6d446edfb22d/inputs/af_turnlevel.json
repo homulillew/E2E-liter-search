@@ -1,0 +1,10 @@
+{
+  "name": "Turn-Level Reward Design & Advantage Decomposition",
+  "core_idea": "在轮次（turn）粒度设计奖励或分解优势，将结果奖励与轮次奖励分离处理。MT-GRPO 揭示'先求和再归一化'丢失每轮贡献的缺陷，提出先分别组归一化再组合的轮次级优势分解 A_{i,t}=TurnAdv(R_i^O,R_i^T)；TCPO 用三参考点（three-reference）做轮次级相对信用；TRACE 用 log-ratio TD 估计轮次信用；TRCA 用转移评分细则（transition-wise rubric）做长周期轮次信用。共同点：在轮次粒度而非步骤/轨迹粒度做信用分配，平衡粒度与可计算性。区别于步骤级（PRAISE/ICA）的细粒度与轨迹级（Search-R1）的粗粒度。",
+  "representative_paper_refs": [
+    "paper_90921b97-1e06-4734-989e-c50cf9fa2902",
+    "paper_39101eb9-f3a9-437e-bca7-279358fb12b1",
+    "paper_54e721df-bfc7-4fd9-8abb-7a5dafaa8730",
+    "paper_c4e986ce-bfcb-49fb-b901-85596af6b064"
+  ]
+}

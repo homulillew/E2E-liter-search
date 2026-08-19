@@ -1,0 +1,33 @@
+{
+  "paper_ref": "paper_f476918d-617a-4d54-86ab-dedcaebc4b0e",
+  "summary": "EviSD（Evidence-Conditioned Self-Distillation）用实例级支持证据作为搜索动作的特权信息、golden answer 作为答案动作的互补特权，做自蒸馏信用分配。同一模型既作 student 又作特权 teacher：student 从原始上下文采样轨迹，teacher 在动作对齐上下文（注入证据/答案的 x̃_{i,k}=P(a,c^priv)‖x）下对完全相同采样响应重打分。特权按动作类型路由：search 动作注入 ℰ_q（支持证据），answer 动作注入 𝒞_q（golden answer+别名）。teacher-student token 级 log 似然比 δ_{i,k,t}=sg[log π(y|x̃)−log π(y|x)]（双向 stop-gradient），经 tanh(τδ) 有界映射得特权信用调制 ΔA^priv=λ|A|·g_τ(δ)·m^act，调制优势 Â=A+ΔA^priv。硬界 |ΔA^priv|≤λ|A|，λ<1 时保持原 GRPO 优势符号（特权只能调幅度不能翻方向）。动作 span 局部化：m^act=1 仅对 <search>/<answer> 标签内 content token，推理/分隔/检索段落 token 保留未调制信用。无独立蒸馏目标，推理时移除所有特权上下文。",
+  "relevance_to_run": "代表'特权信息自蒸馏 + 动作 span 局部修正'路线，机制独特：用证据/答案作特权信息构造 teacher-student log-ratio δ，经 tanh(τδ) 有界映射转为对 outcome 优势的有界 token 级调制 ΔA^priv=λ|A|·g_τ(δ)·m^act，且只作用于动作 span（6.7%-15.1% token）。与 STAMP（乘性符号保持调制）同属'在优势层注入局部信号'，但 EviSD 用 teacher-student log-ratio 作信号源、且显式有界（|ΔA^priv|≤λ|A|，λ<1 保符号）以保护 outcome 方向。与 CriticSearch（外部 critic）不同，EviSD 的 teacher 是同一模型在特权上下文下，无需独立 critic。'只调制动作 span'（m^act 仅 <search>/<answer> content token）是精确信用定位——把修正限制在 agent 决策 token 而非检索外部内容，呼应 token loss masking。消融证实动作 span 局部化最关键（去之 −7.1 EM），用证据而非仅答案作 search 特权次之（−2.1 EM）。",
+  "contributions": [
+    "证据条件自蒸馏：实例级支持证据（search 动作）+ golden answer（answer 动作）作特权信息，teacher 在动作对齐上下文 x̃=P(a,c^priv)‖x 重打分，特权按动作类型路由",
+    "teacher-student log-ratio δ=sg[log π(y|x̃)−log π(y|x)] 经 tanh(τδ) 有界映射，ΔA^priv=λ|A|·g_τ(δ)·m^act，硬界 |ΔA^priv|≤λ|A|，λ<1 保符号（只调幅度不翻方向）",
+    "动作 span 局部化：m^act=1 仅 <search>/<answer> content token，仅 6.7%-15.1% response token 被调制，推理/检索段落 token 保留未调制信用",
+    "无独立蒸馏目标、推理时无改变：teacher 即同一模型在特权上下文，特权上下文部署时移除，架构与原策略完全相同"
+  ],
+  "key_results": [
+    "Qwen2.5-7B 平均 EM：EviSD 50.8 vs SDAR 49.0（+1.8）、RLSDSkill/SDAR 49.0、Search-E1 48.2、GiGPO 47.2、PiCA 42.6、TIPS 41.7、Search-R1 39.6",
+    "Qwen2.5-3B 平均 EM：EviSD 47.2 vs RLSDAns 44.9（+2.3）、Search-E1 44.0、SDAR 43.4、Search-R1 33.6",
+    "组件消融（7B 全 EM）：完整 50.8；去动作 span mask（全响应调制）43.7（−7.1，最关键）；仅答案作所有动作特权 48.7（−2.1）；响应级辅助损失 45.0（−5.8）",
+    "证据质量敏感性（1.7B）：2 gold 文档 44.2；1 gold+1 relevant 44.2；2 relevant 干扰文档 43.6（仅 −0.6，对不完美证据鲁棒）",
+    "搜索效率（7B）：EviSD 1.87 searches/trajectory vs SDAR 2.16、RLSD 2.27——更少搜索更高准确率",
+    "token 覆盖：仅 6.7%-15.1% response token 被调制（动作 span 局部化实证）",
+    "超参稳定：λ∈[0.1,0.3] 稳定，τ=5 最优（τ=10 下降）；默认 λ=0.2, τ=5（7B 选，3B/1.7B 不变迁移）",
+    "训练：Qwen2.5-7B/3B + Qwen3-1.7B，GRPO 300 步，8 rollout/question，128 question/步，2018 Wikipedia，E5 Top-3，≤4 searches/episode"
+  ],
+  "limitations": [
+    "特权信息（实例级支持证据 ℰ_q、golden answer 𝒞_q）训练时可用推理时不可用——teacher 是训练辅助，依赖标注证据/答案，无 gold 的开放任务不可用",
+    "teacher-student log-ratio δ=sg[log π(y|x̃)−log π(y|x)] 的 teacher 是同一模型在特权上下文，重打分质量受模型自身能力限制，对困难 query 可能噪声大；tanh(τδ) 有界但 δ 方向受模型偏差影响",
+    "动作 span 局部化 m^act 依赖 <search>/<answer> 标签清晰解析，格式错误或标签缺失时调制失效；仅 6.7-15.1% token 被调制意味着大部分 token 信用未改",
+    "λ<1 保符号是安全设计但限制修正幅度：特权信号只能调幅度不能翻方向，对'方向错误但特权证据强烈'的步骤无法纠正"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method: privileged context x̃=P(a,c^priv)‖x, teacher-student δ=sg[log π(y|x̃)−log π(y|x)]"},
+    {"kind": "equation", "value": "ΔA^priv=λ|A|·tanh(τδ)·m^act, |ΔA^priv|≤λ|A|, λ<1 sign-preserving"},
+    {"kind": "section", "value": "Action-span localization m^act=1 only for <search>/<answer> content tokens"},
+    {"kind": "table", "value": "Table 1 (7B)/Table 2 (3B) EM; Table 3 component ablation (action-span −7.1)"}
+  ]
+}

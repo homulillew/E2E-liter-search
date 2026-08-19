@@ -1,0 +1,12 @@
+{
+  "statement": "信用分配方法的跨模型/跨场景迁移性 largely 未验证：Protocols 实证显示 IGPO 在 Qwen3-8B（49.12 EM）与 Qwen2.5-7B-Base（29.70 EM）间方差巨大——基座模型 ICL 弱致 logprob 信息增益启发式失效。off-policy 敏感性也因模型而异（Qwen3-8B 敏感、Qwen2.5-7B-Instruct 稳定）。多数信用分配方法仅在单一模型/场景验证，迁移到不同基座模型、不同搜索场景（法律/视觉/科学）时是否保持增益未知。开放问题：信用分配方法是否存在与模型能力/场景结构的强耦合？如何设计模型无关的信用信号？",
+  "approach_refs": [
+    "approach_d7896612-ccc1-4192-8f8d-be6228837e32",
+    "approach_8ec05378-8c24-4acc-b874-01b44cebf20c",
+    "approach_972e4205-af40-48fd-bbf4-43db529911bc"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.1 Outcome Evaluation"}},
+    {"paper_ref": "paper_40c2efe0-f557-445f-a2f1-34fb1c46a39a", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "3.2 Reward Modeling"}}
+  ]
+}

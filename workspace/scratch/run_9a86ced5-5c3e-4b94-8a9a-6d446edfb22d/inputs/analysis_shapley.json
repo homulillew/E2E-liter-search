@@ -1,0 +1,25 @@
+{
+  "paper_ref": "paper_12d3d3cc-0b6b-4877-be73-b08c181c8570",
+  "summary": "Counterfactual Shapley Credit Assignment 提出基于因果理论的反事实信用分配，用 φ-values=Y-Y^z（在模拟器中以替代动作 X'_t~π 重放轨迹、保持相同外生噪声 U，取结果差）度量动作的因果贡献。提出五条公理化属性：D1 Admissibility（非因果动作零信用）、D2 Power（因果动作非零信用）、D3 Normality（等因果效应下，π 本就会采取的反事实基线越可能则信用越低）、D4 Effect scaling（等基线下因果效应越大信用按比例越高）、D5 Efficiency（信用和=总回报 Y-Y^0）。在 Fork MDP 上系统比较四类方法：A 时序折扣（TD/Options/UVFA/Horde/Direct Adv/QCA）、B 学习记忆模型（DT/RUDDER/SECRET）、C 事后条件比（HCA/H-DICE/CCA/COCOA）、D 反事实模拟（φ-values）。结果显示仅 φ-values 满足全部五属性。",
+  "relevance_to_run": "提供信用分配的公理化理论基准，是本次调研的理论锚点。其'技能 vs 运气'区分（B^π(s,x,s')=V(s')-E[V(S')] 度量环境对转移的贡献）直接回应搜索 agent 中检索结果随机性的信用归属问题——检索到好文档是运气还是技能？D3 Normality 公理（π 本就会做的动作信用低）为'冗余搜索'问题（BiCAA/CW-GRPO/SAAS 均处理）提供形式化判据。其方法分类（时序/记忆/事后/反事实）可作为本调研机制族的上位框架：BiCAA 的后向分量属 C 事后，TIPS/PiCA 的信息势属 A 时序变体，GDCR/GraphGPO 的图距离属 A 时序的结构化。局限：φ-values 需模拟器重放，搜索 agent 中检索环境不可逆重放，故方法本身难直接应用，但公理框架可评估现有方法。",
+  "contributions": [
+    "反事实 Shapley φ-values：模拟器重放保持外生噪声 U，信用=Y-Y^z，度量动作因果贡献",
+    "五公理化属性框架：D1 Admissibility、D2 Power、D3 Normality、D4 Effect scaling、D5 Efficiency",
+    "技能-运气分离：B^π(s,x,s')=V(s')-E[V(S')] 度量环境对转移的贡献，区分 agent 因果与环境随机",
+    "系统比较四类信用分配方法（时序/记忆/事后/反事实），仅 φ-values 满足全部五属性"
+  ],
+  "key_results": [
+    "Fork MDP（T=100, σ=10, 仅 X_1 因果）上公理满足性表：φ-values 满足 D1-D5 全部；TD/Options/UVFA/Horde 违反 D1/D3/D5；HCA/H-DICE/CCA 部分满足；DT/RUDDER/SECRET 大量违反",
+    "QCA(exact) 满足 D1/D2/D4 但违反 D3/D5；COCOA 满足 D1 但违反 D2"
+  ],
+  "limitations": [
+    "φ-values 需模拟器重放且保持外生噪声 U，搜索 agent 中检索环境（web/语料）不可逆重放，方法难直接应用",
+    "公理评估在 Fork MDP（合成、单因果动作）上，真实搜索 agent 多步多因果、环境随机性强，公理满足性的外推需验证",
+    "D3 Normality 依赖反事实基线 π(a|s) 的估计，在连续动作空间（自然语言 query）中估计困难",
+    "未在真实搜索 agent benchmark 上实证 φ-values 的训练增益，主要是理论+合成实验"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Appendix G Credit Assignment Methods: Detailed Comparison"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "statement": "反事实信用估计的可靠性是反事实路线的根本瓶颈：ICA 用 LLM-judge 估计 P̂(R=1|I_e=1)/P̂(R=1|I_e=0)，Shapley 需完整 Shapley 值计算，TACO 用差分探针——所有反事实估计都依赖外部评估器（judge/logprob/探针），评估器偏差直接污染信用。且二元证据开关（ICA）或简化探针忽略步骤间交互。开放问题：如何在不依赖有偏外部评估器的情况下估计步骤反事实贡献？自蒸馏（EviSD）或跨家族评估（R-Search）是否提供更可靠的反事实信号？反事实信用的可扩展性（计算开销随证据/步骤数增长）也未解决。",
+  "approach_refs": [
+    "approach_8ec05378-8c24-4acc-b874-01b44cebf20c",
+    "approach_7165800d-e6dd-47c7-8487-faf8547db893",
+    "approach_acda87bd-4664-47fa-9c29-8816c227800e"
+  ],
+  "sources": [
+    {"paper_ref": "paper_12d3d3cc-0b6b-4877-be73-b08c181c8570", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_c87508b9-20d2-42ca-a2c2-75f5a153b313", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_f2f5d4a3-bdf0-4e52-a559-fa0107d08a7c", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_cf675027-c96b-4d7f-982f-a3d068aa873d", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

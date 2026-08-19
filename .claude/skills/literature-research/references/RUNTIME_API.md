@@ -205,10 +205,14 @@ Submission input contains `completion_check_ref`, `verdict`, `reasons`, and opti
 
 ```text
 delivery-view --run-id RUN
+report-construction-input --run-id RUN
+report-authoring-context --run-id RUN
 delivery-inspect --run-id RUN --expected-revision REV --refs REF [REF ...]
 delivery-read-source --run-id RUN --expected-revision REV --paper-ref PAPER ...
 put-report-brief --run-id RUN --input FILE
+submit-brief-insufficient --run-id RUN --input FILE
 put-report-manuscript --run-id RUN --input FILE
+render-reader-preview --run-id RUN
 submit-blind-review --run-id RUN --input FILE
 submit-reader-review --run-id RUN --input FILE
 submit-integrity-review --run-id RUN --input FILE
@@ -224,33 +228,118 @@ artifact. No direct manuscript-to-publication command is exposed: arbitrary text
 cross the artifact boundary without matching current Reader and
 Integrity certifications.
 
-`put-report-brief` accepts the Report Brief schema. Python validates Requirement and
-Research ref namespaces independently; a material `source_ref` must name a retained
-paper, and a material `locator` requires `source_ref`. Accepting a new Brief binds it to
-the current `DeliveryBasis` and invalidates all downstream work.
+`put-report-brief` accepts the Lean Report Brief schema. Required fields are
+`audience`, `promise`, `frame`, `arc`, `focus` — each a non-empty string. The
+Brief is an editorial-intent declaration: it carries no section list, no
+heading text, no outline depth, no semantic moves, no material economy audit.
+Accepting a new Brief binds it to the current `DeliveryBasis` and invalidates
+all downstream work. These fields have no compatibility migration.
+
+`report-construction-input` is the Constructor's default production input. Its
+`context` contains Contract and accepted approach/finding/open-problem/gap semantics
+with stable refs, but excludes paper inventory, representative-paper refs and source
+inventories. Its optional `repair` is non-null only for a pending BRIEF rebuild and
+contains the previous Brief plus neutral `problem` and optional `location`. Call it
+before initial construction and again before rebuilding a Brief. Targeted evidence
+remains available through `delivery-inspect` and `delivery-read-source`.
+
+`report-authoring-context` is Authoring's read-only production input. It returns a
+thin `ReportAuthoringContext` projection of the current run: `state_revision`,
+`lifecycle`, `contract`, `delivery_basis`, `approach_families`, `findings`, and
+`open_problems`. It deliberately excludes paper inventory, representative-paper refs,
+source inventories, authors, DOI, canonical URL, raw evidence locators, and open gaps.
+It is narrower than the construction context: Authoring realizes the Brief, it does
+not re-derive it. Targeted evidence remains available through `delivery-inspect` and
+`delivery-read-source`.
+
+`submit-brief-insufficient` is Authoring's staged return path when the current Brief
+cannot be faithfully realized. It requires an existing current Brief and accepts:
+
+```json
+{
+  "feedback": [
+    {
+      "problem": "The comparison boundary is not realizable",
+      "location": "Comparison"
+    }
+  ]
+}
+```
+
+`location` is optional. Feedback describes the problem, not exact headings or a
+prescribed structure. The command preserves the current Brief, clears any Manuscript and
+all downstream review/render certification, and sets `BRIEF_REBUILD_REQUIRED`.
+`report-construction-input` then returns the previous Brief plus this neutral feedback.
+The exact same Brief digest cannot clear the obligation. This is operational session
+state only and never mutates `ResearchRun`.
 
 `put-report-manuscript` input contains `markdown` and optional `citations`. Markdown uses
 tokens such as `{{cite:method}}`; each citation declares `citation_id`, `paper_ref`, and
 optional `locator`. A new manuscript invalidates Blind, Reader, Integrity, and render
-results.
+results. The Lean Brief carries no heading contract, so Python performs no heading-count,
+heading-depth, or heading-order check and does not match the manuscript title against the
+Brief. Authoring owns heading text, order, depth, and parent-child structure.
 
-`submit-blind-review` accepts `core_understanding`, `domain_model`,
-`comparison_coordinates`, `reverse_outline`, `manuscript_digest`, and optional
-`blocking_issues`. Each Blind issue has `problem`, `reader_effect`, `why_blocking`, and
-optional `location`; it has no repair target. Python freezes the complete result and
+Authoring should use ATX syntax for the report title and every section heading (`# Title`,
+`## Section`, `### Subsection`). Setext headings are outside this protocol.
+
+When the report first formally introduces a named method/system whose retained primary
+paper has canonical navigation, Authoring should write
+`{{paper:method|Method Name}}` alongside `{{cite:method}}`. The identifier must have a
+citation declaration and a matching structured citation token; navigation never replaces
+claim support. Ordinary citations are not mechanically required to carry a navigation
+token because not every cited paper introduces a named method/system.
+
+`render-reader-preview` is read-only, deterministic, and available after the current
+Brief and Manuscript are accepted. It renders internal citation/navigation tokens to the
+same reader surface used for final delivery. A structured paper token becomes
+`[Method Name](canonical_url)` on the paper's first navigation use. Without one, the
+first rendered citation falls back to `[n](canonical_url)`; later citations are `[n]` and
+locator text remains hidden. It returns the
+source Brief and Manuscript digests, and does not persist an artifact, add a digest
+authority, or create certification. The fresh Reader must receive this preview rather
+than raw `{{cite:id}}` tokens; its results remain bound to the returned source
+`manuscript_digest`.
+
+Before Reader review, `put-report-manuscript` and preview run deterministic Presentation
+preflight: citation declarations/tokens, internal-ref leakage, unsupported deterministic
+tokens, fenced-block closure, and the supported mechanical Markdown-LaTeX delimiter
+invariants. Presentation rejects rather than semantically rewriting content. It performs
+no heading or outline check.
+
+`submit-blind-review` accepts `received_understanding`, `manuscript_digest`, and
+optional `blocking_issues`. Each blocking issue is a `ReaderIssue` with `observation`,
+`reader_effect`, and optional `location`; it has no repair target and no
+resolution condition. An issue blocks only when it materially damages primary cognitive
+delivery or materially prevents the required professional finished-product quality;
+isolated wording preferences do not block. Python freezes the complete result and
 returns `blind_read_digest`.
 
 `submit-reader-review` accepts the returned `blind_read_digest`, current `brief_digest`,
-current `manuscript_digest`, and Phase 2 `blocking_issues`. Each Phase 2 issue adds a
-`repair_target` (`MANUSCRIPT`, `BRIEF`, or `POSSIBLE_RESEARCH_ISSUE`). A mismatched Blind
-digest is rejected. If the frozen Blind Read has blockers, Phase 2 must retain at least
-one blocker (consolidation is allowed). A `MANUSCRIPT` or `BRIEF` blocker creates a
-pending repair obligation that only a changed digest at that layer can clear.
-`POSSIBLE_RESEARCH_ISSUE` returns a confirmation-required result, pauses certification,
-and does not change lifecycle; use targeted Delivery inspection/source reads for
-Research-authority confirmation. Confirmed insufficiency requires explicit
-`reopen-research`; otherwise submit a genuinely new upstream Delivery work-product
-version and rerun the gates.
+current `manuscript_digest`, a top-level `repair_target` (`MANUSCRIPT`, `BRIEF`, or
+`null`), and a `rationale` (which may be empty for a PASS). Phase 2 receives the
+frozen Blind Read result, the current Brief, the Contract, and the review guide —
+it does not receive the manuscript or reader surface. The Contract lets Phase 2
+detect a Brief that is internally coherent but omits a required delivery concern.
+Phase 2 carries no `blocking_issues` — the frozen Blind Read owns the blockers. A mismatched Blind digest
+is rejected. `repair_target = null` is a Reader PASS (rationale may be empty); a non-null
+`repair_target` requires a non-empty `rationale`. If the frozen Blind Read has blockers,
+Phase 2 cannot PASS: the guard examines the frozen Blind Read, not a Phase-2 issue
+collection. A `MANUSCRIPT` or `BRIEF` repair target creates a pending repair obligation
+that only a changed digest at that layer can clear. v0.6 removes the automatic Reader
+convergence loop: a `MANUSCRIPT` target is a resource stop (re-author and re-run), not
+an auto-revise. Reader cannot attribute RESEARCH. A condition missing from Brief routes
+to BRIEF; Constructor then decides whether accepted semantics support a rebuild or
+Research must be reopened. When both targets could apply, BRIEF wins and stale
+Manuscript blockers do not become obligations for the new Brief/manuscript pair.
+
+Once a Blind Read is frozen and before the matching Reader Review is submitted, no
+semantic mutation may proceed — the frozen Blind must reach Phase 2. `put-report-brief`,
+`put-report-manuscript`, `submit-brief-insufficient`, `submit-integrity-review`,
+`render-certified-report`, and `publish-certified-report` are blocked until
+`submit-reader-review` completes (read-only inspection and `submit-reader-review` itself
+remain allowed). This is implemented on existing session facts; no new persisted stage
+is introduced.
 
 `submit-integrity-review` accepts `disposition`, `issues`, and optional `revise_target`.
 It requires a matching current Reader PASS. `PASS` creates the version-bound Integrity
@@ -270,6 +359,12 @@ but no Research semantic authority, never enters `state.json` / `ResearchRun` or
 `ArtifactKind`, and must not be hand-edited. Non-authoritative observability captures
 remain removable at `workspace/scratch/<run_id>/captures/report/`. Validate the
 published artifact before closing.
+
+`report_session.json` uses schema version 6. Any older Delivery session cannot continue
+as a current certified session because its Brief, Blind Read, and Reader Review lack
+the v0.6 lean shapes; rebuild the Report Brief with `put-report-brief`. Missing
+semantic values are not fabricated. `ResearchRun`, `state.json`, and `DeliveryBasis`
+are not migrated or changed.
 
 ## Wiki projection and publication
 

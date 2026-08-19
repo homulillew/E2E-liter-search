@@ -1,0 +1,10 @@
+{
+  "name": "Counterfactual & Provenance Credit Assignment",
+  "core_idea": "用反事实推理（'若移除/替换此步骤，结果如何变化'）或来源追踪（provenance，标记 token 来自哪个检索步骤并调制其梯度）分配信用。Shapley 用反事实 Shapley 值做公理化信用分配；ICA 用反事实证据贡献 Δ_e=P̂(R=1|I_e=1)-P̂(R=1|I_e=0) 分配轮次信用；STAMP 用 provenance 乘性调制 token 梯度；TACO 用差分答案探针（differential answer-probe）估计工具调用贡献。反事实方法直接回答'此步骤的因果贡献'，但依赖反事实估计质量（judge 或 logprob）且计算开销大。Shapley 提供公理化基础，ICA/STAMP/TACO 是工程化近似。",
+  "representative_paper_refs": [
+    "paper_12d3d3cc-0b6b-4877-be73-b08c181c8570",
+    "paper_c87508b9-20d2-42ca-a2c2-75f5a153b313",
+    "paper_add92f65-bed4-488e-8466-6c8cb94c25fd",
+    "paper_f2f5d4a3-bdf0-4e52-a559-fa0107d08a7c"
+  ]
+}

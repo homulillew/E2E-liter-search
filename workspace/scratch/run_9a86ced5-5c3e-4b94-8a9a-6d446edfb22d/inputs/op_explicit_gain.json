@@ -1,0 +1,13 @@
+{
+  "statement": "显式步骤级信用分配相对于 GRPO 隐式步骤信用的净增益尚未被清晰证明：'GRPO is Secretly a PRM'揭示 GRPO 前缀共享树 B(G) 已隐式提供步骤级信用，而 Protocols 实证显示 outcome-only 在多数设定中仍是强基线。现有步骤级方法（IGPO/PRAISE/ICA/MT-GRPO 等）的增益是否真正来自更细粒度信用，还是来自其他工程改进（如效率正则、奖励塑造）？需要消融实验分离'信用粒度'与'奖励设计'的贡献。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_d7896612-ccc1-4192-8f8d-be6228837e32",
+    "approach_331290c1-ffd0-40a8-a596-9f952c5f63b7",
+    "approach_7165800d-e6dd-47c7-8487-faf8547db893"
+  ],
+  "sources": [
+    {"paper_ref": "paper_4af115e6-2a01-4699-a39f-707b0dc998aa", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.1 Outcome Evaluation"}}
+  ]
+}

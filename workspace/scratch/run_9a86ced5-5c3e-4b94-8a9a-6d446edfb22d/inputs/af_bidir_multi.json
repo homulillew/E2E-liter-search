@@ -1,0 +1,10 @@
+{
+  "name": "Bidirectional, Multi-Reward & Planner-Centric Credit",
+  "core_idea": "从多个方向或多个奖励维度重构信用分配。BiCAA 用双向信用分配（bidirectional）——前向（步骤到结果）与后向（结果到步骤）结合；R-Search 用多奖励（答案 r^α + 证据 r^e + 格式 r^f）分离不同维度信用，且证据奖励用跨家族冻结模型评估缓解策略偏差；DecomposeR 用规划器-回答器解耦，将信用从轨迹内步骤重构为 DAG 计划节点信用（rubric 覆盖 + 搜索质量 + 图表达力）；CalibAdv 用优势校准修正 GRPO 负优势的双刃剑问题。共同点：突破单方向/单奖励的信用框架，用多维度或多角色分解信用。区别于单信号方法，这类方法增加信用表达的丰富度但增加设计复杂度。",
+  "representative_paper_refs": [
+    "paper_fbd00816-a47f-4415-bb76-056822fc5519",
+    "paper_cf675027-c96b-4d7f-982f-a3d068aa873d",
+    "paper_458b65d4-3c48-458e-a488-14ea5bf58a32",
+    "paper_e91f3bfa-36d0-432f-b245-f0567833be09"
+  ]
+}

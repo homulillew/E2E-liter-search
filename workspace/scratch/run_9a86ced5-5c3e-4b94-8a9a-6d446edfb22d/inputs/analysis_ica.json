@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_c87508b9-20d2-42ca-a2c2-75f5a153b313",
+  "summary": "ICA（Information-Aware Credit Assignment）针对长周期视觉接地信息搜索 agent（快照 vs HTML 文本）的事后批量信用分配。核心是原子证据单元 e，用反事实贡献 Δ_e=P̂(R=1|I_e=1)-P̂(R=1|I_e=0) 衡量每条证据对结果的影响——P̂(R=1|I_e=1) 是含该证据时 LLM-judge 判对的估计概率，P̂(R=1|I_e=0) 是移除该证据时的估计概率。轮次信用 r_t 为该轮所获证据的 Δ_e 平均。对 fetch 轮引入时间衰减 r̃_t=r_t·Ω^(T_n-t-1)（Ω<1，越早的 fetch 贡献衰减越多，反映信息被后续步骤利用的递减性）。采用 GRPO，LLM-as-judge 做结果评估。事后批量计算：rollout 完成后用 judge 估计各证据的反事实贡献，再分配到轮次。",
+  "relevance_to_run": "代表'反事实证据贡献信用分配'路线，是本调研中反事实信用方法在视觉接地长周期场景的代表。与 PRAISE（前缀增益）的区别：ICA 用'移除证据'的反事实 Δ_e，PRAISE 用'从此步回答'的边际增益；ICA 是真正的反事实（移除），PRAISE 是前向反事实（截断）。与 Shapley（12d3d3cc，反事实 Shapley 公理化）的关系：ICA 是反事实信用的工程实现，Shapley 是其公理化理论基础；ICA 用简化反事实（二元 I_e）而非完整 Shapley 值。与 STAMP（provenance 调制）的区别：STAMP 用 provenance 乘性调制 token 梯度，ICA 用反事实贡献分配轮次信用。ICA 的时间衰减 Ω^(T_n-t-1) 呼应长周期场景的信息递减问题，与 RL Long-Horizon 的效率正则化同主题。LLM-as-judge 依赖是 ICA 的关键假设——反事实概率估计 P̂ 由 judge 提供，judge 偏差直接影响信用质量。",
+  "contributions": [
+    "原子证据单元 e + 反事实贡献 Δ_e=P̂(R=1|I_e=1)-P̂(R=1|I_e=0) 的信用定义",
+    "轮次信用 r_t=avg Δ_e over evidence at turn t，将证据级反事实聚合到轮次",
+    "fetch 轮时间衰减 r̃_t=r_t·Ω^(T_n-t-1)，建模长周期信息利用递减",
+    "事后批量信用分配：rollout 后用 LLM-judge 估计反事实贡献，再分配到轮次",
+    "视觉接地长周期信息搜索场景（快照 vs HTML）的信用分配应用"
+  ],
+  "key_results": [
+    "（方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "反事实概率 P̂(R=1|I_e=1)/P̂(R=1|I_e=0) 由 LLM-judge 估计，judge 偏差直接污染信用",
+    "二元证据开关 I_e∈{0,1} 是简化反事实，忽略证据间交互与部分移除",
+    "事后批量计算需额外 judge 调用，计算开销随证据数增长",
+    "时间衰减 Ω 为固定超参，不同任务/场景的最优衰减率不同",
+    "视觉接地场景特化，对纯文本搜索 QA 的迁移性未验证",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Counterfactual Contribution"}
+  ]
+}

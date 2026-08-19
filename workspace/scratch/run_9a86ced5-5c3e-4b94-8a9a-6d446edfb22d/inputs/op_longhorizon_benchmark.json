@@ -1,0 +1,12 @@
+{
+  "statement": "长周期搜索 agent 的信用分配缺乏合适量尺与稳定训练：Protocols 实证发现现有多跳 benchmark（HotpotQA/2Wiki/MuSiQue）复杂度不足以区分高预算方法——4-turn 训练比 32-turn 训练高约 5%，且搜索预算超过训练预算无收益。长周期训练不稳定（多方法在后期崩溃），数据多样性主要利稳定性而非最终性能。开放问题：需要更具挑战性的长周期 benchmark 来评估信用分配方法在深度搜索（>8轮）中的差异；长周期训练不稳定的根因（off-policy 漂移？信用信号衰减？）与稳定化方法尚不明确。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_331290c1-ffd0-40a8-a596-9f952c5f63b7",
+    "approach_acda87bd-4664-47fa-9c29-8816c227800e"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.3 Training Protocol"}},
+    {"paper_ref": "paper_198220e5-64df-43cf-82e9-713f1d47df4f", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Reward Design"}}
+  ]
+}

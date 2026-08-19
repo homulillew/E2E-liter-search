@@ -44,8 +44,12 @@ Read only the supporting material needed for the current stage:
   handling, and error behavior.
 - [Completion guide](references/COMPLETION_GUIDE.md): the independent completion
   boundary and PASS / CONTINUE / UNCERTAIN criteria.
-- [Report writing guide](references/REPORT_WRITING_GUIDE.md): the authoritative style
-  and editorial standard used by all semantic writing stages.
+- [Report construction guide](references/REPORT_CONSTRUCTION_GUIDE.md): the
+  Constructor's editorial-design authority over the Lean Report Brief.
+- [Report writing guide](references/REPORT_WRITING_GUIDE.md): the authoritative
+  realization rules used by Authoring for both WRITE and REVISE actions.
+- [Report review guide](references/REPORT_REVIEW_GUIDE.md): the two-phase Reader
+  Gate and fault attribution.
 - [Research integrity guide](references/RESEARCH_INTEGRITY_GUIDE.md): evidence-strength,
   benchmark, comparison, causality, recency, and high-risk claim checks used by the
   independent Research Integrity Reviewer.
@@ -423,43 +427,58 @@ authorizes complete Delivery.
 
 ## Deliver a report
 
-In DELIVERY, build the report from a fresh `delivery-view` and targeted
-inspections. Load the four authority documents separately — each drives a
+In DELIVERY, begin each Constructor call with `report-construction-input`; use
+`delivery-inspect` / `delivery-read-source` only for an explicit information need.
+The narrow input excludes paper and source inventories by default while preserving
+stable semantic refs. Load the four authority documents separately — each drives a
 different role and must not be handed to a role it does not govern:
 
 ```text
-${CLAUDE_SKILL_DIR}/references/REPORT_QUALITY_STANDARD.md   → Report Constructor
-${CLAUDE_SKILL_DIR}/references/REPORT_WRITING_GUIDE.md       → Report Writer / Reviser
-${CLAUDE_SKILL_DIR}/references/REPORT_REVIEW_GUIDE.md        → Report Reviewer (Reader Gate)
-${CLAUDE_SKILL_DIR}/references/RESEARCH_INTEGRITY_GUIDE.md   → Research Integrity Reviewer
+${CLAUDE_SKILL_DIR}/references/REPORT_CONSTRUCTION_GUIDE.md   → Report Constructor
+${CLAUDE_SKILL_DIR}/references/REPORT_WRITING_GUIDE.md          → Authoring (WRITE / REVISE)
+${CLAUDE_SKILL_DIR}/references/REPORT_REVIEW_GUIDE.md           → Fresh Reader (Reader Gate)
+${CLAUDE_SKILL_DIR}/references/RESEARCH_INTEGRITY_GUIDE.md      → Research Integrity Reviewer
 ```
 
 The Report Brief is the single report-semantic middle layer: it selects,
 expands, organizes, and omits from accepted Research State for a target
 audience. It is a Delivery work product, not a Research Domain entity — it is
 never stored in the run, has no stable identity, and no `ArtifactKind`. The
-Constructor reads the Quality Standard (not the Writing Guide); the Writer
-reads the Writing Guide (not the Quality Standard). Keep these inputs
-separated by role.
+Constructor owns the Brief's editorial identity; Authoring owns its realization;
+the Reader owns acceptance; Integrity owns substantive claims. Keep these
+inputs separated by role. The Contract determines what the report must answer;
+the Brief determines how those answers are organized. Do not turn a content
+requirement such as coverage of major approaches into a chapter layout unless
+the user explicitly requested that layout.
+
+The Lean Report Brief carries five fields: `audience`, `promise`, `frame`,
+`arc` (cognitive progression), and `focus` (scope boundary) — each a plain
+string. It is an editorial-intent declaration, not a heading plan: it carries
+no section list, no heading text, no outline depth, no semantic moves, no
+material economy audit. The Constructor decides what understanding the reader
+should form and in what order; Authoring decides the concrete headings,
+paragraphs, and evidence placement that realize that intent. If the Brief's
+intent cannot be faithfully realized, return `BriefInsufficient` to
+Constructor rather than redesigning it in prose.
 
 The semantic stages are an Action loop, not a Report FSM — no new lifecycle
 mode is introduced, everything runs inside DELIVERY:
 
 ```text
-Report Constructor → Report Brief
-→ Report Writer → Manuscript
-→ Report Reviewer (fresh instance, two-phase cold reading)
-   Phase 1 Blind Read: deliverable + audience + quality standard + review guide
-                       + manuscript — NO Brief, NO Writing Guide
-   → frozen BlindReadResult (understanding + cognitive structure + reader failures,
-                             bound to manuscript_digest; no repair targets)
-   Phase 2 Brief Check: frozen blind_read_digest + Brief + manuscript + review guide
-   → ReviewResult{blocking_issues}
-   ├─ blocking_issues → earliest repair layer (most-upstream fault wins):
-   │     MANUSCRIPT → Reviser → new manuscript → fresh Reader again
-   │     BRIEF → Constructor → new Brief → Writer → new manuscript → fresh Reader again
-   │     POSSIBLE_RESEARCH_ISSUE → escalate (Reader cannot mutate State)
-   └─ blocking_issues == () → Reader PASS (brief_digest + manuscript_digest)
+ReportConstructionContext → Report Constructor → Lean Report Brief
+→ Authoring WRITE → Manuscript
+→ deterministic Presentation preflight + reader render
+→ Fresh Reader (fresh instances, two-phase cold reading)
+   Phase 1 Blind Read: deliverable + audience + review guide + Reader Surface
+                       — NO Brief, NO Writing Guide
+   → frozen BlindReadResult (received_understanding + manuscript_digest
+                             + blocking_issues as ReaderIssue; no repair target)
+   Phase 2 Brief Check: frozen blind_read + Brief + Contract + review guide
+                        — NO manuscript, NO reader surface (fresh instance)
+   → ReportReviewResult{repair_target, rationale}
+   ├─ repair_target = None  → Reader PASS (brief_digest + manuscript_digest)
+   ├─ repair_target = MANUSCRIPT → resource stop; re-author and re-run
+   └─ repair_target = BRIEF → previous Brief + neutral repair feedback → Constructor
 → Research Integrity Reviewer (independent of the Reader Gate)
    → IntegrityReview{PASS | REVISE_DELIVERY(target=MANUSCRIPT|BRIEF) | REOPEN_RESEARCH}
    ├─ PASS → deterministic citation renderer → certified publication
@@ -468,28 +487,40 @@ Report Constructor → Report Brief
 → validate-delivery → close-run
 ```
 
-A fresh Reviewer instance is created for every manuscript version (the
-factory creates a new reviewer each revision), so it re-reads cold and cannot
-confirm "you fixed what I asked." Phase 1 is frozen before Phase 2 sees the
-Brief; Phase 2 must not rewrite or reinterpret the blind read. Blocking
-issues are root-cause consolidated — one issue per cognitive root cause, no
-score, no severity rank. The pipeline routes by precedence
-(POSSIBLE_RESEARCH_ISSUE > BRIEF > MANUSCRIPT); Python routes, it does not rank "which
-problem is worse."
+A fresh Reviewer instance is created for each phase of every review (the
+factory creates one instance for Phase 1 and a second for Phase 2), so Phase 2
+re-reads cold against the frozen Blind and cannot confirm "you fixed what I
+asked." Phase 1 is frozen before Phase 2 sees the Brief; the only bridge
+between the two phases is the frozen Blind Read result. Phase 2 must not
+rewrite or reinterpret the blind read, and receives no manuscript or reader
+surface. Phase 2 does receive the Contract, so it can detect a Brief that is
+internally coherent but omits a required delivery concern. The Reader makes a
+single decision: `repair_target` is top-level on
+`ReportReviewResult`, not per-issue. Reader targets are only
+`MANUSCRIPT | BRIEF`; BRIEF wins when both occur. Python routes mechanically
+and does not rank semantic quality.
 
-A frozen Blind Read with any blocking issue cannot become a Phase 2 PASS. Phase 2 may
-consolidate or reattribute those failures, but it must return at least one blocking
-issue. A Reader or Integrity blocker also establishes a pending repair obligation:
-`MANUSCRIPT` requires a new manuscript digest, `BRIEF` requires a new Brief digest,
-`POSSIBLE_RESEARCH_ISSUE` pauses certification for Research-authority confirmation,
-and `REOPEN_RESEARCH` requires the explicit lifecycle transition. Submitting different
-PASS JSON for the same work-product versions never clears an obligation.
+v0.6 removes the automatic Reader convergence loop: a single Reader pass
+either PASSes or routes. A `MANUSCRIPT` repair target is a resource stop, not
+an auto-revise — the host (Claude) re-authors and re-runs. Only an
+integrity-triggered manuscript repair re-reads (one-shot). A frozen Blind Read
+with any blocking issue cannot become a Phase 2 PASS. A Reader or Integrity
+blocker also establishes a pending repair obligation: `MANUSCRIPT` requires a
+new manuscript digest, `BRIEF` requires a new Brief digest, and
+`REOPEN_RESEARCH` requires the explicit lifecycle transition. Submitting
+different PASS JSON for the same work-product versions never clears an
+obligation.
 
 Use the production staged commands in this order:
 
 ```text
-put-report-brief
-→ put-report-manuscript
+report-construction-input
+→ put-report-brief
+→ Authoring WRITE
+   ├─ success → put-report-manuscript
+   └─ Brief insufficient → submit-brief-insufficient
+                            → report-construction-input → new Brief
+→ render-reader-preview
 → submit-blind-review
 → submit-reader-review
 → submit-integrity-review
@@ -497,12 +528,32 @@ put-report-brief
 → publish-certified-report
 ```
 
-Claude supplies the semantic values; the Harness persists Runtime-owned operational
-certification data at `runs/<run_id>/delivery/report_session.json` and enforces order,
-Blind freezing, digest binding, repair obligations, freshness, and publication
-authority. Non-authoritative captures remain under
+Before initial construction, and again whenever `pending_action` is
+`BRIEF_REBUILD_REQUIRED`, call `report-construction-input`. In repair mode it
+carries the previous Brief plus neutral `problem` and optional `location`.
+Preserve unaffected design and perform minimal sufficient reconstruction. If
+accepted research cannot support the required condition, Constructor may
+explicitly reopen Research; Fresh Reader never makes that sufficiency
+judgment.
+
+If Authoring cannot faithfully WRITE or REVISE without redesigning the current
+Brief, call `submit-brief-insufficient` with the existing neutral feedback
+fields. This clears any Manuscript and downstream certifications, preserves
+the current Brief for repair, and makes the next construction input carry the
+reason. Do not encode Authoring-private implementation details or prescribe
+exact headings in this feedback.
+
+Claude supplies the semantic values; the Harness persists Runtime-owned
+operational certification data at `runs/<run_id>/delivery/report_session.json`
+and enforces order, Blind freezing, digest binding, repair obligations,
+freshness, and publication authority. Non-authoritative captures remain under
 `scratch/<run_id>/captures/report/`. There is no direct manuscript-to-publication
 command. Never treat the delivery session as Research truth or edit it by hand.
+`render-reader-preview` is a read-only, deterministic projection of the current
+Manuscript: it replaces internal citation tokens with compact reader citations,
+does not persist a new artifact or create certification authority, and returns
+the source `manuscript_digest`. Give this projection—not the raw tokenized
+Manuscript—to the fresh Reader. Reader PASS remains bound to that source digest.
 
 Reader PASS certifies a specific `(brief_digest, manuscript_digest)` pair;
 Integrity PASS certifies `(delivery_basis, brief_digest, manuscript_digest)`.
@@ -511,59 +562,55 @@ certification and forces a re-run of the affected gate. Render and publish
 happen only when the current version carries BOTH a Reader PASS and an
 Integrity PASS.
 
-The Report Reviewer judges whether the report works as an article for the
-target reader: whether the reader can form a continuous, stable, retellable
-domain understanding from the prose alone. Sections must be driven by research
-questions or judgments rather than paper order; taxonomy must state its
-classification criterion; each paragraph should make one main judgment and
-start with a self-contained claim; giant paragraphs, abstract-noun chains,
-bureaucratic or translated prose should be repaired. Representative methods
-must serve synthesis, carry the required first-use hyperlink, and lead
-naturally from evidence to gaps. These are semantic judgments, not Python
-paragraph-length or style validators.
-
-The Research Integrity Reviewer is independent of the Reader Gate and checks
-research fidelity, not prose: author claims versus independent evidence,
-single-paper evidence versus consensus, correlation versus causation, ablation
-versus causal mechanism, numerical gains versus statistical significance, SOTA
-and generalization scope, benchmark validity, robustness and efficiency
-dimensions, resource and evaluation budgets, comparison fairness, recency and
-absolute claims, corpus-bounded absence, and citation-to-claim alignment. It
-uses the Integrity Guide as its rubric (not the Writing Guide) and returns the
-typed integrity result without a numeric score. `REVISE_DELIVERY` must carry
-the earliest faulty Delivery target (`MANUSCRIPT` or `BRIEF`); the pipeline
-loops, re-running the Reader after any repair and then Integrity again.
-
-Integrity may inspect Delivery state and retained objects, reread targeted
-sources, and review the manuscript. It must not search broadly, retain papers,
-mutate Research state, create Findings, or silently add evidence. Completion
-asks whether Research State satisfies the Contract; Integrity asks whether the
-report faithfully represents that accepted State. Keep these authority
-boundaries separate.
+The Fresh Reader judges whether the report works as an article and professional
+finished product for the target reader. The Research Integrity Reviewer is
+independent of the Reader Gate and checks research fidelity, not prose. It
+returns the typed integrity result without a numeric score.
+`REVISE_DELIVERY` must carry the earliest faulty Delivery target
+(`MANUSCRIPT` or `BRIEF`); the pipeline loops, re-running the Reader after any
+repair and then Integrity again. Integrity may inspect Delivery state and
+retained objects, reread targeted sources, and review the manuscript. It must
+not search broadly, retain papers, mutate Research state, create Findings, or
+silently add evidence. Completion asks whether Research State satisfies the
+Contract; Integrity asks whether the report faithfully represents that accepted
+State. Keep these authority boundaries separate.
 
 Delivery can restore detail density and cognitive continuity, but it cannot
 expand the accepted semantic scope: no new consensus, no stronger
 generalization, no new approach relationship, no new Open Problem, no
-contract-facing judgment. If a stage needs any of those, request confirmation from an
-actor with Research Authority. A Reader's `POSSIBLE_RESEARCH_ISSUE` result does not
-reopen Research. Only after confirmation may that actor explicitly call
-`reopen-research` and return to the research loop; do not manufacture the judgment in
-Delivery. Use `delivery-inspect` / `delivery-read-source` for targeted confirmation. If
-Research is sufficient and the fault is in Delivery, submit a genuinely new Brief or
-manuscript version and run the affected gates again; the same-version Reader PASS is
-blocked.
+contract-facing judgment. If a stage needs any of those, Constructor or
+Integrity may explicitly call `reopen-research` and return to the research
+loop; do not manufacture the judgment in Delivery. Use `delivery-inspect` /
+`delivery-read-source` for targeted confirmation. If Research is sufficient and
+the fault is in Delivery, submit a genuinely new Brief or manuscript version
+and run the affected gates again; the same-version Reader PASS is blocked.
 
-When a retained primary paper has a canonical URL, hyperlink the first formal occurrence
-of its method or system name to that URL. This navigation link never replaces a structured
-citation. Keep citations close to the technical judgments they support.
+When the report first formally introduces a named method/system whose retained
+primary paper has canonical navigation, Authoring should emit
+`{{paper:citation_id|Method Name}}` beside the corresponding structured
+citation. The deterministic Presentation renderer resolves the paper to its
+canonical URL; URLs remain Presentation/runtime-owned and Authoring must not
+hand-build them. `ReportAuthoringContext` exposes accepted high-level
+semantics only — it deliberately does not carry paper inventory, paper
+identity, title, or representative paper refs. When Authoring needs a concrete
+paper identity, title, exact number, experiment condition, equation, or
+source detail, it obtains it through targeted `delivery-inspect` /
+`delivery-read-source`, not from the authoring context. When no navigation
+token is present, Presentation links the first rendered citation instead;
+Python does not guess whether prose names a method, and ordinary citations
+are not required to carry method-navigation tokens. Authoring must not copy
+URLs or hand-build the bibliography. Navigation never replaces a structured
+citation close to the technical judgment it supports.
 
-Paragraph rhythm, natural Chinese, terminology, title density, and appropriate table use
-are semantic editorial criteria. Do not ask the Harness to encode them as structural
-validators. Preserve experimental conditions and qualifications while improving prose.
+Paragraph rhythm, natural Chinese, terminology, title density, and appropriate
+table use are semantic editorial criteria. Do not ask the Harness to encode
+them as structural validators. Preserve experimental conditions and
+qualifications while improving prose.
 
-Use `render-certified-report` only after matching Reader and Integrity PASS, then call
-`publish-certified-report`. Both commands revalidate the current version bindings;
-neither accepts arbitrary report content. Only close after `validate-delivery` succeeds.
+Use `render-certified-report` only after matching Reader and Integrity PASS,
+then call `publish-certified-report`. Both commands revalidate the current
+version bindings; neither accepts arbitrary report content. Only close after
+`validate-delivery` succeeds.
 
 ## Wiki orchestration after closure
 

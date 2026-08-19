@@ -1,0 +1,11 @@
+{
+  "statement": "Outcome-only 轨迹级奖励仍是强基线：在 Protocols 实证研究的统一控制对比中，最简单的 outcome-based 方法（Search-R1）在 5 个设定中 3 个取得最高平均 EM，且'GRPO is Secretly a PRM'从理论上揭示 GRPO 前缀共享树 B(G) 已隐式提供步骤级信用——outcome-only 并非无步骤信号，而是隐式的。这挑战了步骤级信用分配方法的必要性：显式步骤信用的增益需在隐式步骤信用基础上证明。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_dc821247-18ac-41e8-a8de-5bef43ddbbca"
+  ],
+  "sources": [
+    {"paper_ref": "paper_221495a4-73d2-47b2-899c-2b12bce6af06", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "4.2.1 Outcome Evaluation"}},
+    {"paper_ref": "paper_4af115e6-2a01-4699-a39f-707b0dc998aa", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

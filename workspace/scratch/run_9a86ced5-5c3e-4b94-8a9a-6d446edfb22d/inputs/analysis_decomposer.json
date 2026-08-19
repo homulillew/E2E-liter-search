@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_458b65d4-3c48-458e-a488-14ea5bf58a32",
+  "summary": "DecomposeR（Planner-Centric RL for Deep Research）将搜索 agent 轨迹解耦为规划器 π_P 与回答器 π_A 两个角色，用类型化 DAG 计划 G（含 search/aggregate/answer 节点）显式建模搜索结构。采用两阶段规划：G_0 参数化猜测（基于问题初步规划）→ G_1 检索现实修正（根据实际检索结果修订计划）。解耦顺序 RL：规划器目标 J_P=E[R_P(G_1;x,Z)]，回答器目标 J_A=E[R_A(O_{1:K},y;x,G_1,F)]。规划器奖励 R_plan=1[Valid(G)]·(λ_cov·C_rub + λ_search·Q_search + λ_graph·E_graph)，三组分：rubric 覆盖率 C_rub（计划节点与评分细则的余弦相似度）、搜索质量 Q_search（覆盖率 + 区分度 D_search=1-s̄_pair，抑制冗余检索）、图表达力 E_graph（DAG 结构丰富度）。使用 Qwen3-8B、角色条件 LoRA、GRPO 配 token 掩码。解决角色纠缠（规划与回答混在一个策略中）、稀疏性（计划级奖励比轨迹级更密集）、表达力不足（线性轨迹无法表达条件分支）三大问题。",
+  "relevance_to_run": "代表'规划器中心解耦信用分配'路线，是本调研中独特的结构化信用方法——将信用分配问题从'轨迹内步骤信用'重构为'计划节点信用'。与树方法（Tree-GRPO/TreePS-RAG）的区别：DecomposeR 用显式 DAG 计划而非 rollout 树，计划节点有类型（search/aggregate/answer）且两阶段修订（G_0→G_1）。与 DecomposeR 的规划器奖励三组分（rubric 覆盖、搜索质量、图表达力）对应本调研三个子问题：搜索查询质量评估（Q_search 的覆盖率+区分度）、步骤信用（C_rub 的计划节点-评分细则对齐）、结构表达力（E_graph）。其'角色解耦'直接回应 R1-Searcher++ 的'内部 vs 外部知识'与 CAPO 的'动作边界'主题——DecomposeR 用计划-回答解耦而非动作边界或知识源标签。DAG 计划是比线性轨迹或树更丰富的信用载体，但依赖计划质量与 rubric 可得性。",
+  "contributions": [
+    "规划器-回答器角色解耦：π_P 生成类型化 DAG 计划 G，π_A 执行计划并回答，分离规划与执行信用",
+    "两阶段规划：G_0 参数化猜测 → G_1 检索现实修正，显式建模'计划-现实'差距",
+    "规划器奖励三组分：rubric 覆盖率 C_rub（余弦相似）、搜索质量 Q_search（覆盖+区分度 D_search=1-s̄_pair）、图表达力 E_graph",
+    "解耦顺序 RL：J_P 与 J_A 独立优化，解决角色纠缠、稀疏性、表达力不足",
+    "DAG 计划结构：search/aggregate/answer 类型化节点，比线性轨迹或树更丰富",
+    "角色条件 LoRA + GRPO + token 掩码的工程实现"
+  ],
+  "key_results": [
+    "（方法节为机制描述，具体 benchmark 数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "依赖外部 rubric/评分细则可得性，C_rub 需要任务特定的评分维度，迁移性受限",
+    "DAG 计划质量决定信用质量，计划生成失败则信用分配失效",
+    "两阶段规划（G_0→G_1）增加推理开销，且 G_1 修订依赖检索结果质量",
+    "规划器与回答器解耦可能丢失两者交互中的信用信号",
+    "E_graph 图表达力指标的'更丰富结构是否真带来更好搜索'需实验验证，可能鼓励过度复杂计划",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Planner Reward"}
+  ]
+}

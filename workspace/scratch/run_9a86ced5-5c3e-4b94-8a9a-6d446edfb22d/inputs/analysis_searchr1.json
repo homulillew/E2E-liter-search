@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_416bd7e2-d5ad-47a3-b82c-97176d0a3eef",
+  "summary": "Search-R1 训练 LLM 在多轮交互中交替进行推理与搜索引擎调用，使用 RL（PPO 或 GRPO）以仅基于最终答案正确性的规则奖励（Exact Match）作为唯一训练信号，不使用格式奖励或神经奖励模型。它建立了 Agent Search RL 的标准训练范式：用 <search></search> 触发检索、<information></information> 注入检索结果、<answer></answer> 终止，并对检索到的 token 做 loss masking。",
+  "relevance_to_run": "本论文是 Agent Search RL 信用分配研究的基线与问题源头：它明确采用 outcome-only 奖励并在轨迹层面广播 GRPO 优势（所有生成 token 共享同一轨迹级 advantage），这正是后续 credit assignment 工作所要改进的稀疏信号 + 粗粒度归因范式。其 PPO vs GRPO 对比直接揭示了信用分配的核心张力——收敛速度与训练稳定性的权衡。",
+  "contributions": [
+    "提出将 RL 扩展到带搜索引擎的多轮交互：LLM 在生成中用 <search>query</search> 触发检索，结果以 <information>...</information> 注入上下文，迭代直到 <answer> 或达到最大动作预算",
+    "对检索到的 token 应用 loss masking（I(y_t)=0），使检索内容不参与策略梯度，这是该范式下对'外部信息不应获得信用'的基本处理",
+    "采用纯 outcome 奖励 r=EM(a_pred, a_gold)，不使用格式奖励或神经奖励模型，避免奖励黑客与大规模 RL 对奖励形式的敏感性",
+    "在 GRPO 中以组内平均奖励为 baseline，轨迹级 advantage 广播到该轨迹所有生成 token；PPO 则用 GAE + 学习的价值函数 V_phi 做 token 级优势估计"
+  ],
+  "key_results": [
+    "在 Qwen2.5-3B/7B（Base/Instruct）上，于 7 个 QA 基准（NQ、TriviaQA、PopQA、HotpotQA、2WikiMultiHopQA、Musique、Bamboogle）评测，检索用 2018 Wikipedia dump + E5 检索器、top-3 段落，指标为 Exact Match",
+    "PPO 与 GRPO 对比（Appendix F）：GRPO 收敛更快但长时间训练会出现 reward collapse；PPO 训练更稳定但收敛更慢；两者最终奖励性能相当",
+    "默认 RL 方法为 PPO；GRPO 因无需额外价值函数而更简洁但稳定性较差",
+    "RL 微调（带搜索引擎）优于无检索推理、推理时检索（RAG/IRCoT/Search-o1）、SFT 与 rejection sampling 等基线"
+  ],
+  "limitations": [
+    "仅用 outcome 奖励，所有中间搜索动作与推理步骤共享同一轨迹级信用，无法区分有益与有害的中间步骤",
+    "PPO 的 token 级 GAE 优势依赖学习的价值函数，在长搜索轨迹上价值估计本身可能不准；GRPO 的轨迹级广播则完全忽略步骤差异",
+    "reward collapse 现象表明 outcome-only 信号在长时训练下不稳定，但论文未提出信用分配层面的修复",
+    "检索 token masking 处理了'外部内容不计信用'，但未处理'哪个搜索查询导致了有用检索'的归因问题"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Search-R1"},
+    {"kind": "section", "value": "Appendix F Comparison of PPO and GRPO in Search-R1"},
+    {"kind": "section", "value": "Main Results"}
+  ]
+}

@@ -22,26 +22,28 @@ from .capabilities import DeliveryCapabilities
 from .citations import DeterministicCitationRenderer
 from .delivery import PublishReportResult, _ReportPublicationAuthorization
 from .reporting import (
-    BlindBlockingIssue,
     BlindReadResult,
-    BriefMaterial,
+    BriefRepairContext,
+    BriefRepairFeedback,
     CitationReference,
     IntegrityDisposition,
     IntegrityPass,
     LocalReportCaptureSink,
+    ReaderIssue,
     ReaderPass,
     RepairTarget,
+    ReportAuthoringContext,
     ReportBrief,
-    ReportBriefSection,
+    ReportConstructionInput,
     ReportManuscript,
     ReportReviewResult,
-    ResearchConfirmationRequiredResult,
     ResearchIntegrityReview,
     blind_read_digest,
     brief_digest,
     delivery_basis_key,
     manuscript_digest,
     validate_blind_read,
+    validate_brief_repair_feedback,
     validate_integrity_review,
     validate_report_brief,
     validate_report_manuscript,
@@ -59,7 +61,6 @@ class _PendingAction(StrEnum):
     NONE = "NONE"
     MANUSCRIPT_REPAIR_REQUIRED = "MANUSCRIPT_REPAIR_REQUIRED"
     BRIEF_REBUILD_REQUIRED = "BRIEF_REBUILD_REQUIRED"
-    RESEARCH_CONFIRMATION_REQUIRED = "RESEARCH_CONFIRMATION_REQUIRED"
     RESEARCH_REOPEN_REQUIRED = "RESEARCH_REOPEN_REQUIRED"
 
 
@@ -85,10 +86,23 @@ class CertifiedReportRenderResult:
     manuscript_digest: str
 
 
+@dataclass(slots=True, frozen=True, kw_only=True)
+class ReaderPreviewResult:
+    """Read-only citation projection bound to the source work-product versions."""
+
+    content: str
+    brief_digest: str
+    manuscript_digest: str
+
+
 class CertifiedReportDelivery:
     """Production orchestrator for Claude-driven staged report delivery."""
 
-    _SCHEMA_VERSION = 2
+    _SCHEMA_VERSION = 6
+    _OLDER_SCHEMA_MESSAGE = (
+        "report delivery session uses an older schema and must rebuild "
+        "the Report Brief"
+    )
 
     def __init__(
         self,
@@ -99,6 +113,32 @@ class CertifiedReportDelivery:
         self._delivery = delivery
         self._captures = LocalReportCaptureSink(self._workspace_root / "scratch")
         self._renderer = DeterministicCitationRenderer()
+
+    def construction_input(self, run_id: str) -> ReportConstructionInput:
+        """Build the authoritative staged input for a Constructor invocation."""
+
+        context = self._delivery.report_construction_context(run_id)
+        basis_key = delivery_basis_key(context.delivery_basis)
+        session = self._load_if_exists(run_id, basis_key)
+        if session is None:
+            return ReportConstructionInput(context=context)
+        pending = self._pending_action(session)
+        if pending is not _PendingAction.BRIEF_REBUILD_REQUIRED:
+            return ReportConstructionInput(context=context)
+        previous = self._require_brief(session)
+        feedback = self._brief_repair_feedback(session)
+        return ReportConstructionInput(
+            context=context,
+            repair=BriefRepairContext(
+                previous_brief=previous,
+                feedback=feedback,
+            ),
+        )
+
+    def authoring_context(self, run_id: str) -> ReportAuthoringContext:
+        """Build the thin realization projection for an Authoring invocation."""
+
+        return self._delivery.report_authoring_context(run_id)
 
     def put_brief(self, run_id: str, brief: ReportBrief) -> CertifiedDeliveryStatus:
         view = self._delivery.view(run_id)
@@ -113,7 +153,6 @@ class CertifiedReportDelivery:
                 pending
                 in {
                     _PendingAction.BRIEF_REBUILD_REQUIRED,
-                    _PendingAction.RESEARCH_CONFIRMATION_REQUIRED,
                 }
                 and existing.get("brief_digest") == b_digest
             ):
@@ -127,21 +166,42 @@ class CertifiedReportDelivery:
         self._captures.capture(run_id, "report_brief.json", _pretty(brief))
         return self._status(run_id, "BRIEF_ACCEPTED", session)
 
+    def submit_brief_insufficient(
+        self,
+        run_id: str,
+        feedback: tuple[BriefRepairFeedback, ...],
+    ) -> CertifiedDeliveryStatus:
+        """Route Authoring's neutral Brief insufficiency back to Constructor."""
+
+        validate_brief_repair_feedback(feedback)
+        session = self._load_current(run_id)
+        self._require_action_allowed(session, "submit-brief-insufficient")
+        brief = self._require_brief(session)
+        session["brief_repair_feedback"] = _jsonable(feedback)
+        session["manuscript"] = None
+        session["manuscript_digest"] = None
+        self._clear_from(session, "blind_read")
+        session["pending_action"] = _PendingAction.BRIEF_REBUILD_REQUIRED.value
+        self._save(run_id, session)
+        self._captures.capture(
+            run_id,
+            f"brief_repair_feedback_{brief_digest(brief)[:12]}.json",
+            _pretty(feedback),
+        )
+        return self._status(run_id, "BRIEF_REBUILD_REQUIRED", session)
+
     def put_manuscript(
         self, run_id: str, manuscript: ReportManuscript
     ) -> CertifiedDeliveryStatus:
         session = self._load_current(run_id)
         self._require_action_allowed(session, "put-report-manuscript")
-        self._require_brief(session)
+        self._require_brief(session)  # a manuscript requires a frozen Brief
         validate_report_manuscript(manuscript)
+        self._renderer.audit(self._delivery.view(run_id), manuscript)
         new_digest = manuscript_digest(manuscript)
         pending = self._pending_action(session)
         if (
-            pending
-            in {
-                _PendingAction.MANUSCRIPT_REPAIR_REQUIRED,
-                _PendingAction.RESEARCH_CONFIRMATION_REQUIRED,
-            }
+            pending is _PendingAction.MANUSCRIPT_REPAIR_REQUIRED
             and session.get("manuscript_digest") == new_digest
         ):
             raise CertifiedDeliveryError(
@@ -159,6 +219,22 @@ class CertifiedReportDelivery:
         self._save(run_id, session)
         self._captures.capture(run_id, name, manuscript.markdown)
         return self._status(run_id, "MANUSCRIPT_ACCEPTED", session)
+
+    def render_reader_preview(self, run_id: str) -> ReaderPreviewResult:
+        """Render reader-facing citations without persistence or certification."""
+
+        session = self._load_current(run_id)
+        self._require_action_allowed(session, "render-reader-preview")
+        brief = self._require_brief(session)
+        manuscript = self._require_manuscript(session)
+        content = self._renderer.render(self._delivery.view(run_id), manuscript)
+        if not content.strip():
+            raise CertifiedDeliveryError("citation renderer returned empty preview")
+        return ReaderPreviewResult(
+            content=content,
+            brief_digest=brief_digest(brief),
+            manuscript_digest=manuscript_digest(manuscript),
+        )
 
     def submit_blind_read(
         self, run_id: str, blind: BlindReadResult
@@ -180,7 +256,7 @@ class CertifiedReportDelivery:
 
     def submit_reader_review(
         self, run_id: str, review: ReportReviewResult
-    ) -> CertifiedDeliveryStatus | ResearchConfirmationRequiredResult:
+    ) -> CertifiedDeliveryStatus:
         session = self._load_current(run_id)
         self._require_action_allowed(session, "submit-reader-review")
         brief = self._require_brief(session)
@@ -192,16 +268,20 @@ class CertifiedReportDelivery:
         validate_blind_read(frozen_blind, m_digest)
         if blind_read_digest(frozen_blind) != frozen_digest:
             raise CertifiedDeliveryError("stored Blind Read digest is stale")
-        if frozen_blind.blocking_issues and not review.blocking_issues:
+        # Blind→Phase2 staged lock: a frozen Blind Read with blocking issues
+        # cannot be papered over by a Phase 2 PASS. The PASS signal in v0.6 is
+        # ``repair_target is None``; the validator enforces the matching issue
+        # invariant, but this guard raises a clearer staged-lock error first.
+        if (
+            frozen_blind.blocking_issues
+            and review.repair_target is None
+        ):
             raise CertifiedDeliveryError(
                 "Phase 2 cannot PASS while the frozen Blind Read has blocking issues"
             )
         validate_report_review(review, frozen_blind, b_digest, m_digest)
         session["reader_review"] = _jsonable(review)
-        if review.blocking_issues:
-            session["reader_pass"] = None
-            pending = self._pending_for_reader(review)
-        else:
+        if review.repair_target is None:
             session["reader_pass"] = _jsonable(
                 ReaderPass(
                     brief_digest=b_digest,
@@ -209,26 +289,16 @@ class CertifiedReportDelivery:
                 )
             )
             pending = _PendingAction.NONE
+        else:
+            session["reader_pass"] = None
+            pending = self._pending_for_reader(review)
         self._clear_from(session, "integrity_review")
         session["pending_action"] = pending.value
         self._save(run_id, session)
         self._captures.capture(
             run_id, f"reader_review_{m_digest[:12]}.json", _pretty(review)
         )
-        if any(
-            issue.repair_target is RepairTarget.POSSIBLE_RESEARCH_ISSUE
-            for issue in review.blocking_issues
-        ):
-            return ResearchConfirmationRequiredResult(
-                rationale=(
-                    "Reader reported a possible Research-layer issue; an actor "
-                    "with Research Authority must confirm before reopen-research"
-                ),
-                issues=review.blocking_issues,
-                brief_digest=b_digest,
-                manuscript_digest=m_digest,
-            )
-        stage = "READER_PASS" if not review.blocking_issues else "READER_BLOCKED"
+        stage = "READER_PASS" if review.repair_target is None else "READER_BLOCKED"
         return self._status(run_id, stage, session)
 
     def submit_integrity_review(
@@ -389,7 +459,12 @@ class CertifiedReportDelivery:
     ) -> dict[str, object] | None:
         if not self._session_path(run_id).exists():
             return None
-        session = self._load(run_id)
+        try:
+            session = self._load(run_id)
+        except CertifiedDeliveryError as exc:
+            if str(exc) == self._OLDER_SCHEMA_MESSAGE:
+                return None
+            raise
         if session.get("delivery_basis_key") != current_basis_key:
             return None
         return session
@@ -406,10 +481,16 @@ class CertifiedReportDelivery:
             raise CertifiedDeliveryError(
                 "report delivery session is unreadable"
             ) from exc
+        schema_version = (
+            value.get("schema_version") if isinstance(value, dict) else None
+        )
         if (
-            not isinstance(value, dict)
-            or value.get("schema_version") != self._SCHEMA_VERSION
+            isinstance(schema_version, int)
+            and not isinstance(schema_version, bool)
+            and schema_version < self._SCHEMA_VERSION
         ):
+            raise CertifiedDeliveryError(self._OLDER_SCHEMA_MESSAGE)
+        if not isinstance(value, dict) or schema_version != self._SCHEMA_VERSION:
             raise CertifiedDeliveryError("report delivery session is invalid")
         return value
 
@@ -450,6 +531,7 @@ class CertifiedReportDelivery:
             "pending_action": _PendingAction.NONE.value,
             "brief": None,
             "brief_digest": None,
+            "brief_repair_feedback": None,
             "manuscript": None,
             "manuscript_digest": None,
             "blind_read": None,
@@ -482,9 +564,13 @@ class CertifiedReportDelivery:
     @staticmethod
     def _pending_action(session: Mapping[str, object]) -> _PendingAction:
         raw = session.get("pending_action")
+        if not isinstance(raw, str):
+            raise CertifiedDeliveryError(
+                "report delivery session has invalid pending_action"
+            )
         try:
             return _PendingAction(raw)
-        except (TypeError, ValueError) as exc:
+        except ValueError as exc:
             raise CertifiedDeliveryError(
                 "report delivery session has invalid pending_action"
             ) from exc
@@ -496,30 +582,88 @@ class CertifiedReportDelivery:
         pending = cls._pending_action(session)
         allowed = {
             _PendingAction.NONE: None,
-            _PendingAction.MANUSCRIPT_REPAIR_REQUIRED: {"put-report-manuscript"},
-            _PendingAction.BRIEF_REBUILD_REQUIRED: {"put-report-brief"},
-            _PendingAction.RESEARCH_CONFIRMATION_REQUIRED: {
-                "put-report-brief",
+            _PendingAction.MANUSCRIPT_REPAIR_REQUIRED: {
                 "put-report-manuscript",
+                "submit-brief-insufficient",
             },
+            _PendingAction.BRIEF_REBUILD_REQUIRED: {"put-report-brief"},
             _PendingAction.RESEARCH_REOPEN_REQUIRED: set(),
         }[pending]
         if allowed is None or command in allowed:
+            # Blind→Phase 2 staged lock: once a Blind Read is frozen and
+            # before the matching Reader Review is submitted, no semantic
+            # mutation may proceed — the frozen Blind must reach Phase 2.
+            # Implemented on existing session facts; no new pending stage.
+            if cls._blind_phase2_locked(session) and command not in {
+                "submit-reader-review",
+                "render-reader-preview",
+            }:
+                raise CertifiedDeliveryError(
+                    f"{command} is blocked: a frozen Blind Read requires "
+                    "submit-reader-review to complete Phase 2"
+                )
             return
         raise CertifiedDeliveryError(
             f"{command} is blocked by pending action {pending.value}"
         )
 
     @staticmethod
+    def _blind_phase2_locked(session: Mapping[str, object]) -> bool:
+        """True when a frozen Blind Read exists but no Reader Review yet."""
+        return (
+            session.get("blind_read") is not None
+            and session.get("reader_review") is None
+        )
+
+    @staticmethod
     def _pending_for_reader(review: ReportReviewResult) -> _PendingAction:
-        targets = {issue.repair_target for issue in review.blocking_issues}
-        if RepairTarget.POSSIBLE_RESEARCH_ISSUE in targets:
-            return _PendingAction.RESEARCH_CONFIRMATION_REQUIRED
-        if RepairTarget.BRIEF in targets:
+        target = review.repair_target
+        if target is RepairTarget.BRIEF:
             return _PendingAction.BRIEF_REBUILD_REQUIRED
-        if RepairTarget.MANUSCRIPT in targets:
+        if target is RepairTarget.MANUSCRIPT:
             return _PendingAction.MANUSCRIPT_REPAIR_REQUIRED
-        raise CertifiedDeliveryError("Reader blockers carry no repair target")
+        raise CertifiedDeliveryError("Reader review carries no repair target")
+
+    @staticmethod
+    def _brief_repair_feedback(
+        session: Mapping[str, object],
+    ) -> tuple[BriefRepairFeedback, ...]:
+        """Adapt stored downstream review into neutral Constructor feedback."""
+
+        submitted = session.get("brief_repair_feedback")
+        if submitted is not None:
+            if not isinstance(submitted, list) or not submitted:
+                raise CertifiedDeliveryError("stored Brief repair feedback is invalid")
+            submitted_feedback = tuple(
+                _brief_repair_feedback_from(raw) for raw in submitted
+            )
+            validate_brief_repair_feedback(submitted_feedback)
+            return submitted_feedback
+
+        reader = session.get("reader_review")
+        if isinstance(reader, Mapping):
+            if reader.get("repair_target") == RepairTarget.BRIEF.value:
+                rationale = _mapping_string(reader, "rationale")
+                return (
+                    BriefRepairFeedback(problem=rationale),
+                )
+
+        integrity = session.get("integrity_review")
+        if isinstance(integrity, Mapping):
+            if integrity.get("revise_target") != RepairTarget.BRIEF.value:
+                raise CertifiedDeliveryError(
+                    "stored Integrity review does not require Brief repair"
+                )
+            raw_issues = integrity.get("issues")
+            issues = _strings_from(raw_issues, "Integrity issues")
+            if issues:
+                return tuple(
+                    BriefRepairFeedback(problem=issue)
+                    for issue in issues
+                )
+        raise CertifiedDeliveryError(
+            "Brief rebuild is pending but semantic repair feedback is unavailable"
+        )
 
     @staticmethod
     def _pending_for_integrity(review: ResearchIntegrityReview) -> _PendingAction:
@@ -641,7 +785,7 @@ def _text_digest(value: str) -> str:
 
 def _mapping_string(value: Mapping[str, object], name: str) -> str:
     item = value.get(name)
-    if not isinstance(item, str) or not item:
+    if not isinstance(item, str) or not item.strip():
         raise CertifiedDeliveryError(f"stored {name} is invalid")
     return item
 
@@ -651,6 +795,28 @@ def _optional_mapping_string(value: Mapping[str, object], name: str) -> str | No
     if item is None:
         return None
     return _mapping_string(value, name)
+
+
+def _optional_stored_string(value: Mapping[str, object], name: str) -> str | None:
+    """Read an explicitly stored nullable string and fail closed on bad types."""
+
+    if name not in value:
+        raise CertifiedDeliveryError(f"stored {name} is missing")
+    item = value[name]
+    if item is None:
+        return None
+    if not isinstance(item, str) or not item.strip():
+        raise CertifiedDeliveryError(f"stored {name} is invalid")
+    return item
+
+
+def _brief_repair_feedback_from(value: object) -> BriefRepairFeedback:
+    if not isinstance(value, Mapping):
+        raise CertifiedDeliveryError("stored BriefRepairFeedback is invalid")
+    return BriefRepairFeedback(
+        problem=_mapping_string(value, "problem"),
+        location=_optional_stored_string(value, "location"),
+    )
 
 
 def _locator_from(value: object) -> SourceLocator | None:
@@ -666,84 +832,26 @@ def _locator_from(value: object) -> SourceLocator | None:
 
 def _strings_from(value: object, name: str) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(
-        isinstance(item, str) and item for item in value
+        isinstance(item, str) and item.strip() for item in value
     ):
         raise CertifiedDeliveryError(f"stored {name} is invalid")
     return tuple(value)
 
 
+def _nonempty_strings_from(value: object, name: str) -> tuple[str, ...]:
+    result = _strings_from(value, name)
+    if not result:
+        raise CertifiedDeliveryError(f"stored {name} is invalid")
+    return result
+
+
 def _brief_from(value: Mapping[str, object]) -> ReportBrief:
-    raw_sections = value.get("sections")
-    if not isinstance(raw_sections, list):
-        raise CertifiedDeliveryError("stored Report Brief sections are invalid")
-    sections: list[ReportBriefSection] = []
-    for raw_section in raw_sections:
-        if not isinstance(raw_section, Mapping):
-            raise CertifiedDeliveryError("stored Report Brief section is invalid")
-        raw_material = raw_section.get("material", [])
-        if not isinstance(raw_material, list):
-            raise CertifiedDeliveryError("stored Brief material is invalid")
-        material: list[BriefMaterial] = []
-        for raw in raw_material:
-            if not isinstance(raw, Mapping):
-                raise CertifiedDeliveryError("stored BriefMaterial is invalid")
-            material.append(
-                BriefMaterial(
-                    content=_mapping_string(raw, "content"),
-                    role=raw.get("role") if isinstance(raw.get("role"), str) else None,
-                    research_refs=_strings_from(
-                        raw.get("research_refs", []), "material research_refs"
-                    ),
-                    source_ref=(
-                        raw.get("source_ref")
-                        if isinstance(raw.get("source_ref"), str)
-                        else None
-                    ),
-                    locator=_locator_from(raw.get("locator")),
-                )
-            )
-        sections.append(
-            ReportBriefSection(
-                title=_mapping_string(raw_section, "title"),
-                purpose=_mapping_string(raw_section, "purpose"),
-                reader_takeaway=_mapping_string(raw_section, "reader_takeaway"),
-                argument_flow=_mapping_string(raw_section, "argument_flow"),
-                requirement_refs=_strings_from(
-                    raw_section.get("requirement_refs", []), "requirement_refs"
-                ),
-                research_refs=_strings_from(
-                    raw_section.get("research_refs", []), "research_refs"
-                ),
-                material=tuple(material),
-                evidence_boundary=(
-                    raw_section.get("evidence_boundary")
-                    if isinstance(raw_section.get("evidence_boundary"), str)
-                    else None
-                ),
-            )
-        )
-    raw_terms = value.get("terminology", [])
-    if not isinstance(raw_terms, list):
-        raise CertifiedDeliveryError("stored terminology is invalid")
-    terminology: list[tuple[str, str]] = []
-    for item in raw_terms:
-        if (
-            not isinstance(item, list)
-            or len(item) != 2
-            or not all(isinstance(term, str) and term for term in item)
-        ):
-            raise CertifiedDeliveryError("stored terminology entry is invalid")
-        terminology.append((item[0], item[1]))
     return ReportBrief(
         audience=_mapping_string(value, "audience"),
-        report_goal=_mapping_string(value, "report_goal"),
-        reader_takeaway=_mapping_string(value, "reader_takeaway"),
-        narrative_logic=_mapping_string(value, "narrative_logic"),
-        sections=tuple(sections),
-        terminology=tuple(terminology),
-        intentional_omissions=_strings_from(
-            value.get("intentional_omissions", []), "intentional_omissions"
-        ),
+        promise=_mapping_string(value, "promise"),
+        frame=_mapping_string(value, "frame"),
+        arc=_mapping_string(value, "arc"),
+        focus=_mapping_string(value, "focus"),
     )
 
 
@@ -772,26 +880,19 @@ def _blind_read_from(value: Mapping[str, object]) -> BlindReadResult:
     raw_issues = value.get("blocking_issues", [])
     if not isinstance(raw_issues, list):
         raise CertifiedDeliveryError("stored Blind Read blocking_issues are invalid")
-    issues: list[BlindBlockingIssue] = []
+    issues: list[ReaderIssue] = []
     for raw in raw_issues:
         if not isinstance(raw, Mapping):
-            raise CertifiedDeliveryError("stored BlindBlockingIssue is invalid")
-        location = raw.get("location")
-        if location is not None and not isinstance(location, str):
-            raise CertifiedDeliveryError("stored BlindBlockingIssue location is invalid")
+            raise CertifiedDeliveryError("stored ReaderIssue is invalid")
         issues.append(
-            BlindBlockingIssue(
-                problem=_mapping_string(raw, "problem"),
+            ReaderIssue(
+                observation=_mapping_string(raw, "observation"),
                 reader_effect=_mapping_string(raw, "reader_effect"),
-                why_blocking=_mapping_string(raw, "why_blocking"),
-                location=location,
+                location=_optional_stored_string(raw, "location"),
             )
         )
     return BlindReadResult(
-        core_understanding=_mapping_string(value, "core_understanding"),
-        domain_model=_mapping_string(value, "domain_model"),
-        comparison_coordinates=_mapping_string(value, "comparison_coordinates"),
-        reverse_outline=_mapping_string(value, "reverse_outline"),
+        received_understanding=_mapping_string(value, "received_understanding"),
         manuscript_digest=_mapping_string(value, "manuscript_digest"),
         blocking_issues=tuple(issues),
     )

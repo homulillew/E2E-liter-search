@@ -1,0 +1,24 @@
+{
+  "paper_ref": "paper_daab10e0-c204-4508-8670-1a0ccbc452c6",
+  "summary": "ReSearch（Learning to Reason with Search via RL）是搜索增强 LLM 的基础 outcome-only RL 范式：用 GRPO 从零训练 LLM 学会'推理中搜索'，无需标注推理链。rollout 是文本推理、搜索查询（<search></search>）、检索结果（<result></result>）的迭代过程——遇到 </search> 用其间查询检索，结果注入后继续生成。关键工程：检索结果掩码（retrieval result masking）——检索结果非策略生成，故在 GRPO loss 中掩码，只对文本推理与搜索查询 token 计梯度，避免策略偏向检索内容。奖励为 outcome 级（最终答案正确性），轨迹级广播到所有生成 token。",
+  "relevance_to_run": "本调研的 outcome-only 基线锚点，是多数信用分配方法（Search-R1 同源）的改进对象。其'检索结果掩码'是 token loss masking 的基础范式——所有后续方法（TACO 的 OGAR、EviSD 的动作 span 修正、STAMP 的乘性调制）都建立在'检索内容不计梯度'这一共识上。ReSearch 的 outcome 级奖励广播到全轨迹正是信用分配问题的源头：无法区分哪个搜索查询/推理步骤贡献了最终成功。本调研的信用分配方法可视为在 ReSearch 范式上添加步骤级信号。作为基线，其价值在提供'最简 outcome-only'参照，而非机制创新。",
+  "contributions": [
+    "搜索增强 LLM 的 outcome-only GRPO 范式：从零训练无需标注推理链，rollout 迭代文本推理/搜索查询/检索结果",
+    "检索结果掩码：检索结果非策略生成，GRPO loss 中掩码，只对生成 token（推理+查询）计梯度",
+    "<search>/<result> 标签模板驱动 rollout 格式，base 与 instruct 模型两套模板",
+    "证明纯 outcome RL 可激发搜索推理能力，无需 SFT 搜索链"
+  ],
+  "key_results": [
+    "（方法节为范式描述，具体 benchmark 数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "outcome 级奖励广播全轨迹，无步骤级信用分配——正是本调研其他方法改进的核心问题",
+    "检索结果掩码是粗粒度（整段检索内容），不区分检索内容中哪些被推理利用",
+    "无冗余搜索抑制、无失败轨迹有用步骤识别，可能鼓励过度搜索或惩罚有效探索",
+    "作为基线范式，机制创新有限，价值在参照而非先进方法"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "2.1 Reinforcement Learning"},
+    {"kind": "section", "value": "Retrieval Result Masking"}
+  ]
+}

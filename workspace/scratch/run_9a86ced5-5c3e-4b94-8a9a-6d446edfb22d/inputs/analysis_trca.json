@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_c4e986ce-bfcb-49fb-b901-85596af6b064",
+  "summary": "TRCA（Transition-wise Rubric Credit Assignment）针对长 horizon agent 早期 RL 成功轨迹稀少（96.5% rollout 终端失败，85.6% 训练组无成功轨迹致 episode 优势 A^E 常归零）的问题，从动作诱导的状态转移 ξ_{i,t}=(s_{i,t},a_{i,t},s_{i,t+1}) 直接导出步骤级监督，无需学习评估器或成功锚点。对每个转移用三个 rubric 维度评分：Evidence（任务相关信息获取，正）、Execution（有效任务执行，正）、Invalidity（无效倒退，负）。每个 rubric 项 j 产生二元判定 ℱ_{i,t,j}=h^c_{b,m}(ω_{b,m}(x),g_b(s,a,s'))∈{0,1}，确定性计算（h 共享 benchmark 级布尔算子，ω 任务条件绑定，g benchmark 转移适配器），rollout/优化时无 LLM 调用。两奖励通道：Foundational r^F_{i,t}=Σ q^i_{t,j}（每转移每项局部质量）；Breakthrough r^B_{i,t}=Φ_{i,t}−Φ_{i,t−1}（累积覆盖指示 C_{i,t,j}=max_{k≤t}ℱ_{i,k,j}，只奖励首次覆盖增量）。组合 r^TRCA=(1−λ)r^F+λr^B（λ=0.8）。步骤级优势 A^S=(R_{i,t}−μ)/(σ+ε) 在相似决策上下文组 G^S(s̃) 内归一化，最终 A^TRCA=A^E+A^S（A^E 无成功轨迹时归零），优势仅广播到 <action> token。",
+  "relevance_to_run": "代表'转移级 rubric + 突破奖励'路线，与 ABSeeker（rubric 评分）同用 rubric 但 TRCA 评分对象是状态转移而非回溯线索，且无需成功锚点——直接解决早期 RL 冷启动（85.6% 组无成功轨迹）。Breakthrough Rubric Reward 的'只奖励新覆盖条件' r^B=Φ_{i,t}−Φ_{i,t−1}=(1−C_{i,t−1,j})·ℱ_{i,t,j} 是对冗余进展的显式抑制，与 BiCAA（非对称加权抑制冗余搜索）、CW-GRPO（检索效用要求新颖性）共享冗余抑制目标但机制不同（条件覆盖增量 vs 概率 vs judge）。确定性 LLM-free rubric（h^c_{b,m},ω_{b,m},g_b 预计算布尔库）使奖励可复现不受 judge 噪声影响。72.2% 失败轨迹动作仍有诊断性转移信号是核心实证动机。评测跨 ALFWorld/WebShop/SearchQA，跨场景证据较强。",
+  "contributions": [
+    "转移级 rubric 信用：从动作诱导转移 ξ=(s,a,s') 直接导出步骤监督，无需学习评估器或成功锚点，解决早期 RL 冷启动（85.6% 组无成功轨迹）",
+    "三 rubric 维度：Evidence（信息获取，正）、Execution（有效执行，正）、Invalidity（无效倒退，负），二元判定 ℱ=h^c_{b,m}(ω_{b,m},g_b) 确定性计算，rollout/优化时无 LLM 调用",
+    "Foundational r^F=Σq（局部转移质量）+ Breakthrough r^B=Φ_{i,t}−Φ_{i,t−1}（累积覆盖指示 C_{i,t,j}，只奖励首次覆盖增量），显式抑制冗余；组合 r^TRCA=(1−λ)r^F+λr^B（λ=0.8）",
+    "步骤级优势 A^S 在相似决策上下文组 G^S(s̃) 内归一化 + A^E（无成功轨迹归零），A^TRCA=A^E+A^S，仅广播到 <action> token"
+  ],
+  "key_results": [
+    "ALFWorld 1.5B：TRCA 92.0% vs GiGPO 86.7（+5.3）、GraphGPO 91.7（+0.3）、GRPO 77.9（+14.1）；WebShop 1.5B 分 90.5/成功 78.4 vs GiGPO 83.1/65.0（+7.4/+13.4）",
+    "ALFWorld 7B：TRCA 94.5 vs GiGPO 90.8（+3.7）、GraphGPO 93.3（+1.2）；WebShop 7B 分 92.9/成功 83.8 vs GiGPO 84.4/72.8（+8.5/+11.0）",
+    "SearchQA 3B 平均 EM：TRCA 45.4 vs GiGPO 42.1（+3.3）、IGPO 37.2（+8.2）、Search-R1 32.5（+12.9）；7 项全优（NQ 46.7、HotpotQA 40.5、MuSiQue 18.0、Bamboogle 64.8）",
+    "SearchQA 7B 平均：TRCA 48.4 vs GiGPO 47.2、IGPO 46.7",
+    "样本效率（1.5B ALFWorld）：3.84K 轨迹 TRCA Pick_two 69.2% 超 GRPO 6.40K 的 46.7%；Pick_cool 53.8% 接近 GRPO 57.7% 用 40% 更少样本",
+    "消融：去 r^B 比 r^F 下降更大（r^B 更重要）；λ 敏感性 ALFWorld λ=0.8 最优 92.0%，λ=1.0 降至 88.3%",
+    "诊断：96.5% rollout 终端失败，85.6% 组无成功轨迹（A^E 常归零，A^S 承载），72.2% 失败轨迹动作仍有诊断性转移信号"
+  ],
+  "limitations": [
+    "rubric 评分仍需预计算布尔库（h^c_{b,m},ω_{b,m},g_b）：benchmark 级算子+任务条件绑定+转移适配器，开放搜索任务中条件枚举与适配器构造困难，泛化需人工 rubric 工程",
+    "Breakthrough 条件覆盖追踪 C_{i,t,j}=max_{k≤t}ℱ_{i,k,j} 依赖任务条件可枚举性：开放搜索任务中 Evidence/Execution 条件定义可能困难，rubric 项数 M_c 影响奖励粒度",
+    "SearchQA 配置继承 GiGPO（检索语料/搜索预算未在本文给出），直接可比性依赖 GiGPO 设置一致",
+    "λ=0.8 需手调：λ=1.0 降至 88.3%，λ 敏感性表明 Foundational 与 Breakthrough 平衡关键"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method: rubric ℱ_{i,t,j}=h^c_{b,m}(ω_{b,m}(x),g_b(s,a,s'))"},
+    {"kind": "equation", "value": "Breakthrough r^B_{i,t}=Φ_{i,t}−Φ_{i,t−1}=(1−C_{i,t−1,j})·ℱ_{i,t,j}; combined r^TRCA=(1−λ)r^F+λr^B, λ=0.8"},
+    {"kind": "equation", "value": "A^TRCA=A^E+A^S, A^E zeroed when no successful trajectory"},
+    {"kind": "table", "value": "Table 1 ALFWorld/WebShop (1.5B/7B); Table 2 SearchQA (3B/7B)"}
+  ]
+}

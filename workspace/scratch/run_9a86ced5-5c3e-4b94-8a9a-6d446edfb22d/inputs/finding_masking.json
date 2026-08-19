@@ -1,0 +1,14 @@
+{
+  "statement": "检索结果掩码（retrieval result masking）是所有搜索 agent RL 方法的共识基础范式：检索内容非策略生成，故在策略梯度中掩码不计梯度，只对文本推理与搜索查询 token 计梯度。ReSearch 确立此范式，后续方法在此基础上细化——R-Search 区分检索文档（掩码）与模型生成证据（不掩码，鼓励知识利用），STAMP 用 provenance 乘性调制 token 梯度而非全掩码，TACO 对工具调用做动作 span 修正。掩码粒度从'整段检索内容'（ReSearch）到'区分外部内容与模型生成'（R-Search）到'provenance 调制'（STAMP）逐步精细化。",
+  "approach_refs": [
+    "approach_a1aeb515-da42-4c05-abbc-6e1b18dbb9ee",
+    "approach_8ec05378-8c24-4acc-b874-01b44cebf20c",
+    "approach_acda87bd-4664-47fa-9c29-8816c227800e"
+  ],
+  "sources": [
+    {"paper_ref": "paper_daab10e0-c204-4508-8670-1a0ccbc452c6", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Retrieval Result Masking"}},
+    {"paper_ref": "paper_cf675027-c96b-4d7f-982f-a3d068aa873d", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_add92f65-bed4-488e-8466-6c8cb94c25fd", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_f2f5d4a3-bdf0-4e52-a559-fa0107d08a7c", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

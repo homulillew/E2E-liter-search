@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_22dc2703-0f67-4cbd-b25c-4013d4550c00",
+  "summary": "PAIR（Prefix-Aware Internal Reward Model）针对多轮 agent 的步骤级正确性探针在'前缀污染'（prefix contamination，前序步骤含错误）下失效的问题。关键诊断：hidden-state 探针编码的是'信念一致性'（与前缀的连贯性）而非'接地正确性'（真实任务效用）——因为预训练下一token预测目标优化的是与前缀连贯而非客观正确。在受控诊断集（故意让连贯性与正确性反相关）上，hidden-state 探针 AUROC 降至随机以下（奖励错误延续、惩罚修复步骤），而 attention 探针保持高于随机（捕获结构信号：是否关注任务相关 token 而非跟随损坏叙事）。方法两阶段：Stage1 信念一致性估计器 s_bc=σ(w1·h+b1)（hidden-state，干净数据训练后冻结）；Stage2 attention 修正头 s_final=σ(w2·[a;s_bc]+b2)（attention 特征+s_bc，干净/污染混合训练），干净前缀下 s_final≈s_bc，污染前缀下 attention 检测结构异常并修正。",
+  "relevance_to_run": "代表'内部探针 + 前缀污染修正'路线，是对'用 LLM 内部状态做步骤级信用'方法（CriticSearch/CW-GRPO 的 LLM judge、EviSD 的 teacher）的根本性质疑与修正。其'信念一致性 vs 接地正确性'区分是本调研的重要概念贡献：解释了为何 naive 内部探针在 RL 探索期（前缀常含错误）会失效——它们奖励错误延续、惩罚修复步骤，恰好反向。这与 ABSeeker（失败轨迹有用步骤仍获正奖励）的'修复步骤'识别问题呼应，但 PAIR 从探针机制层面诊断。attention 特征的结构鲁棒性（不编码累积内容而编码信息路由）是独特洞察。两阶段解耦（干净下用 hidden-state，污染下用 attention 修正）是工程上优雅的折中。局限：仍需标注数据训练探针，且 attention 特征工程较重。",
+  "contributions": [
+    "前缀污染诊断：hidden-state 探针在前序步骤含错误时 AUROC 显著下降，编码信念一致性而非接地正确性",
+    "信念一致性 vs 接地正确性区分：预训练目标优化与前缀连贯而非客观正确，故 naive 探针奖励错误延续、惩罚修复步骤",
+    "attention 特征结构鲁棒性：捕获信息路由（是否关注任务相关 token）而非累积内容，污染下保持接地正确性对齐",
+    "两阶段架构：Stage1 hidden-state 信念一致性（冻结）+ Stage2 attention 修正头（干净/污染混合训练），干净下保留 hidden-state 优势、污染下 attention 修正"
+  ],
+  "key_results": [
+    "受控诊断集（连贯性与正确性反相关）：hidden-state 探针 AUROC 降至随机以下，attention 探针保持高于随机",
+    "GTA/ToolBench 步骤级正确性预测：Multi-layer hidden-state AUROC 0.9082/0.7821（干净），attention AUROC 0.8709/0.6847 但 ECE 更优",
+    "Hidden+Attn 简单拼接无效（hidden-state 反向信号抵消 attention 正确信号），需自适应整合"
+  ],
+  "limitations": [
+    "仍需标注的干净/污染轨迹训练探针，非完全无监督",
+    "attention 特征工程（4 统计×H 头×L 层）较重，且依赖特定模型架构的 attention 可访问性",
+    "诊断在 Qwen-2.5-7B 上，信念一致性偏置的普遍性跨模型规模/族需验证",
+    "Stage2 修正头训练需干净/污染混合数据，污染数据构造（替换前序为错误）需设计",
+    "本分析基于 Method 节，完整 RL 训练增益实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "3.1 Motivation"},
+    {"kind": "section", "value": "3.2 Prefix-Aware Internal Reward Model (PAIR)"}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_f083b301-d47d-49d5-aee4-85511789d527",
+  "summary": "GraphGPO（Graph-based Group Policy Optimization）把一组 rollout 的所有轨迹聚合为统一的状态转移有向图 G=(S,E)（相同状态合并为单节点，边含动作与转移代价 c(s,a)），用全局状态连通性做步骤级信用：定义到目标状态的最小代价距离 d(s)=min(c(s,a)+d(s'))（不可达为 +∞），步骤奖励 R^G(s,a,s')=r_succ·ω^(d(s')+c(s,a))（ω∈(0,1) 距离折扣），再以每个状态的'步骤组' G^G(s)（从该状态出发的所有边）做组归一化优势 A^G=(R^G-μ)/σ，与 episode 级优势 A^E 融合。关键：信用基于全局图连通性而非单条轨迹结局，失败轨迹中通向目标的好动作仍获正信用。",
+  "relevance_to_run": "与 GDCR 同属'图建模信用分配'路线但子机制不同：GDCR 用预构建的实体-关系图（答案节点+最短路径距离），GraphGPO 用从 rollout 动态聚合的状态转移图（目标状态+最小代价距离）。GraphGPO 的独特价值在'跨轨迹状态合并'——不同轨迹经过同一状态时合并，使信用可跨轨迹传播，失败轨迹中通向目标的好步骤不被惩罚、成功轨迹中通向死胡同的坏步骤不被奖励。其 per-state group（从同状态出发的所有边）是 GiGPO group-in-group 思想的图上推广。注：评测在 ALFWorld/WebShop/Sokoban（具身/网页交互 agent），非搜索增强 QA，属相邻领域迁移证据。",
+  "contributions": [
+    "聚合状态转移图：把一组 rollout 所有轨迹合并为有向图，相同状态合并，边含动作与代价，提供全局环境动态结构",
+    "最小代价到目标距离 d(s)=min(c(s,a)+d(s'))，不可达为 +∞（实践中替换为 d_max+1 避免过强惩罚限制探索）",
+    "图基步骤奖励 R^G=r_succ·ω^(d(s')+c(s,a))：距离折扣，离目标越近且代价越低奖励越大",
+    "per-state 步骤组 G^G(s)={从 s 出发的所有边}，组归一化优势 A^G=(R^G-μ)/σ，是 GiGPO group-in-group 的图上推广",
+    "信用跨轨迹传播：失败轨迹中通向目标的好动作获正信用，成功轨迹中通向死胡同的坏动作不被奖励"
+  ],
+  "key_results": [
+    "Qwen2.5-1.5B/7B-Instruct 与 Qwen2.5-VL-3B，ALFWorld（6 类家务 3827 实例）、WebShop（1.1M 产品）、Sokoban（VLM 迷宫）",
+    "ALFWorld：1.5B GraphGPO 平均 92.71%（较 GRPO +14.85%），7B 平均 95.31%（+11.98%），优于 PPO/RLOO/GRPO/GiGPO",
+    "WebShop：成功率较 GRPO +7.30%(1.5B)/+5.31%(7B)",
+    "Sokoban：较 GRPO +19.88%，较 GiGPO +10.06%",
+    "开销小：图构建 0.108s + 图优势计算 0.025s（Dijkstra 单次最短路径），内存仅用观测确定性分量构建状态"
+  ],
+  "limitations": [
+    "评测在 ALFWorld/WebShop/Sokoban（具身/网页交互/游戏），非搜索增强 QA，与本次调研核心场景（检索工具的多轮搜索 agent）不同，迁移性需验证",
+    "状态合并依赖状态等价性判定：用观测的确定性分量构建，但 LLM agent 的自然语言状态等价性判定困难，可能合并不足或过度",
+    "图构建需一组 rollout 完成，信用依赖图的完备性——稀疏访问的状态其距离估计不可靠",
+    "d(s)=+∞ 替换为 d_max+1 是启发式，可能低估真正死胡同的惩罚",
+    "未在搜索增强 QA（HotpotQA/NQ/BrowseComp 等）上验证，与 GDCR/STAMP 等搜索 agent 方法的直接对比缺失"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Proposed Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

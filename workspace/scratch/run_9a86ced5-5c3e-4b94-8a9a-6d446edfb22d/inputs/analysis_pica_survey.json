@@ -1,0 +1,28 @@
+{
+  "paper_ref": "paper_ccb6a258-fec0-4702-9d2b-d16db12b40f8",
+  "summary": "这是一篇系统综述（非提出 PiCA 方法），题为 'From Reasoning to Agentic: Credit Assignment in Reinforcement Learning for Large Language Models'，系统梳理 2024 至 2026 年初 47 篇信用分配论文（41 篇核心 CA 方法 + 6 篇 CA 相关使能器），按 Reasoning RL / Agentic RL / Multi-Agent 三类与 Token/Segment/Step/Turn 粒度交叉分类，提供统一对比表、benchmark 现状、定量性能比较与开放问题。注：标题含 'PiCA' 但内容为综述，DeepXiv 元数据标题与 WebFetch 检索标题不一致，本分析基于实际源文内容。",
+  "relevance_to_run": "为本次调研提供领域级分类骨架：它把信用分配方法按粒度（token/segment/step/turn）与方法论（MC 重估、重分配、PRM、LLM-as-critic、counterfactual、Shapley、信息论）交叉组织，并明确区分 reasoning RL 与 agentic RL 信用分配的本质差异（轨迹长度 500-30K token vs 100K-500K+ token、10-100+ turns）。其开放问题（超长 horizon、无可验证奖励、计算-信号权衡、CA 与探索结合）直接构成本次调研的 Open Problem 来源之一。",
+  "contributions": [
+    "提出信用分配方法的三维分类：设置（Reasoning/Agentic/Multi-Agent）× 粒度（Token/Segment/Step/Turn）× 方法论（MC/重分配/PRM/LLM-critic/counterfactual/Shapley/信息论）",
+    "量化论证信用分配难度随轨迹复杂度增长：reasoning RL 轨迹 500-30K token，agentic RL 轨迹 100K-500K+ token、10-100+ turns，episode-level 信用在 agentic 场景 increasingly uninformative",
+    "指出 agentic CA benchmark 碎片化问题：web 导航、工具使用、交互式编码、具身、多 agent 各用不同 benchmark，'Few agentic CA papers use the same benchmark, making systematic comparison nearly impossible'",
+    "识别开放问题：超长 horizon 信用（5-30 turns 已评估，50-100+ turns 未覆盖）、无可验证奖励的开放世界 agent、计算-信号权衡、CA 与探索的结合、形式化收敛保证缺失"
+  ],
+  "key_results": [
+    "统计 47 篇论文（2024-2026 初），41 篇核心 CA 方法 + 6 篇 CA 相关使能器",
+    "Reasoning RL 方法多为 token/step 粒度（VinePPO token-MC、PURE step-PRM、CAPO step-LLM-critic 等）；Agentic RL 方法多为 turn/step 粒度（ArCHer turn-TD、GiGPO step-MC-group、CriticSearch turn-retrospective-critic 等）",
+    "Multi-Agent CA 为新兴前沿（M-GRPO、SHARP、Dr. MAS 等），处于 infancy 阶段",
+    "指出三篇 counterfactual/hindsight 信用论文在 2026 年 3 月同一周内独立出现，反映社区对该问题的关注增长"
+  ],
+  "limitations": [
+    "综述本身不做新实验，定量比较受各论文 base model / 训练数据 / 超参差异限制，难以严格横向排序",
+    "覆盖截至 2026 年初，2026 年中后的大量新工作（如本次检索发现的 TRCA、EviSD、ABSeeker、STAMP 等）未纳入",
+    "对 search-agent 这一具体子场景未单独成章，搜索 agent 方法散见于 agentic RL 类",
+    "benchmark 碎片化结论正确但未提出统一评测方案"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Introduction"},
+    {"kind": "section", "value": "Systematic Comparison"},
+    {"kind": "section", "value": "Open Problems and Future Directions"}
+  ]
+}

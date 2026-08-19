@@ -1,0 +1,29 @@
+{
+  "paper_ref": "paper_fbd00816-a47f-4415-bb76-056822fc5519",
+  "summary": "BiCAA（Bidirectional Credit Assignment）融合前向与后向两个信号构造步骤级过程奖励：前向可解性增益 g_{i,t}=f_{i,t}-f_{i,t-1}（f 为 ground-truth 答案的 token 平均对数似然，度量该轮检索使答案可解性的边际提升，类似 IGPO）；后向 hindsight success criticality ω_{i,t}=clip(h_{i,t}/h̄_i)（h 为以 ground-truth 答案 a 为条件的动作对数似然几何均值，事后度量该步对正确预测的相对重要性）。用非对称加权融合：g≥0 时 r=ω·g（放大关键正进展）、g<0 时 r=ω⁻¹·g（对关键步减罚、对冗余步重罚），再与 outcome 奖励分别组归一化后做折扣回合级优势 A_{i,t}=r̂^O+αΣγ^k r̂_{i,k}。",
+  "relevance_to_run": "代表'双向信用分配'路线：明确结合前向（该步对答案置信度的边际增益）与后向（该步在已知答案条件下的事后重要性）两个维度。前向分量与 IGPO/TIPS 同源（策略对答案的概率变化），后向分量是独特补充——用 hindsight conditioning 度量'已知答案时该步有多关键'，解决纯前向会高估局部有用但非关键的冗余搜索。其非对称加权（正增益放大关键步、负增益对关键步减罚）是对'冗余搜索'问题的显式处理。步级分析表（g>0&ω>1 的 useful 78.4% vs g<0&ω<1 的 24.3%）实证了双向信号对步骤质量的判别力。",
+  "contributions": [
+    "前向可解性增益 g_{i,t}=f_{i,t}-f_{i,t-1}，f=(1/N)Σ log π(a|q,o_{≤t})：该轮检索使 ground-truth 答案对数似然的边际变化，密集步骤级监督",
+    "后向 hindsight success criticality h_{i,t}=exp((1/N_t)Σ log π(o_{i,t}|q,o_{<t},a))：以 ground-truth 答案为条件的动作几何均值似然，事后度量步骤重要性；归一化得 ω_{i,t}",
+    "非对称加权融合：g≥0 时 r=ω·g（关键正进展放大）、g<0 时 r=ω⁻¹·g（关键步减罚、冗余步重罚），抑制冗余搜索",
+    "统一优势估计：过程奖励与 outcome 奖励分别组归一化，outcome 不折扣、过程奖励几何折扣，A_{i,t}=r̂^O+αΣγ^k r̂_{i,k}",
+    "步级分析实证双向信号判别力：g>0&ω>1 步 useful 78.4%，g<0&ω<1 步 useful 仅 24.3%"
+  ],
+  "key_results": [
+    "Qwen2.5-7B-Instruct 与 Qwen3-8B，E5-base-v2+本地 Wikipedia，每轮 3 段，最多 10 轮，group size 16，α=0.25",
+    "7 个 QA benchmark（ID: NQ/TQ/HotpotQA/2Wiki；OOD: MuSiQue/Bamboogle/PopQA），word-level F1",
+    "Qwen2.5-7B 平均 F1 52.1，优于 HCAPO(48.3)、IGPO(45.7)；Qwen3-8B 平均 53.3（vs GRPO 50.9、CoT+RAG 46.5）",
+    "消融：w/o FSG 48.5、w/o HSC 49.3、w/o outcome 45.8（完整 52.1），三组件均必要",
+    "α 敏感性：α=0.25 最优 52.1，α=0（纯 outcome）45.4，α=1（过程奖励过重）44.8"
+  ],
+  "limitations": [
+    "前向 g 与后向 h 都依赖 ground-truth 答案 a 的条件概率，训练时可用推理时不可用——信用信号是训练辅助",
+    "后向 h 用答案 conditioning 估计步骤重要性，本质是 hindsight 监督，非前向价值估计，且依赖策略自身概率（与 IGPO 同样的自我确认偏误风险）",
+    "非对称加权的 ω/ω⁻¹ 设计与 clip 区间 C_min/C_max 为人工超参，α=0.25 经验最优但未给出原则化选择方法",
+    "最多 10 轮，未评估超长 horizon；与 IGPO/HCAPO 对比在同 setup 但 base model/数据差异使严格排序受限"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

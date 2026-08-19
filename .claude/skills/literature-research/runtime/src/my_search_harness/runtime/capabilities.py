@@ -37,6 +37,8 @@ from .context import (
     ContextProjectionService,
     DeliveryView,
     InspectResult,
+    ReportAuthoringContext,
+    ReportConstructionContext,
     ResearchView,
 )
 from .delivery import (
@@ -460,6 +462,18 @@ class DeliveryCapabilities:
                 "Delivery view requires DELIVERY lifecycle"
             )
         return view
+
+    def report_construction_context(self, run_id: str) -> ReportConstructionContext:
+        """Return the narrow, anti-anchoring projection for construction."""
+
+        self._require_delivery(run_id)
+        return self._context.report_construction_context(run_id)
+
+    def report_authoring_context(self, run_id: str) -> ReportAuthoringContext:
+        """Return the thin realization projection for report Authoring."""
+
+        self._require_delivery(run_id)
+        return self._context.report_authoring_context(run_id)
 
     def inspect(
         self,

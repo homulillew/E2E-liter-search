@@ -1,0 +1,31 @@
+{
+  "paper_ref": "paper_41033fde-9b8e-4930-a2c2-582e305071e0",
+  "summary": "TreePS-RAG（Tree-based Process Supervision for Agentic RAG）把 agentic RAG 推理建模为 rollout 树：每个 agentic 步骤 (r_i, a_i, o_i)（推理段、动作、检索观察）为节点，搜索动作节点继续展开、答案动作节点为叶，完整轨迹为根到叶路径。用 Monte Carlo 在节点后代叶 outcome 上估计步骤价值 V(n_i)=(1/|L(n_i)|)·Σ_{j∈L(n_i)} R_j（叶为 EM 二元奖励 R∈{0,1}）。过程优势结合全局与局部锚点：A(n_i)=(1/√|L(n_i)|)·[2·V(n_i)−V(root)−V(p(n_i))]，即 A_global+A_local，1/√|L(n_i)| 因子正则化小子树的高方差估计。仅用标准 outcome 奖励产生细粒度过程优势，无需中间标注。引入在线树构造（参数 N/D/N_retain）与基于 Jaccard 检索段落相似度的层次聚类剪枝保持探索多样性，rollout 成本与 Search-R1 相当。",
+  "relevance_to_run": "代表'树结构 + Monte Carlo 步骤效用估计'路线，与 Tree-GRPO（树 + 分叉点步骤信号）同属树基过程监督但 TreePS-RAG 用 Monte Carlo 在后代叶 outcome 上估计节点效用——更明确的步骤价值定义。过程优势公式 A(n_i)=(1/√|L(n_i)|)·[2V(n_i)−V(root)−V(p(n_i))] 同时含全局锚 V(root) 与局部锚 V(p(n_i))，1/√|L(n_i)| 正则化小子树方差，是密集分层信用信号。'在线树构造 + Jaccard 剪枝保持多样性 + 成本与 Search-R1 相当'是树方法实用性的关键工程贡献，回应'树方法开销大'的常见质疑。仅用 outcome 奖励产生过程优势使其与 Search-R1 outcome 基线直接可比。",
+  "contributions": [
+    "agentic RAG 推理建模为 rollout 树，每步骤 (r_i,a_i,o_i) 为节点，Monte Carlo 估计 V(n_i)=(1/|L(n_i)|)·Σ_{j∈L(n_i)} R_j 在后代叶 outcome 上估计步骤效用",
+    "过程优势 A(n_i)=(1/√|L(n_i)|)·[2V(n_i)−V(root)−V(p(n_i))]：全局锚 V(root)+局部锚 V(p(n_i))，1/√|L(n_i)| 正则化小子树高方差，仅用 outcome 奖励无需中间标注",
+    "在线树构造（N=8, D=4, N_retain=2，动态分支≈[8,4,2,1]）+ Jaccard 检索段落相似度层次聚类剪枝保持探索多样性，rollout 成本与 Search-R1 相当",
+    "跨 7 个 QA benchmark、4 个模型规模一致显著优于 outcome 与过程监督基线；优势在多跳与小模型上最大（7B HotpotQA +9.1 EM vs GiGPO）"
+  ],
+  "key_results": [
+    "Qwen2.5-7B：HotpotQA 0.507、2Wiki 0.482、MuSiQue 0.239、Bamboogle 0.520、TriviaQA 0.676、PopQA 0.485、NQ 0.521（全 7 项最优）",
+    "vs GiGPO（7B）：HotpotQA +9.1 EM（0.507 vs 0.416）、MuSiQue +5.0（0.239 vs 0.189）；vs Search-R1-GRPO（7B）：HotpotQA +12.1",
+    "Qwen2.5-3B：HotpotQA 0.462、2Wiki 0.456、MuSiQue 0.215（vs GiGPO HotpotQA +9.3）",
+    "Qwen3-8B/4B：TreePS-RAG 在多数 benchmark 超 Search-R1-GRPO 与 GiGPO",
+    "消融（Qwen3-4B）：去掉过程优势 HotpotQA 0.480→0.463；去掉过程优势+相似度剪枝→0.430，多跳退化最大；增大树（分支[9,7,5,1], N_retain=3）平均 0.490→0.495 微增",
+    "训练：VeRL+SGLang，8×H20，约 68h；12K 训练实例（HotpotQA 10K + NQ 2K），2018 Wikipedia 语料，E5 检索 Top-3"
+  ],
+  "limitations": [
+    "Monte Carlo 估计 V(n_i) 依赖后代叶数量 |L(n_i)|：小子树叶少估计方差大，虽 1/√|L(n_i)| 正则化但深层节点叶数指数衰减，深层信用仍噪声大",
+    "在线树构造固定参数 N=8/D=4/N_retain=2，分支≈[8,4,2,1] 随深度衰减，深层探索不足；增大树仅微增（0.490→0.495）暗示收益饱和",
+    "Jaccard 剪枝基于检索段落集合相似度，假设'检索相似段落=冗余'，但不同 query 可能检索相似段落却含不同信息，剪枝可能误删有用分支",
+    "树节点为完整 agentic 步骤（推理+动作+观察），观察 token 在优化中被 mask，但检索观察质量（相关性）未进入信用信号，仅叶 EM 决定"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method: Monte Carlo value estimation V(n_i)=(1/|L(n_i)|)·Σ R_j"},
+    {"kind": "equation", "value": "Process advantage A(n_i)=(1/√|L(n_i)|)·[2V(n_i)−V(root)−V(p(n_i))]"},
+    {"kind": "section", "value": "Algorithm 1: Phase 1 tree construction (Jaccard pruning), Phase 2 reward/advantage"},
+    {"kind": "table", "value": "Main results: Qwen2.5-7B/3B, Qwen3-8B/4B across 7 QA benchmarks (EM)"}
+  ]
+}

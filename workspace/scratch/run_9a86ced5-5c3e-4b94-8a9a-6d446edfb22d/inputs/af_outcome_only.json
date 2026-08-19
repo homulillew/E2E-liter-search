@@ -1,0 +1,10 @@
+{
+  "name": "Outcome-Only Trajectory-Level Baseline",
+  "core_idea": "以最终答案正确性为唯一奖励，通过 GRPO 将轨迹级组相对优势广播到所有生成 token（检索结果掩码不计梯度）。不显式分解步骤级信用，依赖组内多 rollout 的相对比较与前缀共享树隐式提供步骤信号。是多数信用分配方法的改进基线与锚点。ReSearch 确立检索结果掩码范式，Search-R1 与 R1-Searcher 为同源 outcome-only 代表，'GRPO is Secretly a PRM' 从理论上揭示 GRPO 前缀共享树 B(G) 隐式提供步骤级信用——outcome-only 并非无步骤信号，而是隐式的。",
+  "representative_paper_refs": [
+    "paper_daab10e0-c204-4508-8670-1a0ccbc452c6",
+    "paper_416bd7e2-d5ad-47a3-b82c-97176d0a3eef",
+    "paper_4c011ab8-8aa9-4073-af29-7fb73f764e81",
+    "paper_4af115e6-2a01-4699-a39f-707b0dc998aa"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "paper_ref": "paper_a0c90780-0fb6-42cb-a900-e01be7dc4d6e",
+  "summary": "CAPO（Critic-Guided Action-Aligned Policy Optimization）针对长 horizon agent 任务中 PPO 仍在 token 粒度工作、而环境状态只在完整动作完成后才转移的错配，提出两个动作对齐设计：(1) 动作级信用分配：critic 在动作边界（完整动作最后 token）估计状态价值 V_φ(s^(t)_{M_t})，沿动作步时间线用 GAE 计算优势 Â_t^Act=Σ(γλ)^l·δ_{t+l}（δ_t=r_t+γV_φ(s_{t+1})−V_φ(s_t)），优势分配给整个动作并广播到其所有 token；(2) 动作感知策略比 w_t^Act=exp(μ̂+(1/√L_t)·Σ(z_i−μ̂))（α=1/2 批均值中心化），z_i 为 token 级 log-ratio，1/√L_t 归一化使比率方差与动作长度无关。两者在保持 token 级梯度计算兼容的同时实现动作级信用分配。",
+  "relevance_to_run": "代表'critic + 动作边界价值估计'路线，与 token 级 GRPO 形成粒度对比。其核心论点'环境状态只在完整动作后转移，故信用应按动作而非 token 分配'是对'GRPO 隐式 token 级信用'（GRPO is Secretly a PRM）的直接回应。动作感知策略比 + 1/√L_t 长度校准解决不同动作长度更新不一致问题（Table 2 消融：中心化 √+μ̂ 92.86/78.12 vs token 级 84.29/73.80 vs 乘积 74.29/68.72），是动作级方法特有的工程问题。GAE 粒度消融（Table 3：动作级 78.12 vs token 级 71.86）证实动作边界对齐关键。评测含多跳 QA、学术论文搜索（RealResearchQuery）、text-world 动作任务，跨场景证据较强。",
+  "contributions": [
+    "动作边界状态价值估计：critic 在完整动作最后 token V_φ(s^(t)_{M_t}) 评估状态，GAE 沿动作步时间线 Â_t^Act=Σ(γλ)^l·δ_{t+l}，优势分配给整个动作单元而非 token",
+    "动作感知策略比 w_t^Act=exp(μ̂+(1/√L_t)·Σ(z_i−μ̂))：α=1/2 批均值中心化，1/√L_t 归一化使比率方差与动作长度无关，i.i.d. 近似下归一化和方差 σ² 与 L_t 无关",
+    "保持 token 级梯度计算兼容：∇(w_t^Act·Â_t^Act)=(w_t^Act·Â_t^Act)/√L_t·Σ∇log π，L_t=1 退化为标准 token 比率",
+    "跨多跳 QA / 学术论文搜索（RealResearchQuery）/ ALFWorld/WebShop 四类任务验证，动作级 GAE 与长度校准均有消融支撑"
+  ],
+  "key_results": [
+    "Qwen3-4B：HotpotQA 64.12、2Wiki 66.48、MuSiQue 27.16、R²Q F1 0.318/Rec 0.590、ALFWorld Seen 92.86/Unseen 86.57、WebShop 78.12/58.20（全 9 项最优）",
+    "vs GiGPO（4B）：HotpotQA +5.98、2Wiki +5.21、MuSiQue +3.66、ALFWorld Seen +4.29、WebShop +10.99",
+    "vs GRPO（4B）：HotpotQA +7.51、WebShop Succ +14.0",
+    "Qwen3-1.7B：HotpotQA 45.19、2Wiki 56.64、MuSiQue 21.89、ALFWorld Seen 75.71、WebShop 70.40（全 9 项最优）",
+    "策略比消融（4B ALFWorld/WebShop）：token 级 84.29/73.80、乘积 74.29/68.72、均值 89.29/75.14、√ 90.71/76.18、动作感知中心化√+μ̂ 92.86/78.12",
+    "GAE 粒度消融（WebShop γ=0.99）：动作级 78.12（143.37 act tokens）vs token 级 71.86（248.41 act tokens）",
+    "训练成本：CAPO 189.54 s/iter vs PPO 195.37 s/iter（critic 101.18 vs 104.60），开销与 PPO 相当",
+    "工具使用（4B 论文搜索）：CAPO act tokens 2646.35（最少）、search 3.21、expand 19.84（最多），F1 0.318 vs 次优 0.306"
+  ],
+  "limitations": [
+    "依赖 critic 模型：引入价值网络训练与内存开销（critic 101.18 s/iter），与 critic-free 的 GRPO 路线（GiGPO/GraphGPO）相比成本更高，虽总开销与 PPO 相当但需额外 critic LR 1e-5",
+    "动作边界切分依赖动作定义清晰性：搜索 agent 中'动作'（一次检索调用 vs 一次推理段落）边界判定可能模糊，V_φ(s^(t)_{M_t}) 取最后 token 假设动作边界与 token 边界对齐",
+    "1/√L_t 归一化基于 i.i.d. 近似（归一化和方差 σ² 与 L_t 无关），实际 token log-ratio 非独立，长动作近似失效",
+    "ε=1e-3 对称裁剪极敏感（Table 4）：ε=1e-1 降至 83.57/69.33 仅 0.6-0.7% 活跃裁剪，超参敏感"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method: action-level GAE Â_t^Act=Σ(γλ)^l·δ_{t+l}, V_φ at action boundary"},
+    {"kind": "equation", "value": "Action-aware ratio w_t^Act=exp(μ̂+(1/√L_t)·Σ(z_i−μ̂)), α=1/2"},
+    {"kind": "table", "value": "Table 1 main (1.7B/4B); Table 2 policy-ratio ablation; Table 3 GAE granularity"},
+    {"kind": "table", "value": "Table 6 training cost (CAPO 189.54 vs PPO 195.37 s/iter)"}
+  ]
+}

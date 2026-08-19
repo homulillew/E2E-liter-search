@@ -1,0 +1,28 @@
+{
+  "completion_check_ref": "check_f3d2d789-3b99-417d-8257-9788330a0f73",
+  "verdict": "CONTINUE",
+  "reasons": [
+    "合同 7 项要求中，要求 1（代表性方法具体设计）、要求 3（主要技术路线覆盖）、要求 4（信用粒度区分）依赖的 10 个 ApproachFamily 中，9 个的代表性论文存在 primary-source 证据不足问题：9 篇代表性论文（SIOP/GiGPO/TreePS-RAG/Tree-GRPO/VPR/CAPO/TRCA/CalibAdv/EviSD）的 PaperAnalysis 明确记录'源覆盖缺口'且 key_locators 为空，分析仅基于 arXiv 摘要而非 inspect-source/read-source 的 primary source。按 Completion Guide 标准 4，仅基于摘要的代表性论文 PaperAnalysis 是 blocking deficiency。",
+    "具体而言：Graph & Tree-Based Structural Credit 家族的 3 个代表（GiGPO 298a922c、Tree-GRPO 76b8af20、TreePS-RAG 41033fde）、PRM 家族的 2 个代表（VPR 8191af3d、CAPO a0c90780）、Turn-Level 家族的 TRCA c4e986ce、Prefix 家族的 EviSD f476918d、Bidirectional/Multi-Reward 家族的 CalibAdv e91f3bfa、Info/PBRS 家族的 SIOP 1ef699eb 均为摘要级分析。",
+    "Finding '树/子组比较类信用提供保守但稳定的信号' 的两个 SUPPORTS 来源（GiGPO、Tree-GRPO）为摘要级分析，虽核心实证主张（Tree-GRPO >40 但 <45 EM）由深度阅读的 Protocols 论文（221495a4，有 locator 4.2.1 Outcome Evaluation）支撑，但机制级主张（GiGPO 子组优势机制、Tree-GRPO 树分叉点比较机制）缺乏 primary-source 依据。",
+    "其余 30 篇论文（含 Protocols 221495a4、ReSearch daab10e0、Search-R1 416bd7e2、R1-Searcher 4c011ab8、R1-Searcher++ 3574cb23、CriticSearch 1739c468、ABSeeker c57af5ce、IGPO 41e2995f、PiCA c1b85993、TIPS 2c2a8f08、GDCR d58cda55、GraphGPO f083b301、Shapley 12d3d3cc、ICA c87508b9、STAMP add92f65、TACO f2f5d4a3、MT-GRPO 90921b97、TCPO 39101eb9、TRACE 54e721df、PRAISE b8f0f118、PAIR 22dc2703、SAAS 3f275fd2、AgentRM 40c2efe0、CW-GRPO 6680fa71、BiCAA fbd00816、R-Search cf675027、DecomposeR 458b65d4、RL Long-Horizon 198220e5、Survey ccb6a258 等）有 inspect-source/read-source 依据，机制级与实证级主张有 primary-source 支撑，不构成 blocking。"
+  ],
+  "blocking_gaps": [
+    {
+      "description": "9 篇作为 ApproachFamily 代表性论文的 PaperAnalysis 仅基于 arXiv 摘要（key_locators 为空，明确记录源覆盖缺口），缺乏 inspect-source/read-source 的 primary-source 证据。这些论文的 arxiv_id 字段为 None 导致 DeepXiv inspect-source 返回 SOURCE_UNAVAILABLE，但它们在 other_identifiers.arxiv 中有 arxiv ID（如 2605.04984、2604.18401 等），可通过 WebFetch 获取 arxiv HTML 全文（arxiv.org/html/<id>）的 Method/Experiments 节做机制级与实证级分析。需修复的论文：SIOP(1ef699eb)、GiGPO(298a922c)、TreePS-RAG(41033fde)、Tree-GRPO(76b8af20)、VPR(8191af3d)、CAPO(a0c90780)、TRCA(c4e986ce)、CalibAdv(e91f3bfa)、EviSD(f476918d)。修复后需更新 PaperAnalysis 的 key_locators 与 contributions/key_results，使其基于 primary source 而非摘要。",
+      "requirement_refs": [
+        "requirement_1b0afe1f-f3bc-40e5-8386-bd2d23e7fb00",
+        "requirement_5143430a-d63a-4df5-ac87-0c7b68dd654a",
+        "requirement_73204326-0dbd-4799-8097-32b553d228f5"
+      ],
+      "approach_refs": [
+        "approach_dc821247-18ac-41e8-a8de-5bef43ddbbca",
+        "approach_972e4205-af40-48fd-bbf4-43db529911bc",
+        "approach_331290c1-ffd0-40a8-a596-9f952c5f63b7",
+        "approach_7165800d-e6dd-47c7-8487-faf8547db893",
+        "approach_acda87bd-4664-47fa-9c29-8816c227800e",
+        "approach_d7896612-ccc1-4192-8f8d-be6228837e32"
+      ]
+    }
+  ]
+}

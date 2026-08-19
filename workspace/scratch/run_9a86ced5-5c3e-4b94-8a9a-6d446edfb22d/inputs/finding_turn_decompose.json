@@ -1,0 +1,12 @@
+{
+  "statement": "轮次级信用分配（MT-GRPO/TCPO/TRACE/TRCA）在粒度与可计算性间取得平衡，且 MT-GRPO 揭示一个普遍设计缺陷：已有方法将轮次奖励与结果奖励先求和再轨迹归一化（R_i=R_i^O+R_i^T），丢失每轮贡献信息——强结果奖励淹没轮次信号。'先归一化再组合'原则（分别组归一化后再组合）保留每轮独立贡献。此原则对任何多信号信用分配（过程+结果、效率+正确性）都有方法论意义，且解释了为何简单加和多奖励（如 R-Search 的 r^α+r^e+r^f 等权）可能非最优。",
+  "approach_refs": [
+    "approach_331290c1-ffd0-40a8-a596-9f952c5f63b7",
+    "approach_acda87bd-4664-47fa-9c29-8816c227800e"
+  ],
+  "sources": [
+    {"paper_ref": "paper_90921b97-1e06-4734-989e-c50cf9fa2902", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_39101eb9-f3a9-437e-bca7-279358fb12b1", "relation": "SUPPORTS", "locator": {"kind": "section", "value": "Method"}},
+    {"paper_ref": "paper_cf675027-c96b-4d7f-982f-a3d068aa873d", "relation": "QUALIFIES", "locator": {"kind": "section", "value": "Method"}}
+  ]
+}

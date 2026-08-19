@@ -1,0 +1,30 @@
+{
+  "paper_ref": "paper_8191af3d-c7c3-4199-8bfe-e5745fc7d4b1",
+  "summary": "VPR（Verifiable Process Rewards for Agentic Reasoning）针对密集可验证 agent 推理问题（中间动作可被符号/算法 oracle 客观检验），把稀疏终端奖励 r_T^OR=𝕀(success)（t<T 时为 0）替换为密集回合级 verifier 奖励 r_t^VPR=𝒱(s_t,a_t)，𝒱:𝒮×𝒜→{0,1} 为任务特定 verifier。三种实例化：search-based（MCTS N=10000 模拟，有效集=argmax Q_MCTS）、constraint-based（数独唯一解 G*，有效 iff G*[i,j]=d）、posterior-based（扫雷后验 P(mine|s_t)，有效=揭示最小后验格或标记后验=1 格）。回合级 GRPO：A_{i,t}=(r_{i,t}^VPR−μ_t)/(σ_t+δ)，μ_t/σ_t 为回合 t 仍活跃轨迹组的均值/标准差，γ=0（每回合优势仅依赖即时 VPR 奖励无跨回合 bootstrap），无 KL 惩罚。理论：Prop 1 VPR 梯度等价加权模仿；Prop 2 不完美 verifier 偏差线性 ‖ĝ−g*‖≤G·ε̄；Prop 3 乘性成功机制下 ‖E[ĝ^VPR]‖=Θ(T) 而 ‖E[ĝ^OR]‖=Θ(T·p^T)→0，VPR 信号线性增长而 OR 信号指数衰减。",
+  "relevance_to_run": "代表'外部 oracle 密集验证'路线，与 CriticSearch（LLM critic）、ABSeeker（rubric）同用外部评估但 VPR 强调'符号/算法 oracle 的客观可验证性'——比 LLM judge 更可靠且可理论分析。其理论贡献 Prop 3（Θ(T) vs Θ(T·p^T)）形式化了长 horizon 信用分配的根本论点：outcome 奖励梯度信号随 horizon 指数衰减，verifier 奖励线性增长，是多数经验方法缺失的正式框架。Prop 2 偏差线性界 ‖ĝ−g*‖≤G·ε̄ 为'收益取决于 verifier 可靠性'提供形式依据，且 oracle 质量消融（N=100 MCTS 使训练比 Base 更差）实证验证。posterior-based verification（扫雷）实例化与搜索 agent 的概率推理直接相关。论文诚实承认对 oracle 质量的依赖与向开放环境扩展的挑战。",
+  "contributions": [
+    "把密集可验证 oracle 转为 RL 密集回合级监督 r_t^VPR=𝒱(s_t,a_t)，三种实例化（search/constraint/posterior verification）",
+    "回合级 GRPO：A_{i,t}=(r_{i,t}^VPR−μ_t)/(σ_t+δ)，γ=0 无跨回合 bootstrap，无 KL 惩罚，K=128 轨迹/步",
+    "理论 Prop 3：乘性成功机制下 VPR 梯度 Θ(T) 线性增长 vs OR 梯度 Θ(T·p^T) 指数衰减，形式化长 horizon 信用分配优势",
+    "理论 Prop 2：不完美 verifier 偏差线性 ‖ĝ−g*‖≤G·ε̄，收益取决于 verifier 可靠性"
+  ],
+  "key_results": [
+    "域内（5 runs×1024 games）：VPR 在所有指标胜出；扫雷 SR 10.39 vs OR 3.91 vs Base 0.78（密集后验 verifier 在 outcome 近零处起决定作用）；数独 SR 56.25 vs OR 48.44；井字棋 1st -0.09 vs OR -0.18",
+    "OOD 通用推理（7 benchmark 平均）：扫雷训练 VPR 62.59 vs Base 60.92（+1.67）；OR/MC-PR 增益 +0.24~+0.53 一致低于 VPR",
+    "OOD agent：扫雷训练 VPR ALFWorld SR 28.61（+4.48 vs Base）；数独训练 WebShop 分 34.29（+6.87）",
+    "oracle 质量消融（井字棋 MCTS N）：N=100 使训练比 Base 更差（-0.48 vs -0.31，OOD 58.47 vs 60.92）——弱 oracle 有害，与 Prop 2 线性偏差界一致；N=10000 默认最优",
+    "训练：Qwen3-4B thinking，100 GRPO 步，组 128 轨迹，8×H100，ROLL+vLLM+Megatron"
+  ],
+  "limitations": [
+    "依赖密集可验证问题——中间动作需可被符号/算法 oracle 检验，开放搜索任务中多数动作不可客观验证，适用范围受限（仅可形式化的游戏/约束推理）",
+    "oracle 构造成本高：search-based 需 MCTS N=10000 模拟，constraint-based 需唯一解，posterior-based 需完整状态枚举 |Ω(s_t)|，开放环境不可扩展",
+    "弱 oracle 有害（N=100 比 Base 更差）：Prop 2 线性偏差界 ε̄ 大时梯度偏差 G·ε̄ 主导信号，verifier 质量是方法可行性的硬约束",
+    "γ=0 无跨回合 bootstrap：每回合优势仅依赖即时 verifier 奖励，忽略回合间信用传播，长 horizon 多步贡献可能被低估"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method: r_t^VPR=𝒱(s_t,a_t), three verifier instantiations"},
+    {"kind": "equation", "value": "Turn-level GRPO A_{i,t}=(r_{i,t}^VPR−μ_t)/(σ_t+δ), γ=0"},
+    {"kind": "proposition", "value": "Prop 2: ‖ĝ−g*‖≤G·ε̄ (linear bias); Prop 3: Θ(T) vs Θ(T·p^T)"},
+    {"kind": "table", "value": "Table 1 in-domain; Table 4/5 oracle-quality ablation (MCTS N)"}
+  ]
+}

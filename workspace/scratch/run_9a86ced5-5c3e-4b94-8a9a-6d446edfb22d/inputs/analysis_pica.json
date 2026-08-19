@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_c1b85993-4d42-43b2-b4a4-8d9b0f96720f",
+  "summary": "PiCA（Pivot-based Credit Assignment）用基于势函数的奖励塑形（PBRS）为搜索 agent 提供密集步骤级信用：定义成功概率 f(t)=P(l=1|s_t,a_t) 与相对成功增益 g(t)=(f(t)-f(t-1))/f(t-1)，以势函数 Φ(s_t)=log f(t) 在 γ=1、中间环境奖励 R=0 下得到步骤奖励 r_t=log f(t)-log f(t-1)=log(1+g(t))。训练一个奖励模型估计 f(t)，并用'pivot 步'（推导出 golden 子查询/子答案的关键进展步）做显式监督 + outcome 隐式监督，使模型能自主为非 pivot 中间步打分。",
+  "relevance_to_run": "代表'基于势函数的奖励塑形（potential-based reward shaping）'路线：把经典 RL 的 PBRS（Ng-Harada-Russell，保证最优策略不变）迁移到搜索 agent，用'成功概率的对数'作势函数，步骤奖励即势函数差分。与 IGPO（信息增益=策略对答案概率的边际增量）形式上相近但来源不同：PiCA 的 f(t) 来自训练的奖励模型估计，IGPO 来自策略自身概率。Pivot 步概念提供了一种'进展里程碑'的稀疏锚点，结合 outcome 隐式监督让奖励模型泛化到非 pivot 步。",
+  "contributions": [
+    "将 Potential-Based Reward Shaping（PBRS）引入搜索 agent：势函数 Φ(s_t)=log f(t)，步骤奖励 r_t=Φ(s_t)-Φ(s_{t-1})=log(1+g(t))，γ=1 时等价于相对成功增益的对数",
+    "相对成功增益 g(t)=(f(t)-f(t-1))/f(t-1)：归一化的成功概率增量，g>0 为有效进展、g<0 为引入错误，成功概率可分解为 f(t)=f(0)∏(1+g(k))",
+    "Pivot 步显式监督：对推导出 golden 子查询/子答案的 pivot 步用 L_gold=-Σ log(g_t) 强制正进展，结合 outcome 隐式监督 L_outcome 让奖励模型自主为非 pivot 中间步打分",
+    "训练独立奖励模型（Qwen2.5-3B）估计 f(t)，再用于 PPO+GAE 的搜索 agent 训练"
+  ],
+  "key_results": [
+    "奖励模型 Qwen2.5-3B-Instruct 在新 MuSiQue（~60K 轨迹+步骤标注）上全参微调；搜索 agent Qwen2.5-3B/7B-Instruct，E5 检索器+2018 Wikipedia，每步 3 文档，最多 4 轮，PPO+GAE（λ=1,γ=1,β=0.001,ε=0.2），NQ+HotpotQA 训练",
+    "7 个 QA benchmark（ID: NQ/HotpotQA；OOD: TriviaQA/PopQA/2Wiki/MuSiQue/Bamboogle），EM 与 F1",
+    "3B 平均 EM 0.396，优于 Search-R1(0.325)、TIPS(0.336)、StepSearch(0.296)、ZeroSearch(0.318)；7B 平均 EM 0.426，优于 TIPS(0.417)、Search-R1(0.385)",
+    "在多跳任务 MuSiQue/Bamboogle 上优势显著（7B Bamboogle EM 0.419 vs Search-R1 0.368）"
+  ],
+  "limitations": [
+    "需训练独立奖励模型估计 f(t)，且需 pivot 步的步骤级标注（golden 子查询/子答案），标注成本高",
+    "PBRS 的理论保证（最优策略不变）依赖势函数定义在状态上，但 f(t) 由学习的奖励模型估计，估计误差会直接污染步骤奖励且无 PBRS 的理论保证",
+    "成功概率 f(t) 的估计依赖 ground-truth 答案标签，训练时可用、推理时不可用——奖励模型是训练辅助",
+    "与 TIPS（同为 turn-level information-potential）在 7B 上差距很小（0.426 vs 0.417），方法独特性的净增益需更多证据"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Methodology"},
+    {"kind": "section", "value": "Experiments"}
+  ]
+}

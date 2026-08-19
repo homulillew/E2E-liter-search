@@ -1,0 +1,27 @@
+{
+  "paper_ref": "paper_39101eb9-f3a9-437e-bca7-279358fb12b1",
+  "summary": "TCPO（Turn-Level Credit Policy Optimization）针对多轮 verifier 设定（每轮 verifier 评分 r_{i,k}∈[0,1]），把评分轨迹转为轮级信用的三参考分解：(1) 回顾信用 c_ret=α+·Δ_{i,k}+α0·I_keep-α-·I_succ·[m-r]_+，其中 m_{i,k}=max_{t<k} r_{i,t}（前序最佳）、Δ=[r-m]_+（改进），三项分别奖励改进、保持（已达成功后维持最佳）、惩罚成功后回归；(2) 事后估计 c_hin=b·(u-ū^{-i})，b=1[m<τ]·1[Δ=0]（成功前非改进轮的门控），u=max_{t≥k} r_{i,t}（未来最佳），ū^{-i} 为同 prompt 同轮其他符合门控轨迹的留一基线，处理回顾信用为零的非改进轮；(3) 预算反事实优化：对高 surprisal ξ=-avg log π_old（信用不确定代理）的符合门控非改进轮，固定历史 h_{i,k} 采样 M 个替代输出估计反事实。信用在 prompt-轮组内归一化、早轮先验加权、广播到对应轮 token、GRPO 裁剪目标优化。",
+  "relevance_to_run": "代表'三参考轮级信用分解'路线，机制最精细之一：回顾（前序最佳）、事后（未来最佳）、反事实（同历史替代）三参考互补，覆盖改进/保持/回归/非改进全场景。与 ABSeeker（答案回溯线索）、BiCAA（双向）同用多信号但 TCPO 的三参考框架更系统。'成功后保持与回归'的显式处理（I_keep/I_succ）是独特贡献——多数方法只奖励改进或最终成功，忽略成功后维持/退步的信用。'高 surprisal=信用不确定'用反事实优化预算是计算效率的巧思。与 GiGPO（锚状态分组）同用同 prompt-轮组归一化但 TCPO 按信用类型分组。局限：依赖每轮 verifier 评分（搜索 agent 中需 LLM judge 或答案检查器），反事实采样有额外开销。",
+  "contributions": [
+    "三参考轮级信用分解：回顾（前序最佳 m）、事后（未来最佳 u）、反事实（同历史替代）三参考互补",
+    "回顾信用 c_ret 三项：改进 Δ=[r-m]_+、保持 I_keep（成功后维持最佳）、回归惩罚（成功后退步），显式处理成功后维持/退步",
+    "事后估计 c_hin：成功前非改进轮（b 门控）用留一未来最佳基线，处理回顾信用为零的轮",
+    "预算反事实优化：高 surprisal（信用不确定代理）的轮才采样替代，计算效率优先",
+    "prompt-轮组归一化 + 早轮先验加权 + GRPO 裁剪目标"
+  ],
+  "key_results": [
+    "（方法节未含完整实验表，实验数值需读 Experiments 节获取）"
+  ],
+  "limitations": [
+    "依赖每轮 verifier 评分 r_{i,k}∈[0,1]，搜索 agent 中需 LLM judge 或答案检查器每轮评分，开销大",
+    "反事实优化需固定历史采样 M 个替代，额外 rollout 开销（虽预算限制在高 surprisal 轮）",
+    "三参考的权重 α+/α0/α- 与成功阈值 τ、surprisal 预算 L 均为超参",
+    "留一基线 ū^{-i} 需同 prompt 同轮足够多符合门控轨迹，稀疏时退化为零",
+    "本分析基于 Method 节，完整实验数值未获取"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "Method"},
+    {"kind": "section", "value": "3.0.1 Retrospective Credit"},
+    {"kind": "section", "value": "Hindsight Estimation"}
+  ]
+}

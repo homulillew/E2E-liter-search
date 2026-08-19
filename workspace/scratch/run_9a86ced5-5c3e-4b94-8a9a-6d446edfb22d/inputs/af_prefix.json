@@ -1,0 +1,9 @@
+{
+  "name": "Prefix-Based & Marginal Gain Credit",
+  "core_idea": "利用前缀状态（prefix state）生成前缀回答，用相邻前缀的边际增益或前缀奖励模型估计步骤信用。PRAISE 用前缀 rollout 复用，过程奖励 r_t^proc=α(v_t-v_{t-1})（相邻前缀回答评分差），一次 rollout 生成 T+1 样本；PAIR 用前缀感知内部奖励模型（prefix-aware internal RM）做多轮优化；EviSD 用证据条件自蒸馏（evidence-conditioned self-distillation）将证据利用能力蒸馏为信用信号。共同点：以前缀回答的'若在此停止回答结果如何'为反事实信号，但用前向截断而非移除式反事实（区别于 ICA/Shapley）。PRAISE 的边际增益是轻量反事实，EviSD 的自蒸馏是间接信用。",
+  "representative_paper_refs": [
+    "paper_b8f0f118-6ae6-41b0-b278-ee820d5a105a",
+    "paper_22dc2703-0f67-4cbd-b25c-4013d4550c00",
+    "paper_f476918d-617a-4d54-86ab-dedcaebc4b0e"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "paper_ref": "paper_76b8af20-e006-4572-96af-3dcea023cad8",
+  "summary": "Tree-GRPO（Tree-based Group Relative Policy Optimization）把 rollout 组织为分支树而非独立链：每个树节点代表完整 agent 交互步骤 (τ,a,o)，共享公共前缀使固定 token/工具调用预算下可生成更多 rollout（预算公式 E[B_tree]=M·B+L·N·B/2，因子 1/2 因随机选节点期望深度为最大深度一半）。两层组相对优势：intra-tree（Eq. 6，同父节点的兄弟分支组）与 inter-tree（跨所有树），加性组合 Â_tree=Â_Intra-tree+Â_Inter-tree（Eq. 7）。关键洞察：树结构轨迹即使仅用 outcome 奖励也能自然构造步骤级过程监督——在每个分叉点，子分支共享前缀 ℋ_<t 但后缀发散，回报差异可归因于后缀决策（受控比较）。理论证明（Prop 3.1）intra-tree 组相对优化在二元奖励下等价于步骤级 DPO，仅权重项 w 不同（DPO 用 σ(β·log-ratio)，intra-tree GRPO 用 p_θ(win)·p_θ(loss)）。",
+  "relevance_to_run": "代表'树结构 rollout + 前缀共享隐式过程监督'路线，与 TreePS-RAG（树 + Monte Carlo 步骤效用）、GraphGPO（图聚合）同属结构化 rollout 但 Tree-GRPO 强调前缀共享的效率与'树结构天然产生步骤级信号'。其'intra-tree 优化等价于步骤级 DPO'（Prop 3.1，Eq. 11 vs Eq. 10 仅权重 w 不同）是把树方法与 DPO 联系的理论贡献，证明树基 RL 隐式执行步骤级偏好优化。与'GRPO is Secretly a PRM'（前缀共享树 B(G) 隐式步骤信用）思想同源——Tree-GRPO 显式构造树以利用该结构。关键实证：intra-tree 单独在 N=2 分支时训练崩溃（基线估计不可靠），inter-tree 单独稳定但较弱，两者加性组合最稳健（Table 4）。",
+  "contributions": [
+    "树结构 rollout：节点为完整 agent 交互步骤，前缀共享使固定预算下 rollout 数量增加（预算 E[B_tree]=M·B+L·N·B/2）",
+    "树结构天然产生步骤级过程监督：分叉点子分支共享前缀 ℋ_<t 但后缀发散，回报差异归因于后缀决策，仅需 outcome 奖励",
+    "intra-tree（同父兄弟分支，Eq. 6）+ inter-tree（跨树）两层组相对优势，加性组合 Â_tree=Â_Intra+Â_Inter（Eq. 7）",
+    "理论证明（Prop 3.1）intra-tree 组相对优化在二元奖励下等价于步骤级 DPO（Eq. 11 vs Eq. 10 仅权重 w 不同：p_θ(win)·p_θ(loss) vs σ(β·log-ratio)）"
+  ],
+  "key_results": [
+    "多跳 QA（Qwen2.5-3B，预算≈4）：Tree-GRPO 平均 36.8 vs GRPO 31.8（+16%）；HotpotQA 42.4 vs 39.0，2Wiki 43.7 vs 36.3，MuSiQue 17.8 vs 15.2，Bamboogle 43.2 vs 36.8",
+    "跨模型规模（多跳平均）：1.5B Tree-GRPO 19.1 vs GRPO 11.3（+69%）；3B +38%；14B 45.3 vs 41.8（+8.4%）",
+    "预算效率（3B，预算≈2）：树基多跳平均 31.6 vs 链基 14.9（+112%）",
+    "Web-Agent（Qwen2.5-14B GAIA）：Tree-GRPO 21.0 vs GRPO 16.4（+28%）",
+    "优势组件消融（3B 预算≈4）：intra-tree 单独崩溃；inter-tree 单独 33.8（+6.3%）；intra+inter 完整 36.8（+16%）——证实两层组合必要性，小分支 intra-tree 基线不可靠",
+    "树粒度消融：token/句子级树搜索平均 22.2（低于链 GRPO 31.8）；agent 步骤级树搜索 36.8——步骤级粒度关键",
+    "工具调用：树基方法多跳 QA 平均工具调用 2.4→3.0"
+  ],
+  "limitations": [
+    "intra-tree 单独在少分支（N=2）时训练崩溃（Table 4）：兄弟组小致基线估计不可靠，必须与 inter-tree 组合才稳定，说明树信用信号依赖足够分支数",
+    "树构造参数（M=2,N=2,L=1 默认）需手调，预算公式 E[B_tree]=M·B+L·N·B/2 假设随机选节点期望深度为最大深度一半，深层节点探索不足",
+    "前缀共享假设步骤可重用，但搜索 agent 中检索结果随 query 变化，前缀共享的语义等价性需验证；token/句子级树搜索反而低于链基（22.2 vs 31.8）",
+    "intra-tree 等价 DPO 的理论证明（Prop 3.1）限二元奖励 {1,0}，连续奖励下等价性未证"
+  ],
+  "key_locators": [
+    {"kind": "section", "value": "3.2 Advantage Estimation (Eq. 6 intra-tree, Eq. 7 combined)"},
+    {"kind": "section", "value": "3.3 Implicit Step-Level Preference Learning (Prop 3.1, Eq. 10-12)"},
+    {"kind": "equation", "value": "Eq. 4 budget E[B_tree]=M·B+L·N·B/2; Eq. 11 intra-tree gradient vs Eq. 10 step-DPO gradient"},
+    {"kind": "table", "value": "Table 4: advantage-component ablation (intra/inter/combined, budget 4 & 8)"}
+  ]
+}
