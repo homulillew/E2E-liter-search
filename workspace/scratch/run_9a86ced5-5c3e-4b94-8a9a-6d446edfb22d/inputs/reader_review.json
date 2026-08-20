@@ -1,7 +1,7 @@
 {
-  "blind_read_digest": "8fc70b572a11de2bb245d6313eb13fe6751ca2322cbea0ca213ae1bbffccefd9",
-  "brief_digest": "f3237f870f3ea319160e9e5b55f790cdcaf11dff9e54eba58b8b56a1d16ba63d",
-  "manuscript_digest": "8111aceb72256abae273805bc8ac9ce86db1859c73d1735233d2891e7b490478",
+  "blind_read_digest": "4581d83ce4a9906254b40c927d075c8ff373002d45a7e9ee0c0e8ac8c55d8b06",
+  "brief_digest": "674091b9d8f03b01b2cb8824114ec8dc251f94c65172596ff057e01f3b0c0412",
+  "manuscript_digest": "1425d176a4fe5efb7b4c11ea7fb01ed63a48dfc518de163c78a0a851b0e9c384",
   "repair_target": null,
-  "rationale": "Phase 1 Blind Read 冻结无 blocking_issues：新鲜读者仅凭渲染报告即可获得三层可复述理解——(1) 问题与基础范式（检索结果掩码 + outcome-only 广播优势 + GRPO 隐式步骤信用，后者把核心问题重构为'显式净增益是否超过隐式基线'）；(2) 10 条路线按机制亲缘分组的公式级机制差异（结构比较/过程奖励/信息势/反事实/轮次奖励/前缀增益/过度搜索/回顾critic/双向多奖励），每条路线点明信用粒度、可计算性成本与相对 outcome-only 基线的差异；(3) 以 Protocols 统一控制对比为主轴的实证证据（语料完整性决定排名、查询召回率反降、信息增益致过度搜索、outcome-only 仍是强基线、长周期量尺不足）+ 5 个开放问题 + 中心判断。报告全程保留实验条件并区分单篇与多篇一致证据。Phase 2 核验 Brief 是否覆盖 Contract 的 7 项交付关切：(1) 代表性方法具体设计——promise/focus 以公式级机制差异承诺；(2) 近期前沿 + 双通道——Protocols(2026) 与 2025-2026 语料满足；(3) 主要技术路线（PRM/步骤级优势分解/奖励塑造/离线偏好）——10 路线按机制分组覆盖；(4) 信用粒度区分（动作/步骤/工具调用/查询质量）——'信用粒度'框架 + 公式级定位；(5) 主要矛盾/开放问题——5 个开放问题覆盖稀疏-长轨迹、噪声污染、奖励黑客、标注成本、迁移性；(6) 证据边界区分——arc 明确区分单篇与多篇一致；(7) 保留实验条件——promise(2) 与 focus(2) 明确。Brief 内部自洽且未遗漏任何必需交付关切，冻结 Blind Read 无阻断项，手稿忠实实现 Brief 的 arc。Reader PASS。"
+  "rationale": "Phase 2 Brief Check：冻结的 Blind Read 实际形成的认知路径与 Brief 设计的认知路径一致。Brief 的 arc（问题→粗到细路线→跨路线实证判断→开放问题/证据边界）在 Blind Read 中完整复现：问题与检索结果掩码共识起点、轨迹级/轮次级/步骤级/动作级与结构比较的粗到细路线、受控研究的语料完整性/过度搜索/跨模型迁移性判断、五条证据边界。Brief 的 promise（多路线机制迥异、粒度—来源—可计算性系统性取舍、outcome-only 因 GRPO 前缀共享树隐式步骤信用而难超越、对显式步骤信用必要性的挑战）在 Blind Read 中均被读者实际建立。Brief 的 frame（三角解释视角、检索结果掩码共识、过程奖励催生过度搜索）与 focus（机制差异与 outcome-only 挑战，背景话题不上升为主线）均无结构性偏离。Contract 要求的交付关注点（主要路线、代表方法、核心机制差异、关键实证证据、开放问题与证据边界、可复述领域理解）在 Blind Read 中均有对应。冻结 Blind Read 无 blocking issues，Phase 2 未发现 Brief 遗漏 Contract 要求的交付关注点，亦未发现实际理解与设计意图的结构性差异。repair_target 为 null。"
 }

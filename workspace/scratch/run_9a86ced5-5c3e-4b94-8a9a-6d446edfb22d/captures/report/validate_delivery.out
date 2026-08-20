@@ -1,0 +1,1 @@
+{"command": "validate-delivery", "ok": true, "result": {"delivery_basis": {"completion_check_ref": "check_98fadc93-9ce5-4191-9f41-6cf446b8da4f"}, "validated_artifacts": ["REPORT"]}}

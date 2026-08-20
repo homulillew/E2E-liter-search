@@ -1,6 +1,6 @@
 {
   "artifact_kind": "REPORT",
-  "content_sha256": "a56a65989bf0d3af88740dbd5c723e1ce00f5262ad15412a456fd8733ea3c075",
+  "content_sha256": "b7da2a8be3765dec0f4322207cf9aabe4cb0d18b23a08ee80220eae19497e606",
   "delivery_basis": {
     "completion_check_ref": "check_98fadc93-9ce5-4191-9f41-6cf446b8da4f",
     "type": "completion_pass"

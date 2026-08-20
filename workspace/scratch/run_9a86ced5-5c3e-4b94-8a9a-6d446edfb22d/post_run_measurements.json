@@ -1,0 +1,117 @@
+{
+  "experiment": "Delivery-only E2E (current installed literature-research skill)",
+  "run_id": "run_9a86ced5-5c3e-4b94-8a9a-6d446edfb22d",
+  "branch": "e2e/delivery-only-agent-search-current-skill",
+  "final_state": {
+    "state_revision": 178,
+    "lifecycle": "CLOSED",
+    "outcome": "COMPLETE"
+  },
+  "delivery_lifecycle": {
+    "start_lifecycle": "CLOSED (accepted Research State, revision 177)",
+    "after_reopen": "DELIVERY",
+    "end_lifecycle": "CLOSED (COMPLETE, revision 178)",
+    "research_rerun": false,
+    "completion_rerun": false
+  },
+  "report_artifact": {
+    "path": "workspace/runs/run_9a86ced5-5c3e-4b94-8a9a-6d446edfb22d/artifacts/report.md",
+    "artifact_kind": "REPORT",
+    "size_bytes": 32795,
+    "char_len": 19009,
+    "line_count": 137,
+    "content_sha256": "b7da2a8be3765dec0f4322207cf9aabe4cb0d18b23a08ee80220eae19497e606"
+  },
+  "report_structure": {
+    "heading_count": 10,
+    "heading_tree": [
+      {"level": 1, "text": "搜索智能体强化学习中的信用分配：技术路线与取舍"},
+      {"level": 2, "text": "问题：稀疏最终奖励如何归因到搜索动作"},
+      {"level": 2, "text": "解释视角：信用信号的粒度—来源—可计算性"},
+      {"level": 2, "text": "轨迹级结果反推：outcome-only 基线及其隐式信用"},
+      {"level": 2, "text": "轮次级：把轨迹切成回合"},
+      {"level": 2, "text": "步骤级：过程奖励、势函数与边际增益"},
+      {"level": 2, "text": "动作级与结构比较：树、图与子组"},
+      {"level": 2, "text": "跨路线的实证判断"},
+      {"level": 2, "text": "证据边界与开放问题"},
+      {"level": 2, "text": "References"}
+    ],
+    "atx_headings": 10,
+    "setext_headings": 0,
+    "table_count": 0,
+    "bullet_list_items": 3,
+    "ordered_list_items_in_references": 36,
+    "fenced_code_blocks": 0
+  },
+  "math": {
+    "inline_math_spans": 36,
+    "display_math_spans": 0,
+    "mathjax_renderability_preflight": "exercised at put-report-manuscript and render-reader-preview (configured MathJax renderer; no unrenderable TeX rejected)"
+  },
+  "citations": {
+    "manuscript_citation_declarations": 36,
+    "unique_paper_ref_in_declarations": 36,
+    "numeric_citation_ref_max": 36,
+    "numeric_citation_ref_count_unique": 36,
+    "body_navigation_links_first_use": 36,
+    "references_entries": 36,
+    "unique_cited_papers_by_arxiv_id": 36
+  },
+  "reader_gate": {
+    "phase1_blind_read": {
+      "stage": "BLIND_READ_FROZEN",
+      "blind_read_digest": "4581d83ce4a9906254b40c927d075c8ff373002d45a7e9ee0c0e8ac8c55d8b06",
+      "blocking_issues_count": 0,
+      "received_understanding_char_len": 3776
+    },
+    "phase2_brief_check": {
+      "stage": "READER_PASS",
+      "repair_target": null,
+      "rationale_char_len": 587,
+      "reader_pass": {
+        "brief_digest": "674091b9d8f03b01b2cb8824114ec8dc251f94c65172596ff057e01f3b0c0412",
+        "manuscript_digest": "1425d176a4fe5efb7b4c11ea7fb01ed63a48dfc518de163c78a0a851b0e9c384"
+      }
+    },
+    "repair_cycles": 0
+  },
+  "integrity_review": {
+    "disposition": "PASS",
+    "issues_count": 0,
+    "revise_target": null,
+    "integrity_pass": {
+      "delivery_basis_key": "{\"completion_check_ref\": \"check_98fadc93-9ce5-4191-9f41-6cf446b8da4f\"}",
+      "brief_digest": "674091b9d8f03b01b2cb8824114ec8dc251f94c65172596ff057e01f3b0c0412",
+      "manuscript_digest": "1425d176a4fe5efb7b4c11ea7fb01ed63a48dfc518de163c78a0a851b0e9c384"
+    },
+    "repair_cycles": 0,
+    "reopen_research": false
+  },
+  "digests": {
+    "brief_digest": "674091b9d8f03b01b2cb8824114ec8dc251f94c65172596ff057e01f3b0c0412",
+    "manuscript_digest": "1425d176a4fe5efb7b4c11ea7fb01ed63a48dfc518de163c78a0a851b0e9c384",
+    "blind_read_digest": "4581d83ce4a9906254b40c927d075c8ff373002d45a7e9ee0c0e8ac8c55d8b06",
+    "content_sha256": "b7da2a8be3765dec0f4322207cf9aabe4cb0d18b23a08ee80220eae19497e606"
+  },
+  "presentation_preflight": {
+    "put_report_manuscript_stage": "MANUSCRIPT_ACCEPTED",
+    "render_reader_preview_ok": true,
+    "deterministic_token_check": "passed (no unsupported {{...}} tokens; nested LaTeX brace collision p_{\\text{teacher}} -> p_\\text{teacher} fixed in authoring to avoid }} sequence)",
+    "citation_validation": "passed (36 declarations, 36 tokens, 36 navigation, no missing/unused/malformed)",
+    "internal_ref_leakage_check": "passed",
+    "math_delimiter_check": "passed (supported $...$/\\(...\\)/\\[...\\])",
+    "mathjax_renderability": "passed"
+  },
+  "corpus_facts_accepted_research_state": {
+    "state_revision_at_delivery_start": 177,
+    "papers_total": 39,
+    "paper_analyses": 39,
+    "approach_families": 10,
+    "findings": 9,
+    "open_problems": 5,
+    "investigation_gaps": 1,
+    "completion_checks": 2,
+    "delivery_basis_completion_check_ref": "check_98fadc93-9ce5-4191-9f41-6cf446b8da4f"
+  },
+  "notes": "Measurements only. No target values. No A/B quality judgment vs prior report. No evaluation of report quality. No editorial recommendations."
+}
