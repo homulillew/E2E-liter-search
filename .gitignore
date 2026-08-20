@@ -2,3 +2,6 @@
 .claude/skills/literature-research/.venv/
 __pycache__/
 *.pyc
+
+# npm dependencies (installed by setup.py, not source)
+.claude/skills/literature-research/runtime/src/my_search_harness/runtime/math/node_modules/
