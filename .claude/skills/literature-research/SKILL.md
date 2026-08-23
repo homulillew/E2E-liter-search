@@ -384,6 +384,12 @@ with source-access/accounting revisions, so never equate a cognitive reading wav
 `state_revision`. On conflict, reload and re-synthesize; Python never semantically merges
 stale reader outputs.
 
+When admitting reader understanding into durable State, use the Run's primary working
+language in a natural, compact, technically accurate form. Normalize obvious
+translationese and private shorthand without changing meaning or grounding; preserve
+canonical English rather than inventing an awkward translation. The detailed boundary
+belongs to `RESEARCH_PROTOCOL.md`.
+
 ## Perform serial global synthesis
 
 Synthesis is part of each research iteration, not a final stage. After a meaningful
@@ -560,6 +566,10 @@ Authoring starts from `report-authoring-context`, the current Lean Report Brief,
 materialization, evidence placement, and presentation choices. Use `delivery-inspect` /
 `delivery-read-source` only for targeted paper-level detail or verification needed to
 realize accepted semantics, never to form new Research semantics.
+
+State and Brief wording are not prose authority. Authoring re-expresses their accepted
+semantics as mature target-language prose and performs the Writing Guide's target-language
+finished-product read before Fresh Reader; this creates no new stage or artifact.
 
 Fresh Reader follows `REPORT_REVIEW_GUIDE.md` and receives no Research evidence context.
 Phase 1 sees only the deliverable description, target Audience, Review Guide, and rendered
@@ -772,6 +782,11 @@ after the self-check passes. Runtime requires the submitted `source_runs` to exa
 match a freshly recomputed projection, validates every contributing ref in that same
 universe, renders root/Area indexes and `papers.json`, validates links and digests, and
 atomically publishes the build. On mismatch, rebuild from a fresh projection.
+
+Re-express accepted cognition in natural target-language technical prose; do not copy
+State wording mechanically, and preserve canonical English when a forced translation
+would be awkward or ambiguous. This lexical freedom never raises the accepted semantic
+ceiling defined by the Wiki Build Guide.
 
 If Wiki validation or publication fails, correct the draft and retry. The previous Wiki
 and the valid Report remain intact; do not automatically reopen Research. See

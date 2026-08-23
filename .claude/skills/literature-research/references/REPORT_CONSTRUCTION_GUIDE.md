@@ -36,6 +36,10 @@ arc        这些理解应按怎样的认知依赖逐步形成
 focus      有限的读者注意力应主要花在哪里，哪些内容只需作为背景
 ```
 
+这些字段表达的是认知设计，不是最终正文草稿。Constructor 应使用清楚、自然、紧凑的工作语言，但 Brief wording 不具有 lexical authority；Authoring 不需要逐句复用 `audience`、`promise`、`frame`、`arc` 或 `focus` 的原句。
+
+accepted Research State 中已经出现的某个短语同样不具有措辞约束力。Constructor 应保留其中已接受的语义关系，同时用最清楚的语言声明认知设计，而不是机械复制 State wording。换言之：Brief 是 cognitive authority，不是 prose wording authority。
+
 可以用下面五个反例检查 Brief 是否退化：
 
 ```text

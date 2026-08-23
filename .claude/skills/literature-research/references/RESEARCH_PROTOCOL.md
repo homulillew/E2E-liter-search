@@ -445,6 +445,33 @@ discovery.
 acceptance/refinement, Approach taxonomy, Findings and source relations, OpenProblems,
 Gaps, Paper disposition, and global synthesis.
 
+### Language at durable State admission
+
+The Deep Reader's ephemeral handoff serves accurate paper-local understanding first. It
+may preserve canonical terminology from the Primary Source; it is not publishable prose
+and does not need to translate every English term merely for surface uniformity.
+
+When the Main Researcher accepts or refines that understanding for durable Research
+State, natural-language fields in `PaperAnalysis`, `ApproachFamily`,
+`LandscapeFinding`, `OpenProblem`, `InvestigationGap`, and related State use the Run's
+primary working language in a natural, direct, technically accurate, and compact form.
+Durable State is a long-lived cognition interface, not a translation cache for source
+wording. Do not carry English vocabulary, collocations, or syntax across word for word.
+Where a field has stable canonical English but a Chinese equivalent would be awkward,
+ambiguous, or nonstandard, preserve the English term or embed it in a natural explanation.
+
+State need not have publication-level style, narrative flow, or reader calibration. It
+should, however, avoid obvious translationese, private shorthand, and misleading calques
+that would burden a future Researcher or Delivery role. Natural working language does
+not mean all-Chinese terminology; canonical English is preferable to an unnatural
+translation.
+
+PaperAnalysis acceptance/refinement includes the wording normalization needed to meet
+this durable boundary. That normalization is not new synthesis when it preserves the
+paper-level meaning, claim strength, conditions, and source grounding. It must never
+beautify wording by changing what the paper establishes, and language quality is not a
+new Completion requirement or score.
+
 The Deep Reader may flag unexpected discoveries, but does not assign global Paper
 importance, decide final taxonomy or consensus, create the final Finding/OpenProblem,
 resolve a Gap, choose Delivery prominence, or mutate authoritative State.

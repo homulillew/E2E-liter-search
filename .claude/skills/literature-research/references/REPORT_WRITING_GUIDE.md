@@ -18,6 +18,12 @@ Lean Brief     → 决定目标读者应形成什么理解
 Authoring      → 决定如何把这些理解实现成成熟文章
 ```
 
+> **Semantic fidelity does not imply lexical fidelity.**
+
+Research State 对研究含义具有约束力，Lean Brief 对认知意图具有约束力，但二者的具体 wording 都不是可发布语言 authority。Authoring 忠实实现上游语义，不等于复用上游句子、术语翻译或抽象表达。
+
+如果 `PaperAnalysis`、`ApproachFamily`、`LandscapeFinding`、`OpenProblem` 或 Brief `frame` 等自然语言字段带有英文直译、内部 shorthand、目标语言中不自然的搭配或句法，Authoring 应在不改变 meaning、claim strength、condition、comparison relation 或 evidence boundary 的前提下重新措辞。Research State 的自然语言字段是 semantic input，不是可以直接复制进报告的成熟 prose source。
+
 Authoring **拥有**：
 
 - 最终标题与 heading 文本、层级、顺序和父子结构；
@@ -249,6 +255,10 @@ Authoring 根据 Brief 的 `arc` 与当前材料自行决定最终 section、hea
 
 概念表达正式，句法保持自然。普通动作优先使用自然中文；正式模型名、算法名和领域内稳定英文术语可保留。
 
+自然中文不等于把所有术语翻译成中文。`jailbreak`、`prompt injection`、`T2I`、`ASR`、`CLIP`、`process reward model` 等术语是否保留英文，应服从实际领域用法与上下文清晰度，而不是语言纯度。若英文术语没有自然、稳定、无歧义的中文对应表达，优先保留 canonical English，或用自然中文解释其含义；不要制造生硬或可能误导读者的直译词。
+
+不要因为上游 State 写成某句话就原样复读。比如，State 中为了紧凑而写下的“过滤器/对齐是单模态或表面级的，无法在组合时联合相关 image+text”，在不改变其 accepted semantics 的前提下，可以在正文中自然实现为“现有安全机制往往分别检查图像和文本，却没有充分判断二者组合后的语义”。具体措辞由当前段落承担的解释任务决定。
+
 判断应尽量绑定具体机制、条件、比较维度或证据，而不是依赖修辞力度。
 
 避免：
@@ -263,6 +273,8 @@ Authoring 根据 Brief 的 `arc` 与当前材料自行决定最终 section、hea
 过渡应来自真实逻辑：因果、限定、对比、递进或认知依赖。短句可以专业；长句只有在它确实承载不可拆分的复杂关系时才有价值。
 
 不要把“自然”理解成文学化。报告以准确、清楚、紧凑的技术论述为目标。
+
+在提交 Fresh Reader 之前，Authoring 应从头到尾做一次目标语言成品化阅读，确认内部研究语言已经重新实现为成熟的目标语言技术 prose。它不是新的 workflow stage，不生成独立 artifact，也不改变 Research semantics。阅读全文时应整体识别逐词直译、英语搭配或语序、抽象名词堆叠、内部 shorthand，以及为了“全中文”制造的不稳定译词；不要把这次阅读退化成固定词典、逐句打分或机械 checklist。
 
 ## 6. 成品与格式规范
 

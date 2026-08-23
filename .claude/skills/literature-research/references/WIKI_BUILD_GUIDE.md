@@ -51,6 +51,14 @@ PaperAnalysis       → 决定这些判断可以解释得多具体
 
 > **Landscape 决定语义边界；PaperAnalysis 提供技术深度；已有 Wiki 只提供结构连续性。**
 
+### Research State 不是 Wiki prose 的措辞权威
+
+Research State 是 Wiki 的 semantic authority，不是 Wiki prose 的 wording authority。Builder 应把 accepted cognition 重新表达为自然、直接、适合长期复用的目标语言技术 prose，而不是机械复制 `ApproachFamily`、`LandscapeFinding`、`OpenProblem` 或 `PaperAnalysis` 中的原句。
+
+如果 State wording 带有明显的英文直译、内部 shorthand、不自然的搭配或不稳定术语，Builder 应在不改变 accepted meaning、claim strength、condition、relation 或 evidence boundary 的前提下重新措辞。若领域已有稳定 canonical English，而中文译法生硬、含混或尚未形成稳定用法，可以保留英文术语或把它嵌入自然解释中；不要为了“全中文”创造会误导 future Researcher 的伪术语。
+
+这种语言重实现不扩大 Builder 的 semantic authority。Builder 可以改变表达方式，不能借“写得更自然”补出 State 未建立的比较、因果、consensus 或 generalization，也不能把 conditional finding 润色成 universal claim。
+
 ### Wiki Builder 拥有的权力
 
 Wiki Builder 可以：
@@ -669,6 +677,10 @@ Wiki completeness 是**认知完整性**，不是对象覆盖率。
 ### 是否容易检索
 
 Area scope、Page title 和开头是否使用了足够稳定、具体的领域术语，使未来 Researcher能通过正常查询找到它？
+
+### 是否完成自然语言重新表达
+
+Page 是否仍在机械复制 State wording，或系统性保留了英文直译、内部 shorthand、不自然句法和生硬中文术语？如果 canonical English 比直译更稳定清楚，是否自然保留了该术语？语言调整只改善表达，不得改变本节前述的 Research State semantic ceiling。
 
 ### 是否存在低价值材料
 

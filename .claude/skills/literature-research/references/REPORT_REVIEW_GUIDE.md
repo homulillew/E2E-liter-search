@@ -78,6 +78,10 @@ Phase 1 只报告两类 material issue：
 
 孤立的措辞偏好、单句可优化、纯审美差异或“还可以更精炼”不构成 blocker。Reviewer 不做 checklist 式质量审计，也不对文章做逆向分析。
 
+Fresh Reader 不是逐句 copy editor，也不因为局部语言不够漂亮而阻塞稿件。但如果明显的 translationese、目标语言句法异常、内部研究 shorthand、不自然的术语翻译或抽象名词化表达在全文系统性出现，以至于稿件明显不能作为成熟的目标语言专业报告成立，或者持续增加读者理解成本，那么这已经不是 style preference，而是正文自身的 professional-finished-product defect，可以构成 blocker。
+
+局部 awkwardness 仍然不构成 blocker；系统性语言失败才可能达到 material threshold。若 Brief 的认知设计本身正确，这类缺陷在 Phase 2 归因于 `MANUSCRIPT`，沿用现有 `ReaderIssue` 表达，不新增语言字段、分数或独立 review artifact。
+
 Phase 1 只诊断，不归因：只回答哪里发生了真实理解失败或足以阻止专业成品成立的系统性缺陷，不在这一阶段决定 `MANUSCRIPT` / `BRIEF` 修复目标。
 
 先诊断，再归因。
