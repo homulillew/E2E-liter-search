@@ -3,6 +3,9 @@
 __pycache__/
 *.pyc
 
+# JS dependencies for the math validation runtime (install via npm; lockfile is committed)
+.claude/skills/literature-research/runtime/src/my_search_harness/runtime/math/node_modules/
+
 # Archived skill runtime environment (see workspace/archive/literature-research-runtime/)
 workspace/archive/literature-research-runtime/venv/
 workspace/archive/literature-research-runtime/bytecode/
