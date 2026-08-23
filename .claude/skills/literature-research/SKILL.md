@@ -44,14 +44,12 @@ Read only the supporting material needed for the current stage:
   handling, and error behavior.
 - [Completion guide](references/COMPLETION_GUIDE.md): the independent completion
   boundary and PASS / CONTINUE / UNCERTAIN criteria.
-- [Report quality standard](references/REPORT_QUALITY_STANDARD.md): the shared final
-  quality target for the Constructor and Reader.
 - [Report construction guide](references/REPORT_CONSTRUCTION_GUIDE.md): the
-  Constructor's authority for cognitive grouping and reader-visible hierarchy.
-- [Report writing guide](references/REPORT_WRITING_GUIDE.md): the authoritative style
-  and realization rules used by Authoring for both WRITE and REVISE actions.
-- [Report review guide](references/REPORT_REVIEW_GUIDE.md): the two-phase Reader Gate,
-  including visible-outline scanning and fault attribution.
+  Constructor's editorial-design authority over the Lean Report Brief.
+- [Report writing guide](references/REPORT_WRITING_GUIDE.md): the authoritative
+  realization rules used by Authoring for both WRITE and REVISE actions.
+- [Report review guide](references/REPORT_REVIEW_GUIDE.md): the two-phase Reader
+  Gate and fault attribution.
 - [Research integrity guide](references/RESEARCH_INTEGRITY_GUIDE.md): evidence-strength,
   benchmark, comparison, causality, recency, and high-risk claim checks used by the
   independent Research Integrity Reviewer.
@@ -142,52 +140,83 @@ The Harness does not prescribe a fixed research finite-state machine. Claude own
 adaptive outer loop:
 
 ```text
-view current state
-→ identify the highest-value uncertainty or gap
-→ search, inspect, or read evidence for that uncertainty
-→ retain selected papers and synthesize durable research objects
-→ reassess coverage and contradictions against updated State
+view current State and Contract
+→ choose coverage discovery, Gap investigation, frontier challenge, or existing reading
+→ apply the Materiality Gate and retain every surfaced material candidate
+→ derive the Reading Frontier and select a small complementary reading wave
+→ parallel paper-local Deep Read
+→ Main Researcher reloads latest State and performs serial global synthesis
+→ submit one atomic semantic mutation
+→ reassess coverage, contradictions, Frontier, and Gaps from updated State
 → repeat, request completion, or explain a blocker
 ```
 
-Each turn of this loop is one research iteration: it starts from a specific uncertainty,
-acquires evidence for it, and updates State before the next turn. Do not run the loop as
-a pipeline where a discovery phase feeds a fixed analysis phase. Choose the next action
-from the reassessed State, not from the previous step's momentum.
+An empty initial Landscape, Gap set, and paper corpus are normal. The first iteration is
+**Contract-driven broad discovery**, not a fake Gap such as "understand the whole field."
+Use the mission, requirements, and scope to discover canonical terminology, surveys for
+navigation, primary mechanism anchors, major alternative routes, recent frontier work,
+and direct comparisons or challenges. Several search calls may belong to this cold-start
+exploration; SearchHit observations do not need a State write after every call. Retain a
+candidate whenever losing it could plausibly change a Contract-facing judgment, then
+select a small complementary first wave from the retained Frontier. The Frontier may be
+larger than that wave.
+
+After the first synthesis, iterations usually start from a concrete uncertainty, but
+Gap-driven search never monopolizes discovery. Three Search impulses remain legitimate:
+
+1. coverage/Contract discovery for cold start, missing routes, terminology, and unknown
+   unknowns;
+2. Gap-targeted investigation of an uncertainty already visible in State;
+3. challenge/frontier search for counter-evidence, negative results, boundaries, and
+   recent alternative routes.
+
+Each meaningful reading and synthesis cycle returns to State reassessment. Do not run a
+pipeline where one broad discovery phase freezes a candidate corpus for all later work.
+Also do not force a State mutation after every Search call: SearchHit is observation, not
+research cognition. Choose the next Search or read from current State, not from the
+previous action's momentum.
 
 After every state-changing command, use the returned `state_revision` for the next
 command. On a revision conflict, discard the stale plan, call `view`, and reason again.
 
 ## Keep discovery inside the research loop
 
-A search call is not a research iteration. For deep research, do not finish a broad
-discovery batch before beginning source reading and synthesis. After each meaningful
-evidence cluster: integrate durable State, reassess current uncertainty, and let that
-updated State choose the next search or read action. Discovery, Primary Source reading,
-synthesis, and reassessment should interleave throughout the run.
+A search call is not a research iteration. A cold-start broad sweep may contain several
+queries before any State write, but it must produce a material retained Frontier, not a
+frozen corpus or a reading-wave-sized retention cap. After each meaningful reading wave
+and global synthesis: integrate durable State, reassess uncertainty, inspect the existing
+Frontier first, and search again when it cannot answer the next question. Discovery,
+Primary Source reading, synthesis, and reassessment interleave throughout the run.
 
-The failure mode to avoid is staged batching: search a broad batch → retain all → batch
-analysis → one synthesis → request completion. That collapses the adaptive outer loop
-into a pipeline and lets volume substitute for judgment. A broad discovery sweep may
-contain multiple search calls inside one research iteration, but it must end by returning
-to State reassessment, not by proceeding to a fixed analysis stage.
+The failure mode to avoid is staged batching: search broadly → retain all → analyze a
+fixed corpus → synthesize once → request completion. A reading wave is useful, but it is
+an Action between two global syntheses, not a persistent Batch entity, lifecycle state,
+fixed paper count, or transaction identity.
 
 ### Candidate Promotion Gate
 
-Retention is a semantic promotion decision, not a batch dump. Between discovery and
-`retain-papers`, apply a materiality gate: retain only candidates whose loss could
-plausibly change a contract-facing judgment — a major route, a representative method, a
-competing result, a deployment condition, a recent frontier development, or a direct
-challenge to a current Finding. A paper that merely confirms what retained evidence
-already establishes, or that sits in a crowded region of an already-covered route, may
-be left as a search observation rather than promoted into durable State.
+Retention is a semantic promotion decision, not a batch dump and not reading-wave
+selection. Between discovery and `retain-papers`, apply the Materiality Gate independently:
+retain every surfaced candidate whose loss could plausibly change a Contract-facing
+judgment. Signals include a major route or distinct mechanism, canonical or representative
+primary work, a competing/contradictory or negative result, a material experimental or
+deployment condition, a recent frontier development, or evidence likely to change or
+close a current Gap or Finding. A paper that merely repeats already adequate evidence in
+a crowded region may remain an observation; this does not justify retaining all hits.
 
 This is a semantic policy, not a Python score. The Harness has no `CandidateScore`, no
 fixed retention ratio, and no coverage metric; it cannot judge materiality for you. The
 gate exists so that every retained paper is one the Researcher is prepared to either
 deep-read or explicitly retire — never one that sits unresolved because it was retained
 on momentum. Retaining a paper is a commitment to close it (see Inspect before reading);
-promote only what is worth that commitment.
+promote only what is worth that commitment. Conversely, a material candidate must not
+remain only a transient SearchHit merely because it is not selected for the next wave.
+
+Do not add or infer `Paper.importance`, an importance score, or a global Paper role.
+Keep three decisions separate: Retain answers research materiality; reading-wave
+selection answers current epistemic gain; Delivery later answers reader-facing
+presentation salience. A retained paper cannot be discarded merely because another
+paper now appears more important.
 
 If a newly material search result resolves to an already-RETIRED Paper, `retain-papers`
 does not reactivate it automatically. Re-examine whether the updated State makes further
@@ -239,6 +268,23 @@ using only verified metadata. Then use `inspect-source` and `read-source` before
 analysis or claims; WebFetch does not bypass evidence access. If DeepXiv cannot inspect a
 retained Web-only paper, record a source coverage gap rather than inventing a fallback.
 
+### Select the first and later reading waves
+
+The first reading wave optimizes **map formation**, not an importance top-k. Prefer the
+smallest complementary set that can reveal the field's structure: a survey or review for
+navigation, primary seminal/canonical mechanism anchors, distinct candidate mechanisms,
+recent frontier work, and a comparison, negative result, or challenge where available.
+A survey supplies terminology and pointers; it does not replace Primary Source authority
+for technical claims. This small wave is selected from the retained Frontier; it is not a
+rule to retain only that many candidates.
+
+Later waves optimize the value of the next cognitive update. Consider relevance to the
+current uncertainty, evidence complementarity, comparability, route and condition
+diversity, disconfirmation value, and whether the papers can be synthesized coherently.
+Before searching, check whether unresolved retained papers already cover the need. Select
+the smallest complementary wave likely to change, validate, or close an important
+judgment; do not impose a fixed batch size or retry count.
+
 ## External Discovery Failure Closure
 
 A tool invocation is not a usable discovery outcome, and a usable discovery outcome
@@ -284,8 +330,11 @@ empirical results, or detailed comparisons must rest on `inspect-source` /
 paper. A paper may be retained on abstract alone, but its detailed analysis may not
 be written from the abstract. If primary-source access fails, record a source coverage
 gap rather than manufacturing analysis from discovery metadata. `SourceContent` is
-ephemeral; convert the evidence that matters into a concise `PaperAnalysis` with
-useful `key_locators`, leaving them empty when no targeted locator applies.
+ephemeral; convert the evidence that matters into a concise `PaperAnalysis` whose
+contributions, key results, and limitations are `GroundedStatement` values with their
+own useful locators. Zero locators is structurally valid when no targeted locator
+applies. `key_locators` exists only as a backward-compatibility fallback for persisted
+V1 State; do not populate it or dual-write it in new V2 analyses.
 
 ### Deep Reading Control Loop
 
@@ -299,13 +348,17 @@ SearchHit (ephemeral observation)
   → RETIRED + retirement_reason   (explicitly closed: why this run no longer uses it)
 ```
 
-The Deep Reading Control Loop is how a paper moves out of the unresolved middle state.
-From State N, identify the highest-value uncertainty in the current landscape, select
-the retained paper (or papers) whose primary source would most reduce that uncertainty,
-inspect and read it against that specific need, write the `PaperAnalysis`, and let the
-updated Landscape (ApproachFamily, Finding, OpenProblem) change what the next
-uncertainty is. Then reassess from State N+1 — the next read or search is chosen from
-the reassessed landscape, not from the momentum of a discovery batch.
+The Deep Reading Control Loop is how papers move out of the unresolved middle state.
+Select a coherent reading wave from the current Frontier. Where the host supports native
+parallel subagents/tasks, use one read-only Deep Reader per paper. If execution is
+sequential, preserve the same authority boundary; do not invent a worker queue or second
+state model.
+
+Give each Deep Reader bounded temporary context and require the ephemeral handoff defined
+in `references/RESEARCH_PROTOCOL.md`. The Reader reports paper-local understanding,
+source locations, the answer to the current uncertainty, and unexpected discoveries. It
+never decides global taxonomy, Findings, OpenProblems, Gap resolution, or Delivery
+emphasis, and never mutates authoritative State.
 
 The unresolved candidates — `ACTIVE + analysis is None` — are the **Reading Frontier**.
 It is a derived view of current State, not a persisted queue: the Harness has no
@@ -324,10 +377,19 @@ contradiction: State claims it belongs to the corpus, yet no paper-level underst
 has been formed. The Harness rejects `request-completion` while any ACTIVE paper lacks
 a `PaperAnalysis` — analyze or retire it first.
 
-## Synthesize periodically
+After the readers finish, the Main Researcher reloads the latest authoritative State.
+It alone performs cross-paper synthesis and decides PaperAnalysis, Approach, Finding,
+OpenProblem, Gap, source-relation, and Paper-disposition changes. Reader work may overlap
+with source-access/accounting revisions, so never equate a cognitive reading wave with a
+`state_revision`. On conflict, reload and re-synthesize; Python never semantically merges
+stale reader outputs.
 
-Synthesis is part of each research iteration, not a final stage. After each meaningful
-cluster of reading, update the structured landscape before choosing the next action:
+## Perform serial global synthesis
+
+Synthesis is part of each research iteration, not a final stage. After a meaningful
+reading wave, the Main Researcher reloads current State, compares the paper-local
+understandings, and submits one `apply-research-mutation` describing the desired final
+semantic changes:
 
 - `PaperAnalysis` records what a retained paper contributes, shows, and fails to show.
 - `ApproachFamily` groups methods sharing a real mechanism, not merely vocabulary.
@@ -336,21 +398,41 @@ cluster of reading, update the structured landscape before choosing the next act
 - `InvestigationGap` records work still required for this run or contract.
 
 An Open Problem belongs to the researched domain. A Gap belongs to the current research
-process. Do not substitute one for the other.
+process. A Gap's `requirement_refs` explain why it is Contract-material; its
+`related_refs` point to the Paper, Approach, Finding, or OpenProblem from which the
+uncertainty arises. Do not store queries, priorities, assigned agents, or batch IDs in a
+Gap. Before resolving one, materialize what was learned in PaperAnalysis/Landscape;
+`resolution` records why the run-local unknown can close, not the field knowledge itself.
 
 Use source relations (`SUPPORTS`, `CHALLENGES`, `QUALIFIES`) and locators to preserve
-evidence boundaries. Retire or update obsolete semantic objects through explicit
-commands instead of silently changing their meaning.
+evidence boundaries relative to the **current** Finding/OpenProblem statement.
+Refining a statement may require re-evaluating its old relations.
+`GroundedStatement` binds a paper-local statement to Primary Source locations;
+`LiteratureSource` binds a field-level statement to a Paper/location. Neither is a
+confidence or evidence-entity system.
+
+Keep semantic identity explicit: refine a continuous object under its stable ref; create
+or retract objects when the proposition, mechanism, or unknown truly changes. Approach
+restructuring requires a caller-specified final graph; the deprecated
+`merge-approach-family` performs no semantic rewrite. Deterministic Paper identity
+reconciliation remains separate. See `references/RESEARCH_PROTOCOL.md` for the Finding,
+Approach, Gap, OpenProblem, and source-relation edge cases.
+
+Retractions and paper retirement require a concise semantic reason, recorded in audit
+history rather than stored as object version fields. The batch is a set of desired
+changes: transaction-local `@aliases` allow newly created objects to refer to one
+another, caller tuple order is not a workflow, and only the final proposed aggregate
+must satisfy the reference graph. A dangling final ref rejects the entire commit.
 
 A landscape object may only cite a paper that is `ACTIVE` and has a `PaperAnalysis`:
 `put-approach-family` rejects a representative paper that is RETIRED or unanalyzed, and
 `put-finding` / `put-open-problem` reject a `source.paper_ref` in the same state. This
 keeps landscape evidence grounded in primary-source understanding rather than search
-metadata. Conversely, a paper still cited by the landscape cannot be retired — update
-the referencing ApproachFamily (re-issue `put-approach-family` with a revised
-`representative_paper_refs`) or retire the referencing Finding / OpenProblem
-(`retire-finding` / `retire-open-problem`) first, since removing those references is a
-semantic decision the Harness must not make for you.
+metadata. Conversely, a paper still cited by the landscape or a Gap's `related_refs`
+cannot be retired. In a global synthesis, rewrite/retract all affected semantic objects
+and retire the Paper in the same atomic mutation. Python validates the final graph and
+never chooses replacement evidence. Fine-grained commands remain for simple/debug
+compatibility, but a reading-wave synthesis should prefer `apply-research-mutation`.
 
 For a deep technical-route survey, normally seek multiple query formulations, more
 than one representative method per major route where the literature permits it,
@@ -421,6 +503,15 @@ corpus and must judge candidate closure — whether each retired paper's reason 
 defensible and whether the analyzed set actually supports the landscape — not merely
 whether the read papers were enough.
 
+The checker evaluates both directions. **Forward research sufficiency** asks whether the
+State covers the Contract's major field structure, key uncertainties, contradictions,
+frontier, open Gaps, and retained-candidate closure. **Backward Delivery sufficiency**
+asks whether a fresh Delivery Agent, forbidden to do new research, could explain why the
+field exists, distinguish the major mechanisms, state conditional cross-paper findings
+and real Open Problems, drill into representative Papers' mechanisms/results/limits and
+their Primary Source locations, and reorganize the same knowledge for different readers.
+This is semantic judgment, never a Python score or paper-count threshold.
+
 It must not search, retain papers, mutate research objects, or inherit the Researcher's
 private reasoning. It must not use WebSearch or broad Web discovery. CONTINUE must
 identify concrete blocking gaps; control then returns to Research. UNCERTAIN is used
@@ -429,226 +520,262 @@ authorizes complete Delivery.
 
 ## Deliver a report
 
-In DELIVERY, begin each Constructor call with `report-construction-input`; use
-`delivery-inspect` / `delivery-read-source` only for an explicit information need.
-The narrow input excludes paper and source inventories by default while preserving
-stable semantic refs. Load the five authority documents separately — each drives a
-different role and must not be handed to a role it does not govern:
+Delivery turns an accepted Research State into a certified reader-facing report. Keep
+semantic judgment inside the role-specific guides; this section only orchestrates role
+isolation, command order, repair routing, and Runtime authority.
+
+Load the four authority documents separately. Each governs one role and should not be
+substituted for another:
 
 ```text
-${CLAUDE_SKILL_DIR}/references/REPORT_QUALITY_STANDARD.md      → Constructor + Reader shared quality target
 ${CLAUDE_SKILL_DIR}/references/REPORT_CONSTRUCTION_GUIDE.md   → Report Constructor
 ${CLAUDE_SKILL_DIR}/references/REPORT_WRITING_GUIDE.md        → Authoring (WRITE / REVISE)
-${CLAUDE_SKILL_DIR}/references/REPORT_REVIEW_GUIDE.md         → Fresh Reader (Reader Gate)
+${CLAUDE_SKILL_DIR}/references/REPORT_REVIEW_GUIDE.md         → Fresh Reader
 ${CLAUDE_SKILL_DIR}/references/RESEARCH_INTEGRITY_GUIDE.md    → Research Integrity Reviewer
 ```
 
-The Report Brief is the single report-semantic middle layer: it selects,
-expands, organizes, and omits from accepted Research State for a target
-audience. It is a Delivery work product, not a Research Domain entity — it is
-never stored in the run, has no stable identity, and no `ArtifactKind`. The
-Constructor reads the Quality Standard and Construction Guide (not the Writing
-Guide); Authoring reads the Writing Guide (not the Quality Standard). Keep
-these inputs separated by role. The Contract determines what the report must
-answer; the Brief determines how those answers are organized. Do not turn a
-content requirement such as coverage of major approaches into a chapter layout
-unless the user explicitly requested that layout.
+Do not duplicate a role guide's semantic policy into another role or into this
+orchestration layer. The guides own semantic judgment; the Skill owns orchestration; the
+Harness owns deterministic authority.
 
-Every Brief must carry the exact `report_title`, a non-empty `conceptual_model`, and
-reader takeaway / narrative logic. Every `ReportBriefSection` carries ordered
-`semantic_moves`, an evidence boundary, and an explicit `outline_depth` from 0 to 4.
-Depth 0 maps to Markdown H2, depth 1 to H3, and so on; H1 is the report title
-and is not a Brief section. The first section must be depth 0 and adjacent
-sections may descend by at most one level. `ReportBriefSection.title` is the
-reader-visible heading identity. Constructor decides its exact text, order,
-depth, and parent-child ownership; Authoring must preserve all four under the
-mechanical ATX normalization rules. If a heading or hierarchy is not workable,
-return `BriefInsufficient` to Constructor rather than renaming or rearranging it.
-Authoring must use ATX headings. `put-report-manuscript` validates heading count,
-order, depth, identity, exactly one reader-visible H1 appearing before every H2+
-heading, and exact H1 identity with `report_title`.
+### Role isolation
 
-The semantic stages are an Action loop, not a Report FSM — no new lifecycle
-mode is introduced, everything runs inside DELIVERY:
+The authority boundary is:
 
 ```text
-ReportConstructionContext → Report Constructor → Report Brief
-→ Authoring WRITE → Manuscript
-→ deterministic Presentation preflight + reader render
-→ Fresh Reader (fresh instance, two-phase cold reading)
-   Phase 1 Blind Read: deliverable + audience + quality standard + review guide
-                       + Reader Surface — NO Brief, NO Writing Guide
-   → frozen BlindReadResult (understanding + mental model + cognitive friction
-                             + material economy + professional finish + blockers,
-                             bound to manuscript_digest; no repair targets)
-   Phase 2 Brief Check: frozen blind_read_digest + Brief + Reader Surface + review guide
-   → ReviewResult{blocking_issues}
-   ├─ blocking_issues → earliest repair layer (most-upstream fault wins):
-   │     MANUSCRIPT → Authoring REVISE → new manuscript → fresh Reader again
-   │     BRIEF → previous Brief + neutral repair feedback → Constructor
-   │             → new Brief → Authoring WRITE → new manuscript → fresh Reader again
-   └─ blocking_issues == () → Reader PASS (brief_digest + manuscript_digest)
-→ Research Integrity Reviewer (independent of the Reader Gate)
-   → IntegrityReview{PASS | REVISE_DELIVERY(target=MANUSCRIPT|BRIEF) | REOPEN_RESEARCH}
-   ├─ PASS → deterministic citation renderer → certified publication
-   ├─ REVISE_DELIVERY → route to earliest faulty layer → Reader again → Integrity again
-   └─ REOPEN_RESEARCH → reopen-research → return to the research loop
-→ validate-delivery → close-run
+accepted Research State → substantive research semantics
+Report Constructor       → Brief cognitive design
+Authoring                → manuscript realization
+Fresh Reader             → reader acceptance
+Integrity Reviewer       → research-fidelity certification
+Harness                  → sequencing, persistence, digests, validation, publication authority
 ```
 
-A fresh Reviewer instance is created for every manuscript version (the
-factory creates a new reviewer each revision), so it re-reads cold and cannot
-confirm "you fixed what I asked." Phase 1 is frozen before Phase 2 sees the
-Brief; Phase 2 must not rewrite or reinterpret the blind read. Blocking
-issues are root-cause consolidated — one issue per cognitive root cause, no
-score, no severity rank. Reader targets are only `MANUSCRIPT | BRIEF`; BRIEF wins when
-both occur. Python routes mechanically and does not rank semantic quality.
+The Constructor starts from `report-construction-input` and follows
+`REPORT_CONSTRUCTION_GUIDE.md`. Targeted Delivery evidence access remains available under
+that guide's research boundary.
 
-A frozen Blind Read with any blocking issue cannot become a Phase 2 PASS. Phase 2 may
-consolidate or reattribute those failures, but it must return at least one blocking
-issue. A Reader or Integrity blocker also establishes a pending repair obligation:
-`MANUSCRIPT` requires a new manuscript digest, `BRIEF` requires a new Brief digest,
-and `REOPEN_RESEARCH` requires the explicit lifecycle transition. Submitting different
-PASS JSON for the same work-product versions never clears an obligation.
+Authoring starts from `report-authoring-context`, the current Lean Report Brief, and
+`REPORT_WRITING_GUIDE.md`. It owns the concrete document structure, technical
+materialization, evidence placement, and presentation choices. Use `delivery-inspect` /
+`delivery-read-source` only for targeted paper-level detail or verification needed to
+realize accepted semantics, never to form new Research semantics.
 
-Use the production staged commands in this order:
+Fresh Reader follows `REPORT_REVIEW_GUIDE.md` and receives no Research evidence context.
+Phase 1 sees only the deliverable description, target Audience, Review Guide, and rendered
+Reader Surface. Phase 2 sees only the frozen Blind Read result, current Brief, Contract,
+and Review Guide. It does not receive the Manuscript or Reader Surface again.
+
+Research Integrity Reviewer follows `RESEARCH_INTEGRITY_GUIDE.md`. It may inspect current
+Delivery state, retained Research objects, and targeted Primary Sources as needed for
+research-fidelity review. It does not broad-search, retain papers, mutate Research State,
+or create new Research semantics.
+
+`report-session-view` is for host/orchestrator recovery only. It may restore the current
+Brief, Manuscript, frozen Blind Read, downstream reviews/certifications, digests, and
+pending repair obligation after an interruption. Do not pass the full session projection
+to a Fresh Reader: Phase 1 and Phase 2 retain the isolated inputs above.
+
+### Lean Report Brief
+
+The Lean Report Brief is the single Delivery-semantic bridge between accepted Research
+State and manuscript realization. It declares the intended reader cognition; it is not
+Research State, a document outline, or a material plan.
+
+Its five fields are:
+
+```text
+audience
+promise
+frame
+arc
+focus
+```
+
+`arc` expresses cognitive dependency / progression rather than a section-order contract.
+`focus` expresses reader-attention emphasis rather than the report's research scope.
+Detailed field semantics belong only to `REPORT_CONSTRUCTION_GUIDE.md`.
+
+The Contract determines what the delivery must answer. The Brief declares what the target
+reader should understand and the cognitive design for getting there. Authoring owns the
+concrete headings, hierarchy, section order, paragraphs, representative papers, evidence,
+tables, formulas, and local explanation depth that realize that intent.
+
+The Runtime may persist the Brief as Delivery-session work product and bind it by digest,
+but the Brief is not part of `ResearchRun` semantics, has no stable Research identity or
+`ArtifactKind`, and never becomes cross-run knowledge.
+
+### Production path
+
+Use the staged production path:
 
 ```text
 report-construction-input
+→ Report Constructor
 → put-report-brief
-→ Authoring WRITE
+→ report-authoring-context
+→ Authoring
    ├─ success → put-report-manuscript
    └─ Brief insufficient → submit-brief-insufficient
-                            → report-construction-input → new Brief
+                            → report-construction-input
+                            → revised Brief
 → render-reader-preview
+→ Fresh Reader Phase 1
 → submit-blind-review
+→ Fresh Reader Phase 2
 → submit-reader-review
+   ├─ PASS
+   ├─ MANUSCRIPT → re-author
+   └─ BRIEF → reconstruct Brief
+→ Research Integrity Reviewer
 → submit-integrity-review
-→ render-certified-report
+   ├─ PASS → render-certified-report
+   ├─ REVISE_DELIVERY(MANUSCRIPT) → Authoring → fresh Reader cycle → Integrity
+   ├─ REVISE_DELIVERY(BRIEF) → Constructor → Authoring → fresh Reader cycle → Integrity
+   └─ REOPEN_RESEARCH → explicit reopen-research → Research loop
 → publish-certified-report
+→ validate-delivery
+→ Wiki Delivery (see WIKI_BUILD_GUIDE.md)
+→ close-run
 ```
 
-Before initial construction, and again whenever `pending_action` is
-`BRIEF_REBUILD_REQUIRED`, call `report-construction-input`. In repair mode it carries
-the previous Brief plus neutral problem, downstream effect, resolution condition and
-optional location. Preserve unaffected design and perform minimal sufficient
-reconstruction. If accepted research cannot support the required condition, Constructor
-may explicitly reopen Research; Fresh Reader never makes that sufficiency judgment.
+These are actions inside `DELIVERY`, not additional Research lifecycle states or a report
+FSM. When resuming an existing Delivery session, use `report-session-view` to recover
+Runtime-owned operational work products instead of relying on chat memory or scratch
+captures; continue from the persisted pending obligation without inventing a new stage.
 
-If Authoring cannot faithfully WRITE or REVISE without redesigning the current Brief,
-call `submit-brief-insufficient` with the existing neutral feedback fields. This clears
-any Manuscript and downstream certifications, preserves the current Brief for repair,
-and makes the next construction input carry the reason. Do not encode Authoring-private
-implementation details or prescribe exact headings in this feedback.
+### Repair routing
 
-Claude supplies the semantic values; the Harness persists Runtime-owned operational
-certification data at `runs/<run_id>/delivery/report_session.json` and enforces order,
-Blind freezing, digest binding, repair obligations, freshness, and publication
-authority. Non-authoritative captures remain under
-`scratch/<run_id>/captures/report/`. There is no direct manuscript-to-publication
-command. Never treat the delivery session as Research truth or edit it by hand.
-`render-reader-preview` is a read-only, deterministic projection of the current
-Manuscript: it replaces internal citation tokens with compact reader citations,
-does not persist a new artifact or create certification authority, and returns
-the source `manuscript_digest`. Give this projection—not the raw tokenized
-Manuscript—to the fresh Reader. Reader PASS remains bound to that source digest.
+If Authoring determines under `REPORT_WRITING_GUIDE.md` that the current Brief cannot be
+faithfully realized, call `submit-brief-insufficient` with neutral `problem` and optional
+`location`. Do not send Authoring-private implementation choices, exact heading proposals,
+paper lists, or local rewrite instructions upstream. The next
+`report-construction-input` returns the previous Brief plus the repair feedback.
 
-Reader PASS certifies a specific `(brief_digest, manuscript_digest)` pair;
-Integrity PASS certifies `(delivery_basis, brief_digest, manuscript_digest)`.
-Any semantic edit to the Brief or manuscript invalidates the downstream
-certification and forces a re-run of the affected gate. Render and publish
-happen only when the current version carries BOTH a Reader PASS and an
-Integrity PASS.
+Fresh Reader only routes `MANUSCRIPT | BRIEF`; it never targets Research. A Manuscript
+target returns to Authoring. A Brief target returns to Constructor. The Reader's semantic
+attribution rules live only in `REPORT_REVIEW_GUIDE.md`.
 
-The Fresh Reader judges whether the report works as an article and professional finished
-product for the
-target reader: whether the reader can form a continuous, stable, retellable
-domain understanding from the prose alone. Sections must be driven by research
-questions or judgments rather than paper order; taxonomy must state its
-classification criterion; each paragraph should make one main judgment and
-start with a self-contained claim; giant paragraphs, abstract-noun chains,
-systematic AI-like, bureaucratic or translated prose can block when it materially
-violates professional finished-product quality. Representative methods must serve
-synthesis and lead naturally from evidence to gaps. These are semantic judgments, not Python
-paragraph-length or style validators.
+Integrity may return `PASS`, `REVISE_DELIVERY(target=MANUSCRIPT|BRIEF)`, or
+`REOPEN_RESEARCH`. Its earliest-fault attribution rules live only in
+`RESEARCH_INTEGRITY_GUIDE.md`. Route `MANUSCRIPT` to Authoring and `BRIEF` to
+Constructor. `REOPEN_RESEARCH` is a review disposition, not the lifecycle transition
+itself: after submitting that result, call the explicit `reopen-research` command before
+returning to the Research loop.
 
-The Research Integrity Reviewer is independent of the Reader Gate and checks
-research fidelity, not prose: author claims versus independent evidence,
-single-paper evidence versus consensus, correlation versus causation, ablation
-versus causal mechanism, numerical gains versus statistical significance, SOTA
-and generalization scope, benchmark validity, robustness and efficiency
-dimensions, resource and evaluation budgets, comparison fairness, recency and
-absolute claims, corpus-bounded absence, and citation-to-claim alignment. It
-uses the Integrity Guide as its rubric (not the Writing Guide) and returns the
-typed integrity result without a numeric score. `REVISE_DELIVERY` must carry
-the earliest faulty Delivery target (`MANUSCRIPT` or `BRIEF`); the pipeline
-loops, re-running the Reader after any repair and then Integrity again.
+When accepted Research semantics are insufficient for a required Delivery cognition:
 
-Integrity may inspect Delivery state and retained objects, reread targeted
-sources, and review the manuscript. It must not search broadly, retain papers,
-mutate Research state, create Findings, or silently add evidence. Completion
-asks whether Research State satisfies the Contract; Integrity asks whether the
-report faithfully represents that accepted State. Keep these authority
-boundaries separate.
+```text
+Authoring detects upstream insufficiency
+→ submit-brief-insufficient
+→ Constructor decides rebuild vs Research insufficiency
+   ├─ rebuild → new Brief
+   └─ Research required → explicit reopen-research → Research loop
 
-Delivery can restore detail density and cognitive continuity, but it cannot
-expand the accepted semantic scope: no new consensus, no stronger
-generalization, no new approach relationship, no new Open Problem, no
-contract-facing judgment. If a stage needs any of those, Constructor or Integrity may
-explicitly call `reopen-research` and return to the research loop; do not manufacture the judgment in
-Delivery. Use `delivery-inspect` / `delivery-read-source` for targeted confirmation. If
-Research is sufficient and the fault is in Delivery, submit a genuinely new Brief or
-manuscript version and run the affected gates again; the same-version Reader PASS is
-blocked.
+Fresh Reader
+→ never reopens Research directly
 
-When the report first formally introduces a named method/system whose retained primary
-paper has canonical navigation, Authoring should emit
-`{{paper:citation_id|Method Name}}`
-beside the corresponding structured citation. The deterministic Presentation renderer
-resolves the paper to its canonical URL; Authoring's narrow citation metadata contains
-paper identity and title, not URLs. When no navigation token is present, Presentation
-links the first rendered citation instead; Python does not guess whether prose names a
-method, and ordinary citations are not required to carry method-navigation tokens.
-Authoring must not copy URLs or hand-build the bibliography. Navigation never replaces a
-structured citation close to the technical judgment it supports.
+Integrity
+→ may return REOPEN_RESEARCH when accepted State itself is insufficient
+→ submit that disposition
+→ explicit reopen-research
+→ Research loop
+```
 
-Paragraph rhythm, natural Chinese, terminology, title density, and appropriate table use
-are semantic editorial criteria. Do not ask the Harness to encode them as structural
-validators. Preserve experimental conditions and qualifications while improving prose.
+Delivery may reorganize, explain, compress, or technically materialize accepted semantics,
+but it cannot create new consensus, stronger generalization, new Approach relationships,
+new Open Problems, or other substantive Research judgments.
 
-Use `render-certified-report` only after matching Reader and Integrity PASS, then call
-`publish-certified-report`. Both commands revalidate the current version bindings;
-neither accepts arbitrary report content. Only close after `validate-delivery` succeeds.
+### Reader isolation and certification
 
-## Wiki orchestration after closure
+Each Reader phase uses a fresh Reviewer instance. Phase 1 is frozen before Phase 2 sees
+the Brief; the frozen Blind Read result is the only bridge between the phases. Phase 2
+must not rewrite the Blind Read or re-open the Manuscript.
 
-After a run closes COMPLETE, project accepted cross-run knowledge into the Wiki. The
-Wiki is a rebuildable, non-authoritative Markdown projection of CLOSED+COMPLETE runs,
-not a run artifact and not a second research runtime: it never enters the lifecycle, is
-not a required artifact, and its failure never breaks a closed run or invalidates the
-report. Only CLOSED+COMPLETE runs are eligible; partial runs are excluded.
+A Reader review cycle either PASSes or returns one repair target. The Harness does not
+auto-revise or semantically converge the report.
 
-Call `wiki-projection` to read the current authoritative projection of eligible runs.
-The projection carries `source_runs` — the `(run_id, state_revision)` identity of every
-eligible run at projection time. Preserve it. Synthesize Wiki pages from that projection
-— pages that synthesize accepted approaches, findings, and open problems across runs,
-each carrying contributing refs to real research entities. Perform the semantic review
-of those pages yourself, against the same projection; this is a Claude-side semantic act,
-not a harness command field.
+Reader PASS is bound to the current `(brief_digest, manuscript_digest)` pair. Integrity
+PASS is bound to the current Delivery basis and the same current Brief / Manuscript
+versions. Changing the Brief or Manuscript invalidates downstream certification and
+requires the affected gates to run again. Reader phases use fresh Reviewer instances as
+specified by `REPORT_REVIEW_GUIDE.md`; Integrity must be re-run against the new current
+versions.
 
-Then call `publish-wiki` with `source_runs` (preserved from the projection) and the
-reviewed `pages`. Python validates structure and provenance deterministically and
-publishes a versioned local build, recording `source_runs` verbatim in the manifest as
-honest build provenance. A published Wiki may become stale if a newer run closes COMPLETE
-afterwards; that is allowed — the manifest honestly records which run revisions produced
-it. Detect staleness with `is_current()` (or by re-projecting and comparing) and rebuild
-when desired. There is no publish-time exact-current rejection: a stale `source_runs` is
-published, not refused.
+A frozen Blind Read with blocking issues cannot become a Phase 2 PASS. A pending repair
+obligation must be cleared by a genuinely changed work product at the targeted layer;
+submitting different review JSON for the same version does not clear it.
 
-Invalid structure or provenance raises `WikiBuildError` before publication, preserving
-any previous Wiki. A rejected semantic review is your decision — do not call `publish-wiki`
-until the review passes. Either way the run remains CLOSED COMPLETE and the report remains
-valid. See `RUNTIME_API.md` for the input shape.
+Runtime-owned sequencing and certification state lives under:
+
+```text
+runs/<run_id>/delivery/report_session.json
+```
+
+It has operational authority only. Never hand-edit it or treat it as Research truth,
+ResearchRun state, an Artifact, or cross-run knowledge. Recover it through the
+orchestrator-only `report-session-view`; scratch captures are observability, not
+continuity authority.
+
+### Presentation and publication
+
+`render-reader-preview` is the deterministic reader-facing projection of the current
+Manuscript. Give this rendered surface, not raw citation/navigation tokens, to Fresh
+Reader.
+
+When formally introducing a named method or system whose retained primary paper has
+canonical navigation, Authoring may emit the structured paper-navigation token beside its
+supporting structured citation. Presentation resolves canonical URLs; Authoring must not
+hand-build URLs or bibliography. Navigation never substitutes for claim support. See
+`RUNTIME_API.md` for token shapes and exact command schemas.
+
+Editorial quality is judged semantically by Authoring and Fresh Reader under their own
+guides. The Harness validates deterministic mechanics and authority boundaries, not prose
+quality, heading aesthetics, paragraph rhythm, or table taste.
+
+Only run `render-certified-report` after matching current Reader and Integrity PASS.
+Then call `publish-certified-report`, followed by `validate-delivery`. Close the run only
+after Delivery validation succeeds.
+
+If the user wants to regenerate or improve a report from an already `CLOSED` run while
+the accepted Research itself remains valid, use `reopen-delivery` rather than reopening
+Research. `reopen-delivery` preserves the accepted `DeliveryBasis` and any still-matching
+version-bound Delivery work products/certification. Submitting a new Brief or Manuscript
+invalidates downstream certification through the normal digest-bound rules. If all
+versions still match, Runtime may render/publish again; otherwise continue through the
+affected Authoring, Reader, Integrity, render, publication, validation, and closure work.
+
+## Wiki Delivery before closure
+
+After certified Report publication and `validate-delivery`, complete Wiki Delivery while
+the run is still in `DELIVERY`, then call `close-run`. The Wiki is a rebuildable,
+non-authoritative prior over accepted Research State, not a run artifact or a second
+runtime. Eligible sources are `DELIVERY` or `CLOSED` runs backed by
+`CompletionPassBasis`; partial authorization and active Research/Completion runs are
+excluded. Wiki failure never invalidates the report or reopens Research.
+
+Before synthesis, load the repository-root `WIKI_BUILD_GUIDE.md` as the Wiki Builder's
+semantic authority. In a packaged Skill, load `references/WIKI_BUILD_GUIDE.md`; the
+packager installs that file from the repository-root canonical guide. Do not reproduce
+its semantic policy in Runtime code.
+
+Run `wiki-projection`, preserve its `source_runs` values identified by
+`(run_id, completion_check_ref)`, and use its compact Landscapes, all retained Paper
+metadata, and optional structure-only `existing_layout` hint. Plan only the transient
+Area/Page structure described by the guide. Use `wiki-inspect --run-id RUN --refs ...`
+only for selected Paper, ApproachFamily, LandscapeFinding, or OpenProblem depth; it is
+read-only and never substitutes for current-run Primary Source grounding.
+
+Synthesize `WikiAreaDraft` values with Page provenance, then perform the guide's semantic
+self-check. There is no Wiki review artifact or Wiki session. Call `publish-wiki` only
+after the self-check passes. Runtime requires the submitted `source_runs` to exactly
+match a freshly recomputed projection, validates every contributing ref in that same
+universe, renders root/Area indexes and `papers.json`, validates links and digests, and
+atomically publishes the build. On mismatch, rebuild from a fresh projection.
+
+If Wiki validation or publication fails, correct the draft and retry. The previous Wiki
+and the valid Report remain intact; do not automatically reopen Research. See
+`RUNTIME_API.md` for the exact commands and input shape.
 
 ## DeepXiv credential setup
 

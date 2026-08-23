@@ -1,0 +1,1 @@
+{"command": "delivery-view", "error": {"message": "CLOSED runs do not have an active context view", "type": "ContextProjectionError"}, "ok": false}

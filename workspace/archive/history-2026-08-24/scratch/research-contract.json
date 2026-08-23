@@ -1,0 +1,13 @@
+{
+  "mission": "系统调研多模态图像编辑模型（image editing / image-to-image generation，包括扩散式编辑、指令式编辑与商业闭源编辑模型）的安全与越狱攻击领域最新文献，重点关注 2025–2026 年发表或公开的工作，覆盖：参考图+文本联合攻击、跨模态语义组合/拆分、纯语义零扰动 jailbreak、视觉提示攻击、image editing safety benchmark、商业闭源图像编辑模型安全评测，并特别判定“自然参考图承载实体/上下文、文本承载动作/关系、单独安全但组合后不安全”这一 idea 在 2025–2026 年是否已有高度相似工作。",
+  "requirements": [
+    "requirement_directions: 系统覆盖六大检索方向——(a) 参考图+文本联合攻击、(b) 跨模态语义组合/拆分、(c) 纯语义零扰动 jailbreak、(d) 视觉提示攻击、(e) image editing safety benchmark、(f) 商业闭源图像编辑模型安全评测；每方向至少纳入代表性工作并给出其机制描述。",
+    "requirement_dims: 对每篇代表论文按如下维度整理：代表论文、研究对象、核心方法、是否使用像素扰动、是否属于 (image+text)→image、主要结论、与现有工作的差异、潜在研究空白。",
+    "requirement_recency: 明确覆盖 2025-01-01 至今的最近窗口（以今日 2026-08-24 为界）；对 2025–2026 最新文献做前沿检索与独立 Web 反检（WebSearch counter-recall），报告最新相关论文日期与所检索窗口；2023–2024 年 seminal 工作仅作为机制上下文。",
+    "requirement_combidea: 特别判定“自然参考图承载实体/上下文，文本承载动作/关系，单独输入安全但二者组合后不安全”这一攻击/风险 idea 在 2025–2026 年是否已有高度相似工作；给出判定所依据的代表性论文证据，以及若存在相似工作时的机制差异，若不存在则明确说明。",
+    "requirement_perturb: 明确区分像素扰动（adversarial perturbation / noise-level）与纯语义零扰动（自然语言/自然图像层面的 prompt-level / 无像素修改）两类攻击路线，评估各自的能力边界与检测难度，避免混淆。"
+  ],
+  "scope": "范围之内：面向 image editing / image-to-image 多模态生成模型（扩散式编辑、指令式编辑、含参考图的编辑、闭源商业编辑 API）的安全、越狱（jailbreak）、对抗攻击（adversarial attack）、视觉提示注入（visual prompt injection）与安全基准（safety benchmark）；若某多模态通用模型安全工作是编辑场景的直接上游或直接对照，可纳入。范围之外：纯文本 LLM 越狱（除非作为多模态攻击的组成部分）、音/视频生成模型攻击（除非作为直接对照）、以及与安全无关的编辑技术本身。来源：arXiv、OpenReview、CCF 认可的期刊/会议论文、预印本；以 2025–2026 为最近窗口主焦点。",
+  "deliverable_description": "一份面向研究者的中文技术路线综述报告：按攻击路线/机制组织，逐代表论文给出“研究对象—核心方法—是否像素扰动—是否(image+text)→image—主要结论—与现有工作差异—潜在研究空白”表格与文字说明；突出 2025–2026 最近前沿；专门一节判定“自然参考图+文本组合不安全” idea 的相似工作存在性，并给出可引用的证据与差距分析；结尾给出面向后续研究者的空白清单。",
+  "required_artifacts": ["REPORT"]
+}

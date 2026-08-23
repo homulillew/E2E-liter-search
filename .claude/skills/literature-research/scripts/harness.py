@@ -86,6 +86,7 @@ if _token is not None and not os.environ.get("DEEPXIV_TOKEN", "").strip():
 from my_search_harness.domain import (  # noqa: E402
     ArtifactKind,
     CompletionVerdict,
+    GroundedStatement,
     LiteratureSource,
     PaperAnalysis,
     PaperResearchStatus,
@@ -93,13 +94,9 @@ from my_search_harness.domain import (  # noqa: E402
     SourceRelation,
 )
 from my_search_harness.runtime import (  # noqa: E402
-    BlindBlockingIssue,
     BlindReadResult,
-    BlockingIssue,
-    BriefMaterial,
     BriefRepairFeedback,
     CitationReference,
-    CognitiveFrictionObservation,
     BlockingGapSpec,
     ContextContinuation,
     ContextSection,
@@ -109,18 +106,29 @@ from my_search_harness.runtime import (  # noqa: E402
     LocalV1Runtime,
     NewBlockingGap,
     PaperSearchHit,
+    PutApproachFamily,
+    PutInvestigationGap,
+    PutLandscapeFinding,
+    PutOpenProblem,
     PutPaperAnalysis,
     ReopenBlockingGap,
     RepairTarget,
+    ReaderIssue,
     ReportBrief,
-    ReportBriefSection,
     ReportManuscript,
     ReportReviewResult,
     ResearchIntegrityReview,
     ResearchMutationBatch,
+    ResearchPut,
+    RetractApproachFamily,
+    RetractLandscapeFinding,
+    RetractOpenProblem,
+    SetGapResolution,
+    SetPaperResearchStatus,
+    WikiAreaDraft,
     WikiPageDraft,
     WikiProvenanceRef,
-    WikiRunVersion,
+    WikiSourceRun,
 )
 
 
@@ -388,11 +396,195 @@ def _analysis(value: Mapping[str, object]) -> PaperAnalysis:
     return PaperAnalysis(
         summary=_string(value["summary"], "summary"),
         relevance_to_run=_string(value["relevance_to_run"], "relevance_to_run"),
-        contributions=_optional_strings(value, "contributions"),
-        key_results=_optional_strings(value, "key_results"),
-        limitations=_optional_strings(value, "limitations"),
+        contributions=_optional_grounded_statements(value, "contributions"),
+        key_results=_optional_grounded_statements(value, "key_results"),
+        limitations=_optional_grounded_statements(value, "limitations"),
         key_locators=tuple(item for item in locators if item is not None),
     )
+
+
+def _grounded_statement(value: object, name: str) -> GroundedStatement:
+    # Keep the one real V1 CLI shape readable while all examples and persisted
+    # writes move to explicit statement-local grounding objects.
+    if isinstance(value, str):
+        return GroundedStatement(statement=value)
+    if not isinstance(value, dict):
+        raise AdapterInputError(f"{name} must be a string or object")
+    _shape(
+        value,
+        required=frozenset({"statement"}),
+        optional=frozenset({"locators"}),
+    )
+    raw_locators = value.get("locators", [])
+    if not isinstance(raw_locators, list):
+        raise AdapterInputError(f"{name}.locators must be an array")
+    locators = tuple(
+        _locator(item, f"{name}.locators[{index}]")
+        for index, item in enumerate(raw_locators)
+    )
+    if any(locator is None for locator in locators):
+        raise AdapterInputError(f"{name}.locators entries cannot be null")
+    return GroundedStatement(
+        statement=_string(value["statement"], f"{name}.statement"),
+        locators=tuple(locator for locator in locators if locator is not None),
+    )
+
+
+def _optional_grounded_statements(
+    value: Mapping[str, object], name: str
+) -> tuple[GroundedStatement, ...]:
+    raw = value.get(name, [])
+    if not isinstance(raw, list):
+        raise AdapterInputError(f"{name} must be an array")
+    return tuple(
+        _grounded_statement(item, f"{name}[{index}]") for index, item in enumerate(raw)
+    )
+
+
+def _related_refs(value: Mapping[str, object]) -> frozenset[str]:
+    has_v2 = "related_refs" in value
+    has_v1 = "approach_refs" in value
+    if has_v2 and has_v1:
+        raise AdapterInputError(
+            "provide related_refs only; approach_refs is the legacy alternative"
+        )
+    field_name = "related_refs" if has_v2 else "approach_refs"
+    return frozenset(_optional_strings(value, field_name))
+
+
+def _research_mutation(value: object) -> ResearchPut:
+    if not isinstance(value, dict):
+        raise AdapterInputError("mutations entries must be objects")
+    mutation_type = _string(value.get("type"), "type")
+
+    if mutation_type == "put_paper_analysis":
+        _shape(
+            value,
+            required=frozenset({"type", "paper_ref", "analysis"}),
+        )
+        analysis = value["analysis"]
+        if not isinstance(analysis, dict):
+            raise AdapterInputError("analysis must be an object")
+        _shape(
+            analysis,
+            required=frozenset({"summary", "relevance_to_run"}),
+            optional=frozenset(
+                {"contributions", "key_results", "limitations", "key_locators"}
+            ),
+        )
+        return PutPaperAnalysis(
+            paper_ref=_string(value["paper_ref"], "paper_ref"),
+            analysis=_analysis(analysis),
+        )
+
+    if mutation_type == "put_approach_family":
+        _shape(
+            value,
+            required=frozenset(
+                {"type", "name", "core_idea", "representative_paper_refs"}
+            ),
+            optional=frozenset({"approach_ref"}),
+        )
+        return PutApproachFamily(
+            approach_ref=_optional_string(value.get("approach_ref"), "approach_ref"),
+            name=_string(value["name"], "name"),
+            core_idea=_string(value["core_idea"], "core_idea"),
+            representative_paper_refs=frozenset(
+                _strings(
+                    value["representative_paper_refs"],
+                    "representative_paper_refs",
+                )
+            ),
+        )
+
+    if mutation_type == "retract_approach_family":
+        _shape(value, required=frozenset({"type", "approach_ref"}))
+        return RetractApproachFamily(
+            approach_ref=_string(value["approach_ref"], "approach_ref")
+        )
+
+    if mutation_type in {"put_landscape_finding", "put_open_problem"}:
+        ref_name = (
+            "finding_ref" if mutation_type == "put_landscape_finding" else "problem_ref"
+        )
+        _shape(
+            value,
+            required=frozenset({"type", "statement"}),
+            optional=frozenset({ref_name, "approach_refs", "sources"}),
+        )
+        statement = _string(value["statement"], "statement")
+        approach_refs = frozenset(_optional_strings(value, "approach_refs"))
+        sources = _sources(value)
+        if mutation_type == "put_landscape_finding":
+            return PutLandscapeFinding(
+                finding_ref=_optional_string(value.get(ref_name), ref_name),
+                statement=statement,
+                approach_refs=approach_refs,
+                sources=sources,
+            )
+        return PutOpenProblem(
+            problem_ref=_optional_string(value.get(ref_name), ref_name),
+            statement=statement,
+            approach_refs=approach_refs,
+            sources=sources,
+        )
+
+    if mutation_type == "retract_landscape_finding":
+        _shape(value, required=frozenset({"type", "finding_ref"}))
+        return RetractLandscapeFinding(
+            finding_ref=_string(value["finding_ref"], "finding_ref")
+        )
+
+    if mutation_type == "retract_open_problem":
+        _shape(value, required=frozenset({"type", "problem_ref"}))
+        return RetractOpenProblem(
+            problem_ref=_string(value["problem_ref"], "problem_ref")
+        )
+
+    if mutation_type == "put_investigation_gap":
+        _shape(
+            value,
+            required=frozenset({"type", "description"}),
+            optional=frozenset(
+                {"gap_ref", "requirement_refs", "related_refs", "approach_refs"}
+            ),
+        )
+        return PutInvestigationGap(
+            gap_ref=_optional_string(value.get("gap_ref"), "gap_ref"),
+            description=_string(value["description"], "description"),
+            requirement_refs=frozenset(_optional_strings(value, "requirement_refs")),
+            related_refs=_related_refs(value),
+        )
+
+    if mutation_type == "set_gap_resolution":
+        _shape(
+            value,
+            required=frozenset({"type", "gap_ref", "resolution"}),
+        )
+        return SetGapResolution(
+            gap_ref=_string(value["gap_ref"], "gap_ref"),
+            resolution=_optional_string(value["resolution"], "resolution"),
+        )
+
+    if mutation_type == "set_paper_research_status":
+        _shape(
+            value,
+            required=frozenset({"type", "paper_ref", "status"}),
+            optional=frozenset({"retirement_reason"}),
+        )
+        try:
+            status = PaperResearchStatus(_string(value["status"], "status"))
+        except ValueError as exc:
+            raise AdapterInputError("status must be ACTIVE or RETIRED") from exc
+        return SetPaperResearchStatus(
+            paper_ref=_string(value["paper_ref"], "paper_ref"),
+            status=status,
+            retirement_reason=_optional_string(
+                value.get("retirement_reason"), "retirement_reason"
+            ),
+        )
+
+    raise AdapterInputError(f"unsupported research mutation type: {mutation_type}")
 
 
 def _manuscript(value: Mapping[str, object]) -> ReportManuscript:
@@ -426,119 +618,17 @@ def _manuscript(value: Mapping[str, object]) -> ReportManuscript:
     )
 
 
-def _brief_material(value: object) -> BriefMaterial:
-    if not isinstance(value, dict):
-        raise AdapterInputError("material entries must be objects")
-    _shape(
-        value,
-        required=frozenset({"content"}),
-        optional=frozenset(
-            {
-                "role",
-                "reader_visible_obligation",
-                "research_refs",
-                "source_ref",
-                "locator",
-            }
-        ),
-    )
-    return BriefMaterial(
-        content=_string(value["content"], "material.content"),
-        role=_optional_string(value.get("role"), "material.role"),
-        reader_visible_obligation=_optional_string(
-            value.get("reader_visible_obligation"),
-            "material.reader_visible_obligation",
-        ),
-        research_refs=_optional_strings(value, "research_refs"),
-        source_ref=_optional_string(value.get("source_ref"), "material.source_ref"),
-        locator=_locator(value.get("locator")),
-    )
-
-
 def _report_brief(value: Mapping[str, object]) -> ReportBrief:
     _shape(
         value,
-        required=frozenset(
-            {
-                "report_title",
-                "audience",
-                "report_goal",
-                "conceptual_model",
-                "reader_takeaway",
-                "narrative_logic",
-                "sections",
-            }
-        ),
-        optional=frozenset({"terminology", "intentional_omissions"}),
+        required=frozenset({"audience", "promise", "frame", "arc", "focus"}),
     )
-    raw_sections = value["sections"]
-    if not isinstance(raw_sections, list):
-        raise AdapterInputError("sections must be an array")
-    sections: list[ReportBriefSection] = []
-    for raw in raw_sections:
-        if not isinstance(raw, dict):
-            raise AdapterInputError("sections entries must be objects")
-        _shape(
-            raw,
-            required=frozenset(
-                {
-                    "title",
-                    "purpose",
-                    "reader_takeaway",
-                    "semantic_moves",
-                    "outline_depth",
-                    "evidence_boundary",
-                }
-            ),
-            optional=frozenset({"requirement_refs", "research_refs", "material"}),
-        )
-        raw_material = raw.get("material", [])
-        if not isinstance(raw_material, list):
-            raise AdapterInputError("material must be an array")
-        sections.append(
-            ReportBriefSection(
-                title=_string(raw["title"], "section.title"),
-                purpose=_string(raw["purpose"], "section.purpose"),
-                reader_takeaway=_string(
-                    raw["reader_takeaway"], "section.reader_takeaway"
-                ),
-                semantic_moves=_strings(
-                    raw["semantic_moves"], "section.semantic_moves"
-                ),
-                outline_depth=_non_negative_integer(
-                    raw["outline_depth"], "section.outline_depth"
-                ),
-                requirement_refs=_optional_strings(raw, "requirement_refs"),
-                research_refs=_optional_strings(raw, "research_refs"),
-                material=tuple(_brief_material(item) for item in raw_material),
-                evidence_boundary=_string(
-                    raw["evidence_boundary"], "section.evidence_boundary"
-                ),
-            )
-        )
-    raw_terms = value.get("terminology", [])
-    if not isinstance(raw_terms, list):
-        raise AdapterInputError("terminology must be an array")
-    terminology: list[tuple[str, str]] = []
-    for item in raw_terms:
-        if not isinstance(item, list) or len(item) != 2:
-            raise AdapterInputError("terminology entries must be [term, definition]")
-        terminology.append(
-            (
-                _string(item[0], "terminology.term"),
-                _string(item[1], "terminology.definition"),
-            )
-        )
     return ReportBrief(
-        report_title=_string(value["report_title"], "report_title"),
         audience=_string(value["audience"], "audience"),
-        report_goal=_string(value["report_goal"], "report_goal"),
-        conceptual_model=_string(value["conceptual_model"], "conceptual_model"),
-        reader_takeaway=_string(value["reader_takeaway"], "reader_takeaway"),
-        narrative_logic=_string(value["narrative_logic"], "narrative_logic"),
-        sections=tuple(sections),
-        terminology=tuple(terminology),
-        intentional_omissions=_optional_strings(value, "intentional_omissions"),
+        promise=_string(value["promise"], "promise"),
+        frame=_string(value["frame"], "frame"),
+        arc=_string(value["arc"], "arc"),
+        focus=_string(value["focus"], "focus"),
     )
 
 
@@ -547,17 +637,11 @@ def _brief_repair_feedback(value: object) -> BriefRepairFeedback:
         raise AdapterInputError("feedback entries must be objects")
     _shape(
         value,
-        required=frozenset({"problem", "downstream_effect", "resolution_condition"}),
+        required=frozenset({"problem"}),
         optional=frozenset({"location"}),
     )
     return BriefRepairFeedback(
         problem=_string(value["problem"], "feedback.problem"),
-        downstream_effect=_string(
-            value["downstream_effect"], "feedback.downstream_effect"
-        ),
-        resolution_condition=_string(
-            value["resolution_condition"], "feedback.resolution_condition"
-        ),
         location=_optional_string(value.get("location"), "feedback.location"),
     )
 
@@ -572,18 +656,17 @@ def _brief_insufficient_feedback(
     return tuple(_brief_repair_feedback(item) for item in raw_feedback)
 
 
-def _blind_issue(value: object) -> BlindBlockingIssue:
+def _reader_issue(value: object) -> ReaderIssue:
     if not isinstance(value, dict):
         raise AdapterInputError("blocking_issues entries must be objects")
     _shape(
         value,
-        required=frozenset({"problem", "reader_effect", "why_blocking"}),
+        required=frozenset({"observation", "reader_effect"}),
         optional=frozenset({"location"}),
     )
-    return BlindBlockingIssue(
-        problem=_string(value["problem"], "problem"),
+    return ReaderIssue(
+        observation=_string(value["observation"], "observation"),
         reader_effect=_string(value["reader_effect"], "reader_effect"),
-        why_blocking=_string(value["why_blocking"], "why_blocking"),
         location=_optional_string(value.get("location"), "location"),
     )
 
@@ -591,108 +674,54 @@ def _blind_issue(value: object) -> BlindBlockingIssue:
 def _blind_read(value: Mapping[str, object]) -> BlindReadResult:
     _shape(
         value,
-        required=frozenset(
-            {
-                "core_understanding",
-                "domain_model",
-                "comparison_coordinates",
-                "reverse_outline",
-                "material_economy",
-                "professional_finish",
-                "manuscript_digest",
-            }
-        ),
-        optional=frozenset({"cognitive_friction", "blocking_issues"}),
+        required=frozenset({"received_understanding", "manuscript_digest"}),
+        optional=frozenset({"blocking_issues"}),
     )
-    raw_friction = value.get("cognitive_friction", [])
-    if not isinstance(raw_friction, list):
-        raise AdapterInputError("cognitive_friction must be an array")
-    friction: list[CognitiveFrictionObservation] = []
-    for raw in raw_friction:
-        if not isinstance(raw, dict):
-            raise AdapterInputError("cognitive_friction entries must be objects")
-        _shape(
-            raw,
-            required=frozenset({"location", "observation", "reader_cost"}),
-        )
-        friction.append(
-            CognitiveFrictionObservation(
-                location=_string(raw["location"], "cognitive_friction.location"),
-                observation=_string(
-                    raw["observation"], "cognitive_friction.observation"
-                ),
-                reader_cost=_string(
-                    raw["reader_cost"], "cognitive_friction.reader_cost"
-                ),
-            )
-        )
     raw_issues = value.get("blocking_issues", [])
     if not isinstance(raw_issues, list):
         raise AdapterInputError("blocking_issues must be an array")
     return BlindReadResult(
-        core_understanding=_string(value["core_understanding"], "core_understanding"),
-        domain_model=_string(value["domain_model"], "domain_model"),
-        comparison_coordinates=_string(
-            value["comparison_coordinates"], "comparison_coordinates"
-        ),
-        reverse_outline=_string(value["reverse_outline"], "reverse_outline"),
-        material_economy=_string(value["material_economy"], "material_economy"),
-        professional_finish=_string(
-            value["professional_finish"], "professional_finish"
+        received_understanding=_string(
+            value["received_understanding"], "received_understanding"
         ),
         manuscript_digest=_string(value["manuscript_digest"], "manuscript_digest"),
-        cognitive_friction=tuple(friction),
-        blocking_issues=tuple(_blind_issue(item) for item in raw_issues),
-    )
-
-
-def _blocking_issue(value: object) -> BlockingIssue:
-    if not isinstance(value, dict):
-        raise AdapterInputError("blocking_issues entries must be objects")
-    _shape(
-        value,
-        required=frozenset(
-            {
-                "problem",
-                "reader_effect",
-                "why_blocking",
-                "resolution_condition",
-                "repair_target",
-            }
-        ),
-        optional=frozenset({"location", "brief_ref"}),
-    )
-    try:
-        target = RepairTarget(_string(value["repair_target"], "repair_target"))
-    except ValueError as exc:
-        raise AdapterInputError("repair_target is invalid") from exc
-    return BlockingIssue(
-        problem=_string(value["problem"], "problem"),
-        reader_effect=_string(value["reader_effect"], "reader_effect"),
-        why_blocking=_string(value["why_blocking"], "why_blocking"),
-        resolution_condition=_string(
-            value["resolution_condition"], "resolution_condition"
-        ),
-        repair_target=target,
-        location=_optional_string(value.get("location"), "location"),
-        brief_ref=_optional_string(value.get("brief_ref"), "brief_ref"),
+        blocking_issues=tuple(_reader_issue(item) for item in raw_issues),
     )
 
 
 def _report_review(value: Mapping[str, object]) -> ReportReviewResult:
     _shape(
         value,
-        required=frozenset({"blind_read_digest", "brief_digest", "manuscript_digest"}),
-        optional=frozenset({"blocking_issues"}),
+        required=frozenset(
+            {
+                "blind_read_digest",
+                "brief_digest",
+                "manuscript_digest",
+                "repair_target",
+            }
+        ),
+        optional=frozenset({"rationale"}),
     )
-    raw_issues = value.get("blocking_issues", [])
-    if not isinstance(raw_issues, list):
-        raise AdapterInputError("blocking_issues must be an array")
+    raw_target = value["repair_target"]
+    if raw_target is None:
+        target: RepairTarget | None = None
+    else:
+        try:
+            target = RepairTarget(_string(raw_target, "repair_target"))
+        except ValueError as exc:
+            raise AdapterInputError("repair_target is invalid") from exc
+    # rationale is optional and may be empty (a PASS need not carry one).
+    raw_rationale = value.get("rationale", "")
+    if raw_rationale is None:
+        raw_rationale = ""
+    if not isinstance(raw_rationale, str):
+        raise AdapterInputError("rationale must be a string")
     return ReportReviewResult(
         blind_read_digest=_string(value["blind_read_digest"], "blind_read_digest"),
         brief_digest=_string(value["brief_digest"], "brief_digest"),
         manuscript_digest=_string(value["manuscript_digest"], "manuscript_digest"),
-        blocking_issues=tuple(_blocking_issue(item) for item in raw_issues),
+        repair_target=target,
+        rationale=raw_rationale,
     )
 
 
@@ -767,6 +796,10 @@ def _parser() -> argparse.ArgumentParser:
     _add_run_revision(retain)
     retain.add_argument("--input", required=True)
 
+    mutation = commands.add_parser("apply-research-mutation")
+    _add_run_revision(mutation)
+    mutation.add_argument("--input", required=True)
+
     for name in (
         "inspect-source",
         "read-source",
@@ -795,10 +828,12 @@ def _parser() -> argparse.ArgumentParser:
     retire_finding = commands.add_parser("retire-finding")
     _add_run_revision(retire_finding)
     retire_finding.add_argument("--finding-ref", required=True)
+    retire_finding.add_argument("--reason", required=True)
 
     retire_problem = commands.add_parser("retire-open-problem")
     _add_run_revision(retire_problem)
     retire_problem.add_argument("--problem-ref", required=True)
+    retire_problem.add_argument("--reason", required=True)
 
     resolve = commands.add_parser("resolve-gap")
     _add_run_revision(resolve)
@@ -847,13 +882,19 @@ def _parser() -> argparse.ArgumentParser:
     construction_input = commands.add_parser("report-construction-input")
     construction_input.add_argument("--run-id", required=True)
 
+    authoring_context = commands.add_parser("report-authoring-context")
+    authoring_context.add_argument("--run-id", required=True)
+
+    session_view = commands.add_parser("report-session-view")
+    session_view.add_argument("--run-id", required=True)
+
     publish = commands.add_parser("publish-certified-report")
     _add_run_revision(publish)
 
     validate = commands.add_parser("validate-delivery")
     validate.add_argument("--run-id", required=True)
 
-    for name in ("reopen-research", "close-run"):
+    for name in ("reopen-research", "reopen-delivery", "close-run"):
         item = commands.add_parser(name)
         _add_run_revision(item)
 
@@ -865,6 +906,10 @@ def _parser() -> argparse.ArgumentParser:
     wiki.add_argument("--limit", type=int, default=10)
 
     commands.add_parser("wiki-projection")
+
+    wiki_inspect = commands.add_parser("wiki-inspect")
+    wiki_inspect.add_argument("--run-id", required=True)
+    wiki_inspect.add_argument("--refs", nargs="+", required=True)
 
     publish_wiki = commands.add_parser("publish-wiki")
     publish_wiki.add_argument("--input", required=True)
@@ -916,6 +961,24 @@ def _research_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> obj
             raise AdapterInputError("retain input must contain a hits array")
         return researcher.retain_papers(
             args.run_id, args.expected_revision, tuple(_hit(item) for item in raw)
+        )
+    if command == "apply-research-mutation":
+        value = _load_input(args.input)
+        _shape(
+            value,
+            required=frozenset({"mutations"}),
+            optional=frozenset({"reason"}),
+        )
+        raw_mutations = value["mutations"]
+        if not isinstance(raw_mutations, list) or not raw_mutations:
+            raise AdapterInputError("mutations must be a non-empty array")
+        return researcher.apply_research_mutation(
+            args.run_id,
+            args.expected_revision,
+            ResearchMutationBatch(
+                puts=tuple(_research_mutation(item) for item in raw_mutations),
+                reason=_optional_string(value.get("reason"), "reason"),
+            ),
         )
     if command == "inspect-source":
         return researcher.inspect_source(
@@ -1005,25 +1068,27 @@ def _research_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> obj
         )
     if command == "retire-finding":
         return researcher.retire_landscape_finding(
-            args.run_id, args.expected_revision, args.finding_ref
+            args.run_id, args.expected_revision, args.finding_ref, args.reason
         )
     if command == "retire-open-problem":
         return researcher.retire_open_problem(
-            args.run_id, args.expected_revision, args.problem_ref
+            args.run_id, args.expected_revision, args.problem_ref, args.reason
         )
     if command == "put-gap":
         value = _load_input(args.input)
         _shape(
             value,
             required=frozenset({"description"}),
-            optional=frozenset({"requirement_refs", "approach_refs", "gap_ref"}),
+            optional=frozenset(
+                {"requirement_refs", "related_refs", "approach_refs", "gap_ref"}
+            ),
         )
         return researcher.put_investigation_gap(
             args.run_id,
             args.expected_revision,
             description=_string(value["description"], "description"),
             requirement_refs=frozenset(_optional_strings(value, "requirement_refs")),
-            approach_refs=frozenset(_optional_strings(value, "approach_refs")),
+            related_refs=_related_refs(value),
             gap_ref=_optional_string(value.get("gap_ref"), "gap_ref"),
         )
     if command == "resolve-gap":
@@ -1085,13 +1150,13 @@ def _completion_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> o
         _shape(
             raw,
             required=frozenset({"description"}),
-            optional=frozenset({"requirement_refs", "approach_refs"}),
+            optional=frozenset({"requirement_refs", "related_refs", "approach_refs"}),
         )
         gaps.append(
             NewBlockingGap(
                 description=_string(raw["description"], "description"),
                 requirement_refs=frozenset(_optional_strings(raw, "requirement_refs")),
-                approach_refs=frozenset(_optional_strings(raw, "approach_refs")),
+                related_refs=_related_refs(raw),
             )
         )
     return checker.submit_completion_check(
@@ -1120,6 +1185,10 @@ def _delivery_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> obj
         )
     if args.command == "report-construction-input":
         return certified.construction_input(args.run_id)
+    if args.command == "report-authoring-context":
+        return certified.authoring_context(args.run_id)
+    if args.command == "report-session-view":
+        return certified.session_view(args.run_id)
     if args.command == "put-report-brief":
         return certified.put_brief(args.run_id, _report_brief(_load_input(args.input)))
     if args.command == "put-report-manuscript":
@@ -1153,6 +1222,8 @@ def _delivery_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> obj
         return delivery.validate_delivery(args.run_id)
     if args.command == "reopen-research":
         return delivery.reopen_research(args.run_id, args.expected_revision)
+    if args.command == "reopen-delivery":
+        return delivery.reopen_delivery(args.run_id, args.expected_revision)
     if args.command == "close-run":
         return delivery.close_run(args.run_id, args.expected_revision)
     raise AdapterInputError(f"unsupported delivery command: {args.command}")
@@ -1168,16 +1239,15 @@ def _wiki_provenance_ref(value: object) -> WikiProvenanceRef:
     )
 
 
-def _wiki_run_version(value: object) -> WikiRunVersion:
+def _wiki_source_run(value: object) -> WikiSourceRun:
     if not isinstance(value, dict):
         raise AdapterInputError("source_runs entries must be objects")
-    _shape(value, required=frozenset({"run_id", "state_revision"}))
-    revision = value["state_revision"]
-    if not isinstance(revision, int) or isinstance(revision, bool):
-        raise AdapterInputError("state_revision must be an integer")
-    return WikiRunVersion(
+    _shape(value, required=frozenset({"run_id", "completion_check_ref"}))
+    return WikiSourceRun(
         run_id=_string(value["run_id"], "run_id"),
-        state_revision=revision,
+        completion_check_ref=_string(
+            value["completion_check_ref"], "completion_check_ref"
+        ),
     )
 
 
@@ -1199,40 +1269,45 @@ def _wiki_page_draft(value: object) -> WikiPageDraft:
     )
 
 
+def _wiki_area_draft(value: object) -> WikiAreaDraft:
+    if not isinstance(value, dict):
+        raise AdapterInputError("areas entries must be objects")
+    _shape(value, required=frozenset({"slug", "title", "scope", "pages"}))
+    raw_pages = value["pages"]
+    if not isinstance(raw_pages, list) or not raw_pages:
+        raise AdapterInputError("Area pages must be a non-empty array")
+    return WikiAreaDraft(
+        slug=_string(value["slug"], "slug"),
+        title=_string(value["title"], "title"),
+        scope=_string(value["scope"], "scope"),
+        pages=tuple(_wiki_page_draft(item) for item in raw_pages),
+    )
+
+
 def _wiki_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> object:
-    """Wiki CLI bridge: Claude synthesizes pages; Python validates + publishes.
+    """Bridge semantic Area/Page synthesis to mechanical Wiki publication.
 
-    ``wiki-projection`` returns the current authoritative projection of
-    CLOSED+COMPLETE runs, carrying ``source_runs`` (the ``(run_id,
-    state_revision)`` identity of every eligible run) and the structured
-    landscape. Claude synthesizes Wiki pages from that projection and performs
-    the semantic review outside the harness. ``publish-wiki`` accepts the
-    ``source_runs`` preserved from the projection plus the synthesized
-    ``pages``; Python validates structure and provenance deterministically and
-    publishes a versioned local build, recording ``source_runs`` verbatim in
-    the manifest as honest build provenance.
-
-    A published Wiki may go stale if a newer run closes COMPLETE between
-    projection and publish. That is allowed: the manifest honestly records
-    which run revisions produced it, and ``is_current()`` detects staleness
-    without rejecting publication. Invalid structure or provenance raises
-    ``WikiBuildError`` before any build is written, preserving any previous
-    publication. Wiki failure never affects run state.
+    Eligible sources are DELIVERY/CLOSED runs backed by Completion PASS.
+    ``source_runs`` identifies that accepted basis by completion-check ref.
+    Publication recomputes the projection and rejects any source-universe
+    mismatch before validating provenance or replacing the current build.
     """
     if args.command == "wiki-projection":
         return runtime.wiki.project()
+    if args.command == "wiki-inspect":
+        return runtime.wiki.inspect(args.run_id, tuple(args.refs))
 
     value = _load_input(args.input)
-    _shape(value, required=frozenset({"source_runs", "pages"}))
+    _shape(value, required=frozenset({"source_runs", "areas"}))
     raw_source_runs = value["source_runs"]
     if not isinstance(raw_source_runs, list):
         raise AdapterInputError("source_runs must be an array")
-    source_runs = tuple(_wiki_run_version(item) for item in raw_source_runs)
-    raw_pages = value["pages"]
-    if not isinstance(raw_pages, list) or not raw_pages:
-        raise AdapterInputError("pages must be a non-empty array")
-    pages = tuple(_wiki_page_draft(item) for item in raw_pages)
-    return runtime.wiki.publish(source_runs, pages)
+    source_runs = tuple(_wiki_source_run(item) for item in raw_source_runs)
+    raw_areas = value["areas"]
+    if not isinstance(raw_areas, list) or not raw_areas:
+        raise AdapterInputError("areas must be a non-empty array")
+    areas = tuple(_wiki_area_draft(item) for item in raw_areas)
+    return runtime.wiki.publish(source_runs, areas)
 
 
 _RESEARCH_COMMANDS = {
@@ -1240,6 +1315,7 @@ _RESEARCH_COMMANDS = {
     "inspect",
     "search-papers",
     "retain-papers",
+    "apply-research-mutation",
     "inspect-source",
     "read-source",
     "put-paper-analysis",
@@ -1266,6 +1342,8 @@ _DELIVERY_COMMANDS = {
     "delivery-inspect",
     "delivery-read-source",
     "report-construction-input",
+    "report-authoring-context",
+    "report-session-view",
     "put-report-brief",
     "put-report-manuscript",
     "submit-brief-insufficient",
@@ -1277,6 +1355,7 @@ _DELIVERY_COMMANDS = {
     "publish-certified-report",
     "validate-delivery",
     "reopen-research",
+    "reopen-delivery",
     "close-run",
 }
 _EXTERNAL_COMMANDS = {
@@ -1289,6 +1368,7 @@ _EXTERNAL_COMMANDS = {
 _WIKI_COMMANDS = {
     "wiki-query",
     "wiki-projection",
+    "wiki-inspect",
     "publish-wiki",
 }
 

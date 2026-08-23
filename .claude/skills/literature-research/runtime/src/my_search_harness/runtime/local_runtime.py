@@ -15,7 +15,7 @@ from .capabilities import (
 from .citations import DeterministicCitationRenderer
 from .certified_delivery import CertifiedReportDelivery
 from .completion_runtime import CompletionCheckRuntime
-from .context import ContextLimits
+from .context import ContextLimits, ContextProjectionService
 from .deepxiv import DeepXivPaperSearchProvider, DeepXivSourceAccessProvider
 from .paper_search import PaperSearchProvider
 from .persistence import JsonResearchRunRepository
@@ -38,7 +38,7 @@ from .wiki import (
 
 
 def _read_guide(path: str | Path) -> str:
-    """Load a Delivery guide (quality standard / review / integrity) as text.
+    """Load a Delivery authority guide as text without interpreting it.
 
     Mirrors ``load_report_writing_guide`` semantics: the pipeline validates
     non-emptiness, so a missing or empty guide fails fast here with a clear
@@ -86,7 +86,10 @@ class LocalV1Runtime:
         self._certified_report_delivery = CertifiedReportDelivery(root, self._delivery)
         self._completion = CompletionCheckRuntime.from_capabilities(capabilities)
         self._wiki = WikiService(
-            WikiProjectionService(self._repository),
+            WikiProjectionService(
+                self._repository,
+                ContextProjectionService(self._repository, limits=context_limits),
+            ),
             LocalWikiPublisher(root / "wiki"),
         )
 
@@ -142,7 +145,6 @@ class LocalV1Runtime:
         reviewer_factory: ReportReviewerFactory,
         reviser: ReportReviser,
         integrity_reviewer: ResearchIntegrityReviewer,
-        quality_standard_path: str | Path,
         construction_guide_path: str | Path,
         writing_guide_path: str | Path,
         review_guide_path: str | Path,
@@ -150,14 +152,14 @@ class LocalV1Runtime:
     ) -> ReportPipeline:
         """Bind the compatibility/reference in-process report runner.
 
-        The five guides are loaded here (not interpreted): the Report Quality
-        Standard defines the shared target, the Construction Guide drives the
-        Constructor, the Writing Guide drives Authoring's WRITE and REVISE
-        actions, the Review Guide drives the two-phase Reader, and the
-        Integrity Guide drives the Research Integrity Reviewer. Each is a
-        non-empty string the pipeline validates at construction time. Formal
-        production delivery uses ``certified_report_delivery`` and staged
-        commands.
+        The four guides are loaded here (not interpreted): Construction owns
+        Brief cognitive design, Writing owns manuscript realization, Review
+        owns reader acceptance/received understanding, and Integrity owns
+        research-fidelity certification. Each is a non-empty string validated
+        at construction time. Formal production delivery uses
+        ``certified_report_delivery`` and staged commands. This compatibility
+        runner does not pass ``DeliveryEvidenceAccess`` directly to
+        Writer/Reviser; the staged path provides targeted Authoring drilldown.
         """
 
         return ReportPipeline(
@@ -168,7 +170,6 @@ class LocalV1Runtime:
             reviser=reviser,
             integrity_reviewer=integrity_reviewer,
             citation_renderer=DeterministicCitationRenderer(),
-            quality_standard=_read_guide(quality_standard_path),
             construction_guide=_read_guide(construction_guide_path),
             writing_guide=load_report_writing_guide(writing_guide_path),
             review_guide=_read_guide(review_guide_path),

@@ -16,6 +16,7 @@ from my_search_harness.domain.model import (
     CompletionVerdict,
     ContractRevision,
     Deliverable,
+    GroundedStatement,
     InvestigationGap,
     LandscapeFinding,
     LifecycleMode,
@@ -68,13 +69,26 @@ def _paper_source_to_dict(source: PaperSource) -> JsonObject:
     }
 
 
+def _grounded_statement_to_dict(value: GroundedStatement) -> JsonObject:
+    return {
+        "statement": value.statement,
+        "locators": [_locator_to_dict(locator) for locator in value.locators],
+    }
+
+
 def _paper_analysis_to_dict(analysis: PaperAnalysis) -> JsonObject:
     return {
         "summary": analysis.summary,
         "relevance_to_run": analysis.relevance_to_run,
-        "contributions": list(analysis.contributions),
-        "key_results": list(analysis.key_results),
-        "limitations": list(analysis.limitations),
+        "contributions": [
+            _grounded_statement_to_dict(value) for value in analysis.contributions
+        ],
+        "key_results": [
+            _grounded_statement_to_dict(value) for value in analysis.key_results
+        ],
+        "limitations": [
+            _grounded_statement_to_dict(value) for value in analysis.limitations
+        ],
         "key_locators": [_locator_to_dict(value) for value in analysis.key_locators],
     }
 
@@ -194,7 +208,7 @@ def _gap_to_dict(gap: InvestigationGap) -> JsonObject:
         "id": gap.id,
         "description": gap.description,
         "requirement_refs": sorted(gap.requirement_refs),
-        "approach_refs": sorted(gap.approach_refs),
+        "related_refs": sorted(gap.related_refs),
         "resolution": gap.resolution,
     }
 
@@ -401,6 +415,28 @@ def _locator_from_dict(value: object, path: str) -> SourceLocator:
     )
 
 
+def _grounded_statement_from_json(value: object, path: str) -> GroundedStatement:
+    # V1 persisted paper analyses used bare strings. Decode that one real
+    # historical shape locally; all newly written state uses the V2 object.
+    if isinstance(value, str):
+        return GroundedStatement(statement=value)
+    data = _fields(value, path, {"statement", "locators"})
+    return GroundedStatement(
+        statement=_string(data["statement"], f"{path}.statement"),
+        locators=tuple(
+            _locator_from_dict(locator, f"{path}.locators[{index}]")
+            for index, locator in enumerate(_list(data["locators"], f"{path}.locators"))
+        ),
+    )
+
+
+def _grounded_statements(value: object, path: str) -> tuple[GroundedStatement, ...]:
+    return tuple(
+        _grounded_statement_from_json(item, f"{path}[{index}]")
+        for index, item in enumerate(_list(value, path))
+    )
+
+
 def _paper_source_from_dict(value: object, path: str) -> PaperSource:
     data = _fields(
         value,
@@ -450,9 +486,11 @@ def _paper_analysis_from_dict(value: object, path: str) -> PaperAnalysis:
     return PaperAnalysis(
         summary=_string(data["summary"], f"{path}.summary"),
         relevance_to_run=_string(data["relevance_to_run"], f"{path}.relevance_to_run"),
-        contributions=_strings(data["contributions"], f"{path}.contributions"),
-        key_results=_strings(data["key_results"], f"{path}.key_results"),
-        limitations=_strings(data["limitations"], f"{path}.limitations"),
+        contributions=_grounded_statements(
+            data["contributions"], f"{path}.contributions"
+        ),
+        key_results=_grounded_statements(data["key_results"], f"{path}.key_results"),
+        limitations=_grounded_statements(data["limitations"], f"{path}.limitations"),
         key_locators=tuple(
             _locator_from_dict(item, f"{path}.key_locators[{index}]")
             for index, item in enumerate(_list(data["key_locators"], path))
@@ -606,15 +644,23 @@ def _gap_from_dict(value: object, path: str) -> InvestigationGap:
     data = _fields(
         value,
         path,
-        {"id", "description", "requirement_refs", "approach_refs", "resolution"},
+        {"id", "description", "requirement_refs", "resolution"},
+        {"related_refs", "approach_refs"},
     )
+    has_related_refs = "related_refs" in data
+    has_legacy_approach_refs = "approach_refs" in data
+    if has_related_refs == has_legacy_approach_refs:
+        raise DomainValidationError(
+            f"{path} must contain exactly one of related_refs or approach_refs"
+        )
+    related_field = "related_refs" if has_related_refs else "approach_refs"
     return InvestigationGap(
         id=_string(data["id"], f"{path}.id"),
         description=_string(data["description"], f"{path}.description"),
         requirement_refs=_string_set(
             data["requirement_refs"], f"{path}.requirement_refs"
         ),
-        approach_refs=_string_set(data["approach_refs"], f"{path}.approach_refs"),
+        related_refs=_string_set(data[related_field], f"{path}.{related_field}"),
         resolution=_optional_string(data["resolution"], f"{path}.resolution"),
     )
 

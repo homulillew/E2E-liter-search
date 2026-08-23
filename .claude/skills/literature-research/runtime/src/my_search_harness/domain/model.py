@@ -139,6 +139,19 @@ class SourceLocator:
     value: str
 
 
+@dataclass(slots=True, kw_only=True, frozen=True)
+class GroundedStatement:
+    """Paper-local understanding bound directly to primary-source locations.
+
+    This is a value object inside ``PaperAnalysis``, not an independently
+    addressable evidence entity. The containing Paper already supplies the
+    paper identity.
+    """
+
+    statement: str
+    locators: tuple[SourceLocator, ...] = ()
+
+
 @dataclass(slots=True, kw_only=True)
 class PaperSource:
     title: str
@@ -155,9 +168,11 @@ class PaperSource:
 class PaperAnalysis:
     summary: str
     relevance_to_run: str
-    contributions: tuple[str, ...] = ()
-    key_results: tuple[str, ...] = ()
-    limitations: tuple[str, ...] = ()
+    contributions: tuple[GroundedStatement, ...] = ()
+    key_results: tuple[GroundedStatement, ...] = ()
+    limitations: tuple[GroundedStatement, ...] = ()
+    # Legacy V1 compatibility only. New grounding belongs on each
+    # GroundedStatement; the codec retains this bucket so old State round-trips.
     key_locators: tuple[SourceLocator, ...] = ()
 
 
@@ -217,7 +232,9 @@ class LiteratureLandscape:
 class InvestigationGap:
     description: str
     requirement_refs: set[RequirementRef] = field(default_factory=set)
-    approach_refs: set[ApproachFamilyRef] = field(default_factory=set)
+    related_refs: set[PaperRef | ApproachFamilyRef | FindingRef | OpenProblemRef] = (
+        field(default_factory=set)
+    )
     resolution: str | None = None
     id: GapRef = field(default_factory=new_gap_ref)
 

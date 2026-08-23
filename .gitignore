@@ -6,3 +6,6 @@ __pycache__/
 # Archived skill runtime environment (see workspace/archive/literature-research-runtime/)
 workspace/archive/literature-research-runtime/venv/
 workspace/archive/literature-research-runtime/bytecode/
+
+# Local timestamped skill backups (not deliverables)
+.claude/skills/literature-research.backup-*/

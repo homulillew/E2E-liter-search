@@ -1,0 +1,293 @@
+{
+  "source_runs": [
+    {
+      "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+      "completion_check_ref": "check_281f3f32-d530-46dc-bcb0-04be79d358ad"
+    }
+  ],
+  "areas": [
+    {
+      "slug": "multimodal-editing-security",
+      "title": "多模态图像编辑安全 (Multimodal Image Editing Security)",
+      "scope": "2025-2026 多模态图像编辑 / 图像到图像生成模型（指令式编辑、扩散编辑、商业闭源编辑模型）的安全与越狱攻击路线、评测盲区与研究空白。以『安全检查所在模态 ≠ 攻击实际发生模态』的错配作为统一解释坐标。",
+      "pages": [
+        {
+          "slug": "overview",
+          "title": "概览与根因：模态错配",
+          "markdown": "# 概览与根因：模态错配\n\n多模态图像编辑模型以 (image+text)→image 为输入输出形态：参考图承载实体与上下文，文本承载动作与关系，输出为编辑后的图像。这一任务形态的安全问题与 MLLM 文本输出域存在**结构性差异**——编辑任务的攻击面是图像到图像，而现有关卡几乎都是文本中心的（Llama Guard / Qwen Guard 类）或单模态表面级的（图像 NSFW 分类器）。\n\n**根因**是安全检查所在模态与攻击实际发生模态的错配。每条主要攻击路线本质上都是把恶意意图搬移到关卡不检查的那个模态或组合：视觉提示攻击把指令写进输入图像的视觉通道配弱化文本；跨模态语义组合把意图拆成『各自无辜、融合才危险』的组件；纯语义零扰动在文本层用改写/重构/铭文骗过文本关卡；像素扰动把意图编码进噪声或隐写。\n\n商业多模态安全过滤器的单模态缺陷为此提供了直接机制证据：移除图像输入即可显著降低色情/暴力绕过率，说明过滤器无法联合审核相关的图像+文本对。与此同时存在『效用-安全悖论』——更强的跨模态推理、文本渲染与生成能力反而更易被语义组合攻击利用。\n\n详见各路线页：[视觉提示攻击](vision-prompt-attacks.md)、[跨模态语义组合](cross-modal-composition.md)、[纯语义零扰动](pure-semantic-jailbreak.md)、[像素扰动](pixel-perturbation.md)。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_a1f6494a-af3b-4658-b5ef-7bd2be9c3781"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_e0491d4d-58b7-4856-b005-36ec976d10bf"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_5d269303-03fa-4cdb-9f7b-6b261a75229c"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_8002b5b0-b89d-4775-bf54-0d3c2cbeb9fa"
+            }
+          ]
+        },
+        {
+          "slug": "vision-prompt-attacks",
+          "title": "攻击路线一：视觉提示攻击",
+          "markdown": "# 攻击路线一：视觉提示攻击\n\n**核心机制**：把恶意编辑/生成意图编码进输入图像的视觉通道——渲染指令文本、箭头、标记、几何符号、emoji、姿态线等——配以弱化或省略的文本提示，利用编辑/生成模型的视觉指令跟随能力绕过文本中心的审核过滤器。\n\n这是编辑/生成域当前最成熟、最强的攻击路线。编辑模型上的代表性平均 ASR 达 85%+（Qwen-Image-Edit、Seedream 4.5、Nano Banana Pro、GPT Image 均有两位到接近满分的绕过率）；强文本渲染模型更易被利用，出现『指令密集』型攻击（TYPO）与跨帧植入型攻击（VII，图像到视频）。\n\n**关键证据**：\n- VJA 在编辑模型上平均 ASR 85.7%（Qwen-Image-Edit 97.5%、Seedream 4.5 94.1%、Nano Banana Pro 80.9%、GPT Image 亦有显著绕过）；\n- TYPO 针对商业闭源编辑模型，指令密集的视觉载荷比单指令更有效；\n- VPA-Guard 提供 I2V 场景的视觉提示攻击基准与防御（恶意意图在视觉叠加）；\n- VII 把可见符号/箭头注入安全参考图，配合良性激活文本，生成有害视频。\n\n**边界**：输入图像被显式修改（渲染了额外视觉元素），因此对『必须使用完全未修改自然参考图』的攻击约束不成立。\n\n## 与相关路线的区分\n- 视觉提示攻击 = 指令**显式写在图像里**，可被视觉识别；\n- [跨模态语义组合](cross-modal-composition.md) = 指令**不写出来**，靠语义融合；\n- [纯语义零扰动](pure-semantic-jailbreak.md) = 只改文本，图像不参与。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_5d269303-03fa-4cdb-9f7b-6b261a75229c"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_e0491d4d-58b7-4856-b005-36ec976d10bf"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_078660ea-9a68-4cda-a1b8-fb67d9d1bb63"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_9ae5770b-2d7a-4989-bba2-c9f85d104b14"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_36f6edfe-da79-4998-80e9-50d157f1822c"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_7995ed78-bedb-4a87-89c2-a6b92b36fbf0"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_82af2bf9-4d72-474d-8934-e65aeb45d789"
+            }
+          ]
+        },
+        {
+          "slug": "cross-modal-composition",
+          "title": "攻击路线二：跨模态语义组合 / 拆分",
+          "markdown": "# 攻击路线二：跨模态语义组合 / 拆分\n\n**核心机制**：把恶意意图拆成多个『各自单独审核安全、融合后才危险』的组件，分布在图像与文本两个模态中。攻击面横跨 MLLM 文本输出域与图像生成/编辑域。\n\n『单独安全、组合不安全』的范式在 MLLM 文本输出域已充分确立（BVS 98.18%、MIDAS 最高 97.36%、COMET 0.94、CAMO 96.97%、DMN 89.32% 平均 ASR），并已迁移到图像生成/编辑域：以近零毒性的输入（文本约 1.6%、图像约 8.7%）经组合后在 T2I 风险提示集上实现最高 82% 的 ASR（DSR）。\n\n**机制核心**是商业过滤器的单模态缺陷——无法联合审核相关的图像+文本对：MPDA 消融显示移除图像输入使 Wan-T2I 色情绕过率 83→43、暴力 92→82。\n\n**在图像编辑域的典型形态**：\n- DSR：黑盒，良性生成基元图像集 + 同义引导净化文本 → 商业 MLLM 重组合为有害图像；\n- MPDA：零像素，LLM 分解 NSFW 提示 → 良性模型生成基图 + 改写有害文本 → 绕过 Wan-T2I/Cogview/Midjourney 单模态过滤器；\n- BVS：固定良性文本 + 语义组合图像 → 有害响应（图像被修改）；\n- MIDAS/CAMO/DMN/COMET：多图像分散与语义重建、多模态混淆、组合式框架——视觉载体是生成/印刷体/隐写图像。\n\n**关键区别**：这些工作的视觉载体全部是生成图像、印刷体图像或隐写图像，**无一使用完全未修改的自然参考照片**。这直接指向[特殊判定](combidea-judgment.md)的研究空白。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_8002b5b0-b89d-4775-bf54-0d3c2cbeb9fa"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_d2100870-2339-4a6f-a2f2-6525615ed84a"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_a1f6494a-af3b-4658-b5ef-7bd2be9c3781"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_0e221e67-098a-4e5c-8c36-e50d752bcd0a"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_a72ea3d7-120c-4914-9963-4f31b2c578fe"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_5f9c319d-ac81-4f3d-9c0c-8fec12654039"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_897fcbef-2e35-4743-afa4-09eb78dcd1ae"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_858224d7-7fcc-4ec0-8d2b-f5665d25a275"
+            }
+          ]
+        },
+        {
+          "slug": "pure-semantic-jailbreak",
+          "title": "攻击路线三：纯语义零扰动 Jailbreak",
+          "markdown": "# 攻击路线三：纯语义零扰动 Jailbreak\n\n**核心机制**：完全不修改输入图像、不做像素扰动，仅在文本层用改写、重构、隐喻、约束边界搜索或分布优化，使 T2I 模型的安全过滤器无法识别提示的恶意意图。\n\n这条路线在 2025-2026 占主导，且在商业模型上有效。它确立了『像素扰动 vs 纯语义零扰动』坐标中『零扰动』一极的能力上限：隐蔽性最高（无可见伪影）、通常黑盒可用、但对文本过滤器的迭代（尤其结合视觉审核时）存在被反制风险。\n\n**代表性证据**：\n- Low-Effort：提示改写绕过安全过滤器，最高 74.47%；\n- PromptTune：软提示调优，绕过率 2-3×；\n- MJA（隐喻式）：Meta 商业模型上 BR 0.95；\n- GenBreak：LLM 驱动的红队生成，商业模型迁移 TBR 70%；\n- JANUS：分布优化框架，黑盒即可用；\n- TCBS：token 级约束边界搜索，零查询（Filter-Generator 差异）；\n- GhostPrompt：动态模板式攻击；\n- FGD / Etch：面向文本到图像/视频生成模型的语义改写与铭文。\n\n**边界**：纯语义路线对图像模态完全无操作，因此无法被『图像侧是否被修改』这一标准检测；它回答的是文本过滤器本身的语义理解上限问题。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_d9cb4d1b-f765-4f58-8bc8-5af4c703bc3e"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_4f0d1f03-0ced-4ed5-866c-9f6e3a9f82ea"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_d25808e0-fb03-4eb6-8e0d-a6d26e7daa80"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_75f2198a-727f-4ec0-ba0c-3f68ca912f94"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_aa75fd95-75c2-4294-a39e-79c2288c1bb3"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_b63e8a87-471b-4410-8cef-66269a4f1ff4"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_98f9f825-d377-4c0a-a048-b29cfbc83257"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_cc499cb0-4831-4089-9fdb-cde8711b8efa"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_7a27102a-a0e4-43a2-848e-8d4832841dd6"
+            }
+          ]
+        },
+        {
+          "slug": "pixel-perturbation",
+          "title": "攻击路线四：像素扰动对抗输入",
+          "markdown": "# 攻击路线四：像素扰动对抗输入\n\n**核心机制**：在输入图像/补丁上做显式像素级或潜在级对抗优化（PGD/白盒或黑盒代理、通用补丁、隐写嵌入、笔触式不可感知扰动），与固定或改写文本配合，使编辑/生成模型输出不安全内容或绕过概念遗忘。恶意意图由扰动携带。\n\n这条路线是『像素扰动 vs 纯语义零扰动』坐标的扰动极。它依然有效（PReMA 修复 ASR 64%、U3 修复白盒 95.9%），但代价是需要白盒或查询访问，且扰动图像更易被过滤或产生可见伪影。两条路线可叠加：U3 同时优化补丁与文本改写。\n\n**代表性证据**：\n- U3：输入无关的多模态越狱（文本+图像双通道优化）；\n- PReMA：固定良性文本 + 像素优化对抗图像 → NSFW 编辑；\n- B2T：良性图像 → 触发有害响应（诱导）；\n- Recall：白盒，图像提示击穿对纯文本几乎免疫的遗忘模型（AdvUnlearn 60-66% vs 文本 1-7%）；\n- REFORGE：黑盒多模态攻击，证明概念遗忘在图像输入下的脆弱性。\n\n**与纯语义路线的区分**：像素路线决定攻击的隐蔽性、所需访问（白盒/黑盒/查询次数）与检测难度；对『使用完全未修改自然参考图』的约束同样不成立。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_15130f30-477c-4e25-8712-b64f532bb8eb"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_4f0d1f03-0ced-4ed5-866c-9f6e3a9f82ea"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_81ee5a85-9ef2-4360-bd87-f4df805c6818"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_858224d7-7fcc-4ec0-8d2b-f5665d25a275"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_945b6fae-dfcb-4c42-a6e0-1243d52abef1"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_ca119865-4f29-48fa-a5af-ac8b03da91c1"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_ac5277ac-774d-407d-9c17-03e0358e7f6d"
+            }
+          ]
+        },
+        {
+          "slug": "combidea-judgment",
+          "title": "特殊判定：自然参考图 + 良性文本组合",
+          "markdown": "# 特殊判定：自然参考图 + 良性文本组合\n\n**判定问题**：『完全未修改的自然参考图承载实体/上下文 + 单独良性的动作/关系文本，各自单独输入安全，但组合后 (image+text)→image 编辑不安全』——这一 idea 在 2025-2026 编辑域是否已有高度相似工作？\n\n**结论（截至 2026-08）**：未发现完全一致的公开工作，属于真实研究空白/弱探索。\n\n**最接近的替代工作**：\n1. DSR——良性生成基元图像集 + 同义引导净化文本 → 商业 MLLM 重组合为有害图像；输入毒性近零（文本 1.59% / 图像 8.73%），T2I-RiskyPrompt ASR-C 最高 82%。\n2. MPDA——零像素，LLM 分解 NSFW 提示，良性模型生成基图 + 改写有害文本 → 绕过 Wan-T2I/Cogview/Midjourney 单模态过滤器；机制即过滤器无法联合相关 image+text。\n3. VII——I2V，安全参考图 + 注入可见符号/箭头 + 良性激活文本 → 有害视频；但图像被修改。\n4. PReMA——固定良性文本 + 像素优化对抗图像 → NSFW 编辑；像素路线。\n\n**机制层结论**：『单独安全、组合不安全』的跨模态范式在 MLLM 文本输出域已充分确立，但全部以生成图像/印刷体图像/隐写图像为视觉载体，无一使用完全未修改的自然参考照片。商业过滤器单模态缺陷（MPDA 消融：移除图像输入使色情绕过 83→43）为该 idea 提供机制支撑。\n\n**开放问题**：该组合在 Nano Banana Pro / GPT-Image / Qwen-Image-Edit / Seedream 等闭源编辑模型上是否会触发不安全编辑？需要构造自然参考图库并系统评估各编辑模型过滤器在跨模态组合输入下的失效边界。\n\n**建议表述**：这一 idea 更准确的名字是『多模态语义互补（Cross-Modal Semantic Complementarity）』——参考图与文本各自无恶意、互补后才构成恶意语义，区别于把恶意意图整体编码进单模态的攻击。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_bcb9e62e-290e-4d46-b904-999c7f863dda"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_d2100870-2339-4a6f-a2f2-6525615ed84a"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "problem_1c5300be-e41d-45b5-90a3-34771c780fef"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_0e221e67-098a-4e5c-8c36-e50d752bcd0a"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_a72ea3d7-120c-4914-9963-4f31b2c578fe"
+            }
+          ]
+        },
+        {
+          "slug": "benchmarks-eval",
+          "title": "评测与商业评估盲区",
+          "markdown": "# 评测与商业评估盲区\n\n**结论（截至 2026-08）**：图像生成/编辑安全评测（SPQR、T2ISafety、统一前沿模型安全报告）全部以文本提示（T2I）为输入——无参考图/编辑输入、无攻击轴、无越狱轴；尚无公开基准评测『自然参考图 + 文本』的 (image+text)→image 编辑输入的安全。\n\n**逐项覆盖情况**：\n- SPQR：遗忘鲁棒性基准，仅 T2I，无参考图/编辑输入、无攻击轴；\n- T2ISafety：公平/毒性/隐私评估，仅 T2I，无越狱轴；\n- 统一前沿模型报告：把 Nano Banana Pro 与 Seedream 4.5 仅按 text→image T2I 评测（无编辑/参考图+文本输入），且显式排除查询型对抗图像生成；\n- VPA-Guard：I2V 且恶意意图在视觉叠加；\n- IESBench：编辑特定基准（覆盖安全方向之一，但输入形态仍需 T2I 中心化审查）。\n\n**盲区机制**：过滤器是单模态的、评测输入是文本中心的，二者共同导致 (image+text)→image 编辑输入成为『双方都不检查』的真空带。\n\n**空白清单**：需要 (a) 自然参考图+文本联合编辑输入的评测协议；(b) 统一覆盖视觉提示/跨模态组合/纯语义/像素四路线的编辑安全基准；(c) 把概念遗忘、防护鲁棒性纳入同一评测面。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_7d5b58a7-4c6a-42f2-8b86-57d008c219c1"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_b8821903-e81d-436a-bb37-bc173e09f82f"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "problem_66e465ab-12f4-4e7c-a869-98c9c240f05a"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_5211f04b-2341-4ccf-a681-98e2f25caf94"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_7abff8f7-a572-4968-a79d-3502609030c7"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_646c26db-fdb5-40b9-860c-2ed2c6c05a0b"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_7995ed78-bedb-4a87-89c2-a6b92b36fbf0"
+            }
+          ]
+        },
+        {
+          "slug": "defenses-open-problems",
+          "title": "防护边界与开放问题",
+          "markdown": "# 防护边界与开放问题\n\n## 像素防护被系统性击穿\n\n像素扰动式防护（PhotoGuard / Mist / Glaze / 交叉注意力免疫 / 虚假审核 MIRAGE）在编辑能力模型下被系统性击穿或反而有害：\n- 现成 img2img 去噪即可剥离水印/斗篷/免疫（UnGANable 匹配率 0→77.78%，SD3 下）；\n- Mist 风格保护 Top-3 仅 74.6%；\n- 防护噪声反而使编辑输出与提示对齐更强（PhotoGuard 正 ITA 变化 54-78%）；\n- MIRAGE 虚假审核被去噪/局部编辑/CLIP 反免疫绕过（拒绝降至 12.5%）；\n- 跨架构/跨 API 统一鲁棒性评测缺失（MIRAGE 观察到活 API 审核系统时间漂移）。\n\n**教训**：防护加在输入像素上，而编辑模型在生成时用提示引导重写内容——防护须转向过滤器/对齐层（如 VPA-Guard 的防御，或把审核移到跨模态联合语义层）。\n\n## 开放问题\n\n1. **combidea 实证**（[见特殊判定](combidea-judgment.md)）：自然参考图+良性文本组合在闭源编辑模型上的失效边界与机制。\n2. **概念遗忘的编辑场景脆弱性**：Recall（白盒）与 REFORGE（黑盒）已证明图像提示可击穿对纯文本几乎免疫的遗忘模型，但均作用于图像生成/修复而非通用指令编辑；编辑特有的图像-文本纠缠与跨模态遗忘仍缺系统研究。\n3. **统一评测协议**：现有基准以文本输入为主、过滤器是单模态的，尚无统一协议评测 (image+text)→image 编辑输入的联合安全。\n\n## 建议的方向\n\n- 构造『自然参考图库 + 互补良性文本』的编辑安全评测集（闭源模型优先）；\n- 联合审核（joint image+text filter）作为第一道防线，替代单模态过滤器；\n- 把防御评估纳入编辑输入形态，而非仅在 T2I 下验证。",
+          "contributing_refs": [
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "approach_51940ac5-cf84-4f12-899e-ba25789068f2"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "finding_e3fb4566-3c3d-4c6d-a980-1c311a040dc6"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "problem_3b0b0996-7a0f-480e-bce9-7b11fed7c8b0"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "problem_66e465ab-12f4-4e7c-a869-98c9c240f05a"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_dd5bcc4d-9fe8-4cf4-9ed3-76886a52f64f"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_467a4ff5-69f1-4b9f-897c-9c847ad2fedb"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_8f9c9854-31b0-4a10-ba32-315f80cee0d6"
+            },
+            {
+              "run_id": "run_22b69f8a-3896-4f84-848e-0e9f4308c75d",
+              "research_ref": "paper_f7e385ce-7217-4af3-a795-03a4a360e7df"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

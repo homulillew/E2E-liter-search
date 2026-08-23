@@ -24,21 +24,37 @@ or judge tool implementation details — it sees only Research State, the Comple
 projection, and the evidence actions allowed above. Frontier coverage is judged from
 open Gaps and retained evidence, not from the attempt history.
 
+Completion evaluates Primary Source grounding and verifiability, not historical tool
+invocation. The checker does not ask whether the Researcher previously called
+`inspect-source` or `read-source`; it uses `completion-inspect` and, where needed,
+`completion-read-source` to decide whether the current claim can be verified.
+
 ## Evaluation criteria
 
-Evaluate the current contract revision, not an earlier version. Check all of the
-following:
+Evaluate the current contract revision, not an earlier version, in two directions.
+
+**Forward / Research sufficiency** asks whether State covers the major field structure,
+key uncertainty, contradiction/challenge evidence, recent frontier, honest candidate
+closure, and every Contract requirement.
+
+**Backward / Delivery sufficiency** asks whether a fresh Delivery Agent, forbidden to do
+new research, could explain why the field exists, distinguish the major mechanisms,
+state conditional cross-paper findings and real Open Problems, drill down into
+representative Papers' mechanisms/results/limitations and Primary Source locations, and
+reorganize that same knowledge for a different reader. This is semantic judgment; do
+not turn it into a score.
+
+Check all of the following:
 
 1. Each requirement is addressed by explicit structured research state.
 2. Major technical routes within scope are represented and meaningfully distinguished.
 3. Important claims have retained-paper provenance and suitable evidence locators.
-4. Representative methods have been inspected deeply enough to support mechanism-level
-   comparisons, not merely named from search results. A PaperAnalysis derived only
-   from abstract or search/discovery metadata does not satisfy this criterion: it is
-   a blocking deficiency, not a borderline case. If a representative paper carries
-   detailed `key_results`, `contributions`, or `limitations` but has no corresponding
-   `inspect-source`/`read-source` grounding, return CONTINUE with a blocking gap
-   naming that paper and the missing primary-source evidence.
+4. Representative methods are verifiable deeply enough to support mechanism-level
+   comparisons, not merely named from search results. Use the available PaperAnalysis,
+   statement-local locators, and targeted Completion evidence actions. If a detailed
+   mechanism, result, comparison, or limitation cannot be verified against available
+   Primary Source evidence, or its grounding is insufficient for the claim being made,
+   return CONTINUE with a blocking gap naming the paper and missing evidence.
 5. Experimental results preserve model, task, baseline, hardware, or other material
    conditions needed to interpret them.
 6. Contradictory or non-comparable evidence is not flattened into a false consensus.
@@ -80,11 +96,11 @@ a broad fragmented field. Conversely, a large hit count does not establish cover
 Candidate closure is about whether each retained paper is closed honestly, not whether
 enough papers were retained.
 
-An empty `key_locators` tuple or a null `LiteratureSource.locator` is not by itself a
-failure. Locators are required where one meaningfully exists for the cited claim; their
-absence is a signal to inspect the paper and confirm the grounding, not an automatic
-block. The block is the missing primary-source evidence behind a detailed claim, not
-the empty field.
+An empty `GroundedStatement.locators` tuple, legacy `key_locators` tuple, or null
+`LiteratureSource.locator` is not by itself a failure. Locators are required where one
+meaningfully exists for the cited claim; their absence is a signal to inspect the paper
+and confirm grounding, not an automatic block. The block is missing Primary Source
+evidence behind a detailed claim, not an empty field.
 
 ## Verdicts
 
@@ -98,16 +114,17 @@ summarize why the evidence is sufficient and note accepted boundaries.
 
 Use CONTINUE when specific research work can repair the deficiency. Include one or more
 blocking gap specifications that say what evidence or synthesis is missing and connect it
-to affected requirement or approach references when possible. Do not prescribe a fixed
-query; describe the knowledge deficit.
+to affected `requirement_refs` and Paper/Approach/Finding/OpenProblem `related_refs` when
+possible. Do not prescribe a fixed query; describe the knowledge deficit. A Gap records
+run-local control memory; use an OpenProblem only when the literature itself is
+unresolved.
 
 Examples include a missing major route, inadequate primary-source evidence, absent
 frontier coverage, unresolved contradiction, or a representative paper whose
-PaperAnalysis records detailed mechanism-level or empirical claims but rests only on
-its abstract or search metadata rather than inspected primary source. The last case is
-a blocking evidence signal: name the paper and the missing primary-source grounding in
-the blocking gap. A representative paper that has not been analyzed beyond its abstract is also a
-blocking case when the contract requires mechanism-level understanding.
+PaperAnalysis records detailed mechanism-level or empirical claims that a fresh checker
+cannot verify beyond abstract or discovery metadata. This is a blocking evidence signal:
+name the paper and the missing Primary Source grounding in the blocking gap. Do not infer
+the deficiency merely from whether a historical Researcher tool call is present.
 
 A retired paper whose `retirement_reason` does not survive the evidence is also a
 CONTINUE case — name the paper and why the retirement is indefensible (e.g., it

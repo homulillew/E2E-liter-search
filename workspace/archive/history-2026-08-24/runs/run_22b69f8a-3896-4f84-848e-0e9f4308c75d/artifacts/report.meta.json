@@ -1,0 +1,8 @@
+{
+  "artifact_kind": "REPORT",
+  "content_sha256": "10c24e956463338b8c1217f2c96d13ee61e68454446252e35545999859950ab5",
+  "delivery_basis": {
+    "completion_check_ref": "check_281f3f32-d530-46dc-bcb0-04be79d358ad",
+    "type": "completion_pass"
+  }
+}

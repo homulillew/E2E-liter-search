@@ -1,6 +1,6 @@
 # Research Integrity Guide
 
-> 版本：v0.5
+> 版本：v0.7
 > 适用角色：Research Integrity Reviewer / Research Claim Integrity Authority
 
 本指南定义 AI / ML 技术调研报告的 Research Integrity 检查标准。
@@ -9,11 +9,13 @@
 
 它只回答一个问题：
 
-> **当前报告中的每个重要判断，其强度是否与 Research State 和 Primary Evidence 的强度匹配？**
+> **当前报告中的每个重要判断，其强度是否与 Research State 和可核查的 Primary Source evidence 的强度匹配？**
 
 Research Integrity Reviewer 可以要求修改 Delivery，也可以在发现实质研究缺口时要求返回 Research。
 
 不得通过“润色”补齐不存在的证据。
+
+以下风险维度用于帮助判断 claim strength，不是机械 completeness checklist。只检查与当前重要判断实际相关的维度；某项 metadata 缺失本身不自动构成 Integrity failure，只有当这种缺失使当前比较、因果、generalization 或其他 claim 无法被合理支持时，才需要降低表述强度、修改 Delivery 或返回 Research。
 
 ---
 
@@ -32,7 +34,7 @@ Research Integrity Reviewer 可以要求修改 Delivery，也可以在发现实�
 
 如果证据只能支持弱判断，应降低表述强度。
 
-如果报告需要的新判断本身有价值但当前 State 没有证据，应：
+如果报告需要的新判断本身有价值但当前 State 没有足够语义或证据，应：
 
 > 返回 Research，而不是让 Authoring 自行补充。
 
@@ -64,12 +66,13 @@ Research Integrity Reviewer 可以要求修改 Delivery，也可以在发现实�
 
 > 研究表明……
 
-### 摘要与 discovery metadata 不是 Primary Evidence
+### 摘要与 discovery metadata 不是 Primary Source evidence
 
-报告中的机制级判断、实证结果与详细比较，必须来自 `inspect-source` / `read-source`
-获得的一手原文，而不是 abstract 或搜索元数据。如果 State 中的 PaperAnalysis 仅基于
-摘要，Integrity Reviewer 应将其视为证据不足，要求返回 Research 补充一手证据，而非
-通过润色强化表述。详见 RESEARCH_PROTOCOL.md 的 Primary Evidence Gate。
+报告中的机制级判断、实证结果与详细比较必须能够由 Primary Source grounding 支撑。Abstract、搜索摘要和 discovery metadata 本身不足以承担这类 claim。
+
+Integrity Reviewer 根据当前 Research State 中的 PaperAnalysis、GroundedStatement、LiteratureSource 及必要的 targeted source verification 判断 grounding 与可核查性。它不审计 Researcher 历史上是否调用过某个 source-reading 工具。
+
+如果当前 State 中的 paper-level analysis 无法由 Primary Source 支撑，或 targeted verification 发现现有 grounding 不足，应要求返回 Research 补足研究语义，而不是通过润色强化表述。详见 `RESEARCH_PROTOCOL.md` 的 Primary Evidence Gate。
 
 ---
 
@@ -77,7 +80,7 @@ Research Integrity Reviewer 可以要求修改 Delivery，也可以在发现实�
 
 “SOTA”必须有明确范围。
 
-至少检查：
+至少检查与当前 claim 实际相关的：
 
 * benchmark；
 * split；
@@ -219,7 +222,7 @@ Research Integrity Reviewer 可以要求修改 Delivery，也可以在发现实�
 
 ## 9. 计算与外部资源预算必须显式考虑
 
-资源敏感型方法尤其需要检查：
+资源敏感型方法尤其需要检查与当前比较实际相关的：
 
 * input volume；
 * output volume；
@@ -289,7 +292,7 @@ Benchmark 是特定任务分布和评测协议。
 
 ## 13. LLM-as-a-Judge 需要单独限定
 
-如果结果依赖 LLM judge，检查是否报告：
+如果结果依赖 LLM judge，检查与当前 claim 实际相关的：
 
 * judge model；
 * rubric；
@@ -304,7 +307,7 @@ Benchmark 是特定任务分布和评测协议。
 
 ## 14. 方法比较必须考虑公平性
 
-跨论文比较时至少检查：
+跨论文比较时，应检查会实质影响当前结论的条件，例如：
 
 * backbone；
 * model size；
@@ -322,6 +325,8 @@ Benchmark 是特定任务分布和评测协议。
 * extra supervision；
 * extra adaptation procedure；
 * hardware。
+
+不要求每个比较机械补齐所有字段。只有当某个条件足以改变比较解释时，它才是 material comparison boundary。
 
 如果关键条件不同，应明确：
 
@@ -360,7 +365,7 @@ Benchmark 是特定任务分布和评测协议。
 
 > 领域存在争议。
 
-先检查：
+先检查会实质影响解释的条件，例如：
 
 * base model；
 * task；
@@ -377,20 +382,24 @@ Benchmark 是特定任务分布和评测协议。
 
 ---
 
-## 17. Research Gap 必须由已有证据推出
+## 17. Open Problem 与领域空白必须由已有证据支持
 
-高质量 gap 应满足：
+高质量 field-level unresolvedness 应满足：
 
-1. 已说明已有方法；
-2. 已说明这些方法解决了什么；
-3. 已说明它们共同没有解决什么；
-4. gap 与前文 evidence 有直接关系。
+1. 已说明已有方法或已有证据；
+2. 已说明这些方法或证据解决了什么；
+3. 已说明仍然没有解决什么；
+4. unresolvedness 与前文 accepted evidence 有直接关系。
+
+`OpenProblem` 表示 accepted field-level unresolvedness，可以进入报告中的领域 frontier。
+
+`InvestigationGap` 表示当前 run 尚未解决的研究需要，主要用于限制当前报告能做出的判断或标记研究边界。不要仅因为一个 InvestigationGap 尚未解决，就把它改写成领域空白、Open Problem 或未来研究方向。
 
 避免：
 
 > 未来可以探索更智能、更动态、更高效的方法。
 
-如果没有当前 corpus 支撑，不应把想象中的新方向写成“领域空白”。
+如果没有当前 accepted corpus 与 Research State 支撑，不应把想象中的新方向写成“领域空白”。
 
 ---
 
@@ -416,7 +425,7 @@ Benchmark 是特定任务分布和评测协议。
 
 ### Corpus-bounded absence
 
-本次检索范围中没有找到直接证据。
+本次 run 已纳入并验证的文献范围中没有找到直接证据。
 
 最后一种不能写成：
 
@@ -424,7 +433,7 @@ Benchmark 是特定任务分布和评测协议。
 
 应限定：
 
-> 截至本次检索截止日，在当前纳入和检索到的公开文献中，尚未发现……
+> 截至本次检索截止日，在当前 Contract scope 与已纳入的公开文献中，尚未发现……
 
 ---
 
@@ -468,9 +477,9 @@ Benchmark 是特定任务分布和评测协议。
 报告中的关键数字应能追溯到：
 
 * retained Paper；
-  -具体 locator；
-  -具体 experiment / table / figure；
-  -对应模型和任务设置。
+* 具体 locator；
+* 具体 experiment / table / figure；
+* 对应模型和任务设置。
 
 不能：
 
@@ -482,83 +491,121 @@ Benchmark 是特定任务分布和评测协议。
 
 ---
 
-## 21. Citation 与 claim 应一一匹配
+## 21. Citation 的支持范围必须清楚
 
 Integrity Reviewer 应检查：
 
-> 这个 citation 实际支持前面的哪一句？
+> 这个 citation 实际支持前面的哪些判断？
 
-一个 citation 不应被用于覆盖一段中的多个不同事实。
+Citation 应靠近它实际支持的 claim。一个尾部 citation 不应模糊地承担一段中若干互不相同的事实。
+
+但 citation 与 claim 不要求固定 1:1 cardinality：
+
+* 同一来源可以支持多个彼此紧密相关、且原文确实支持的陈述；
+* 一个 field-level judgment 也可以由多个来源共同支持。
+
+关键是 support relation 清楚、可核查，而不是每句话机械绑定一个 citation。
 
 特别检查：
 
 * motivation ≠ evidence；
 * introduction claim ≠ verified result；
 * author interpretation ≠ causal proof；
-* provider summary ≠ Primary Evidence；
+* provider summary ≠ Primary Source evidence；
 * search snippet ≠ Research State。
 
 ---
 
-## 22. Report 推断必须与 State 区分
+## 22. Delivery 只能重组已接受的研究语义
 
-报告可以进行 synthesis，但不能创造新的 substantive research knowledge。
+Delivery 可以重新组织、解释和表达已经 materialized in Research State 的综合判断，以适配不同读者和正文结构。
 
 允许：
 
-> 根据 State 中已有多篇论文关系，重新组织并表达一个已经存在的综合判断。
+> 根据 State 中已有 Approach、Finding、OpenProblem 与 paper-level evidence，重新组织并解释一个已经存在的综合判断。
 
 不允许：
 
-> Authoring 在阅读 Delivery View 后自行产生 State 中从未形成的新领域结论。
+> Authoring 在阅读 Delivery context 或重新读取论文后，自行形成 State 中从未 materialize 的新的 substantive cross-paper judgment。
 
 如果新的 synthesis 实际构成重要研究判断：
 
-> 返回 Research，形成正式 Finding，再继续 Delivery。
+> 返回 Research，形成正式 Research semantics，再继续 Delivery。
 
 ---
 
 ## 23. Integrity Reviewer 的处理方式
 
-Integrity 与 Fresh Reader 独立，只检查 research fidelity，不检查 prose quality。它只裁决，
-不直接编辑 Brief、Manuscript 或 Research State。发现问题后按最早有资格修复的层归因。
+Integrity 与 Fresh Reader 独立，只检查 research fidelity，不检查 prose quality。
+
+它只裁决，不直接编辑 Brief、Manuscript 或 Research State。发现问题后按最早有资格修复的层归因。
 
 ### MANUSCRIPT
 
+当 Brief 的认知设计与 accepted Research State 一致，但正文实现把 claim 写强、写错、漏掉 material condition，或错误绑定 evidence 时，返回：
+
+> `REVISE_DELIVERY(target=MANUSCRIPT)`
+
 例如：
 
+* Brief 正确表达 conditional claim，但 Manuscript 写成 universal claim；
 * 语气过强；
-* citation 放置错误；
+* citation 支持范围错误；
 * 数字表述错误；
-* scope 限定遗漏；
-* 把 author claim 写成共识。
-
-可以在 Delivery 中修正。
+* material scope / condition 在正文中遗漏；
+* 把 author claim 写成领域共识。
 
 ### BRIEF
 
-Research State 正确，但 Brief 的 evidence boundary、generalization、材料选择或 conceptual
-framing 已经不忠实于 accepted semantics。返回 `REVISE_DELIVERY(target=BRIEF)`。
+当 accepted Research State 足够，但 Brief 本身已经要求或组织了一个不忠实于 State 的认知，因此即使 Authoring 忠实实现 Brief，报告仍会产生错误理解时，返回：
 
-### RESEARCH
+> `REVISE_DELIVERY(target=BRIEF)`
 
 例如：
 
-* 缺少支撑关键结论的 Primary Paper；
-* 路线之间需要新的实质比较；
-* 某项重要冲突尚未验证；
-* 最新发展没有进入 State；
-* 新的 Open Problem 需要额外证据。
+* Brief.promise 要求一个比 State 更强的 generalization；
+* Brief.frame 把 accepted semantics 组织成 State 不支持的关系；
+* Brief 本身把 conditional Finding 设计成无条件结论；
+* Brief 把 InvestigationGap 当作领域 Open Problem。
 
-必须：
+具体代表论文、数字、公式、表格或局部 evidence selection 属于 Authoring realization；这些选择本身不构成 BRIEF fault，除非问题真正源自 Brief 的认知设计。
 
-> REOPEN_RESEARCH
+### RESEARCH
+
+当 Contract-material 的报告判断连当前 accepted Research State 都无法支持时，必须：
+
+> `REOPEN_RESEARCH`
+
+例如：
+
+* 缺少支撑关键 Contract-facing 结论的 Primary Source evidence；
+* Contract 要求路线之间的实质比较，但 State 尚未形成足够可比的判断；
+* 某项 material 冲突尚未验证；
+* Contract 明确要求 recent / latest frontier，而 material development 尚未进入 State；
+* 报告需要一个 field-level Open Problem，但当前 State 尚无足够证据支持它。
 
 Integrity Reviewer 不自行 broad search，不自行补 PaperAnalysis，不直接修改 Landscape。
+
+可以用下面的最早错误层判断：
+
+```text
+Brief 正确，正文失真
+→ MANUSCRIPT
+
+faithful realization of Brief 本身就会扭曲 accepted State
+→ BRIEF
+
+accepted State 本身不足以支持 Contract-material cognition
+→ RESEARCH
+```
+
+这是语义归因原则，不是 Python decision tree。
 
 ---
 
 ## 24. 最终检查
+
+以下是高风险 sweep，不要求每份报告机械逐项出现对应内容。只检查与当前重要判断实际相关的项目。
 
 交付前重点确认：
 
@@ -568,13 +615,14 @@ Integrity Reviewer 不自行 broad search，不自行补 PaperAnalysis，不直�
 * ablation 没有升级为机制证明；
 * benchmark 结果没有升级为一般能力；
 * SOTA、显著、泛化、鲁棒、效率、scalable 都有明确范围；
-* 方法比较考虑了 backbone、budget 和评测差异；
-* 额外计算和外部调用预算被如实说明；
+* 方法比较考虑了 material backbone、budget 和评测差异；
+* 额外计算和外部调用预算在影响判断时被如实说明；
 * absolute / time-sensitive claim 有 scope；
 * 重要数字和 citation 可追溯；
 * corpus-bounded absence 没有被写成 universal absence；
+* InvestigationGap 没有被自动升级为 field-level Open Problem；
 * 报告没有创造 Research State 之外的实质结论。
 
 最终原则：
 
-> **判断可以明确，但判断强度必须与证据强度一致。**
+> **判断可以明确，但判断强度必须与 accepted Research State 和可核查的 Primary Source evidence 一致。**

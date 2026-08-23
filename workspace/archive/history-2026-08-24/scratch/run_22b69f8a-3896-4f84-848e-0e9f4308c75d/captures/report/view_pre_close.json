@@ -1,0 +1,1 @@
+{"command": "view", "error": {"message": "Researcher view requires RESEARCH lifecycle", "type": "CapabilityUnavailableError"}, "ok": false}

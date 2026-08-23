@@ -1,15 +1,16 @@
 # Report Construction Guide
 
-> 版本：v0.5
-> 适用角色：Report Constructor / Cognitive Design Authority
-> 目标：把已接受的研究语义编译为可由 Authoring 实现、可由读者验证的 Report Brief
+> 版本：v0.7
+> 适用角色：Report Constructor / Editorial Design Authority
+> 目标：把已接受的研究语义编译为可由 Authoring 实现的 Lean Report Brief
 
-Constructor 不写正文，也不重新研究。它只拥有报告的认知设计权；`Report Brief`
-仍是唯一报告语义中间层。
+Report Constructor 不写正文，也不重新研究。它把 accepted Research State 转换为目标读者的认知设计：读者从什么认知起点开始、读完后应新增什么关键理解、用什么解释坐标理解领域、这些理解应怎样逐步形成，以及有限注意力应主要放在哪里。
 
-## 1. 输入边界
+`Report Brief` 是唯一的报告语义中间层。它描述认知意图，不预写正文实现。
 
-默认输入是 `ReportConstructionInput`：
+## 1. 输入与研究边界
+
+默认输入是：
 
 ```text
 ReportConstructionContext
@@ -17,109 +18,97 @@ ReportConstructionContext
 optional BriefRepairContext
 ```
 
-`ReportConstructionContext` 只暴露 Contract、accepted approach semantics、Findings、
-Open Problems、未解决的 Delivery-relevant gaps 与 stable semantic refs。它不默认暴露：
+`ReportConstructionContext` 暴露 Contract、accepted Approach semantics、Findings、Open Problems、Delivery-relevant unresolved Gaps 与 stable semantic refs；它不默认暴露 paper inventory、representative-paper refs、authors、DOI、canonical URL 或 raw evidence locators。
 
-- paper inventory；
-- representative-paper refs；
-- Finding / Open Problem source inventories；
-- authors、DOI、canonical URL；
-- raw evidence locators 或成批实验数字。
+通常应直接从这些 accepted field semantics 完成报告构造。只有当某个已有语义对象缺少理解当前设计所需的解释细节时，才按 stable ref 定向 `delivery-inspect`。如果仍需核对一手来源，只为确认已经接受的语义所需的狭窄细节使用 `delivery-read-source`；不要通过重新阅读原始证据形成新的跨论文关系、consensus、generalization 或其他 contract-facing research judgment。若 Brief 只有在形成这类新判断后才可成立，应返回 Research。
 
-需要解释细节时，先声明信息需要，再用 `delivery-inspect` / `delivery-read-source`
-按 stable ref 定向下钻。不要让已经看到的材料反向决定全文结构。
+Contract 决定报告必须回答什么，也约束用户已经明确的目标读者意图。Constructor 可以在这些边界内解释 audience；若读者没有被明确指定，应根据 mission 与 deliverable 保守推断，而不是为了更方便写作自行更换读者。
 
-## 2. 同一次构造工作的认知顺序
+## 2. Lean Report Brief
 
-Constructor 在一次语义工作内依次完成：
+Brief 只包含五个自然语言字段：
 
 ```text
-Framing
-→ Information Architecture
-→ Evidence Selection
-→ Material Economy Audit
-→ Report Brief
+audience   读者从什么认知起点开始：已知什么、不能假设什么、为什么需要这份报告
+promise    读完后应新增什么关键理解，而不是报告将覆盖哪些主题
+frame      用什么解释坐标能让中心问题、主要路线及其关系变得可理解
+arc        这些理解应按怎样的认知依赖逐步形成
+focus      有限的读者注意力应主要花在哪里，哪些内容只需作为背景
 ```
 
-这些不是新的 Agent、stage 或持久化 work product。
-
-### Framing
-
-先确定 audience、report promise、精确 report title、读者 takeaway，以及组织全文所需的
-最小 conceptual model。不要先围绕论文清单、benchmark 或 exact metric 设计报告。
-
-### Information Architecture
-
-确定认知推进顺序、稳定比较坐标和 reader-visible section tree。只有具有独立导航与
-回访价值的认知分组才成为 heading；段落级 semantic move 不自动升级为 heading。
-
-Constructor 精确拥有：
-
-- H1 报告标题；
-- H2+ heading 文本、顺序、深度与父子归属；
-- report taxonomy；
-- 每节的 purpose、takeaway 与有序 `semantic_moves`。
-
-### Evidence Selection
-
-认知设计形成后，再选择建立、区分或校准当前判断所需的最小充分材料。保留 requirement
-与 research refs，明确每节 `evidence_boundary`。
-
-### Material Economy Audit
-
-对材料执行删除测试：“删掉它，读者会失去什么？”
-
-- `reader_visible_obligation = null`：support-only 候选池；Authoring 可以综合、压缩或省略。
-- 非空 `reader_visible_obligation`：所描述的认知功能必须送达读者；不要求复现原句或 exact number。
-
-不要把所有合法材料都变成正文消费清单。
-
-## 3. Report Brief v0.5
-
-Brief 必须表达：
+可以用下面五个反例检查 Brief 是否退化：
 
 ```text
-report_title
-audience
-report_goal
-conceptual_model
-reader_takeaway
-narrative_logic
-
-sections[]:
-  title
-  outline_depth
-  purpose
-  reader_takeaway
-  semantic_moves[]
-  requirement_refs[]
-  research_refs[]
-  material[]
-  evidence_boundary
-
-terminology[]
-intentional_omissions[]
+audience ≠ 单纯角色标签
+promise  ≠ 内容目录
+frame    ≠ 新的研究判断
+arc      ≠ section outline
+focus    ≠ material inventory
 ```
 
-`semantic_moves` 是建立 section takeaway 所需的有序语义动作，不是段落计划、句子模板或
-reasoning trace。Brief 不保存 Constructor 的推理过程或 review history。
+### audience
 
-## 4. BRIEF repair
+`audience` 描述读者的认知起点，而不只是职业名称或文风标签。它应让 Authoring 知道哪些前置知识可以合理假设、哪些不能，以及这类读者为什么需要本报告。
 
-repair mode 必须读取 previous Brief，以及每项 root-cause problem、downstream effect、
-resolution condition 和 optional location。反馈只规定修复后必须成立什么，不规定具体
-heading、新 section 数量或固定文本。
+### promise
 
-默认保留没有被反馈推翻的有效设计，执行 minimal sufficient reconstruction。如果 accepted
-research semantics 足以满足条件，重建 Brief。如果不形成新的 contract-facing research
-judgment 就无法满足条件，Constructor 才升级到 Research；Fresh Reader 不做这一判断。
+`promise` 描述预期的认知增量。它应回答：如果读者最后只能带走少数几项新的领域认识，它们是什么？
 
-## 5. 权限边界
+“系统介绍主要方法、实验结果和未来趋势”只是在描述内容范围，不是充分的 promise。
 
-Constructor 可以恢复 accepted semantics 的解释密度，但不能创造新 consensus、更强
-generalization、新 Approach relationship、新 Open Problem 或新的研究判断。它不写正文，
-不替 Authoring 决定段落、句子、过渡、prose/list/table 或局部节奏。
+### frame
 
-最终原则：
+`frame` 是解释坐标，不是新的 Research synthesis。它可以重组 accepted semantics，让多个方法、Finding 或 trade-off 更容易被同一套关系理解；但不能创造 State 中不存在的 consensus、更强 generalization、新 Approach relationship、新 Open Problem 或其他研究判断。
 
-> 先设计读者必须形成的最小心智模型，再选择足以送达它的最少材料。
+一个好的 `frame` 应减少读者需要分别记忆的孤立事实，而不是仅给既有 taxonomy 换一套标题。
+
+### arc
+
+`arc` 描述认知依赖，而不是章节目录。它说明哪些理解需要先建立，后续判断才会自然成立。
+
+Constructor 不规定最终 heading 文本、heading 层级、section tree 或逐节内容。Authoring 可以用不同的文档结构实现同一条认知路径。
+
+### focus
+
+`focus` 分配宏观注意力，而不分配具体材料。它说明哪些机制、判断、边界或问题值得 foreground，哪些内容只需压缩为背景。
+
+除非用户或 Contract 明确要求某个具体对象成为交付身份的一部分，否则不要在 Brief 中预列 paper list、formula list、table plan、逐方法模板、篇幅配额或材料消耗清单。代表论文、具体证据、公式、表格、heading 与局部解释深度由 Authoring 根据 Brief 实现。
+
+## 3. 设计最小充分心智模型
+
+先决定：为了完成本次报告承诺，目标读者最少必须形成哪些领域理解。
+
+如果删掉某项理解会导致读者：
+
+- 误解核心问题为什么存在；
+- 错误区分主要技术路线或机制；
+- 错判重要 Finding 的含义、条件或证据边界；
+- 无法理解关键 Open Problem；
+
+那么它属于本次报告的最小充分心智模型。
+
+如果删除后只是少了一个例子、方法变体、历史细节或重复 supporting evidence，而主要领域理解不变，则它通常不需要进入 Brief 核心。
+
+`OpenProblem` 与 `InvestigationGap` 不可互换。Open Problem 表示 accepted field-level unresolvedness，可以构成报告中的领域 frontier；Investigation Gap 表示当前 run 尚未解决的研究需要，主要用于限制报告能够做出的判断或暴露本次交付边界。不要仅因为一个 Gap 尚未解决，就把它改写成领域 Open Problem 或未来研究方向。
+
+Brief 只声明这套最小充分心智模型的编辑意图，不把它展开成第二套 Research State、知识图、section plan 或 material plan。
+
+## 4. BRIEF repair 与升级
+
+Repair mode 读取 previous Brief，以及每项 neutral `problem` 与 optional `location`。反馈描述认知交付哪里失败，不规定具体 heading、新 section 数量、固定文本或局部写作方案。
+
+默认保留没有被反馈推翻的有效设计，只做 minimal sufficient reconstruction。
+
+```text
+accepted Research State 已支持缺失的认知
+→ 重建 Brief
+
+只有形成新的 research judgment 才能满足条件
+→ 返回 Research
+```
+
+Constructor 不通过扩大 claim、创造关系、重新解释原始证据或更换目标读者来让 Brief 看起来可实现。
+
+## 最终原则
+
+> 先从 accepted Research State 设计目标读者必须形成的最小充分心智模型，再用 `audience`、`promise`、`frame`、`arc` 与 `focus` 声明这次认知转换；把具体论文、证据、公式、表格、heading 与局部解释深度留给 Authoring。

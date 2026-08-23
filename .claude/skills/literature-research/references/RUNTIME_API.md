@@ -53,6 +53,8 @@ doctor
 view --run-id RUN
 inspect --run-id RUN --expected-revision REV --refs REF [REF ...]
 audit-history --run-id RUN
+wiki-projection
+wiki-inspect --run-id RUN --refs REF [REF ...]
 wiki-query --query TEXT [--limit N]
 ```
 
@@ -83,6 +85,10 @@ all provider-neutral hit fields. Each hit exposes `publication_date` (`YYYY-MM-D
 search result object containing a `hits` array. Each hit uses the fields emitted by
 `search-papers`. Search hits remain observations. Retain changes state; search alone does
 not add papers, while an explicit retain preserves both date fields on `PaperSource`.
+Apply materiality independently of reading-wave selection: retain every surfaced
+candidate whose loss could plausibly change a Contract-facing judgment, then select the
+next small complementary wave from the unresolved retained Frontier. Do not retain every
+hit, but do not leave a material candidate transient merely because it is not read next.
 
 ## Web-discovered paper promotion
 
@@ -129,12 +135,31 @@ meaning with the following commands; do not write raw source text into `scratch/
   "paper_ref": "paper_...",
   "summary": "...",
   "relevance_to_run": "...",
-  "contributions": ["..."],
-  "key_results": ["..."],
-  "limitations": ["..."],
-  "key_locators": [{"kind": "section", "value": "Results"}]
+  "contributions": [
+    {
+      "statement": "Uses an external evaluator to score partial trajectories.",
+      "locators": [{"kind": "section", "value": "3.2"}]
+    }
+  ],
+  "key_results": [
+    {
+      "statement": "Improves metric M on task T under budget B.",
+      "locators": [{"kind": "table", "value": "2"}]
+    }
+  ],
+  "limitations": [
+    {"statement": "The evaluation covers one task family.", "locators": []}
+  ]
 }
 ```
+
+Each contribution, result, and limitation is a `GroundedStatement`: a paper-local
+statement with zero or more direct Primary Source locators. `key_locators` is accepted
+only as a backward-compatibility fallback for persisted V1 State. New Research Loop V2
+writes should attach locators directly to the `GroundedStatement` they support and
+should not dual-write `key_locators`. The adapter still accepts the real V1 string-array
+shape and upgrades it to locator-free `GroundedStatement` values; newly persisted State
+writes statement collections as V2 objects.
 
 `put-approach-family --input FILE` accepts `name`, `core_idea`,
 `representative_paper_refs`, and optional `approach_ref` for update. Each representative
@@ -142,7 +167,11 @@ paper must be `ACTIVE` and have a `PaperAnalysis`; a RETIRED or unanalyzed paper
 rejected, so landscape evidence rests on primary-source understanding rather than search
 metadata.
 
-`merge-approach-family` uses `--target-approach-ref` and `--source-approach-ref`.
+`merge-approach-family` is deprecated and rejects calls. Approach merge/split is a
+semantic interpretation: use `apply-research-mutation` to state the complete desired
+Approach, Finding, OpenProblem, and Gap reference graph. Python validates that final
+graph but never unions representatives or rewrites semantic refs automatically. Paper
+identity reconciliation remains a separate deterministic identity operation.
 
 `put-finding --input FILE` and `put-open-problem --input FILE` accept `statement`,
 optional `approach_refs`, optional `sources`, and optional existing `finding_ref` or
@@ -157,12 +186,80 @@ RETIRED or unanalyzed source paper is rejected. A source object is:
 }
 ```
 
-`retire-finding --finding-ref REF` and `retire-open-problem --problem-ref REF` retire
-their targets.
+`retire-finding --finding-ref REF --reason TEXT` and
+`retire-open-problem --problem-ref REF --reason TEXT` retract their targets from the
+current best field model and record the semantic reason in audit history.
 
 `put-gap --input FILE` accepts `description`, optional `requirement_refs`, optional
-`approach_refs`, and optional `gap_ref`. `resolve-gap` uses `--gap-ref` and
-`--resolution`; `reopen-gap` uses `--gap-ref`.
+`related_refs`, and optional `gap_ref`. `related_refs` may contain Paper, ApproachFamily,
+LandscapeFinding, and OpenProblem refs; Gap and CompletionCheck refs are rejected.
+Legacy input using `approach_refs` is accepted as a local compatibility shape.
+`resolve-gap` uses `--gap-ref` and `--resolution`; `reopen-gap` uses `--gap-ref`.
+
+### Atomic global synthesis
+
+`apply-research-mutation --input FILE` is the primary write boundary after a reading
+wave. Its `mutations` array describes the desired semantic changes as one set, not an
+imperative edit sequence. The Runtime allocates all transaction-local aliases first,
+applies creates and updates, then resolutions, dispositions, and retractions, validates
+the final `ResearchRun`, and commits exactly one revision.
+
+```json
+{
+  "reason": "The previous route conflated two distinct mechanisms.",
+  "mutations": [
+    {
+      "type": "put_approach_family",
+      "approach_ref": "@mechanism_b",
+      "name": "Mechanism B",
+      "core_idea": "Assigns credit through an external trajectory evaluator.",
+      "representative_paper_refs": ["paper_..."]
+    },
+    {
+      "type": "put_landscape_finding",
+      "finding_ref": "@conditional_gain",
+      "statement": "The gain appears under long-horizon conditions.",
+      "approach_refs": ["@mechanism_b"],
+      "sources": [
+        {
+          "paper_ref": "paper_...",
+          "relation": "SUPPORTS",
+          "locator": {"kind": "table", "value": "2"}
+        }
+      ]
+    },
+    {
+      "type": "put_investigation_gap",
+      "gap_ref": "@boundary_gap",
+      "description": "Determine whether the gain survives shorter horizons.",
+      "requirement_refs": ["requirement_..."],
+      "related_refs": ["@conditional_gain"]
+    },
+    {
+      "type": "set_gap_resolution",
+      "gap_ref": "gap_...",
+      "resolution": "The answer is now materialized in finding_...."
+    }
+  ]
+}
+```
+
+Supported mutation types are `put_paper_analysis`, `put_approach_family`,
+`retract_approach_family`, `put_landscape_finding`,
+`retract_landscape_finding`, `put_open_problem`, `retract_open_problem`,
+`put_investigation_gap`, `set_gap_resolution`, and
+`set_paper_research_status`. A `put_*` ref may be an existing stable ref, a local
+`@alias`, or omitted for an unreferenced create. The result returns `created_refs` for
+declared aliases. Aliases exist only in that command input/result.
+
+Retractions and paper retirement require a non-empty top-level semantic `reason`.
+Paper retirement additionally carries its durable per-paper `retirement_reason`.
+If the final graph has a dangling ref, or a retired Paper remains cited by current
+Landscape objects or a Gap's `related_refs`, the whole mutation is rejected without
+advancing revision.
+
+On `RevisionConflictError`, reload the latest view, reassess/re-synthesize, and submit a
+new batch with the current revision. The Runtime never performs a semantic merge.
 
 `set-paper-status --paper-ref REF --status ACTIVE|RETIRED [--reason TEXT]` changes
 explicit research status. `--status RETIRED` requires a non-empty `--reason`, which is
@@ -170,8 +267,8 @@ persisted as the paper's durable `retirement_reason` (why this run no longer inv
 or cites it) so a fresh Completion Checker and a resumed session can see candidate
 closure. `--status ACTIVE` clears any prior `retirement_reason`. A paper still cited by
 the landscape — as an ApproachFamily representative or a Finding / OpenProblem source —
-cannot be retired until the referencing object is updated or retired first; the call is
-rejected listing the referencing refs.
+or by a Gap's `related_refs` cannot be retired until the referencing object is updated;
+the call is rejected listing the referencing refs.
 
 All research mutations also require `--run-id` and `--expected-revision`.
 
@@ -196,16 +293,24 @@ open problems, open gaps, and a `papers` tuple carrying every retained paper's c
 summary — `research_status`, `has_analysis`, and `retirement_reason` — not only the
 representative papers. Detailed `PaperAnalysis` stays behind `completion-inspect`; the
 per-paper summary lets the fresh checker judge candidate closure across the whole corpus.
+The checker judges current Primary Source grounding and verifiability through
+`completion-inspect` / `completion-read-source`; it does not audit whether the Researcher
+historically invoked the corresponding research tools.
+For each representative Paper, `evidence_diagnostics.analysis_locator_count` uses V2
+statement-local locators when any exist; only a locator-free V1 analysis falls back to
+legacy `key_locators`. This is an inspection hint, not a quality score or threshold.
 
 Submission input contains `completion_check_ref`, `verdict`, `reasons`, and optional
 `blocking_gaps`. A new blocking gap contains `description`, `requirement_refs`, and
-`approach_refs`; a reopened gap contains only `gap_ref`.
+`related_refs`; a reopened gap contains only `gap_ref`.
 
 ## Delivery
 
 ```text
 delivery-view --run-id RUN
 report-construction-input --run-id RUN
+report-authoring-context --run-id RUN
+report-session-view --run-id RUN
 delivery-inspect --run-id RUN --expected-revision REV --refs REF [REF ...]
 delivery-read-source --run-id RUN --expected-revision REV --paper-ref PAPER ...
 put-report-brief --run-id RUN --input FILE
@@ -219,6 +324,7 @@ render-certified-report --run-id RUN
 publish-certified-report --run-id RUN --expected-revision REV
 validate-delivery --run-id RUN
 reopen-research --run-id RUN --expected-revision REV
+reopen-delivery --run-id RUN --expected-revision REV
 close-run --run-id RUN --expected-revision REV
 ```
 
@@ -227,28 +333,46 @@ artifact. No direct manuscript-to-publication command is exposed: arbitrary text
 cross the artifact boundary without matching current Reader and
 Integrity certifications.
 
-`put-report-brief` accepts the Report Brief schema. Python validates Requirement and
-Research ref namespaces independently; a material `source_ref` must name a retained
-paper, and a material `locator` requires `source_ref`. Accepting a new Brief binds it to
-the current `DeliveryBasis` and invalidates all downstream work. Required top-level
-semantic fields are `report_title`, `audience`, `report_goal`, `conceptual_model`,
-`reader_takeaway`, `narrative_logic`, and `sections`. Every section requires ordered
-non-empty `semantic_moves`, a non-empty `evidence_boundary`, and
-an integer `0 <= outline_depth <= 4` (`bool` is not an integer here): depth 0 maps to
-Markdown H2, depth 1 to H3, and depth 4 to H6. Sections form an ordered implicit tree; the first depth is
-0 and a descent cannot skip a level. Brief material may carry
-`reader_visible_obligation`: null means support-only material that Authoring may
-compress or omit; non-null names the cognitive function that must reach the reader.
-These fields have no compatibility migration.
+`put-report-brief` accepts the Lean Report Brief schema. Required fields are
+`audience`, `promise`, `frame`, `arc`, `focus` — each a non-empty string. The
+Brief declares intended reader cognition: `audience` names the target reader
+and starting assumptions, `promise` the important understanding to deliver,
+`frame` the explanatory vantage, `arc` the cognitive dependency/progression,
+and `focus` the allocation of attention and emphasis. It is not an outline or
+material plan: `arc` is not a section-order contract and `focus` is not
+Research scope. Accepting a new Brief binds it to the current `DeliveryBasis`
+and invalidates all downstream work. These fields have no compatibility
+migration.
 
 `report-construction-input` is the Constructor's default production input. Its
 `context` contains Contract and accepted approach/finding/open-problem/gap semantics
 with stable refs, but excludes paper inventory, representative-paper refs and source
 inventories. Its optional `repair` is non-null only for a pending BRIEF rebuild and
-contains the previous Brief plus neutral `problem`, `downstream_effect`,
-`resolution_condition`, and optional `location`. Call it before initial construction
-and again before rebuilding a Brief. Targeted evidence remains available through
-`delivery-inspect` and `delivery-read-source`.
+contains the previous Brief plus neutral `problem` and optional `location`. Call it
+before initial construction and again before rebuilding a Brief. Targeted evidence
+remains available through `delivery-inspect` and `delivery-read-source`.
+
+`report-authoring-context` is Authoring's read-only production input. It returns a
+thin accepted field-semantics projection of the current run: `state_revision`,
+`lifecycle`, `contract`, `delivery_basis`, `approach_families`, `findings`, and
+`open_problems`. It deliberately excludes paper inventory, representative-paper refs,
+source inventories, authors, DOI, canonical URL, raw evidence locators, and open gaps.
+It is narrower than the construction context: Authoring realizes the Brief, it does
+not re-derive it. Use `delivery-inspect` for targeted Paper/PaperAnalysis detail and
+`delivery-read-source` for an exact number, condition, equation, algorithm step,
+author-stated limitation, or other necessary source detail. Targeted source access may
+realize accepted semantics but may not create new substantive Research semantics.
+
+`report-session-view` is a Runtime-owned, read-only projection of the current persisted
+Delivery session for host resume and recovery. It returns current typed Brief,
+Manuscript, frozen Blind Read, Reader Review/PASS, Integrity Review/PASS, their digests,
+the Delivery basis key, render presence, and the existing Runtime-only pending action.
+It does not mutate `ResearchRun` or `report_session.json`, change `state_revision` or
+lifecycle, write captures/audit, add certification, or represent a new lifecycle stage.
+It is an orchestration surface, not direct Fresh Reader input. Phase 1 still receives
+only deliverable description, Audience, Review Guide, rendered Reader Surface, and
+manuscript digest; Phase 2 still receives only frozen Blind Read, current Brief,
+Contract, and Review Guide. Role isolation remains the Skill host's responsibility.
 
 `submit-brief-insufficient` is Authoring's staged return path when the current Brief
 cannot be faithfully realized. It requires an existing current Brief and accepts:
@@ -258,15 +382,13 @@ cannot be faithfully realized. It requires an existing current Brief and accepts
   "feedback": [
     {
       "problem": "The comparison boundary is not realizable",
-      "downstream_effect": "Authoring would have to redesign the Brief",
-      "resolution_condition": "The Brief supplies a realizable comparison boundary",
       "location": "Comparison"
     }
   ]
 }
 ```
 
-`location` is optional. Feedback describes required outcomes, not exact headings or a
+`location` is optional. Feedback describes the problem, not exact headings or a
 prescribed structure. The command preserves the current Brief, clears any Manuscript and
 all downstream review/render certification, and sets `BRIEF_REBUILD_REQUIRED`.
 `report-construction-input` then returns the previous Brief plus this neutral feedback.
@@ -276,16 +398,11 @@ state only and never mutates `ResearchRun`.
 `put-report-manuscript` input contains `markdown` and optional `citations`. Markdown uses
 tokens such as `{{cite:method}}`; each citation declares `citation_id`, `paper_ref`, and
 optional `locator`. A new manuscript invalidates Blind, Reader, Integrity, and render
-results. Python rejects the manuscript before Reader unless its H2+ heading count,
-order, depth, and normalized text exactly match the Brief section titles and depths.
-Normalization removes only outer whitespace and valid optional ATX closing hashes; it
-does not perform case folding, punctuation removal, fuzzy matching, or synonym matching.
-The Manuscript must contain exactly one reader-visible H1, and that H1 must be the first
-reader-visible heading. Its normalized text must exactly equal Brief `report_title`.
-Fenced-code,
-blockquote, and indented-code headings do not count.
+results. The Lean Brief carries no heading contract, so Python performs no heading-count,
+heading-depth, or heading-order check and does not match the manuscript title against the
+Brief. Authoring owns heading text, order, depth, and parent-child structure.
 
-Authoring must use ATX syntax for the report title and every section heading (`# Title`,
+Authoring should use ATX syntax for the report title and every section heading (`# Title`,
 `## Section`, `### Subsection`). Setext headings are outside this protocol.
 
 When the report first formally introduces a named method/system whose retained primary
@@ -307,32 +424,47 @@ than raw `{{cite:id}}` tokens; its results remain bound to the returned source
 `manuscript_digest`.
 
 Before Reader review, `put-report-manuscript` and preview run deterministic Presentation
-preflight: exact headings, citation declarations/tokens, internal-ref leakage,
-unsupported deterministic tokens, fenced-block closure, and the supported mechanical
-Markdown-LaTeX delimiter invariants. Presentation rejects rather than semantically
-rewriting content.
+preflight: citation declarations/tokens, internal-ref leakage, unsupported deterministic
+tokens, fenced-block closure, and the supported mechanical Markdown-LaTeX delimiter
+invariants. Presentation rejects rather than semantically rewriting content. It performs
+no heading or outline check.
 
-`submit-blind-review` accepts `core_understanding`, `domain_model`,
-`comparison_coordinates`, `reverse_outline`, `material_economy`,
-`professional_finish`, `manuscript_digest`, and optional `cognitive_friction` /
-`blocking_issues`. Each friction observation has `location`, `observation`, and
-`reader_cost`; it is not automatically a blocker. Each Blind issue has `problem`,
-`reader_effect`, `why_blocking`, and optional `location`; it has no repair target.
-An issue blocks only when it materially damages primary cognitive delivery or materially
-prevents the required professional finished-product quality; isolated wording preferences
-do not block.
-Python freezes the complete result and returns `blind_read_digest`.
+`submit-blind-review` accepts `received_understanding`, `manuscript_digest`, and
+optional `blocking_issues`. Each blocking issue is a `ReaderIssue` with `observation`,
+`reader_effect`, and optional `location`; it has no repair target and no
+resolution condition. An issue blocks only when it materially damages primary cognitive
+delivery or materially prevents the required professional finished-product quality;
+isolated wording preferences do not block. Python freezes the complete result and
+returns `blind_read_digest`.
 
 `submit-reader-review` accepts the returned `blind_read_digest`, current `brief_digest`,
-current `manuscript_digest`, and Phase 2 `blocking_issues`. Each Phase 2 issue adds a
-non-empty `resolution_condition` and `repair_target` (`MANUSCRIPT` or `BRIEF`). A mismatched Blind
-digest is rejected. If the frozen Blind Read has blockers, Phase 2 must retain at least
-one blocker (consolidation is allowed). A `MANUSCRIPT` or `BRIEF` blocker creates a
-pending repair obligation that only a changed digest at that layer can clear.
-Reader cannot attribute RESEARCH. A condition missing from Brief routes to BRIEF;
-Constructor then decides whether accepted semantics support a rebuild or Research must
-be reopened. When both targets occur, BRIEF wins and stale Manuscript blockers do not
-become obligations for the new Brief/manuscript pair.
+current `manuscript_digest`, a top-level `repair_target` (`MANUSCRIPT`, `BRIEF`, or
+`null`), and a `rationale` (which may be empty for a PASS). Phase 2 receives the
+frozen Blind Read result, the current Brief, the Contract, and the review guide —
+it does not receive the manuscript or reader surface. The Contract lets Phase 2
+detect a Brief that is internally coherent but omits a required delivery concern.
+Phase 2 carries no `blocking_issues` — the frozen Blind Read owns the blockers. A mismatched Blind digest
+is rejected. `repair_target = null` is a Reader PASS (rationale may be empty); a non-null
+`repair_target` requires a non-empty `rationale`. If the frozen Blind Read has blockers,
+Phase 2 cannot PASS: the guard examines the frozen Blind Read, not a Phase-2 issue
+collection. A `MANUSCRIPT` or `BRIEF` repair target creates a pending repair obligation
+that only a changed digest at that layer can clear. The compatibility runner does not
+auto-converge: a `MANUSCRIPT` target is a resource stop (re-author and re-run), not an
+auto-revise. Reader cannot attribute RESEARCH. Route `MANUSCRIPT` when the Brief already
+correctly declares the needed cognition but the manuscript fails to make the target
+reader form it, or when the manuscript has a material finished-product defect not caused
+by Brief design. Route `BRIEF` when the Brief itself omits, distorts, or wrongly
+organizes Contract-required cognition. The fresh reviewer, not Python, owns this
+semantic attribution. Constructor then decides whether accepted semantics support a
+Brief rebuild or Research must be reopened.
+
+Once a Blind Read is frozen and before the matching Reader Review is submitted, no
+semantic mutation may proceed — the frozen Blind must reach Phase 2. `put-report-brief`,
+`put-report-manuscript`, `submit-brief-insufficient`, `submit-integrity-review`,
+`render-certified-report`, and `publish-certified-report` are blocked until
+`submit-reader-review` completes (read-only inspection and `submit-reader-review` itself
+remain allowed). This is implemented on existing session facts; no new persisted stage
+is introduced.
 
 `submit-integrity-review` accepts `disposition`, `issues`, and optional `revise_target`.
 It requires a matching current Reader PASS. `PASS` creates the version-bound Integrity
@@ -341,7 +473,10 @@ certification; `REVISE_DELIVERY` requires a `MANUSCRIPT` or `BRIEF` target;
 `reopen-research` command. A failed Integrity result cannot be overwritten with PASS on
 the same versions: MANUSCRIPT repair requires a changed manuscript followed by Blind and
 Reader again; BRIEF repair requires a changed Brief; REOPEN_RESEARCH blocks report
-certification until the explicit transition.
+certification until the explicit transition. Integrity judges current research fidelity,
+grounding, and verifiability against available Primary Source evidence; it does not audit
+whether a historical `delivery-inspect` or `delivery-read-source` command was called.
+This wording describes evidence, not a new persisted `Evidence` Domain entity.
 
 `render-certified-report` revalidates the current DeliveryBasis, Brief, Manuscript,
 Reader PASS, and Integrity PASS before running the deterministic citation renderer.
@@ -353,83 +488,102 @@ but no Research semantic authority, never enters `state.json` / `ResearchRun` or
 remain removable at `workspace/scratch/<run_id>/captures/report/`. Validate the
 published artifact before closing.
 
-`report_session.json` uses schema version 4. Any older Delivery session cannot continue
-as a current certified session because its Brief and Blind Read lack required v0.5
-semantics; rebuild the Report Brief with `put-report-brief`. Missing semantic values are
-not fabricated. `brief_repair_feedback` is an additive optional operational field in
-schema version 4; an existing v4 session without it remains readable. `ResearchRun`,
-`state.json`, and `DeliveryBasis` are not migrated or changed.
+`report_session.json` uses schema version 6. Any older Delivery session cannot continue
+as a current certified session; older incompatible Delivery session schemas must rebuild
+the Report Brief with `put-report-brief`, and missing semantics are never fabricated.
+`ResearchRun`, `state.json`, and `DeliveryBasis` are not migrated or changed.
+
+`reopen-delivery` returns a CLOSED run directly to DELIVERY, reusing the already
+accepted Research State and the existing `DeliveryBasis`. It preserves the basis,
+preserves Research State, clears `outcome`, and retains any still-matching version-bound
+Brief, Manuscript, Reader PASS, and Integrity PASS; it does not reopen Research, create a
+new `CompletionCheck`, or re-run the current Completion policy. Submitting a new Brief
+or Manuscript invalidates downstream certification through the normal digest-bound
+rules. If the old report artifact is missing but the basis, work products, and
+certifications still match, Runtime may render and publish again. Reopening validates
+the stored `DeliveryBasis` (not the old report artifact being regenerated); a valid
+current REPORT artifact remains required to `validate-delivery` and `close-run`.
 
 ## Wiki projection and publication
 
 ```text
 wiki-projection
+wiki-inspect --run-id RUN --refs REF [REF ...]
 publish-wiki --input FILE
 wiki-query --query TEXT [--limit N]
 ```
 
-The Wiki is a rebuildable, non-authoritative Markdown projection of CLOSED+COMPLETE
-runs, not a run artifact and not a second research runtime. It never enters the run
-lifecycle and is not a required artifact. Only runs closed COMPLETE are eligible;
-partial runs are excluded. Wiki failure never breaks a closed run: the run remains
-CLOSED COMPLETE, the report remains valid, and any previously published Wiki is
-preserved.
+The Wiki is a rebuildable, non-authoritative prior over accepted Research State, not a
+run artifact or a second research runtime. It never enters the lifecycle and is not a
+required artifact. A run is eligible in `DELIVERY` or `CLOSED` only when its
+`DeliveryBasis` is a `CompletionPassBasis`; partial authorization, `RESEARCH`, and
+`COMPLETION_CHECK` are excluded. Wiki failure does not invalidate the report, mutate the
+run, reopen Research, or replace a previously valid Wiki.
 
 `wiki-projection` returns the current authoritative projection of eligible runs. It
-omits process, delivery, and report data — it carries only approaches, findings, open
-problems, and papers with stable refs. The projection also carries a top-level
-`source_runs`: the `(run_id, state_revision)` identity of every eligible run at
-projection time. Claude inspects the projection, synthesizes Wiki pages from it, and
-performs the semantic review outside the harness. Preserve `source_runs` and pass it
-back into `publish-wiki` as honest build provenance.
+omits process, delivery, report, and full-analysis data. Each run carries its accepted
+approaches, findings, open problems, and every retained Paper as compact metadata,
+including `research_status` and `has_analysis`. `source_runs` identifies each source as
+`(run_id, completion_check_ref)`, so report-only revisions, closure, and
+`reopen-delivery` do not make accepted Research stale. `existing_layout` contains only
+published Area/Page slugs, paths, titles, and Area scopes; it never contains old prose.
+
+Use `wiki-inspect --run-id RUN --refs ...` for targeted depth after planning from the
+compact projection. It reuses the stable-ref inspection primitive and permits Paper
+(including its `PaperAnalysis`), ApproachFamily, LandscapeFinding, and OpenProblem from
+an eligible source. It has no `expected_revision`, search, mutation, primary-source
+read, or other side effect. Wiki prose remains only a prior: current Research must
+re-establish evidence through its own Search and Primary Source Read.
 
 `publish-wiki --input FILE` accepts `source_runs` (the value returned by the
-`wiki-projection` the pages were synthesized from) and the reviewed `pages`. Python
-records `source_runs` verbatim in the manifest and publishes a versioned local build,
-updating a `current.json` pointer atomically. Input shape:
+projection) and reviewed `areas`. The Runtime recomputes the current projection and
+requires an exact `source_runs` match before validating page provenance against that
+same universe. Input shape:
 
 ```json
 {
   "source_runs": [
-    {"run_id": "run_...", "state_revision": 116}
+    {"run_id": "run_...", "completion_check_ref": "check_..."}
   ],
-  "pages": [
+  "areas": [
     {
-      "slug": "methods",
-      "title": "Methods",
-      "markdown": "# Methods\n\nAccepted cross-run knowledge.",
-      "contributing_refs": [
-        {"run_id": "run_...", "research_ref": "finding_..."}
+      "slug": "retrieval",
+      "title": "Retrieval",
+      "scope": "Methods for retrieving relevant literature.",
+      "pages": [
+        {
+          "slug": "methods",
+          "title": "Methods",
+          "markdown": "# Methods\n\nAccepted cross-run knowledge.",
+          "contributing_refs": [
+            {"run_id": "run_...", "research_ref": "finding_..."}
+          ]
+        }
       ]
     }
   ]
 }
 ```
 
-`source_runs` is required and must be the `source_runs` value returned by the
-`wiki-projection` the pages were built from. There is no silent fallback for input
-that omits it: the adapter rejects the call so a stale interface is surfaced
-explicitly.
+Area and Page slugs use `[a-z0-9]+(?:-[a-z0-9]+)*`. Each Page needs provenance to a
+real approach, finding, open problem, or Paper in the matched projection. Internal
+relative links may address Pages, Area indexes, or the root index, including cross-Area
+links and fragments; they must resolve to a Markdown file inside the build. HTTP(S)
+links are allowed, path escape and missing targets are rejected, and stable refs may
+not leak into prose.
 
-A published Wiki may become stale if a newer run closes COMPLETE between projection
-and publish (or after publish). That is **allowed, not rejected**: the manifest
-honestly records the `source_runs` the pages were built from, even when it no longer
-equals the current projection. Detect staleness with `is_current()` (manifest
-`source_runs` equals the current projection's `source_runs`) or by re-running
-`wiki-projection` and comparing. Rebuild when desired — there is no publish-time
-exact-current rejection and no stale exception.
-
-Slugs must be unique safe slugs (`[a-z0-9]+(?:-[a-z0-9]+)*`). Each page requires at
-least one contributing ref pointing at a real approach, finding, open problem, or
-paper in an eligible run. Markdown links must resolve to sibling pages or external
-URLs; internal stable refs must not appear in prose. Invalid structure or provenance
-raises `WikiBuildError` before any publication occurs, leaving any previous Wiki
-intact. Semantic review is Claude's semantic orchestration, not a runtime command
-field — do not call `publish-wiki` until the review passes.
+Python deterministically renders root and Area `INDEX.md` files and a compact
+`papers.json` containing one record per retained Paper occurrence per run. Cross-run
+duplicates are preserved. Manifest schema 2 records source bases, Area metadata, Page
+paths/digests/provenance, and the `papers.json` digest. Publication uses a versioned
+build plus atomic `current.json` pointer; any failed validation or swap preserves the
+previous current build.
 
 `wiki-query --query TEXT [--limit N]` reads the currently published Wiki and returns
-matching excerpts with their contributing refs. It is a non-authoritative observation
-over the published projection; it never mutates run state.
+grouped `area_hits`, `page_hits`, and `paper_hits`. Matching is deterministic
+case-insensitive substring search over Area title/scope, Page title/body, and Paper
+title/authors/DOI/arXiv. `limit` applies independently to each group. Query never calls
+an LLM and never mutates run state.
 
 ## Revision failures
 

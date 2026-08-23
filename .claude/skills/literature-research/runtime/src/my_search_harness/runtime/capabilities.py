@@ -37,6 +37,7 @@ from .context import (
     ContextProjectionService,
     DeliveryView,
     InspectResult,
+    ReportAuthoringContext,
     ReportConstructionContext,
     ResearchView,
 )
@@ -46,6 +47,7 @@ from .delivery import (
     DeliveryValidationResult,
     PublishReportResult,
     _ReportPublicationAuthorization,
+    ReopenDeliveryResult,
     ReopenResearchResult,
 )
 from .paper_search import (
@@ -253,9 +255,10 @@ class ResearcherCapabilities:
         run_id: str,
         expected_revision: int,
         finding_ref: str,
+        reason: str,
     ) -> DomainMutationResult:
         return self._commands.retire_landscape_finding(
-            run_id, expected_revision, finding_ref
+            run_id, expected_revision, finding_ref, reason
         )
 
     def put_open_problem(
@@ -282,9 +285,10 @@ class ResearcherCapabilities:
         run_id: str,
         expected_revision: int,
         problem_ref: str,
+        reason: str,
     ) -> DomainMutationResult:
         return self._commands.retire_open_problem(
-            run_id, expected_revision, problem_ref
+            run_id, expected_revision, problem_ref, reason
         )
 
     def put_investigation_gap(
@@ -294,7 +298,7 @@ class ResearcherCapabilities:
         *,
         description: str,
         requirement_refs: frozenset[str] = frozenset(),
-        approach_refs: frozenset[str] = frozenset(),
+        related_refs: frozenset[str] = frozenset(),
         gap_ref: str | None = None,
     ) -> EntityMutationResult:
         return self._commands.put_investigation_gap(
@@ -302,7 +306,7 @@ class ResearcherCapabilities:
             expected_revision,
             description=description,
             requirement_refs=requirement_refs,
-            approach_refs=approach_refs,
+            related_refs=related_refs,
             gap_ref=gap_ref,
         )
 
@@ -468,6 +472,12 @@ class DeliveryCapabilities:
         self._require_delivery(run_id)
         return self._context.report_construction_context(run_id)
 
+    def report_authoring_context(self, run_id: str) -> ReportAuthoringContext:
+        """Return the thin realization projection for report Authoring."""
+
+        self._require_delivery(run_id)
+        return self._context.report_authoring_context(run_id)
+
     def inspect(
         self,
         run_id: str,
@@ -520,6 +530,13 @@ class DeliveryCapabilities:
         expected_revision: int,
     ) -> CloseRunResult:
         return self._commands.close_run(run_id, expected_revision)
+
+    def reopen_delivery(
+        self,
+        run_id: str,
+        expected_revision: int,
+    ) -> ReopenDeliveryResult:
+        return self._commands.reopen_delivery(run_id, expected_revision)
 
     def _require_delivery(self, run_id: str) -> None:
         _require_lifecycle(

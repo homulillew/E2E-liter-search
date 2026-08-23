@@ -22,6 +22,7 @@ from .model import (
     CompletionVerdict,
     ContractRevision,
     Deliverable,
+    GroundedStatement,
     InvestigationGap,
     LandscapeFinding,
     LifecycleMode,
@@ -232,14 +233,31 @@ def _validate_paper_source(source: object, path: str) -> PaperSource:
     return source
 
 
+def _validate_grounded_statement(value: object, path: str) -> None:
+    if not isinstance(value, GroundedStatement):
+        _fail(f"{path} must be a GroundedStatement")
+    _string(value.statement, f"{path}.statement")
+    if not isinstance(value.locators, tuple):
+        _fail(f"{path}.locators must be a tuple")
+    for index, locator in enumerate(value.locators):
+        _validate_locator(locator, f"{path}.locators[{index}]")
+
+
+def _validate_grounded_statements(value: object, path: str) -> None:
+    if not isinstance(value, tuple):
+        _fail(f"{path} must be a tuple of GroundedStatement values")
+    for index, statement in enumerate(value):
+        _validate_grounded_statement(statement, f"{path}[{index}]")
+
+
 def _validate_paper_analysis(analysis: object, path: str) -> None:
     if not isinstance(analysis, PaperAnalysis):
         _fail(f"{path} must be a PaperAnalysis")
     _string(analysis.summary, f"{path}.summary")
     _string(analysis.relevance_to_run, f"{path}.relevance_to_run")
-    _string_tuple(analysis.contributions, f"{path}.contributions")
-    _string_tuple(analysis.key_results, f"{path}.key_results")
-    _string_tuple(analysis.limitations, f"{path}.limitations")
+    _validate_grounded_statements(analysis.contributions, f"{path}.contributions")
+    _validate_grounded_statements(analysis.key_results, f"{path}.key_results")
+    _validate_grounded_statements(analysis.limitations, f"{path}.limitations")
     if not isinstance(analysis.key_locators, tuple):
         _fail(f"{path}.key_locators must be a tuple")
     for index, locator in enumerate(analysis.key_locators):
@@ -304,7 +322,9 @@ def _validate_literature_sources(
             _fail(f"{path} contains dangling paper ref {source.paper_ref!r}")
 
 
-def _validate_landscape(run: ResearchRun, paper_refs: set[str]) -> set[str]:
+def _validate_landscape(
+    run: ResearchRun, paper_refs: set[str]
+) -> tuple[set[str], set[str], set[str]]:
     landscape = run.literature_landscape
     approach_refs: set[str] = set()
     for approach in _entity_values(
@@ -326,8 +346,6 @@ def _validate_landscape(run: ResearchRun, paper_refs: set[str]) -> set[str]:
                 "paper",
                 f"approach family {approach.id!r}.representative_papers",
             )
-        if not approach.representative_papers:
-            _fail(f"approach family {approach.id!r} must have a representative paper")
         dangling = approach.representative_papers - paper_refs
         if dangling:
             _fail(
@@ -350,25 +368,34 @@ def _validate_landscape(run: ResearchRun, paper_refs: set[str]) -> set[str]:
             item.sources, paper_refs, f"{path}[{item.id!r}].sources"
         )
 
+    finding_refs: set[str] = set()
     for finding in _entity_values(
         landscape.findings,
         LandscapeFinding,
         "finding",
         "literature_landscape.findings",
     ):
+        finding_refs.add(finding.id)
         validate_item(finding, "literature_landscape.findings")
+    problem_refs: set[str] = set()
     for problem in _entity_values(
         landscape.open_problems,
         OpenProblem,
         "problem",
         "literature_landscape.open_problems",
     ):
+        problem_refs.add(problem.id)
         validate_item(problem, "literature_landscape.open_problems")
-    return approach_refs
+    return approach_refs, finding_refs, problem_refs
 
 
 def _validate_gaps(
-    run: ResearchRun, requirement_refs: set[str], approach_refs: set[str]
+    run: ResearchRun,
+    requirement_refs: set[str],
+    paper_refs: set[str],
+    approach_refs: set[str],
+    finding_refs: set[str],
+    problem_refs: set[str],
 ) -> set[str]:
     gap_refs: set[str] = set()
     for gap in _entity_values(
@@ -377,26 +404,35 @@ def _validate_gaps(
         gap_refs.add(gap.id)
         _string(gap.description, f"gap {gap.id!r}.description")
         _reference_set(gap.requirement_refs, f"gap {gap.id!r}.requirement_refs")
-        _reference_set(gap.approach_refs, f"gap {gap.id!r}.approach_refs")
+        _reference_set(gap.related_refs, f"gap {gap.id!r}.related_refs")
         for requirement_ref in gap.requirement_refs:
             validate_ref(
                 requirement_ref, "requirement", f"gap {gap.id!r}.requirement_refs"
             )
-        for approach_ref in gap.approach_refs:
-            validate_ref(approach_ref, "approach", f"gap {gap.id!r}.approach_refs")
+        allowed_related_refs = {
+            "paper": paper_refs,
+            "approach": approach_refs,
+            "finding": finding_refs,
+            "problem": problem_refs,
+        }
+        for related_ref in gap.related_refs:
+            prefix = related_ref.partition("_")[0]
+            valid_refs = allowed_related_refs.get(prefix)
+            if valid_refs is None:
+                _fail(
+                    f"gap {gap.id!r}.related_refs may reference only Paper, "
+                    "ApproachFamily, LandscapeFinding, or OpenProblem"
+                )
+            validate_ref(related_ref, prefix, f"gap {gap.id!r}.related_refs")
+            if related_ref not in valid_refs:
+                _fail(f"gap {gap.id!r} has dangling related ref {related_ref!r}")
         if gap.resolution is not None:
             _string(gap.resolution, f"gap {gap.id!r}.resolution")
         dangling_requirements = gap.requirement_refs - requirement_refs
-        dangling_approaches = gap.approach_refs - approach_refs
         if dangling_requirements:
             _fail(
                 f"gap {gap.id!r} has dangling current requirement refs: "
                 f"{sorted(dangling_requirements)!r}"
-            )
-        if dangling_approaches:
-            _fail(
-                f"gap {gap.id!r} has dangling approach refs: "
-                f"{sorted(dangling_approaches)!r}"
             )
     return gap_refs
 
@@ -555,8 +591,15 @@ def validate_run(run: ResearchRun) -> None:
         _fail("run.literature_landscape must be a LiteratureLandscape")
     requirement_refs = _validate_contract(run)
     paper_refs = _validate_papers(run)
-    approach_refs = _validate_landscape(run, paper_refs)
-    gap_refs = _validate_gaps(run, requirement_refs, approach_refs)
+    approach_refs, finding_refs, problem_refs = _validate_landscape(run, paper_refs)
+    gap_refs = _validate_gaps(
+        run,
+        requirement_refs,
+        paper_refs,
+        approach_refs,
+        finding_refs,
+        problem_refs,
+    )
     contract_revisions = {entry.revision for entry in run.contract.revisions}
     checks = _validate_checks(run, contract_revisions, gap_refs)
     _validate_delivery(run, contract_revisions, checks)
@@ -626,7 +669,7 @@ def _validate_transition_paper_dispositions(
 ) -> None:
     """Defense-in-depth: a paper whose disposition-related state *this
     transition changes* and that ends RETIRED must carry a non-empty
-    retirement_reason, and the resulting Landscape must not still cite it.
+    retirement_reason, and the resulting semantic graph must not still cite it.
 
     "Disposition-related state" is at least ``research_status`` and
     ``retirement_reason``. A paper whose disposition state did not change is
@@ -653,7 +696,7 @@ def _validate_transition_paper_dispositions(
                 f"transition retired paper {ref!r} without a non-empty "
                 f"retirement_reason"
             )
-        referencing = _paper_referenced_by(after.literature_landscape, ref)
+        referencing = _paper_referenced_by(after, ref)
         if referencing:
             _fail(
                 f"transition retired paper {ref!r} but it is still referenced by "
@@ -715,15 +758,18 @@ def _require_eligible_evidence(
             )
 
 
-def _paper_referenced_by(landscape: LiteratureLandscape, paper_ref: str) -> set[str]:
+def _paper_referenced_by(run: ResearchRun, paper_ref: str) -> set[str]:
     refs: set[str] = set()
-    for approach in landscape.approach_families.values():
+    for approach in run.literature_landscape.approach_families.values():
         if paper_ref in approach.representative_papers:
             refs.add(approach.id)
-    for finding in landscape.findings.values():
+    for finding in run.literature_landscape.findings.values():
         if any(source.paper_ref == paper_ref for source in finding.sources):
             refs.add(finding.id)
-    for problem in landscape.open_problems.values():
+    for problem in run.literature_landscape.open_problems.values():
         if any(source.paper_ref == paper_ref for source in problem.sources):
             refs.add(problem.id)
+    for gap in run.investigation_gaps.values():
+        if paper_ref in gap.related_refs:
+            refs.add(gap.id)
     return refs

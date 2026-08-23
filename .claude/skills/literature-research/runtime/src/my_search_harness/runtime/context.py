@@ -145,7 +145,7 @@ class GapContext:
     ref: str
     description: str
     requirement_refs: tuple[str, ...]
-    approach_refs: tuple[str, ...]
+    related_refs: tuple[str, ...]
     resolution: str | None
 
 
@@ -246,12 +246,12 @@ class ReportConstructionOpenProblemContext:
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ReportConstructionGapContext:
-    """An unresolved, Delivery-relevant gap exposed to the Constructor."""
+    """An unresolved gap exposed for Constructor Delivery-boundary judgment."""
 
     ref: str
     description: str
     requirement_refs: tuple[str, ...]
-    approach_refs: tuple[str, ...]
+    related_refs: tuple[str, ...]
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -317,9 +317,77 @@ def report_construction_context_for(
                 ref=gap.ref,
                 description=gap.description,
                 requirement_refs=gap.requirement_refs,
-                approach_refs=gap.approach_refs,
+                related_refs=gap.related_refs,
             )
             for gap in view.open_gaps
+        ),
+    )
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class ReportAuthoringContext:
+    """Thin rebuildable Context projection for report Authoring.
+
+    The Brief declares intended reader cognition; this projection supplies the
+    accepted field semantics Authoring needs to realize it. It carries no open
+    gaps, paper inventory, representative-paper refs, sources, URLs, or raw
+    evidence locators. Targeted paper and PaperAnalysis detail remains behind
+    ``delivery-inspect``; additional precision or necessary source detail
+    remains behind ``delivery-read-source``.
+    """
+
+    state_revision: int
+    lifecycle: LifecycleMode
+    contract: ContractContext
+    delivery_basis: DeliveryBasis
+    approach_families: tuple[ReportConstructionApproachContext, ...]
+    findings: tuple[ReportConstructionFindingContext, ...]
+    open_problems: tuple[ReportConstructionOpenProblemContext, ...]
+
+
+def report_authoring_context_for(
+    view: DeliveryView,
+) -> ReportAuthoringContext:
+    """Pure projection helper for adapters that already hold a Delivery View.
+
+    Authoring deliberately receives a thinner default projection than the
+    Constructor: accepted field semantics without open gaps or paper/source
+    inventories. Targeted Delivery inspect/read-source access is a separate
+    explicit drilldown surface, not content carried by the Brief.
+    """
+
+    if not isinstance(view, DeliveryView):
+        raise ContextProjectionError(
+            "Report Authoring Context projection requires a DeliveryView"
+        )
+    return ReportAuthoringContext(
+        state_revision=view.state_revision,
+        lifecycle=view.lifecycle,
+        contract=view.contract,
+        delivery_basis=deepcopy(view.delivery_basis),
+        approach_families=tuple(
+            ReportConstructionApproachContext(
+                ref=approach.ref,
+                name=approach.name,
+                core_idea=approach.core_idea,
+            )
+            for approach in view.approach_families
+        ),
+        findings=tuple(
+            ReportConstructionFindingContext(
+                ref=finding.ref,
+                statement=finding.statement,
+                approach_refs=finding.approach_refs,
+            )
+            for finding in view.findings
+        ),
+        open_problems=tuple(
+            ReportConstructionOpenProblemContext(
+                ref=problem.ref,
+                statement=problem.statement,
+                approach_refs=problem.approach_refs,
+            )
+            for problem in view.open_problems
         ),
     )
 
@@ -502,7 +570,7 @@ class ContextProjectionService:
                     ref=gap.id,
                     description=gap.description,
                     requirement_refs=tuple(sorted(gap.requirement_refs)),
-                    approach_refs=tuple(sorted(gap.approach_refs)),
+                    related_refs=tuple(sorted(gap.related_refs)),
                 )
                 for gap in (
                     run.investigation_gaps[ref]
@@ -517,6 +585,74 @@ class ContextProjectionService:
             + len(result.findings)
             + len(result.open_problems)
             + len(result.open_gaps)
+            + len(result.contract.requirements),
+            self._limits.delivery_max_items,
+        )
+        self._enforce_character_limit(result)
+        return result
+
+    def report_authoring_context(self, run_id: str) -> ReportAuthoringContext:
+        """Project the current DELIVERY state for report Authoring.
+
+        The Brief declares intended reader cognition, while this thin context
+        supplies accepted field semantics. It deliberately excludes open gaps
+        and paper/source inventories; Authoring may use the separate targeted
+        Delivery inspect/read-source surfaces when realization needs detail.
+        """
+
+        run = self._repository.load(run_id)
+        if run.lifecycle is not LifecycleMode.DELIVERY:
+            raise ContextProjectionError(
+                "Report Authoring Context requires DELIVERY lifecycle"
+            )
+        if run.delivery_basis is None:
+            raise ContextProjectionError(
+                "Report Authoring Context requires a DeliveryBasis"
+            )
+        landscape = run.literature_landscape
+        result = ReportAuthoringContext(
+            state_revision=run.state_revision,
+            lifecycle=run.lifecycle,
+            contract=self._contract_context(run),
+            delivery_basis=deepcopy(run.delivery_basis),
+            approach_families=tuple(
+                ReportConstructionApproachContext(
+                    ref=approach.id,
+                    name=approach.name,
+                    core_idea=approach.core_idea,
+                )
+                for approach in (
+                    landscape.approach_families[ref]
+                    for ref in sorted(landscape.approach_families)
+                )
+            ),
+            findings=tuple(
+                ReportConstructionFindingContext(
+                    ref=finding.id,
+                    statement=finding.statement,
+                    approach_refs=tuple(sorted(finding.approach_refs)),
+                )
+                for finding in (
+                    landscape.findings[ref] for ref in sorted(landscape.findings)
+                )
+            ),
+            open_problems=tuple(
+                ReportConstructionOpenProblemContext(
+                    ref=problem.id,
+                    statement=problem.statement,
+                    approach_refs=tuple(sorted(problem.approach_refs)),
+                )
+                for problem in (
+                    landscape.open_problems[ref]
+                    for ref in sorted(landscape.open_problems)
+                )
+            ),
+        )
+        self._enforce_item_limit(
+            "Report Authoring Context",
+            len(result.approach_families)
+            + len(result.findings)
+            + len(result.open_problems)
             + len(result.contract.requirements),
             self._limits.delivery_max_items,
         )
@@ -840,7 +976,7 @@ class ContextProjectionService:
             ref=gap.id,
             description=gap.description,
             requirement_refs=tuple(sorted(gap.requirement_refs)),
-            approach_refs=tuple(sorted(gap.approach_refs)),
+            related_refs=tuple(sorted(gap.related_refs)),
             resolution=gap.resolution,
         )
 
@@ -858,8 +994,25 @@ class ContextProjectionService:
         paper = run.papers.get(paper_ref)
         analysis = paper.analysis if paper is not None else None
         has_analysis = analysis is not None
+        direct_locator_count = (
+            sum(
+                len(statement.locators)
+                for statements in (
+                    analysis.contributions,
+                    analysis.key_results,
+                    analysis.limitations,
+                )
+                for statement in statements
+            )
+            if analysis is not None
+            else 0
+        )
+        # V2 statement-local grounding is authoritative. Preserve V1 usefulness
+        # without inflating the diagnostic by adding the legacy unbound bucket.
         analysis_locator_count = (
-            len(analysis.key_locators) if analysis is not None else 0
+            direct_locator_count
+            if direct_locator_count or analysis is None
+            else len(analysis.key_locators)
         )
         landscape_sources: list[LiteratureSource] = []
         for finding in run.literature_landscape.findings.values():

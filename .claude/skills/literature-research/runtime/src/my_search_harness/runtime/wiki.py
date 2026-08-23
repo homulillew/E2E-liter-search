@@ -13,23 +13,28 @@ from pathlib import Path
 from uuid import uuid4
 
 from my_search_harness.domain.model import (
+    CompletionPassBasis,
     LifecycleMode,
     LiteratureSource,
-    RunOutcome,
-    SourceLocator,
 )
 from my_search_harness.domain.validation import validate_ref
 
+from .context import ContextProjectionService, InspectResult
 from .persistence import JsonResearchRunRepository
 
 
 _SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_BUILD_ID = re.compile(
+    r"build-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-"
+    r"[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}"
+)
 _MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 _INTERNAL_REF = re.compile(
     r"(?:run|requirement|paper|approach|finding|problem|gap|check)_"
     r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-"
     r"[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}"
 )
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class WikiBuildError(RuntimeError):
@@ -48,7 +53,6 @@ class WikiUnavailableError(RuntimeError):
 class WikiSourceRef:
     paper_ref: str
     relation: str
-    locator: SourceLocator | None
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -61,6 +65,8 @@ class WikiPaperInput:
     doi: str | None
     arxiv_id: str | None
     canonical_url: str | None
+    research_status: str
+    has_analysis: bool
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -90,7 +96,7 @@ class WikiOpenProblemInput:
 @dataclass(slots=True, frozen=True, kw_only=True)
 class WikiRunProjection:
     run_id: str
-    state_revision: int
+    completion_check_ref: str
     approaches: tuple[WikiApproachInput, ...]
     findings: tuple[WikiFindingInput, ...]
     open_problems: tuple[WikiOpenProblemInput, ...]
@@ -98,23 +104,37 @@ class WikiRunProjection:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
-class WikiRunVersion:
-    """The ``(run_id, state_revision)`` identity of one eligible run.
-
-    A value object, not an entity. Carries the exact identity of an eligible
-    run at projection time so a published Wiki manifest can honestly record
-    which run revisions produced it. The same DTO is the projection's
-    ``source_runs`` element and the manifest's ``source_runs`` element.
-    """
+class WikiSourceRun:
+    """Identity of the accepted Research basis used by a Wiki build."""
 
     run_id: str
-    state_revision: int
+    completion_check_ref: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WikiLayoutPage:
+    """Published navigation metadata; never a source of substantive prose."""
+
+    slug: str
+    path: str
+    title: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WikiLayoutArea:
+    """Thin published layout hint for rebuild continuity."""
+
+    slug: str
+    title: str
+    scope: str
+    pages: tuple[WikiLayoutPage, ...]
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class WikiProjection:
-    source_runs: tuple[WikiRunVersion, ...]
+    source_runs: tuple[WikiSourceRun, ...]
     runs: tuple[WikiRunProjection, ...]
+    existing_layout: tuple[WikiLayoutArea, ...] = ()
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -132,6 +152,21 @@ class WikiPageDraft:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class WikiAreaDraft:
+    slug: str
+    title: str
+    scope: str
+    pages: tuple[WikiPageDraft, ...]
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WikiManifestArea:
+    slug: str
+    title: str
+    scope: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class WikiManifestPage:
     path: str
     title: str
@@ -142,8 +177,11 @@ class WikiManifestPage:
 @dataclass(slots=True, frozen=True, kw_only=True)
 class WikiManifest:
     schema_version: int
-    source_runs: tuple[WikiRunVersion, ...]
+    source_runs: tuple[WikiSourceRun, ...]
+    areas: tuple[WikiManifestArea, ...]
     pages: tuple[WikiManifestPage, ...]
+    papers_path: str
+    papers_sha256: str
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -153,7 +191,16 @@ class WikiPublicationResult:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class WikiAreaQueryHit:
+    title: str
+    path: str
+    scope: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class WikiQueryHit:
+    """One Page hit (name retained for compatibility with the V1 DTO)."""
+
     title: str
     path: str
     excerpt: str
@@ -161,25 +208,60 @@ class WikiQueryHit:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class WikiPaperQueryHit:
+    run_id: str
+    paper_ref: str
+    title: str
+    authors: tuple[str, ...]
+    publication_year: int | None
+    publication_date: str | None
+    doi: str | None
+    arxiv_id: str | None
+    canonical_url: str | None
+    research_status: str
+    has_analysis: bool
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class WikiQueryResult:
     query: str
-    hits: tuple[WikiQueryHit, ...]
+    area_hits: tuple[WikiAreaQueryHit, ...]
+    page_hits: tuple[WikiQueryHit, ...]
+    paper_hits: tuple[WikiPaperQueryHit, ...]
 
 
 class WikiProjectionService:
-    """Select only CLOSED+COMPLETE state and strip process/delivery data by type."""
+    """Project accepted Research state without report or process artifacts."""
 
-    def __init__(self, repository: JsonResearchRunRepository) -> None:
+    _INSPECTABLE_KINDS = {
+        "paper",
+        "approach_family",
+        "landscape_finding",
+        "open_problem",
+    }
+
+    def __init__(
+        self,
+        repository: JsonResearchRunRepository,
+        context: ContextProjectionService | None = None,
+    ) -> None:
         self._repository = repository
+        self._context = context or ContextProjectionService(repository)
+
+    @staticmethod
+    def _accepted_basis(run: object) -> CompletionPassBasis | None:
+        lifecycle = getattr(run, "lifecycle", None)
+        basis = getattr(run, "delivery_basis", None)
+        if lifecycle not in {LifecycleMode.DELIVERY, LifecycleMode.CLOSED}:
+            return None
+        return basis if isinstance(basis, CompletionPassBasis) else None
 
     def project(self) -> WikiProjection:
         runs: list[WikiRunProjection] = []
         for run_id in self._repository.list_run_ids():
             run = self._repository.load(run_id)
-            if (
-                run.lifecycle is not LifecycleMode.CLOSED
-                or run.outcome is not RunOutcome.COMPLETE
-            ):
+            basis = self._accepted_basis(run)
+            if basis is None:
                 continue
             landscape = run.literature_landscape
             approaches = tuple(
@@ -192,8 +274,7 @@ class WikiProjectionService:
                     ),
                 )
                 for approach in sorted(
-                    landscape.approach_families.values(),
-                    key=lambda item: item.id,
+                    landscape.approach_families.values(), key=lambda item: item.id
                 )
             )
             findings = tuple(
@@ -218,23 +299,6 @@ class WikiProjectionService:
                     landscape.open_problems.values(), key=lambda item: item.id
                 )
             )
-            projected_paper_refs = {
-                *(
-                    paper_ref
-                    for approach in approaches
-                    for paper_ref in approach.representative_paper_refs
-                ),
-                *(
-                    source.paper_ref
-                    for finding in findings
-                    for source in finding.sources
-                ),
-                *(
-                    source.paper_ref
-                    for problem in open_problems
-                    for source in problem.sources
-                ),
-            }
             papers = tuple(
                 WikiPaperInput(
                     ref=paper.id,
@@ -245,14 +309,15 @@ class WikiProjectionService:
                     doi=paper.source.doi,
                     arxiv_id=paper.source.arxiv_id,
                     canonical_url=paper.source.canonical_url,
+                    research_status=paper.research_status.value,
+                    has_analysis=paper.analysis is not None,
                 )
                 for paper in sorted(run.papers.values(), key=lambda item: item.id)
-                if paper.id in projected_paper_refs
             )
             runs.append(
                 WikiRunProjection(
                     run_id=run.id,
-                    state_revision=run.state_revision,
+                    completion_check_ref=basis.completion_check_ref,
                     approaches=approaches,
                     findings=findings,
                     open_problems=open_problems,
@@ -260,45 +325,45 @@ class WikiProjectionService:
                 )
             )
         source_runs = tuple(
-            WikiRunVersion(
+            WikiSourceRun(
                 run_id=run.run_id,
-                state_revision=run.state_revision,
+                completion_check_ref=run.completion_check_ref,
             )
             for run in runs
         )
         return WikiProjection(source_runs=source_runs, runs=tuple(runs))
 
+    def inspect(self, run_id: str, refs: tuple[str, ...]) -> InspectResult:
+        """Inspect accepted historical objects through the existing resolver."""
+
+        run = self._repository.load(run_id)
+        if self._accepted_basis(run) is None:
+            raise WikiBuildError(
+                "Wiki inspection requires DELIVERY or CLOSED with CompletionPassBasis"
+            )
+        result = self._context.inspect(run_id, run.state_revision, refs)
+        if any(item.kind not in self._INSPECTABLE_KINDS for item in result.objects):
+            raise WikiBuildError(
+                "Wiki inspection supports only papers, approaches, findings, "
+                "and open problems"
+            )
+        return result
+
     @staticmethod
     def _sources(sources: set[LiteratureSource]) -> tuple[WikiSourceRef, ...]:
         return tuple(
             WikiSourceRef(
-                paper_ref=source.paper_ref,
-                relation=source.relation.value,
-                locator=source.locator,
+                paper_ref=paper_ref,
+                relation=relation,
             )
-            for source in sorted(
-                sources,
-                key=lambda item: (
-                    item.paper_ref,
-                    item.relation.value,
-                    "" if item.locator is None else item.locator.kind,
-                    "" if item.locator is None else item.locator.value,
-                ),
+            for paper_ref, relation in sorted(
+                {(source.paper_ref, source.relation.value) for source in sources}
             )
         )
 
 
 class LocalWikiPublisher:
-    """Publish validated builds under a versioned directory with an atomic pointer.
-
-    Each publication writes a new ``builds/build-<UUID>/`` directory and
-    atomically replaces ``current.json`` (which names the active build) via
-    ``os.replace``. The layout is platform-agnostic: no symlink or junction is
-    used, so POSIX and Windows share one publication algorithm. A failed
-    publication leaves the previous ``current.json`` pointing at the previous
-    build, so the published Wiki is preserved; an orphaned build directory
-    left behind by a pointer-write failure is inert.
-    """
+    """Publish a validated shallow Library -> Area -> Page build atomically."""
 
     def __init__(self, wiki_path: str | Path) -> None:
         self._wiki_path = Path(wiki_path)
@@ -307,14 +372,15 @@ class LocalWikiPublisher:
 
     def publish(
         self,
-        source_runs: tuple[WikiRunVersion, ...],
-        pages: tuple[WikiPageDraft, ...],
+        projection: WikiProjection,
+        areas: tuple[WikiAreaDraft, ...],
     ) -> WikiPublicationResult:
+        self.validate_areas_against(areas, projection)
         self._wiki_path.parent.mkdir(parents=True, exist_ok=True)
         self._builds_path.mkdir(parents=True, exist_ok=True)
         staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=self._builds_path))
         try:
-            manifest = self._write_staging(staging, source_runs, pages)
+            manifest = self._write_staging(staging, projection, areas)
             self._validate_staging(staging, manifest)
             build_id = f"build-{uuid4()}"
             published_build = self._builds_path / build_id
@@ -333,19 +399,14 @@ class LocalWikiPublisher:
                 shutil.rmtree(staging)
 
     @staticmethod
-    def validate_pages_against(
-        pages: tuple[WikiPageDraft, ...],
+    def validate_areas_against(
+        areas: tuple[WikiAreaDraft, ...],
         projection: WikiProjection,
     ) -> None:
-        """Validate page structure, links, and provenance against a projection.
+        """Validate Area/Page structure and provenance in one source universe."""
 
-        Provenance is checked against the *current* projection so a page may
-        only cite real approaches, findings, open problems, or papers in
-        eligible runs. Structural checks (slugs, titles, markdown, internal
-        refs, link targets) run here too. ``WikiService.publish`` calls this
-        before publication so an invalid page raises ``WikiBuildError`` before
-        any build is written, preserving any previous publication.
-        """
+        if not isinstance(areas, tuple) or not areas:
+            raise WikiBuildError("Wiki requires a non-empty tuple of Areas")
         allowed_refs = {
             run.run_id: {
                 *(item.ref for item in run.approaches),
@@ -355,49 +416,61 @@ class LocalWikiPublisher:
             }
             for run in projection.runs
         }
-        slugs: set[str] = set()
-        pages_by_filename: set[str] = set()
-        for page in pages:
-            if (
-                not isinstance(page.slug, str)
-                or _SLUG.fullmatch(page.slug) is None
-                or page.slug in slugs
-            ):
-                raise WikiBuildError("Wiki page slugs must be unique safe slugs")
-            slugs.add(page.slug)
-            pages_by_filename.add(f"{page.slug}.md")
-            if not isinstance(page.title, str) or not page.title.strip():
-                raise WikiBuildError("Wiki page title must be non-empty")
-            if not isinstance(page.markdown, str) or not page.markdown.strip():
-                raise WikiBuildError("Wiki page markdown must be non-empty")
-            if _INTERNAL_REF.search(page.markdown):
-                raise WikiBuildError("Wiki prose must not expose internal stable refs")
-            if (
-                not isinstance(page.contributing_refs, tuple)
-                or not page.contributing_refs
-                or len(set(page.contributing_refs)) != len(page.contributing_refs)
-            ):
-                raise WikiBuildError(
-                    "Wiki page requires unique contributing Research refs"
-                )
-            for ref in page.contributing_refs:
-                if not isinstance(ref, WikiProvenanceRef) or ref.research_ref not in (
-                    allowed_refs.get(ref.run_id) or set()
+        area_slugs: set[str] = set()
+        for area in areas:
+            if not isinstance(area, WikiAreaDraft):
+                raise WikiBuildError("Wiki Areas must be WikiAreaDraft values")
+            if not LocalWikiPublisher._valid_new_slug(area.slug, area_slugs):
+                raise WikiBuildError("Wiki Area slugs must be unique safe slugs")
+            if not isinstance(area.title, str) or not area.title.strip():
+                raise WikiBuildError("Wiki Area title must be non-empty")
+            if not isinstance(area.scope, str) or not area.scope.strip():
+                raise WikiBuildError("Wiki Area scope must be non-empty")
+            if not isinstance(area.pages, tuple) or not area.pages:
+                raise WikiBuildError("Wiki Area pages must be a non-empty tuple")
+            page_slugs: set[str] = set()
+            for page in area.pages:
+                if not isinstance(page, WikiPageDraft):
+                    raise WikiBuildError("Wiki pages must be WikiPageDraft values")
+                if not LocalWikiPublisher._valid_new_slug(page.slug, page_slugs):
+                    raise WikiBuildError(
+                        "Wiki page slugs must be unique safe slugs within an Area"
+                    )
+                if not isinstance(page.title, str) or not page.title.strip():
+                    raise WikiBuildError("Wiki page title must be non-empty")
+                if not isinstance(page.markdown, str) or not page.markdown.strip():
+                    raise WikiBuildError("Wiki page markdown must be non-empty")
+                if _INTERNAL_REF.search(page.markdown):
+                    raise WikiBuildError(
+                        "Wiki prose must not expose internal stable refs"
+                    )
+                if (
+                    not isinstance(page.contributing_refs, tuple)
+                    or not page.contributing_refs
+                    or len(set(page.contributing_refs))
+                    != len(page.contributing_refs)
                 ):
-                    raise WikiBuildError("Wiki page has invalid contributing ref")
-        for page in pages:
-            LocalWikiPublisher._validate_page_links(page.markdown, pages_by_filename)
+                    raise WikiBuildError(
+                        "Wiki page requires unique contributing Research refs"
+                    )
+                for ref in page.contributing_refs:
+                    if (
+                        not isinstance(ref, WikiProvenanceRef)
+                        or ref.research_ref
+                        not in (allowed_refs.get(ref.run_id) or set())
+                    ):
+                        raise WikiBuildError("Wiki page has invalid contributing ref")
+
+    @staticmethod
+    def _valid_new_slug(value: object, seen: set[str]) -> bool:
+        if not isinstance(value, str) or _SLUG.fullmatch(value) is None:
+            return False
+        if value in seen:
+            return False
+        seen.add(value)
+        return True
 
     def _swap_pointer(self, build_id: str) -> None:
-        """Atomically replace ``current.json`` to name the new active build.
-
-        Writes the pointer to a sibling temp file and ``os.replace``-es it over
-        any existing ``current.json``. ``os.replace`` is atomic on both POSIX
-        and Windows, so a failure before the replace leaves the previous
-        pointer intact. The new build directory is already on disk; if the
-        pointer swap fails it becomes an inert orphan rather than a corrupt
-        publication.
-        """
         pointer_temp = self._pointer_path.with_name(
             f".{self._pointer_path.name}.swap-{uuid4()}"
         )
@@ -408,11 +481,18 @@ class LocalWikiPublisher:
         )
         os.replace(pointer_temp, self._pointer_path)
 
+    def _current_build_dir(self) -> Path:
+        pointer = json.loads(self._pointer_path.read_text(encoding="utf-8"))
+        if not isinstance(pointer, dict) or set(pointer) != {"build"}:
+            raise WikiBuildError("Wiki current pointer is invalid")
+        build_id = pointer["build"]
+        if not isinstance(build_id, str) or _BUILD_ID.fullmatch(build_id) is None:
+            raise WikiBuildError("Wiki current build id is invalid")
+        return self._builds_path / build_id
+
     def read_manifest(self) -> WikiManifest:
         try:
-            pointer = json.loads(self._pointer_path.read_text(encoding="utf-8"))
-            build_id = pointer["build"]
-            build_dir = self._builds_path / build_id
+            build_dir = self._current_build_dir()
             manifest = self._manifest_from_dict(
                 json.loads((build_dir / "manifest.json").read_text(encoding="utf-8"))
             )
@@ -433,10 +513,16 @@ class LocalWikiPublisher:
 
     def read_page(self, page: WikiManifestPage) -> str:
         try:
-            pointer = json.loads(self._pointer_path.read_text(encoding="utf-8"))
-            build_dir = self._builds_path / pointer["build"]
+            build_dir = self._current_build_dir()
             content = (build_dir / page.path).read_bytes()
-        except (FileNotFoundError, KeyError, OSError, UnicodeError, ValueError) as exc:
+        except (
+            WikiBuildError,
+            FileNotFoundError,
+            KeyError,
+            OSError,
+            UnicodeError,
+            ValueError,
+        ) as exc:
             raise WikiUnavailableError(
                 f"published Wiki page is unavailable: {page.path}"
             ) from exc
@@ -451,46 +537,119 @@ class LocalWikiPublisher:
                 f"published Wiki page is not UTF-8: {page.path}"
             ) from exc
 
+    def read_papers(self, manifest: WikiManifest) -> tuple[WikiPaperQueryHit, ...]:
+        try:
+            build_dir = self._current_build_dir()
+            content = (build_dir / manifest.papers_path).read_bytes()
+            if hashlib.sha256(content).hexdigest() != manifest.papers_sha256:
+                raise WikiBuildError("Wiki papers digest mismatch")
+            return self._papers_from_value(json.loads(content.decode("utf-8")))
+        except (
+            WikiBuildError,
+            FileNotFoundError,
+            KeyError,
+            OSError,
+            UnicodeError,
+            ValueError,
+            TypeError,
+        ) as exc:
+            raise WikiUnavailableError("published Wiki papers are unavailable") from exc
+
+    def existing_layout_hint(self) -> tuple[WikiLayoutArea, ...]:
+        try:
+            manifest = self.read_manifest()
+        except WikiUnavailableError:
+            return ()
+        pages_by_area: dict[str, list[WikiLayoutPage]] = {
+            area.slug: [] for area in manifest.areas
+        }
+        for page in manifest.pages:
+            parts = Path(page.path).parts
+            pages_by_area[parts[1]].append(
+                WikiLayoutPage(
+                    slug=Path(page.path).stem,
+                    path=page.path,
+                    title=page.title,
+                )
+            )
+        return tuple(
+            WikiLayoutArea(
+                slug=area.slug,
+                title=area.title,
+                scope=area.scope,
+                pages=tuple(pages_by_area[area.slug]),
+            )
+            for area in manifest.areas
+        )
+
     def _write_staging(
         self,
         staging: Path,
-        source_runs: tuple[WikiRunVersion, ...],
-        pages: tuple[WikiPageDraft, ...],
+        projection: WikiProjection,
+        areas: tuple[WikiAreaDraft, ...],
     ) -> WikiManifest:
-        pages_directory = staging / "pages"
-        pages_directory.mkdir()
+        ordered_areas = tuple(sorted(areas, key=lambda item: item.slug))
+        (staging / "areas").mkdir()
+        manifest_areas: list[WikiManifestArea] = []
         manifest_pages: list[WikiManifestPage] = []
-        for page in sorted(pages, key=lambda item: item.slug):
-            content = page.markdown.rstrip() + "\n"
-            page_path = pages_directory / f"{page.slug}.md"
-            page_path.write_text(content, encoding="utf-8", newline="\n")
-            manifest_pages.append(
-                WikiManifestPage(
-                    path=f"pages/{page.slug}.md",
-                    title=page.title,
-                    content_sha256=hashlib.sha256(content.encode("utf-8")).hexdigest(),
-                    contributing_refs=page.contributing_refs,
+        for area in ordered_areas:
+            area_directory = staging / "areas" / area.slug
+            area_directory.mkdir()
+            ordered_pages = tuple(sorted(area.pages, key=lambda item: item.slug))
+            for page in ordered_pages:
+                content = page.markdown.rstrip() + "\n"
+                relative_path = f"areas/{area.slug}/{page.slug}.md"
+                (staging / relative_path).write_text(
+                    content, encoding="utf-8", newline="\n"
                 )
+                manifest_pages.append(
+                    WikiManifestPage(
+                        path=relative_path,
+                        title=page.title,
+                        content_sha256=hashlib.sha256(
+                            content.encode("utf-8")
+                        ).hexdigest(),
+                        contributing_refs=page.contributing_refs,
+                    )
+                )
+            (area_directory / "INDEX.md").write_text(
+                self._render_area_index(area, ordered_pages),
+                encoding="utf-8",
+                newline="\n",
             )
-        index = self._render_index(tuple(sorted(pages, key=lambda item: item.slug)))
-        (staging / "INDEX.md").write_text(index, encoding="utf-8", newline="\n")
-        manifest = WikiManifest(
-            schema_version=1,
-            source_runs=source_runs,
-            pages=tuple(manifest_pages),
-        )
-        (staging / "manifest.json").write_text(
-            self._manifest_json(manifest),
+            manifest_areas.append(
+                WikiManifestArea(slug=area.slug, title=area.title, scope=area.scope)
+            )
+        (staging / "INDEX.md").write_text(
+            self._render_root_index(ordered_areas),
             encoding="utf-8",
             newline="\n",
+        )
+        papers_content = self._papers_json(projection)
+        (staging / "papers.json").write_text(
+            papers_content, encoding="utf-8", newline="\n"
+        )
+        manifest = WikiManifest(
+            schema_version=2,
+            source_runs=projection.source_runs,
+            areas=tuple(manifest_areas),
+            pages=tuple(manifest_pages),
+            papers_path="papers.json",
+            papers_sha256=hashlib.sha256(papers_content.encode("utf-8")).hexdigest(),
+        )
+        (staging / "manifest.json").write_text(
+            self._manifest_json(manifest), encoding="utf-8", newline="\n"
         )
         return manifest
 
     @classmethod
     def _validate_staging(cls, staging: Path, manifest: WikiManifest) -> None:
+        cls._validate_manifest_shape(manifest)
         expected_files = {
             "INDEX.md",
             "manifest.json",
+            manifest.papers_path,
+            *(f"areas/{area.slug}/INDEX.md" for area in manifest.areas),
             *(page.path for page in manifest.pages),
         }
         actual_files = {
@@ -509,32 +668,137 @@ class LocalWikiPublisher:
             content = (staging / page.path).read_bytes()
             if hashlib.sha256(content).hexdigest() != page.content_sha256:
                 raise WikiBuildError(f"Wiki page digest mismatch: {page.path}")
+        papers_content = (staging / manifest.papers_path).read_bytes()
+        if hashlib.sha256(papers_content).hexdigest() != manifest.papers_sha256:
+            raise WikiBuildError("Wiki papers digest mismatch")
+        paper_records = cls._papers_from_value(
+            json.loads(papers_content.decode("utf-8"))
+        )
+        if papers_content.decode("utf-8") != cls._paper_records_json(paper_records):
+            raise WikiBuildError("Wiki papers are not deterministically encoded")
+        source_run_ids = {source.run_id for source in manifest.source_runs}
+        if any(record.run_id not in source_run_ids for record in paper_records):
+            raise WikiBuildError("Wiki paper occurrence has an invalid source Run")
+        root_index = (staging / "INDEX.md").read_text(encoding="utf-8")
+        if root_index != cls._render_manifest_root_index(manifest.areas):
+            raise WikiBuildError("Wiki root INDEX is not deterministic")
+        for area in manifest.areas:
+            area_pages = tuple(
+                page
+                for page in manifest.pages
+                if Path(page.path).parts[1] == area.slug
+            )
+            area_index = (staging / "areas" / area.slug / "INDEX.md").read_text(
+                encoding="utf-8"
+            )
+            if area_index != cls._render_manifest_area_index(area, area_pages):
+                raise WikiBuildError(f"Wiki Area INDEX is not deterministic: {area.slug}")
+        cls._validate_markdown_links(staging)
+
+    @classmethod
+    def _validate_markdown_links(cls, build_root: Path) -> None:
+        resolved_root = build_root.resolve()
+        for source in sorted(build_root.rglob("*.md")):
+            markdown = source.read_text(encoding="utf-8")
+            for raw_target in _MARKDOWN_LINK.findall(markdown):
+                target = raw_target.strip()
+                if target.startswith(("https://", "http://", "#")):
+                    continue
+                path_part = target.split("#", maxsplit=1)[0]
+                if not path_part or "\\" in path_part:
+                    raise WikiBuildError(f"Wiki page link is invalid: {target!r}")
+                resolved_target = (source.parent / path_part).resolve()
+                try:
+                    resolved_target.relative_to(resolved_root)
+                except ValueError as exc:
+                    raise WikiBuildError(
+                        f"Wiki page link escapes the build root: {target!r}"
+                    ) from exc
+                if (
+                    resolved_target.suffix.casefold() != ".md"
+                    or not resolved_target.is_file()
+                ):
+                    raise WikiBuildError(
+                        f"Wiki page link target does not exist: {target!r}"
+                    )
 
     @staticmethod
-    def _validate_page_links(markdown: str, page_filenames: set[str]) -> None:
-        for target in _MARKDOWN_LINK.findall(markdown):
-            if target.startswith(("https://", "http://", "#")):
-                continue
-            if target == "../INDEX.md":
-                continue
-            path = target.split("#", maxsplit=1)[0]
-            if "/" in path or path not in page_filenames:
-                raise WikiBuildError(f"Wiki page link is invalid: {target!r}")
-
-    @staticmethod
-    def _render_index(pages: tuple[WikiPageDraft, ...]) -> str:
+    def _render_root_index(areas: tuple[WikiAreaDraft, ...]) -> str:
         lines = ["# Local Wiki", ""]
-        if not pages:
-            lines.append("No eligible research knowledge has been published yet.")
-        else:
-            lines.extend(f"- [{page.title}](pages/{page.slug}.md)" for page in pages)
+        for area in areas:
+            lines.extend(
+                (
+                    f"## [{area.title}](areas/{area.slug}/INDEX.md)",
+                    "",
+                    area.scope.strip(),
+                    "",
+                )
+            )
         return "\n".join(lines).rstrip() + "\n"
 
     @staticmethod
-    def _manifest_json(manifest: WikiManifest) -> str:
+    def _render_area_index(
+        area: WikiAreaDraft,
+        pages: tuple[WikiPageDraft, ...],
+    ) -> str:
+        lines = [f"# {area.title}", "", area.scope.strip(), ""]
+        lines.extend(f"- [{page.title}]({page.slug}.md)" for page in pages)
+        return "\n".join(lines).rstrip() + "\n"
+
+    @staticmethod
+    def _render_manifest_root_index(
+        areas: tuple[WikiManifestArea, ...],
+    ) -> str:
+        lines = ["# Local Wiki", ""]
+        for area in areas:
+            lines.extend(
+                (
+                    f"## [{area.title}](areas/{area.slug}/INDEX.md)",
+                    "",
+                    area.scope.strip(),
+                    "",
+                )
+            )
+        return "\n".join(lines).rstrip() + "\n"
+
+    @staticmethod
+    def _render_manifest_area_index(
+        area: WikiManifestArea,
+        pages: tuple[WikiManifestPage, ...],
+    ) -> str:
+        lines = [f"# {area.title}", "", area.scope.strip(), ""]
+        lines.extend(
+            f"- [{page.title}]({Path(page.path).name})" for page in pages
+        )
+        return "\n".join(lines).rstrip() + "\n"
+
+    @staticmethod
+    def _papers_json(projection: WikiProjection) -> str:
+        records = tuple(
+            WikiPaperQueryHit(
+                run_id=run.run_id,
+                paper_ref=paper.ref,
+                title=paper.title,
+                authors=paper.authors,
+                publication_year=paper.publication_year,
+                publication_date=paper.publication_date,
+                doi=paper.doi,
+                arxiv_id=paper.arxiv_id,
+                canonical_url=paper.canonical_url,
+                research_status=paper.research_status,
+                has_analysis=paper.has_analysis,
+            )
+            for run in projection.runs
+            for paper in run.papers
+        )
+        return LocalWikiPublisher._paper_records_json(records)
+
+    @staticmethod
+    def _paper_records_json(records: tuple[WikiPaperQueryHit, ...]) -> str:
         return (
             json.dumps(
-                asdict(manifest),
+                [asdict(record) for record in records],
+                ensure_ascii=False,
                 indent=2,
                 sort_keys=True,
             )
@@ -542,109 +806,235 @@ class LocalWikiPublisher:
         )
 
     @staticmethod
+    def _papers_from_value(value: object) -> tuple[WikiPaperQueryHit, ...]:
+        if not isinstance(value, list):
+            raise WikiBuildError("Wiki papers must be an array")
+        required = {
+            "run_id",
+            "paper_ref",
+            "title",
+            "authors",
+            "publication_year",
+            "publication_date",
+            "doi",
+            "arxiv_id",
+            "canonical_url",
+            "research_status",
+            "has_analysis",
+        }
+        records: list[WikiPaperQueryHit] = []
+        seen: set[tuple[str, str]] = set()
+        for raw in value:
+            if not isinstance(raw, dict) or set(raw) != required:
+                raise WikiBuildError("Wiki paper record fields are invalid")
+            authors = raw["authors"]
+            if not isinstance(authors, list) or not all(
+                isinstance(author, str) for author in authors
+            ):
+                raise WikiBuildError("Wiki paper authors are invalid")
+            record = WikiPaperQueryHit(
+                run_id=raw["run_id"],
+                paper_ref=raw["paper_ref"],
+                title=raw["title"],
+                authors=tuple(authors),
+                publication_year=raw["publication_year"],
+                publication_date=raw["publication_date"],
+                doi=raw["doi"],
+                arxiv_id=raw["arxiv_id"],
+                canonical_url=raw["canonical_url"],
+                research_status=raw["research_status"],
+                has_analysis=raw["has_analysis"],
+            )
+            LocalWikiPublisher._validate_paper_record(record)
+            identity = (record.run_id, record.paper_ref)
+            if identity in seen:
+                raise WikiBuildError("Wiki paper occurrence is duplicated within a Run")
+            seen.add(identity)
+            records.append(record)
+        if records != sorted(records, key=lambda item: (item.run_id, item.paper_ref)):
+            raise WikiBuildError("Wiki papers are not deterministically ordered")
+        return tuple(records)
+
+    @staticmethod
+    def _validate_paper_record(record: WikiPaperQueryHit) -> None:
+        validate_ref(record.run_id, "run", "Wiki paper run")
+        validate_ref(record.paper_ref, "paper", "Wiki paper ref")
+        if not isinstance(record.title, str) or not record.title:
+            raise WikiBuildError("Wiki paper title is invalid")
+        if record.publication_year is not None and (
+            not isinstance(record.publication_year, int)
+            or isinstance(record.publication_year, bool)
+        ):
+            raise WikiBuildError("Wiki paper publication year is invalid")
+        for value in (
+            record.publication_date,
+            record.doi,
+            record.arxiv_id,
+            record.canonical_url,
+        ):
+            if value is not None and not isinstance(value, str):
+                raise WikiBuildError("Wiki paper publication metadata is invalid")
+        if record.research_status not in {"ACTIVE", "RETIRED"}:
+            raise WikiBuildError("Wiki paper research status is invalid")
+        if not isinstance(record.has_analysis, bool):
+            raise WikiBuildError("Wiki paper analysis flag is invalid")
+
+    @staticmethod
+    def _manifest_json(manifest: WikiManifest) -> str:
+        return json.dumps(asdict(manifest), indent=2, sort_keys=True) + "\n"
+
+    @staticmethod
     def _manifest_from_dict(value: object) -> WikiManifest:
         if not isinstance(value, dict) or set(value) != {
             "schema_version",
             "source_runs",
+            "areas",
             "pages",
+            "papers_path",
+            "papers_sha256",
         }:
             raise WikiBuildError("Wiki manifest fields are invalid")
-        if value["schema_version"] != 1:
+        if value["schema_version"] != 2:
             raise WikiBuildError("Wiki manifest schema_version is unsupported")
         raw_runs = value["source_runs"]
+        raw_areas = value["areas"]
         raw_pages = value["pages"]
-        if not isinstance(raw_runs, list) or not isinstance(raw_pages, list):
+        if not all(isinstance(items, list) for items in (raw_runs, raw_areas, raw_pages)):
             raise WikiBuildError("Wiki manifest collections are invalid")
-        source_runs: list[WikiRunVersion] = []
-        for raw in raw_runs:
-            if not isinstance(raw, dict) or set(raw) != {"run_id", "state_revision"}:
-                raise WikiBuildError("Wiki manifest source run is invalid")
-            source_runs.append(
-                WikiRunVersion(
-                    run_id=raw["run_id"],
-                    state_revision=raw["state_revision"],
-                )
-            )
-        pages: list[WikiManifestPage] = []
-        for raw in raw_pages:
-            if not isinstance(raw, dict) or set(raw) != {
-                "content_sha256",
-                "contributing_refs",
-                "path",
-                "title",
-            }:
-                raise WikiBuildError("Wiki manifest page is invalid")
-            raw_refs = raw["contributing_refs"]
-            if not isinstance(raw_refs, list):
-                raise WikiBuildError("Wiki manifest provenance is invalid")
-            refs = tuple(
-                WikiProvenanceRef(
-                    run_id=item["run_id"],
-                    research_ref=item["research_ref"],
-                )
-                for item in raw_refs
-                if isinstance(item, dict) and set(item) == {"run_id", "research_ref"}
-            )
-            if len(refs) != len(raw_refs):
-                raise WikiBuildError("Wiki manifest provenance is invalid")
-            pages.append(
-                WikiManifestPage(
-                    path=raw["path"],
-                    title=raw["title"],
-                    content_sha256=raw["content_sha256"],
-                    contributing_refs=refs,
-                )
-            )
+        source_runs = tuple(
+            LocalWikiPublisher._source_run_from_dict(raw) for raw in raw_runs
+        )
+        areas = tuple(LocalWikiPublisher._area_from_dict(raw) for raw in raw_areas)
+        pages = tuple(LocalWikiPublisher._page_from_dict(raw) for raw in raw_pages)
         manifest = WikiManifest(
-            schema_version=1,
-            source_runs=tuple(source_runs),
-            pages=tuple(pages),
+            schema_version=2,
+            source_runs=source_runs,
+            areas=areas,
+            pages=pages,
+            papers_path=value["papers_path"],
+            papers_sha256=value["papers_sha256"],
         )
         LocalWikiPublisher._validate_manifest_shape(manifest)
         return manifest
 
     @staticmethod
+    def _source_run_from_dict(raw: object) -> WikiSourceRun:
+        if not isinstance(raw, dict) or set(raw) != {
+            "run_id",
+            "completion_check_ref",
+        }:
+            raise WikiBuildError("Wiki manifest source run is invalid")
+        return WikiSourceRun(
+            run_id=raw["run_id"],
+            completion_check_ref=raw["completion_check_ref"],
+        )
+
+    @staticmethod
+    def _area_from_dict(raw: object) -> WikiManifestArea:
+        if not isinstance(raw, dict) or set(raw) != {"slug", "title", "scope"}:
+            raise WikiBuildError("Wiki manifest Area is invalid")
+        return WikiManifestArea(
+            slug=raw["slug"], title=raw["title"], scope=raw["scope"]
+        )
+
+    @staticmethod
+    def _page_from_dict(raw: object) -> WikiManifestPage:
+        if not isinstance(raw, dict) or set(raw) != {
+            "content_sha256",
+            "contributing_refs",
+            "path",
+            "title",
+        }:
+            raise WikiBuildError("Wiki manifest page is invalid")
+        raw_refs = raw["contributing_refs"]
+        if not isinstance(raw_refs, list):
+            raise WikiBuildError("Wiki manifest provenance is invalid")
+        refs: list[WikiProvenanceRef] = []
+        for item in raw_refs:
+            if not isinstance(item, dict) or set(item) != {
+                "run_id",
+                "research_ref",
+            }:
+                raise WikiBuildError("Wiki manifest provenance is invalid")
+            refs.append(
+                WikiProvenanceRef(
+                    run_id=item["run_id"], research_ref=item["research_ref"]
+                )
+            )
+        return WikiManifestPage(
+            path=raw["path"],
+            title=raw["title"],
+            content_sha256=raw["content_sha256"],
+            contributing_refs=tuple(refs),
+        )
+
+    @staticmethod
     def _validate_manifest_shape(manifest: WikiManifest) -> None:
-        if manifest.schema_version != 1:
+        if manifest.schema_version != 2:
             raise WikiBuildError("Wiki manifest schema version is invalid")
         seen_runs: set[str] = set()
         for run in manifest.source_runs:
             if (
                 not isinstance(run.run_id, str)
-                or not isinstance(run.state_revision, int)
-                or isinstance(run.state_revision, bool)
-                or run.state_revision < 1
+                or not isinstance(run.completion_check_ref, str)
                 or run.run_id in seen_runs
             ):
                 raise WikiBuildError("Wiki manifest source runs are invalid")
             validate_ref(run.run_id, "run", "Wiki manifest source run")
+            validate_ref(
+                run.completion_check_ref,
+                "check",
+                "Wiki manifest completion check",
+            )
             seen_runs.add(run.run_id)
-        seen_paths: set[str] = set()
-        for page in manifest.pages:
+        if tuple(manifest.source_runs) != tuple(
+            sorted(manifest.source_runs, key=lambda item: item.run_id)
+        ):
+            raise WikiBuildError("Wiki manifest source runs are not ordered")
+        area_slugs: set[str] = set()
+        for area in manifest.areas:
             if (
-                not isinstance(page.path, str)
-                or _SLUG.fullmatch(page.path.removeprefix("pages/").removesuffix(".md"))
-                is None
-                or page.path
-                != (
-                    "pages/"
-                    + page.path.removeprefix("pages/").removesuffix(".md")
-                    + ".md"
-                )
+                not isinstance(area.slug, str)
+                or _SLUG.fullmatch(area.slug) is None
+                or area.slug in area_slugs
+                or not isinstance(area.title, str)
+                or not area.title
+                or not isinstance(area.scope, str)
+                or not area.scope
+            ):
+                raise WikiBuildError("Wiki manifest Areas are invalid")
+            area_slugs.add(area.slug)
+        if tuple(manifest.areas) != tuple(
+            sorted(manifest.areas, key=lambda item: item.slug)
+        ):
+            raise WikiBuildError("Wiki manifest Areas are not ordered")
+        seen_paths: set[str] = set()
+        page_areas: set[str] = set()
+        for page in manifest.pages:
+            parts = Path(page.path).parts if isinstance(page.path, str) else ()
+            valid_path = (
+                len(parts) == 3
+                and parts[0] == "areas"
+                and parts[1] in area_slugs
+                and parts[2].endswith(".md")
+                and _SLUG.fullmatch(Path(parts[2]).stem) is not None
+            )
+            if (
+                not valid_path
                 or page.path in seen_paths
                 or not isinstance(page.title, str)
                 or not page.title
                 or not isinstance(page.content_sha256, str)
-                or len(page.content_sha256) != 64
-                or any(
-                    character not in "0123456789abcdef"
-                    for character in page.content_sha256
-                )
+                or _SHA256.fullmatch(page.content_sha256) is None
             ):
                 raise WikiBuildError("Wiki manifest pages are invalid")
             seen_paths.add(page.path)
-            if not page.contributing_refs:
-                raise WikiBuildError("Wiki manifest page provenance is empty")
+            page_areas.add(parts[1])
+            if (
+                not page.contributing_refs
+                or len(set(page.contributing_refs)) != len(page.contributing_refs)
+            ):
+                raise WikiBuildError("Wiki manifest page provenance is invalid")
             for ref in page.contributing_refs:
                 if not isinstance(ref.run_id, str) or ref.run_id not in seen_runs:
                     raise WikiBuildError("Wiki manifest provenance run is invalid")
@@ -652,22 +1042,23 @@ class LocalWikiPublisher:
                 if prefix not in {"approach", "finding", "problem", "paper"}:
                     raise WikiBuildError("Wiki manifest provenance ref is invalid")
                 validate_ref(ref.research_ref, prefix, "Wiki provenance ref")
+        if tuple(manifest.pages) != tuple(
+            sorted(manifest.pages, key=lambda item: item.path)
+        ):
+            raise WikiBuildError("Wiki manifest pages are not ordered")
+        if page_areas != area_slugs:
+            raise WikiBuildError("Every Wiki Area must contain at least one Page")
+        if manifest.papers_path != "papers.json":
+            raise WikiBuildError("Wiki manifest papers path is invalid")
+        if (
+            not isinstance(manifest.papers_sha256, str)
+            or _SHA256.fullmatch(manifest.papers_sha256) is None
+        ):
+            raise WikiBuildError("Wiki manifest papers digest is invalid")
 
 
 class WikiService:
-    """Unified projection, publication, query, and freshness observation.
-
-    The Wiki is a rebuildable, non-authoritative Markdown projection of
-    CLOSED+COMPLETE runs. Python projects accepted structured state, validates
-    page provenance, publishes versioned local builds, and exposes query.
-    Claude performs semantic synthesis and review outside the harness; this
-    service does not re-abstract those semantic actors.
-
-    A published Wiki may go stale when a newer run closes COMPLETE, but the
-    manifest honestly records which run revisions produced it. ``is_current()``
-    detects staleness without rejecting publication: a stale Wiki is allowed
-    to exist and can be rebuilt when desired.
-    """
+    """Unified accepted-state projection, inspection, publication, and query."""
 
     def __init__(
         self,
@@ -678,16 +1069,27 @@ class WikiService:
         self._publisher = publisher
 
     def project(self) -> WikiProjection:
-        return self._projection.project()
+        projected = self._projection.project()
+        return WikiProjection(
+            source_runs=projected.source_runs,
+            runs=projected.runs,
+            existing_layout=self._publisher.existing_layout_hint(),
+        )
+
+    def inspect(self, run_id: str, refs: tuple[str, ...]) -> InspectResult:
+        return self._projection.inspect(run_id, refs)
 
     def publish(
         self,
-        source_runs: tuple[WikiRunVersion, ...],
-        pages: tuple[WikiPageDraft, ...],
+        source_runs: tuple[WikiSourceRun, ...],
+        areas: tuple[WikiAreaDraft, ...],
     ) -> WikiPublicationResult:
         projection = self._projection.project()
-        self._publisher.validate_pages_against(pages, projection)
-        return self._publisher.publish(source_runs, pages)
+        if source_runs != projection.source_runs:
+            raise WikiBuildError(
+                "submitted source_runs do not match the current Wiki projection"
+            )
+        return self._publisher.publish(projection, areas)
 
     def query(self, query: str, *, limit: int = 10) -> WikiQueryResult:
         return WikiQueryService(self._publisher).query(query, limit=limit)
@@ -701,7 +1103,7 @@ class WikiService:
 
 
 class WikiQueryService:
-    """Return published Wiki snippets as non-authoritative observations."""
+    """Return grouped deterministic substring matches over a published Wiki."""
 
     def __init__(self, publisher: LocalWikiPublisher) -> None:
         self._publisher = publisher
@@ -718,20 +1120,46 @@ class WikiQueryService:
             raise ValueError("Wiki query limit must be from 1 to 100")
         manifest = self._publisher.read_manifest()
         needle = query.strip().casefold()
-        hits: list[WikiQueryHit] = []
+        area_hits = tuple(
+            WikiAreaQueryHit(
+                title=area.title,
+                path=f"areas/{area.slug}/INDEX.md",
+                scope=area.scope,
+            )
+            for area in manifest.areas
+            if needle in f"{area.title}\n{area.scope}".casefold()
+        )[:limit]
+        page_hits: list[WikiQueryHit] = []
         for page in manifest.pages:
             content = self._publisher.read_page(page)
             if needle not in f"{page.title}\n{content}".casefold():
                 continue
-            excerpt = " ".join(content.split())[:280]
-            hits.append(
+            page_hits.append(
                 WikiQueryHit(
                     title=page.title,
                     path=page.path,
-                    excerpt=excerpt,
+                    excerpt=" ".join(content.split())[:280],
                     contributing_refs=page.contributing_refs,
                 )
             )
-            if len(hits) == limit:
+            if len(page_hits) == limit:
                 break
-        return WikiQueryResult(query=query.strip(), hits=tuple(hits))
+        paper_hits = tuple(
+            paper
+            for paper in self._publisher.read_papers(manifest)
+            if needle
+            in "\n".join(
+                (
+                    paper.title,
+                    *paper.authors,
+                    paper.doi or "",
+                    paper.arxiv_id or "",
+                )
+            ).casefold()
+        )[:limit]
+        return WikiQueryResult(
+            query=query.strip(),
+            area_hits=area_hits,
+            page_hits=tuple(page_hits),
+            paper_hits=paper_hits,
+        )
