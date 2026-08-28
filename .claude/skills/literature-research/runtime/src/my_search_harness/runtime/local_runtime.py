@@ -8,6 +8,7 @@ from .artifacts import LocalArtifactStore
 from .audit import AuditSink
 from .capabilities import (
     CompletionCheckerCapabilities,
+    DeepReaderCapabilities,
     DeliveryCapabilities,
     ResearcherCapabilities,
     build_runtime_capabilities,
@@ -17,8 +18,19 @@ from .certified_delivery import CertifiedReportDelivery
 from .completion_runtime import CompletionCheckRuntime
 from .context import ContextLimits, ContextProjectionService
 from .deepxiv import DeepXivPaperSearchProvider, DeepXivSourceAccessProvider
+from .delivery_capabilities import (
+    BlindReaderCapabilities,
+    BriefCheckReaderCapabilities,
+    DeliveryOrchestratorCapabilities,
+    IntegrityReviewerCapabilities,
+    ReportAuthoringCapabilities,
+    ReportConstructorCapabilities,
+    RunOrchestratorCapabilities,
+)
 from .paper_search import PaperSearchProvider
+from .operational_usage import OperationalUsageStore
 from .persistence import JsonResearchRunRepository
+from .reading_work import ReadingWorkStore
 from .reporting import (
     LocalReportCaptureSink,
     ReportConstructor,
@@ -66,10 +78,13 @@ class LocalV1Runtime:
         source_access_provider: SourceAccessProvider | None,
         context_limits: ContextLimits = ContextLimits(),
         audit_sink: AuditSink | None = None,
+        provider_concurrency: int = 4,
     ) -> None:
         root = Path(workspace_root)
         self._workspace_root = root
         repository = JsonResearchRunRepository(root / "runs")
+        usage_store = OperationalUsageStore(repository.root)
+        reading_work = ReadingWorkStore(root / "scratch")
         artifacts = LocalArtifactStore(repository.root)
         capabilities = build_runtime_capabilities(
             repository,
@@ -78,17 +93,44 @@ class LocalV1Runtime:
             source_access_provider=source_access_provider,
             context_limits=context_limits,
             audit_sink=audit_sink,
+            usage_store=usage_store,
+            reading_work=reading_work,
+            provider_concurrency=provider_concurrency,
         )
         self._repository = repository
         self._researcher = capabilities.researcher
+        self._deep_reader = capabilities.deep_reader
         self._completion_checker = capabilities.completion_checker
         self._delivery = capabilities.delivery
         self._certified_report_delivery = CertifiedReportDelivery(root, self._delivery)
+        self._report_constructor = ReportConstructorCapabilities(
+            self._delivery, self._certified_report_delivery
+        )
+        self._report_authoring = ReportAuthoringCapabilities(
+            self._delivery, self._certified_report_delivery
+        )
+        self._blind_reader = BlindReaderCapabilities(self._certified_report_delivery)
+        self._brief_check_reader = BriefCheckReaderCapabilities(
+            self._certified_report_delivery
+        )
+        self._integrity_reviewer = IntegrityReviewerCapabilities(
+            self._delivery, self._certified_report_delivery
+        )
+        self._delivery_orchestrator = DeliveryOrchestratorCapabilities(
+            self._delivery, self._certified_report_delivery
+        )
+        self._run_orchestrator = RunOrchestratorCapabilities(
+            repository, self._certified_report_delivery
+        )
         self._completion = CompletionCheckRuntime.from_capabilities(capabilities)
         self._wiki = WikiService(
             WikiProjectionService(
                 self._repository,
-                ContextProjectionService(self._repository, limits=context_limits),
+                ContextProjectionService(
+                    self._repository,
+                    limits=context_limits,
+                    usage_store=usage_store,
+                ),
             ),
             LocalWikiPublisher(root / "wiki"),
         )
@@ -100,6 +142,7 @@ class LocalV1Runtime:
         *,
         context_limits: ContextLimits = ContextLimits(),
         audit_sink: AuditSink | None = None,
+        provider_concurrency: int = 4,
     ) -> LocalV1Runtime:
         """Build the production external-I/O boundary from ``DEEPXIV_TOKEN``."""
 
@@ -109,6 +152,7 @@ class LocalV1Runtime:
             source_access_provider=DeepXivSourceAccessProvider.from_env(),
             context_limits=context_limits,
             audit_sink=audit_sink,
+            provider_concurrency=provider_concurrency,
         )
 
     @property
@@ -120,6 +164,10 @@ class LocalV1Runtime:
         return self._completion_checker
 
     @property
+    def deep_reader(self) -> DeepReaderCapabilities:
+        return self._deep_reader
+
+    @property
     def delivery(self) -> DeliveryCapabilities:
         return self._delivery
 
@@ -128,6 +176,34 @@ class LocalV1Runtime:
         """The only supported production path for formal REPORT publication."""
 
         return self._certified_report_delivery
+
+    @property
+    def report_constructor(self) -> ReportConstructorCapabilities:
+        return self._report_constructor
+
+    @property
+    def report_authoring(self) -> ReportAuthoringCapabilities:
+        return self._report_authoring
+
+    @property
+    def blind_reader(self) -> BlindReaderCapabilities:
+        return self._blind_reader
+
+    @property
+    def brief_check_reader(self) -> BriefCheckReaderCapabilities:
+        return self._brief_check_reader
+
+    @property
+    def integrity_reviewer(self) -> IntegrityReviewerCapabilities:
+        return self._integrity_reviewer
+
+    @property
+    def delivery_orchestrator(self) -> DeliveryOrchestratorCapabilities:
+        return self._delivery_orchestrator
+
+    @property
+    def run_orchestrator(self) -> RunOrchestratorCapabilities:
+        return self._run_orchestrator
 
     @property
     def completion(self) -> CompletionCheckRuntime:

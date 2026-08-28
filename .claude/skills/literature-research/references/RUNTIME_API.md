@@ -1,5 +1,124 @@
 # Runtime Adapter API
 
+The production Claude path is the project-scoped stdio MCP server named
+`literature_research`. It binds one workspace at process startup and exposes typed,
+role-scoped tools; callers never pass an arbitrary filesystem path. Main Researcher uses
+`research_*`, the paper-local subagent uses only `reader_*`, and independent Completion
+and Delivery roles use their corresponding tools. Tool results are structured objects,
+and application failures are returned as sanitized MCP tool errors.
+
+The MCP process is launched by `.mcp.json` through `scripts/mcp_server.py`. That launcher
+re-execs into the Skill-local virtual environment just like the CLI. Normal production
+agents do not invoke either script directly. The command-line adapter below remains for
+development, tests, diagnostics, and compatibility; both adapters call the same
+`LocalV1Runtime` capability composition.
+
+Key Research/Reader MCP tools are:
+
+```text
+research_create_run          research_view
+research_search_papers       research_retain_papers
+research_inspect_source      research_read_source
+research_create_reading_assignment
+research_get_reading_result  research_apply_mutation
+research_reconcile_paper_identity
+research_request_completion  research_audit_history
+orchestrator_run_status
+
+reader_get_assignment        reader_inspect_source
+reader_read_source           reader_submit_result
+```
+
+`research_inspect` and `completion_inspect` use `basis_revision`: they are read-only snapshot bindings, not CAS.
+MCP uses `expected_revision` for semantic commits. Search, inspect, and source operations
+use `basis_revision` and return
+`observed_revision`; they reserve operational usage independently and never change
+`state_revision`.
+
+## Production Completion and Delivery MCP
+
+Fixed role profiles use only these canonical tools:
+
+```text
+completion_view             completion_inspect
+completion_read_source      completion_submit
+
+constructor_get_input       constructor_inspect
+constructor_read_source     constructor_submit_brief
+constructor_request_research_reopen
+
+authoring_get_input         authoring_inspect
+authoring_read_source       authoring_submit_manuscript
+authoring_submit_brief_insufficient
+
+blind_reader_get_input      blind_reader_submit
+brief_check_get_input       brief_check_submit
+
+integrity_get_input         integrity_inspect
+integrity_read_source       integrity_submit
+
+delivery_orchestrator_status
+delivery_orchestrator_reopen_research
+delivery_orchestrator_render_certified
+delivery_orchestrator_publish_certified
+delivery_orchestrator_validate
+delivery_orchestrator_close
+```
+
+`orchestrator_run_status(run_id)` is the Main-only restart entry point. Its exact result
+contains only `run_id`, `lifecycle`, `state_revision`,
+`pending_completion_check_ref`, `delivery_stage`, and `pending_delivery_action`.
+It never returns Research semantics, Completion projection, report-session content, or
+source evidence.
+
+All source-content tools enforce the same server-side bound. MCP Python SDK 2.1.1 exposes
+arbitrary Tool `_meta`, and Claude Code 2.1.237 recognizes
+`_meta["anthropic/maxResultSizeChars"]`; production source tools declare 48,000 and enforce
+that same 48,000-character Runtime limit.
+Small and exactly-near-limit results remain inline; over-limit results fail closed with
+`source result exceeds the MCP output bound; choose a narrower locator`. Agents narrow
+the locator and retry without `Read` or filesystem authority.
+
+Each `*_get_input` returns a bounded role DTO plus an `input_digest`; each role submit
+requires that exact digest and recomputes it against the latest session while holding the
+per-run Delivery lock. The version-sensitive bases are:
+
+| Role | DTO | Digest basis |
+|---|---|---|
+| Constructor | `ReportConstructionInput` | Delivery basis, construction semantic projection, current/repair Brief digest and normalized feedback |
+| Author | `ReportAuthoringInput` | Delivery basis, Brief digest, authoring projection, current/repair Manuscript digest and feedback |
+| Blind Reader | `BlindReaderInput` | Manuscript digest, rendered Reader Surface, audience and deliverable projection |
+| Brief-check Reader | `BriefCheckInput` | frozen Blind Read digest, Brief digest, Manuscript digest, Contract/basis |
+| Integrity | `IntegrityReviewInput` | Delivery basis, Brief/Manuscript digests, accepted Delivery context |
+
+Information isolation is structural. `BlindReaderInput` has no Brief/State/evidence;
+`BriefCheckInput` has no Manuscript/Reader Surface/State/source; Integrity input has no
+Fresh Reader reasoning; Constructor and Author inputs omit paper/source inventories by
+default. Phase 1 and Phase 2 are different fresh fixed Agents, with the frozen Blind Read
+as their only bridge.
+
+Every `report_session.json` read-modify-write is serialized by
+`runs/<run_id>/delivery/.report_session.lock`. Runtime loads the latest session, validates
+pending action, basis and digests, applies the mutation, validates the result, then writes
+through a unique same-directory temporary file, `fsync`, and `os.replace`. No Agent,
+provider, network, or long source read occurs under this lock. These work products remain
+non-authoritative and never advance Research `state_revision`.
+
+The session also stores run-local minimal submission receipts keyed by action and
+`input_digest`. Exact
+`input_digest + canonical payload` retries return the original semantic status, including
+a Blind retry after Phase 2 staging has begun. The same input with a different payload
+conflicts; a different stale input remains invalid. Production MCP does not expose
+`put_report_brief`, `put_report_manuscript`, `submit_brief_insufficient`,
+`submit_blind_review`, `submit_reader_review`, or `submit_integrity_review`, because
+their former auto-current-digest behavior could rebind stale work. Hyphenated CLI
+commands remain developer compatibility only. Production MCP additionally omits generic
+`delivery_*`, report-session, reader-preview, render/publish/validate/close, and reopen
+compatibility tools; only role-scoped operations and `delivery_orchestrator_*` cross the
+production authority boundary.
+
+## Developer / CLI compatibility appendix
+
 Invoke commands through the single Python entrypoint:
 
 ```text
@@ -75,11 +194,13 @@ wiki-query --query TEXT [--limit N]
 }
 ```
 
-`search-papers` requires `--run-id`, `--expected-revision`, `--query`; it supports
-`--limit`, `--offset`, `--date-from`, and `--date-to`. Dates use `YYYY-MM-DD`. Search
-output is observation-only, exposes the provider-reported `total_count`, and contains
-all provider-neutral hit fields. Each hit exposes `publication_date` (`YYYY-MM-DD`) and
-`publication_year` when available.
+`search-papers` requires `--run-id`, `--expected-revision`, and `--query`; it supports
+`--limit`, `--offset`, `--date-from`, and `--date-to`. The legacy flag supplies a snapshot
+basis for CLI compatibility; it does not authorize or cause a State mutation. MCP names
+this optional value `basis_revision`. Dates use `YYYY-MM-DD`. Search output is
+observation-only, exposes `observed_revision` and the provider-reported `total_count`,
+and contains all provider-neutral hit fields. Each hit exposes `publication_date`
+(`YYYY-MM-DD`) and `publication_year` when available.
 
 `retain-papers --input FILE` accepts either `{"hits": [...]}` or one complete prior
 search result object containing a `hits` array. Each hit uses the fields emitted by
@@ -127,6 +248,32 @@ read-source --run-id RUN --expected-revision REV --paper-ref PAPER
 
 Source output is ephemeral and stays in context, never on disk. Persist selected
 meaning with the following commands; do not write raw source text into `scratch/`.
+
+### Reading assignment handoff
+
+Production orchestration creates one immutable work order per retained ACTIVE paper:
+
+```text
+research_create_reading_assignment(run_id, paper_ref, basis_revision, focus, context)
+→ assignment_ref
+
+reader_get_assignment(assignment_ref)
+reader_inspect_source(assignment_ref)
+reader_read_source(assignment_ref, locator?)
+reader_submit_result(assignment_ref, result)
+
+research_get_reading_result(run_id, assignment_ref)
+```
+
+CLI parity is available as `create-reading-assignment`, `reader-get-assignment`,
+`reader-inspect-source`, `reader-read-source`, `reader-submit-result`, and
+`get-reading-result`. Assignment creation requires the exact current basis revision and
+binds the run, paper, focus, and context. The Reader capability cannot search, retain,
+mutate, or access another paper. The first result write succeeds, an exact canonical
+retry is idempotent, and a different second payload conflicts. Assignment and result
+files live under `scratch/<run_id>/reading/<assignment_ref>/`; they are recoverable
+coordination records, not Research State, and none of these operations advances
+`state_revision`.
 
 `put-paper-analysis --input FILE`:
 
@@ -283,6 +430,11 @@ completion-read-source --run-id RUN --expected-revision REV --paper-ref PAPER
 submit-completion --run-id RUN --expected-revision REV --input FILE
 ```
 
+The CLI retains `--expected-revision` on read-only Completion commands as a legacy flag.
+The production `completion_inspect` MCP schema and Python Capability call this snapshot
+binding `basis_revision`; only `completion_submit` uses semantic CAS
+`expected_revision`.
+
 `request-completion` is rejected if any retained paper is `ACTIVE` without a
 `PaperAnalysis` — the Reading Frontier must be closed first (analyze or retire each
 unresolved candidate). This is a hard gate on corpus closure, not a paper count or
@@ -304,7 +456,7 @@ Submission input contains `completion_check_ref`, `verdict`, `reasons`, and opti
 `blocking_gaps`. A new blocking gap contains `description`, `requirement_refs`, and
 `related_refs`; a reopened gap contains only `gap_ref`.
 
-## Delivery
+### Delivery CLI commands
 
 ```text
 delivery-view --run-id RUN
@@ -328,10 +480,11 @@ reopen-delivery --run-id RUN --expected-revision REV
 close-run --run-id RUN --expected-revision REV
 ```
 
-These staged commands are the only supported production path for a formal `REPORT`
-artifact. No direct manuscript-to-publication command is exposed: arbitrary text cannot
-cross the artifact boundary without matching current Reader and
-Integrity certifications.
+These are CLI-only developer/compatibility aliases over the same Runtime and are absent
+from the production MCP `tools/list`. Production fixed Agents use the role-scoped MCP
+tools above. No direct manuscript-to-publication command is
+exposed: arbitrary text cannot cross the artifact boundary without matching current
+Reader and Integrity certifications.
 
 `put-report-brief` accepts the Lean Report Brief schema. Required fields are
 `audience`, `promise`, `frame`, `arc`, `focus` — each a non-empty string. The
@@ -348,7 +501,10 @@ migration.
 `context` contains Contract and accepted approach/finding/open-problem/gap semantics
 with stable refs, but excludes paper inventory, representative-paper refs and source
 inventories. Its optional `repair` is non-null only for a pending BRIEF rebuild and
-contains the previous Brief plus neutral `problem` and optional `location`. Call it
+contains the previous Brief plus neutral `problem`, optional `location`, and optional
+`attribution_note`. Reader-originated feedback builds `problem` from frozen Phase 1
+observation and reader effect, preserves Phase 1 location, and uses Phase 2 rationale
+only as the attribution note. Call it
 before initial construction and again before rebuilding a Brief. Targeted evidence
 remains available through `delivery-inspect` and `delivery-read-source`.
 
@@ -447,7 +603,8 @@ Phase 2 carries no `blocking_issues` — the frozen Blind Read owns the blockers
 is rejected. `repair_target = null` is a Reader PASS (rationale may be empty); a non-null
 `repair_target` requires a non-empty `rationale`. If the frozen Blind Read has blockers,
 Phase 2 cannot PASS: the guard examines the frozen Blind Read, not a Phase-2 issue
-collection. A `MANUSCRIPT` or `BRIEF` repair target creates a pending repair obligation
+collection. Conversely, Phase 2 cannot create a repair target when Phase 1 reported no
+blocking issue. A `MANUSCRIPT` or `BRIEF` repair target creates a pending repair obligation
 that only a changed digest at that layer can clear. The compatibility runner does not
 auto-converge: a `MANUSCRIPT` target is a resource stop (re-author and re-run), not an
 auto-revise. Reader cannot attribute RESEARCH. Route `MANUSCRIPT` when the Brief already
@@ -481,28 +638,36 @@ This wording describes evidence, not a new persisted `Evidence` Domain entity.
 `render-certified-report` revalidates the current DeliveryBasis, Brief, Manuscript,
 Reader PASS, and Integrity PASS before running the deterministic citation renderer.
 `publish-certified-report` revalidates those dependencies and the rendered content at
-the artifact boundary. Runtime-owned sequencing and certification data live at
+the artifact boundary. Integrity PASS freezes Brief and Manuscript; after publish only
+validate and close are legal in that Delivery pass. Artifact metadata binds
+`content_sha256`, DeliveryBasis, `publication_state_revision`, `brief_digest`,
+`manuscript_digest`, and deterministic Reader/Integrity certification identities. These
+certification digests prove role/version binding; they are not digests of private reviewer
+reasoning. Validation checks content, provenance self-consistency, and exact equality
+between publication revision and the current Delivery pass. The artifact is a pass-scoped
+immutable certified snapshot; validation/close do
+not authenticate an unpublished later draft. Runtime-owned sequencing and certification data live at
 `workspace/runs/<run_id>/delivery/report_session.json`; this file has execution authority
 but no Research semantic authority, never enters `state.json` / `ResearchRun` or
 `ArtifactKind`, and must not be hand-edited. Non-authoritative observability captures
 remain removable at `workspace/scratch/<run_id>/captures/report/`. Validate the
 published artifact before closing.
 
-`report_session.json` uses schema version 6. Any older Delivery session cannot continue
+`report_session.json` uses schema version 7. Any older Delivery session cannot continue
 as a current certified session; older incompatible Delivery session schemas must rebuild
 the Report Brief with `put-report-brief`, and missing semantics are never fabricated.
 `ResearchRun`, `state.json`, and `DeliveryBasis` are not migrated or changed.
 
 `reopen-delivery` returns a CLOSED run directly to DELIVERY, reusing the already
-accepted Research State and the existing `DeliveryBasis`. It preserves the basis,
-preserves Research State, clears `outcome`, and retains any still-matching version-bound
-Brief, Manuscript, Reader PASS, and Integrity PASS; it does not reopen Research, create a
-new `CompletionCheck`, or re-run the current Completion policy. Submitting a new Brief
-or Manuscript invalidates downstream certification through the normal digest-bound
-rules. If the old report artifact is missing but the basis, work products, and
-certifications still match, Runtime may render and publish again. Reopening validates
-the stored `DeliveryBasis` (not the old report artifact being regenerated); a valid
-current REPORT artifact remains required to `validate-delivery` and `close-run`.
+accepted Research State and the existing `DeliveryBasis`. It preserves the basis and
+Research State and clears `outcome`, but starts a fresh mutable report-session pass;
+prior published session certification cannot authorize a new render. The old canonical
+artifact remains on disk but its `publication_state_revision` is stale for the reopened
+pass, so `validate-delivery` and `close-run` reject it. Reopening does not create a
+CompletionCheck or rerun Completion policy. A new full role certification and publication
+at the reopened revision supersedes the canonical report and restores validation/closure.
+Artifact content and metadata files are committed with unique same-directory temporary
+files, `fsync`, and `os.replace`; no fixed `.tmp` name is shared by concurrent writers.
 
 ## Wiki projection and publication
 
@@ -585,11 +750,18 @@ case-insensitive substring search over Area title/scope, Page title/body, and Pa
 title/authors/DOI/arXiv. `limit` applies independently to each group. Query never calls
 an LLM and never mutates run state.
 
-## Revision failures
+## Revision and operational-limit failures
 
-Most commands use optimistic `expected_revision`. Search and source access record an
-external attempt before calling the provider, so their safe error JSON may include a
-new `state_revision`. Use it or call the lifecycle-appropriate view before retrying.
+Semantic commands use optimistic `expected_revision`. Repository load/check/write runs
+inside one per-run file lock, so two writers using the same revision cannot both commit.
+On `RevisionConflictError`, view the lifecycle projection again and re-evaluate the
+semantic batch.
+
+Search and source access reserve an external attempt in independently locked
+`usage.json` before calling the provider. Their success or failure never rewrites
+`state.json` and never increments `state_revision`; responses use `observed_revision`.
+If an operational limit is exhausted, viewing the run exposes the exact live usage
+without manufacturing a semantic revision.
 
 A failed `search-papers` attempt also surfaces the provider's already-sanitized
 `failure_kind` (`AUTHENTICATION`, `RATE_LIMIT`, `UNAVAILABLE`, `INVALID_RESPONSE`, or

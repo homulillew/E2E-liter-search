@@ -253,6 +253,7 @@ class BriefRepairFeedback:
 
     problem: str
     location: str | None = None
+    attribution_note: str | None = None
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -263,8 +264,69 @@ class BriefRepairContext:
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ReportConstructionInput:
+    delivery_basis_key: str
+    input_digest: str
     context: ReportConstructionContext
     repair: BriefRepairContext | None = None
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class AuthoringRepairContext:
+    """Only the previous manuscript and normalized repair problems."""
+
+    previous_manuscript: ReportManuscript
+    previous_manuscript_digest: str
+    feedback: tuple[BriefRepairFeedback, ...]
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class ReportAuthoringInput:
+    """Bounded Author input; never a projection of the whole report session."""
+
+    delivery_basis_key: str
+    input_digest: str
+    context: ReportAuthoringContext
+    brief: ReportBrief
+    brief_digest: str
+    repair: AuthoringRepairContext | None = None
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class BlindReaderInput:
+    """Phase-1 input with no Brief semantics or Research State."""
+
+    deliverable_description: str
+    audience: str
+    reader_surface: str
+    manuscript_digest: str
+    input_digest: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class BriefCheckInput:
+    """Phase-2 attribution input; the frozen Blind Read is the only bridge."""
+
+    frozen_blind_read: BlindReadResult
+    blind_read_digest: str
+    brief: ReportBrief
+    brief_digest: str
+    contract: ContractContext
+    manuscript_digest: str
+    input_digest: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class IntegrityReviewInput:
+    """Research-fidelity input without Fresh Reader private reasoning."""
+
+    delivery_basis_key: str
+    brief: ReportBrief
+    brief_digest: str
+    manuscript: ReportManuscript
+    manuscript_digest: str
+    contract: ContractContext
+    accepted_delivery_context: ReportAuthoringContext
+    input_digest: str
 
 
 # ---------------------------------------------------------------------------
@@ -340,6 +402,12 @@ def blind_read_digest(blind_read: BlindReadResult) -> str:
     """Digest the complete frozen Phase 1 result, including reader failures."""
 
     return _digest(_canonical(blind_read))
+
+
+def delivery_input_digest(value: object) -> str:
+    """Digest all version-sensitive facts used to construct one role input."""
+
+    return _digest(_canonical(value))
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -827,8 +895,17 @@ class ReportPipeline:
         repair_context: BriefRepairContext | None,
         evidence: DeliveryEvidenceAccess,
     ) -> ReportBrief:
+        basis_key = delivery_basis_key(construction_context.delivery_basis)
         brief = self._constructor.construct(
             ReportConstructionInput(
+                delivery_basis_key=basis_key,
+                input_digest=delivery_input_digest(
+                    {
+                        "delivery_basis_key": basis_key,
+                        "construction_context": construction_context,
+                        "repair": repair_context,
+                    }
+                ),
                 context=construction_context,
                 repair=repair_context,
             ),
@@ -1147,6 +1224,7 @@ class ReportPipeline:
             rendered,
             _ReportPublicationAuthorization(
                 delivery_basis=view.delivery_basis,
+                publication_state_revision=evidence.state_revision,
                 brief_digest=reader_pass.brief_digest,
                 manuscript_digest=reader_pass.manuscript_digest,
                 reader_brief_digest=reader_pass.brief_digest,
@@ -1441,6 +1519,13 @@ def validate_brief_repair_feedback(feedback: object) -> None:
         ):
             raise ReportPipelineError(
                 "BriefRepairFeedback.location must be non-empty text or None"
+            )
+        if item.attribution_note is not None and (
+            not isinstance(item.attribution_note, str)
+            or not item.attribution_note.strip()
+        ):
+            raise ReportPipelineError(
+                "BriefRepairFeedback.attribution_note must be non-empty text or None"
             )
 
 

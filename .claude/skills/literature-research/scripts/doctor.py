@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import importlib.metadata
 import json
 import os
 import shutil
@@ -120,6 +121,14 @@ def run_checks(workspace: Path, skill: Path | None = None) -> dict[str, object]:
     from my_search_harness.runtime.credentials import resolve_deepxiv_token
 
     token = resolve_deepxiv_token()
+    mcp_importable = importlib.util.find_spec("mcp") is not None
+    filelock_importable = importlib.util.find_spec("filelock") is not None
+    try:
+        from my_search_harness.runtime.mcp_adapter import create_mcp_server
+
+        mcp_adapter_importable = callable(create_mcp_server)
+    except ImportError:
+        mcp_adapter_importable = False
     checks: dict[str, object] = {
         "python": {
             "ok": sys.version_info >= (3, 11),
@@ -128,6 +137,24 @@ def run_checks(workspace: Path, skill: Path | None = None) -> dict[str, object]:
         "my_search_harness": {"importable": harness_importable},
         "deepxiv_sdk": {
             "importable": importlib.util.find_spec("deepxiv_sdk") is not None
+        },
+        "mcp_sdk": {
+            "importable": mcp_importable,
+            "version": (
+                importlib.metadata.version("mcp") if mcp_importable else None
+            ),
+        },
+        "filelock": {
+            "importable": filelock_importable,
+            "version": (
+                importlib.metadata.version("filelock")
+                if filelock_importable
+                else None
+            ),
+        },
+        "mcp_server": {
+            "script": (skill / "scripts" / "mcp_server.py").is_file(),
+            "adapter_importable": mcp_adapter_importable,
         },
         "deepxiv_token": {
             "present": token is not None,
@@ -147,6 +174,10 @@ def run_checks(workspace: Path, skill: Path | None = None) -> dict[str, object]:
         checks["python"]["ok"]  # type: ignore[index]
         and harness_importable
         and checks["deepxiv_sdk"]["importable"]  # type: ignore[index]
+        and checks["mcp_sdk"]["importable"]  # type: ignore[index]
+        and checks["filelock"]["importable"]  # type: ignore[index]
+        and checks["mcp_server"]["script"]  # type: ignore[index]
+        and checks["mcp_server"]["adapter_importable"]  # type: ignore[index]
         and checks["deepxiv_token"]["present"]  # type: ignore[index]
         and checks["workspace"]["writable"]  # type: ignore[index]
         and all(reference_results.values())

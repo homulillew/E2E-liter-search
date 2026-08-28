@@ -13,6 +13,12 @@
 
 Research Integrity Reviewer 可以要求修改 Delivery，也可以在发现实质研究缺口时要求返回 Research。
 
+固定 `integrity-reviewer` 从 `integrity_get_input` 开始。其默认输入包含当前
+Brief、Manuscript、Contract、accepted Delivery context 及精确 input/digest basis，
+但不包含 Fresh Reader 的私有推理。必要时只能用 `integrity_inspect` 与
+`integrity_read_source` 做定向核验，并以 `integrity_submit` 提交一次结论；不得
+Search、Retain、修改 Research State 或直接编辑 Brief/Manuscript。
+
 不得通过“润色”补齐不存在的证据。
 
 以下风险维度用于帮助判断 claim strength，不是机械 completeness checklist。只检查与当前重要判断实际相关的维度；某项 metadata 缺失本身不自动构成 Integrity failure，只有当这种缺失使当前比较、因果、generalization 或其他 claim 无法被合理支持时，才需要降低表述强度、修改 Delivery 或返回 Research。
@@ -585,6 +591,14 @@ Integrity 与 Fresh Reader 独立，只检查 research fidelity，不检查 pros
 * 报告需要一个 field-level Open Problem，但当前 State 尚无足够证据支持它。
 
 Integrity Reviewer 不自行 broad search，不自行补 PaperAnalysis，不直接修改 Landscape。
+
+Integrity submission 绑定当前 DeliveryBasis、Brief 与 Manuscript 的 `input_digest`。完全相同
+的重试返回原 receipt，不同 payload 冲突；任何版本变化都不能由 adapter 自动重绑。PASS
+后这组 work products 冻结，只能 render、publish、validate、close。发布 metadata 将内容、
+DeliveryBasis、Brief/Manuscript digest 与 Reader/Integrity certification identity 固化为
+绑定 publication `state_revision` 的 pass-scoped immutable certified snapshot；验证与
+关闭针对当前 Delivery pass 的 snapshot，而不是未发布的 current draft。重新打开
+Delivery 会使旧 canonical snapshot 对新 pass 失效，必须重新认证并发布。
 
 可以用下面的最早错误层判断：
 

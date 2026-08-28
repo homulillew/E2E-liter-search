@@ -11,28 +11,20 @@ report. Claude is the semantic Researcher; the Python Harness is the determinist
 runtime for authority, persistence, stable references, provenance, accounting, and
 validation.
 
-Never edit `state.json`, event logs, report artifacts, or repository files directly.
-All authoritative mutations must go through the Python harness entrypoint; host Web
-observations remain ephemeral until promoted with `retain-papers`.
+Never edit `state.json`, usage ledgers, reading work products, event logs, or report
+artifacts directly. All authoritative mutations must go through the Runtime capability
+surface; host Web observations remain ephemeral until promoted with
+`research_retain_papers`.
 
-## Harness entrypoint
+## Runtime adapters
 
-Invoke the harness through its single Python entrypoint. Resolve the installed
-Skill directory, then run `scripts/harness.py` with the available Python
-interpreter:
-
-```text
-python "<SKILL_DIR>/scripts/harness.py" --workspace PATH COMMAND [OPTIONS]
-```
-
-`harness.py` resolves the bundled Runtime itself and, if a Skill-local `.venv`
-exists (created by `python scripts/setup.py`), switches to that interpreter
-automatically before executing the command. The caller never needs to know the
-venv interpreter path. `CLAUDE_SKILL_DIR` is an optional override of the Skill
-root; otherwise `harness.py` resolves it from its own location. On Windows
-PowerShell, Linux, and macOS the same command works; if the host exposes Python
-as `py` rather than `python`, use that interpreter. See `RUNTIME_API.md` for the
-command schemas.
+The production Claude workflow uses the project-scoped `literature_research` MCP server.
+Use its typed `research_*`, `reader_*`, `completion_*`, `constructor_*`,
+`authoring_*`, `blind_reader_*`, `brief_check_*`, `integrity_*`, and
+`delivery_orchestrator_*` tools. Do not build temporary JSON files or invoke shell
+commands for normal Agent operations. Every fixed Agent receives only its role tools.
+The CLI is a developer/test compatibility adapter documented in the Developer / CLI
+appendix of `RUNTIME_API.md`; it is not the production Agent command language.
 
 ## Read the protocol before acting
 
@@ -72,20 +64,8 @@ Do not encode fixed paper counts as completion conditions. Workload expectations
 guide exploration, but coverage, evidence quality, recency, contradiction handling,
 and requirement satisfaction determine completion.
 
-Run the environment check first:
-
-```text
-python "<SKILL_DIR>/scripts/harness.py" --workspace workspace doctor
-```
-
-Create a run using a JSON file, not shell-escaped inline JSON. Write the
-contract file inside the chosen workspace, never to `/tmp` or the Skill
-directory:
-
-```text
-python "<SKILL_DIR>/scripts/harness.py" --workspace workspace create-run \
-  --input workspace/scratch/research-contract.json
-```
+Before a production run, ensure setup and Doctor have already passed. In production call
+`research_create_run` with the typed Contract fields.
 
 All research work files stay inside the chosen workspace. Nothing the
 Researcher writes — command inputs, captured stdout, or scratch notes —
@@ -94,39 +74,39 @@ See the Filesystem discipline section below for the exact layout.
 
 ## Filesystem discipline
 
-All research work files are confined to the chosen `--workspace`. The Harness
-owns authoritative state; the Researcher owns disposable working files. Keep
-the two apart so the project root, repository root, and Skill directory stay
-clean and a run can be recovered from authoritative state alone.
+All research work files are confined to the chosen workspace. Runtime owns authoritative
+State, operational accounting, persisted reading work, and Delivery sessions. The
+Researcher owns only its other disposable working files. Keep these apart so the project
+root, repository root, and Skill directory stay clean.
 
 ```text
 <workspace>/
 ├── runs/<run_id>/                 # Runtime-owned persisted run data
 │   ├── state.json          # authoritative Research State — never hand-edited
+│   ├── usage.json          # Runtime-owned operational accounting
 │   ├── events.jsonl        # Runtime-owned audit history
 │   ├── artifacts/          # Runtime-owned delivery artifacts (report, etc.)
 │   └── delivery/
 │       └── report_session.json  # Runtime-owned certification operations
 └── scratch/
-    ├── research-contract.json      # pre-run: the create-run input
+    ├── research-contract.json      # optional developer CLI input
     └── <run_id>/
-        ├── inputs/                 # JSON files passed via --input
-        └── captures/report/        # non-authoritative observability only
+        ├── inputs/                 # optional developer CLI inputs
+        ├── captures/report/        # non-authoritative observability only
+        └── reading/<assignment_ref>/
+            ├── assignment.json     # immutable Runtime-owned work order
+            └── result.json         # write-once paper-local result
 ```
 
 Rules:
 
-- Write every `--input FILE` inside the workspace. Pre-run inputs (before a
-  `run_id` exists) go in `<workspace>/scratch/`; per-run inputs go in
-  `<workspace>/scratch/<run_id>/inputs/`.
-- The Harness writes one JSON object to stdout and nothing else. Capturing
-  that output to a file is an explicit Researcher choice, not the default;
-  when you do, put it in `<workspace>/scratch/<run_id>/captures/`. Never
-  capture into the project root or the repository root.
-- `scratch/` is disposable working area, not a second knowledge store. Source
-  output is ephemeral: convert the evidence that matters into a `PaperAnalysis`
-  and discard the raw text. Deleting `scratch/` must not change `state.json`,
-  `events.jsonl`, or `artifacts/`.
+- Production Agents do not create command-input JSON or capture MCP stdout. Developer
+  CLI inputs and captures, when used, remain inside `scratch/`.
+- `scratch/` is non-authoritative and may be deleted without changing Research State,
+  usage, events, or artifacts. Runtime-owned reading assignments/results are persisted
+  there for crash recovery and parallel handoff, but they are still not global research
+  cognition. Raw source output remains ephemeral; accept selected meaning into State
+  through a `PaperAnalysis` rather than storing source text.
 - `delivery/report_session.json` is Runtime-owned operational authority for report
   sequencing and certification. It must never be hand-edited by the Agent. It is not
   Research State, a ResearchRun field, an Artifact, or cross-run knowledge.
@@ -196,7 +176,7 @@ fixed paper count, or transaction identity.
 ### Candidate Promotion Gate
 
 Retention is a semantic promotion decision, not a batch dump and not reading-wave
-selection. Between discovery and `retain-papers`, apply the Materiality Gate independently:
+selection. Between discovery and `research_retain_papers`, apply the Materiality Gate independently:
 retain every surfaced candidate whose loss could plausibly change a Contract-facing
 judgment. Signals include a major route or distinct mechanism, canonical or representative
 primary work, a competing/contradictory or negative result, a material experimental or
@@ -218,14 +198,14 @@ selection answers current epistemic gain; Delivery later answers reader-facing
 presentation salience. A retained paper cannot be discarded merely because another
 paper now appears more important.
 
-If a newly material search result resolves to an already-RETIRED Paper, `retain-papers`
+If a newly material search result resolves to an already-RETIRED Paper, `research_retain_papers`
 does not reactivate it automatically. Re-examine whether the updated State makes further
 investigation necessary, and if it does, explicitly set the paper back to `ACTIVE` with
-`set-paper-status` before deep-reading or citing it again.
+`research_apply_mutation` before deep-reading or citing it again.
 
 ## Search through independent discovery channels
 
-Use DeepXiv through `search-papers` first. It remains the primary scholarly semantic
+Use DeepXiv through `research_search_papers` first. It remains the primary scholarly semantic
 search, pagination, source inspection, and targeted reading path. Begin broadly, learn
 canonical routes and terminology, then expand by mechanism and explicit date windows.
 
@@ -246,12 +226,6 @@ benchmarks, mechanisms, authors, and emerging terms; use `site:arxiv.org` or
 `site:openreview.net` when useful. Prefer native `WebSearch` and `WebFetch`; never call
 search engines through Bash or custom APIs.
 
-```text
-python "<SKILL_DIR>/scripts/harness.py" --workspace workspace search-papers \
-  --run-id RUN --expected-revision REV --query "QUERY" \
-  --limit 20 --offset 0 --date-from YYYY-MM-DD --date-to YYYY-MM-DD
-```
-
 Search output includes provider-reported `total_count`, and hits include publication
 date as well as year when available. Use `total_count`, new unique identities, route
 novelty, and recent-paper novelty to decide whether to page; do not mechanically exhaust
@@ -263,8 +237,8 @@ evidence. Use WebSearch to find scholarly URLs and `WebFetch` to verify canonica
 metadata. Follow blogs, labs, repositories, or news to an arXiv, OpenReview, DOI, or
 publisher paper page; never retain the lead or fabricate an unconfirmed field.
 
-Promote an important Web-discovered candidate with the existing `retain-papers` input,
-using only verified metadata. Then use `inspect-source` and `read-source` before formal
+Promote an important Web-discovered candidate with `research_retain_papers`, using only
+verified metadata. Then use `research_inspect_source` and `research_read_source` before formal
 analysis or claims; WebFetch does not bypass evidence access. If DeepXiv cannot inspect a
 retained Web-only paper, record a source coverage gap rather than inventing a fallback.
 
@@ -303,7 +277,7 @@ failure / inconclusive outcome
 A failed tool call does **not** automatically create an InvestigationGap. Only an
 **unresolved, contract-material research consequence** becomes a Gap — describe the
 research consequence, never the tool log. Tool-failure history stays in the host
-observation stream and the DeepXiv audit log (`audit-history`), never in
+observation stream and the bounded operational projection (`research_audit_history`), never in
 `ResearchRun`. Persist decisions, not trajectories.
 
 `WebFetch` of a known URL is canonical verification, **not** independent candidate
@@ -319,14 +293,15 @@ known-target control query, and Gap creation / resolution semantics).
 
 ## Inspect before reading
 
-For a retained paper, call `inspect-source` first to obtain provider-supported sections.
-Then call `read-source` with a targeted locator for methods, experiments, limitations,
+For a retained paper, call `research_inspect_source` first to obtain provider-supported
+sections. Then call `research_read_source` with a targeted locator for methods,
+experiments, limitations,
 or another specific need. Read the full source only when the structure is unavailable
 or broad context is genuinely necessary.
 
 This is the Primary Evidence Gate: a `PaperAnalysis` with mechanism-level claims,
-empirical results, or detailed comparisons must rest on `inspect-source` /
-`read-source` evidence, not on the abstract or search metadata that selected the
+empirical results, or detailed comparisons must rest on `research_inspect_source` /
+`research_read_source` evidence, not on the abstract or search metadata that selected the
 paper. A paper may be retained on abstract alone, but its detailed analysis may not
 be written from the abstract. If primary-source access fails, record a source coverage
 gap rather than manufacturing analysis from discovery metadata. `SourceContent` is
@@ -349,24 +324,27 @@ SearchHit (ephemeral observation)
 ```
 
 The Deep Reading Control Loop is how papers move out of the unresolved middle state.
-Select a coherent reading wave from the current Frontier. Where the host supports native
-parallel subagents/tasks, use one read-only Deep Reader per paper. If execution is
-sequential, preserve the same authority boundary; do not invent a worker queue or second
-state model.
+Select a coherent reading wave from the current Frontier. For each paper, call
+`research_create_reading_assignment` with the current basis revision, a specific focus,
+and minimal context, then invoke one `deep-reader` with the returned `assignment_ref`.
+Readers may run in parallel through the shared project MCP connection. If execution is
+sequential, preserve the same assignment and authority boundary.
 
-Give each Deep Reader bounded temporary context and require the ephemeral handoff defined
-in `references/RESEARCH_PROTOCOL.md`. The Reader reports paper-local understanding,
-source locations, the answer to the current uncertainty, and unexpected discoveries. It
-never decides global taxonomy, Findings, OpenProblems, Gap resolution, or Delivery
-emphasis, and never mutates authoritative State.
+The immutable assignment and write-once `DeepReadResult` are persisted under Runtime
+scratch for recovery and exact paper binding. They are non-authoritative work products,
+not Research State. Each Reader reports paper-local understanding, source locations, the
+answer to the current uncertainty, and unexpected discoveries, then returns only its
+submission receipt. The Main Researcher loads the full result through
+`research_get_reading_result`. A Reader never decides global taxonomy, Findings,
+OpenProblems, Gap resolution, or Delivery emphasis, and never mutates State.
 
 The unresolved candidates — `ACTIVE + analysis is None` — are the **Reading Frontier**.
-It is a derived view of current State, not a persisted queue: the Harness has no
-`ReadingTask`, `ReadingPlan`, or reading subsystem. At any moment the Frontier is
+It is a derived view of current State, not a persisted queue: ReadingAssignments do not
+constitute a second State model or change Frontier membership. At any moment the Frontier is
 "every retained paper that is neither integrated nor retired." A material candidate on
 the Frontier cannot silently disappear: it must end `ACTIVE+analyzed` or
-`RETIRED+reason`. Retiring a paper is itself a research act — `set-paper-status --status
-RETIRED --reason TEXT` records a durable `retirement_reason` (why this run no longer
+`RETIRED+reason`. Retiring a paper is itself a research act: a
+`research_apply_mutation` paper-status update records a durable `retirement_reason` (why this run no longer
 investigates or cites it) so a fresh Completion Checker and a resumed session can see
 candidate closure, not an unexplained gap.
 
@@ -374,14 +352,15 @@ Close the loop on every Frontier paper before requesting Completion. Either deep
 and integrate it, or retire it with a defensible reason tied to the current Contract and
 landscape. A paper left `ACTIVE + analysis=None` at Completion time is a structural
 contradiction: State claims it belongs to the corpus, yet no paper-level understanding
-has been formed. The Harness rejects `request-completion` while any ACTIVE paper lacks
+has been formed. Runtime rejects `research_request_completion` while any ACTIVE paper lacks
 a `PaperAnalysis` — analyze or retire it first.
 
 After the readers finish, the Main Researcher reloads the latest authoritative State.
 It alone performs cross-paper synthesis and decides PaperAnalysis, Approach, Finding,
-OpenProblem, Gap, source-relation, and Paper-disposition changes. Reader work may overlap
-with source-access/accounting revisions, so never equate a cognitive reading wave with a
-`state_revision`. On conflict, reload and re-synthesize; Python never semantically merges
+OpenProblem, Gap, source-relation, and Paper-disposition changes. Reader work and
+source-access accounting do not advance `state_revision`, so never equate a cognitive
+reading wave or operational usage with a semantic revision. Other semantic writers can
+still conflict; on conflict, reload and re-synthesize. Python never semantically merges
 stale reader outputs.
 
 When admitting reader understanding into durable State, use the Run's primary working
@@ -394,7 +373,7 @@ belongs to `RESEARCH_PROTOCOL.md`.
 
 Synthesis is part of each research iteration, not a final stage. After a meaningful
 reading wave, the Main Researcher reloads current State, compares the paper-local
-understandings, and submits one `apply-research-mutation` describing the desired final
+understandings, and submits one `research_apply_mutation` describing the desired final
 semantic changes:
 
 - `PaperAnalysis` records what a retained paper contributes, shows, and fails to show.
@@ -465,20 +444,26 @@ the fresh Completion Checker judges only retained state and the structured lands
 
 When resuming, ignore conversational memory as authority. Recover from:
 
-1. `view` for the current lifecycle, contract, revision, gaps, and landscape;
-2. `inspect` for exact objects behind stable references;
-3. targeted source reads when evidence must be rechecked;
-4. `audit-history` for prior search queries, pagination, filters, and external attempts.
+1. `orchestrator_run_status` for cross-lifecycle routing metadata only;
+2. `RESEARCH` → `research_view`; `COMPLETION_CHECK` → fresh completion checker with
+   only `run_id` (the pending ref is routing confirmation, and the checker resolves
+   authoritative input through `completion_view`); `DELIVERY` →
+   `delivery_orchestrator_status`; `CLOSED` → stop;
+3. `research_inspect` for exact objects behind stable references when in Research;
+4. targeted source reads when evidence must be rechecked;
+5. `research_audit_history` for prior search queries, pagination, filters, and external attempts.
 
 Raw Web results are not recoverable state. Do not repeat searches blindly, but rerun a
 needed Web counter-search after resume when a frontier gap remains unresolved. The
 `scratch/` directory is disposable: if it is missing or deleted, recover from the
-authoritative `runs/<run_id>/` state alone — `view`, `inspect`, and `audit-history`
+authoritative `runs/<run_id>/` state alone — `research_view`, `research_inspect`, and
+`research_audit_history`
 rebuild the working context without any scratch file.
 
 ## Request independent completion
 
-When the Research Contract appears satisfied, call `request-completion`. Completion is a
+When the Research Contract appears satisfied, call `research_request_completion`.
+Completion is a
 feedback boundary, not a loop counter: a CONTINUE verdict names concrete blocking gaps
 that the Researcher resolves by returning to the loop, and a PASS authorizes Delivery.
 There is no forced number of research iterations before completion is allowed, and a
@@ -486,24 +471,25 @@ CONTINUE does not reset a counter — it returns specific repair work to the loo
 
 Before requesting completion, close the Reading Frontier: every retained paper must be
 `ACTIVE+analyzed` or `RETIRED+reason`. The Harness enforces this as a hard gate —
-`request-completion` is rejected while any ACTIVE paper lacks a `PaperAnalysis`, listing
+`research_request_completion` is rejected while any ACTIVE paper lacks a `PaperAnalysis`, listing
 the unresolved candidates. Analyze or retire them first. This is deterministic state
 consistency, not a paper count or a sufficiency score: the gate asks "is the corpus
 closed?" not "is the corpus large enough?"
 
-Then create a fresh checker context that has not participated in the research loop and
-follow [COMPLETION_GUIDE.md](references/COMPLETION_GUIDE.md).
+After `research_request_completion`, spawn a fresh fixed `completion-checker` Agent with
+only `run_id`; it has not participated in the research loop and follows
+[COMPLETION_GUIDE.md](references/COMPLETION_GUIDE.md).
 
 The fresh Completion Checker may only:
 
-- call `completion-view`;
-- call `completion-inspect` for exact retained objects;
-- call `completion-read-source` for targeted evidence verification;
-- submit PASS, CONTINUE, or UNCERTAIN.
+- call `completion_view`;
+- call `completion_inspect` for exact retained objects;
+- call `completion_read_source` for targeted evidence verification;
+- submit PASS, CONTINUE, or UNCERTAIN through `completion_submit`.
 
-`completion-view` exposes every retained paper — not only representative ones — as a
+`completion_view` exposes every retained paper — not only representative ones — as a
 per-paper closure summary (`research_status`, `has_analysis`, `retirement_reason`).
-Detailed `PaperAnalysis` stays behind `completion-inspect`. This ensures that unresolved
+Detailed `PaperAnalysis` stays behind `completion_inspect`. This ensures that unresolved
 candidates cannot disappear from Completion judgment. The fresh checker sees the whole
 corpus and must judge candidate closure — whether each retired paper's reason is
 defensible and whether the analyzed set actually supports the landscape — not merely
@@ -552,39 +538,40 @@ The authority boundary is:
 accepted Research State → substantive research semantics
 Report Constructor       → Brief cognitive design
 Authoring                → manuscript realization
-Fresh Reader             → reader acceptance
+fresh Blind Reader       → Phase 1 received understanding
+different fresh Brief-check Reader → Phase 2 attribution
 Integrity Reviewer       → research-fidelity certification
 Harness                  → sequencing, persistence, digests, validation, publication authority
 ```
 
-The Constructor starts from `report-construction-input` and follows
+The fixed `report-constructor` starts from `constructor_get_input` and follows
 `REPORT_CONSTRUCTION_GUIDE.md`. Targeted Delivery evidence access remains available under
 that guide's research boundary.
 
-Authoring starts from `report-authoring-context`, the current Lean Report Brief, and
+The fixed `report-author` starts from `authoring_get_input`, the current Lean Report Brief, and
 `REPORT_WRITING_GUIDE.md`. It owns the concrete document structure, technical
-materialization, evidence placement, and presentation choices. Use `delivery-inspect` /
-`delivery-read-source` only for targeted paper-level detail or verification needed to
+materialization, evidence placement, and presentation choices. Use `authoring_inspect` /
+`authoring_read_source` only for targeted paper-level detail or verification needed to
 realize accepted semantics, never to form new Research semantics.
 
 State and Brief wording are not prose authority. Authoring re-expresses their accepted
 semantics as mature target-language prose and performs the Writing Guide's target-language
 finished-product read before Fresh Reader; this creates no new stage or artifact.
 
-Fresh Reader follows `REPORT_REVIEW_GUIDE.md` and receives no Research evidence context.
-Phase 1 sees only the deliverable description, target Audience, Review Guide, and rendered
-Reader Surface. Phase 2 sees only the frozen Blind Read result, current Brief, Contract,
-and Review Guide. It does not receive the Manuscript or Reader Surface again.
+The fixed `report-reader-blind` follows Phase 1 of `REPORT_REVIEW_GUIDE.md` and sees only
+deliverable description, target Audience, rendered Reader Surface, and version binding.
+After it freezes the Blind Read, spawn a different fresh fixed
+`report-reader-brief-check`. Phase 2 sees only the frozen Blind Read, current Brief,
+Contract, and version binding; it cannot see the Manuscript or Reader Surface.
 
 Research Integrity Reviewer follows `RESEARCH_INTEGRITY_GUIDE.md`. It may inspect current
 Delivery state, retained Research objects, and targeted Primary Sources as needed for
 research-fidelity review. It does not broad-search, retain papers, mutate Research State,
 or create new Research semantics.
 
-`report-session-view` is for host/orchestrator recovery only. It may restore the current
-Brief, Manuscript, frozen Blind Read, downstream reviews/certifications, digests, and
-pending repair obligation after an interruption. Do not pass the full session projection
-to a Fresh Reader: Phase 1 and Phase 2 retain the isolated inputs above.
+Main starts recovery with `orchestrator_run_status`, then uses
+`delivery_orchestrator_status` only after lifecycle routing selects Delivery. The full persisted
+report session is not a production Agent input and is never passed to any role.
 
 ### Lean Report Brief
 
@@ -620,47 +607,54 @@ but the Brief is not part of `ResearchRun` semantics, has no stable Research ide
 Use the staged production path:
 
 ```text
-report-construction-input
-→ Report Constructor
-→ put-report-brief
-→ report-authoring-context
-→ Authoring
-   ├─ success → put-report-manuscript
-   └─ Brief insufficient → submit-brief-insufficient
-                            → report-construction-input
+constructor_get_input
+→ fresh report-constructor
+→ constructor_submit_brief
+→ authoring_get_input
+→ fresh report-author
+   ├─ success → authoring_submit_manuscript
+   └─ Brief insufficient → authoring_submit_brief_insufficient
+                            → constructor_get_input
                             → revised Brief
-→ render-reader-preview
-→ Fresh Reader Phase 1
-→ submit-blind-review
-→ Fresh Reader Phase 2
-→ submit-reader-review
+→ blind_reader_get_input
+→ fresh report-reader-blind
+→ blind_reader_submit
+→ brief_check_get_input
+→ different fresh report-reader-brief-check
+→ brief_check_submit
    ├─ PASS
    ├─ MANUSCRIPT → re-author
    └─ BRIEF → reconstruct Brief
-→ Research Integrity Reviewer
-→ submit-integrity-review
-   ├─ PASS → render-certified-report
+→ fresh integrity-reviewer via integrity_get_input
+→ integrity_submit
+   ├─ PASS → delivery_orchestrator_render_certified
    ├─ REVISE_DELIVERY(MANUSCRIPT) → Authoring → fresh Reader cycle → Integrity
    ├─ REVISE_DELIVERY(BRIEF) → Constructor → Authoring → fresh Reader cycle → Integrity
-   └─ REOPEN_RESEARCH → explicit reopen-research → Research loop
-→ publish-certified-report
-→ validate-delivery
+   └─ REOPEN_RESEARCH → delivery_orchestrator_reopen_research → Research loop
+→ delivery_orchestrator_publish_certified
+→ delivery_orchestrator_validate
 → Wiki Delivery (see WIKI_BUILD_GUIDE.md)
-→ close-run
+→ delivery_orchestrator_close
 ```
 
 These are actions inside `DELIVERY`, not additional Research lifecycle states or a report
-FSM. When resuming an existing Delivery session, use `report-session-view` to recover
-Runtime-owned operational work products instead of relying on chat memory or scratch
-captures; continue from the persisted pending obligation without inventing a new stage.
+FSM. When resuming Delivery, use `delivery_orchestrator_status` and invoke the indicated
+fresh fixed role; never recover by handing a full session projection to Main or a role.
+
+Every role `*_get_input` returns a Runtime-computed `input_digest`. Pass that exact
+digest to the matching submit tool. A changed Delivery basis, Brief, Manuscript, frozen
+Blind Read, Contract projection, or repair basis makes prior work stale and Runtime
+rejects it; the role must be invoked fresh from a new input.
 
 ### Repair routing
 
 If Authoring determines under `REPORT_WRITING_GUIDE.md` that the current Brief cannot be
-faithfully realized, call `submit-brief-insufficient` with neutral `problem` and optional
-`location`. Do not send Authoring-private implementation choices, exact heading proposals,
-paper lists, or local rewrite instructions upstream. The next
-`report-construction-input` returns the previous Brief plus the repair feedback.
+faithfully realized, call `authoring_submit_brief_insufficient` with neutral `problem`, optional
+`location`, and only when applicable an optional `attribution_note`. Do not send
+Authoring-private implementation choices, exact heading proposals, paper lists, or local
+rewrite instructions upstream. Reader-routed repair must preserve the original observation,
+reader effect, location, and the Phase 2 attribution rationale separately. The next
+`constructor_get_input` returns the previous Brief plus the repair feedback.
 
 Fresh Reader only routes `MANUSCRIPT | BRIEF`; it never targets Research. A Manuscript
 target returns to Authoring. A Brief target returns to Constructor. The Reader's semantic
@@ -670,17 +664,18 @@ Integrity may return `PASS`, `REVISE_DELIVERY(target=MANUSCRIPT|BRIEF)`, or
 `REOPEN_RESEARCH`. Its earliest-fault attribution rules live only in
 `RESEARCH_INTEGRITY_GUIDE.md`. Route `MANUSCRIPT` to Authoring and `BRIEF` to
 Constructor. `REOPEN_RESEARCH` is a review disposition, not the lifecycle transition
-itself: after submitting that result, call the explicit `reopen-research` command before
+itself: after submitting that result, call `delivery_orchestrator_reopen_research` before
 returning to the Research loop.
 
 When accepted Research semantics are insufficient for a required Delivery cognition:
 
 ```text
 Authoring detects upstream insufficiency
-→ submit-brief-insufficient
+→ authoring_submit_brief_insufficient
 → Constructor decides rebuild vs Research insufficiency
    ├─ rebuild → new Brief
-   └─ Research required → explicit reopen-research → Research loop
+   └─ Research required → constructor_request_research_reopen
+                          → delivery_orchestrator_reopen_research → Research loop
 
 Fresh Reader
 → never reopens Research directly
@@ -688,7 +683,7 @@ Fresh Reader
 Integrity
 → may return REOPEN_RESEARCH when accepted State itself is insufficient
 → submit that disposition
-→ explicit reopen-research
+→ delivery_orchestrator_reopen_research
 → Research loop
 ```
 
@@ -724,14 +719,26 @@ runs/<run_id>/delivery/report_session.json
 
 It has operational authority only. Never hand-edit it or treat it as Research truth,
 ResearchRun state, an Artifact, or cross-run knowledge. Recover it through the
-orchestrator-only `report-session-view`; scratch captures are observability, not
+role-scoped inputs and `delivery_orchestrator_status`; scratch captures are observability, not
 continuity authority.
+
+Canonical role submissions are safely retryable: the same `input_digest` and canonical
+payload returns the original status; a different payload conflicts and stale input cannot
+be rebound. Phase 1 Reader issues retain observation, reader effect, and location through
+repair; Phase 2 rationale is only an attribution note. Production MCP omits legacy
+submission aliases that used to auto-fill a current digest; their CLI forms remain
+developer compatibility.
+
+Runtime serializes every report-session read-modify-write under
+`runs/<run_id>/delivery/.report_session.lock`, validates the latest stage and digests
+inside that lock, and commits through a unique same-directory temporary file plus
+`fsync` and `os.replace`. Provider/source/Agent work never runs under this lock.
 
 ### Presentation and publication
 
-`render-reader-preview` is the deterministic reader-facing projection of the current
-Manuscript. Give this rendered surface, not raw citation/navigation tokens, to Fresh
-Reader.
+`blind_reader_get_input` deterministically renders the reader-facing projection of the
+current Manuscript. Phase 1 receives that surface through its bounded input, never raw
+citation/navigation tokens or the Manuscript object.
 
 When formally introducing a named method or system whose retained primary paper has
 canonical navigation, Authoring may emit the structured paper-navigation token beside its
@@ -743,22 +750,34 @@ Editorial quality is judged semantically by Authoring and Fresh Reader under the
 guides. The Harness validates deterministic mechanics and authority boundaries, not prose
 quality, heading aesthetics, paragraph rhythm, or table taste.
 
-Only run `render-certified-report` after matching current Reader and Integrity PASS.
-Then call `publish-certified-report`, followed by `validate-delivery`. Close the run only
+Only run `delivery_orchestrator_render_certified` after matching current Reader and
+Integrity PASS. Then call `delivery_orchestrator_publish_certified`, followed by
+`delivery_orchestrator_validate`. Close the run through `delivery_orchestrator_close` only
 after Delivery validation succeeds.
 
-If the user wants to regenerate or improve a report from an already `CLOSED` run while
-the accepted Research itself remains valid, use `reopen-delivery` rather than reopening
-Research. `reopen-delivery` preserves the accepted `DeliveryBasis` and any still-matching
-version-bound Delivery work products/certification. Submitting a new Brief or Manuscript
-invalidates downstream certification through the normal digest-bound rules. If all
-versions still match, Runtime may render/publish again; otherwise continue through the
-affected Authoring, Reader, Integrity, render, publication, validation, and closure work.
+Integrity PASS freezes the current Brief and Manuscript. Publication creates a pass-scoped
+immutable certified snapshot whose metadata binds DeliveryBasis, publication
+`state_revision`, content, Brief/Manuscript versions, and Reader/Integrity certification
+identities. Each certification digest is a version-binding proof, not a digest of private
+reviewer reasoning. `report_session.json` remains a mutable,
+non-authoritative work product, but no work-product mutation is legal after publication
+in the same Delivery pass. A developer reopen starts a fresh report-session pass; the old
+canonical artifact is stale for that pass, and successful new publication supersedes it.
+
+Source MCP tools inline at most 48,000 characters. Production declares the same
+Claude-specific host threshold in each source tool's
+`_meta["anthropic/maxResultSizeChars"]`; over-limit reads fail closed and require a
+narrower locator.
+Restricted Agents must narrow the source request, never obtain `Read` or filesystem access.
+
+Developer-only explicit recovery may reopen a CLOSED run into Delivery without reopening
+Research; this API is intentionally absent from production Agent allowlists.
 
 ## Wiki Delivery before closure
 
-After certified Report publication and `validate-delivery`, complete Wiki Delivery while
-the run is still in `DELIVERY`, then call `close-run`. The Wiki is a rebuildable,
+After certified Report publication and `delivery_orchestrator_validate`, complete Wiki
+Delivery while the run is still in `DELIVERY`, then call
+`delivery_orchestrator_close`. The Wiki is a rebuildable,
 non-authoritative prior over accepted Research State, not a run artifact or a second
 runtime. Eligible sources are `DELIVERY` or `CLOSED` runs backed by
 `CompletionPassBasis`; partial authorization and active Research/Completion runs are
@@ -769,15 +788,15 @@ semantic authority. In a packaged Skill, load `references/WIKI_BUILD_GUIDE.md`; 
 packager installs that file from the repository-root canonical guide. Do not reproduce
 its semantic policy in Runtime code.
 
-Run `wiki-projection`, preserve its `source_runs` values identified by
+Run `wiki_projection`, preserve its `source_runs` values identified by
 `(run_id, completion_check_ref)`, and use its compact Landscapes, all retained Paper
 metadata, and optional structure-only `existing_layout` hint. Plan only the transient
-Area/Page structure described by the guide. Use `wiki-inspect --run-id RUN --refs ...`
+Area/Page structure described by the guide. Use `wiki_inspect`
 only for selected Paper, ApproachFamily, LandscapeFinding, or OpenProblem depth; it is
 read-only and never substitutes for current-run Primary Source grounding.
 
 Synthesize `WikiAreaDraft` values with Page provenance, then perform the guide's semantic
-self-check. There is no Wiki review artifact or Wiki session. Call `publish-wiki` only
+self-check. There is no Wiki review artifact or Wiki session. Call `publish_wiki` only
 after the self-check passes. Runtime requires the submitted `source_runs` to exactly
 match a freshly recomputed projection, validates every contributing ref in that same
 universe, renders root/Area indexes and `papers.json`, validates links and digests, and
@@ -792,7 +811,27 @@ If Wiki validation or publication fails, correct the draft and retry. The previo
 and the valid Report remain intact; do not automatically reopen Research. See
 `RUNTIME_API.md` for the exact commands and input shape.
 
-## DeepXiv credential setup
+## Developer / CLI appendix
+
+Production Agents do not invoke the CLI. Developers may use `scripts/harness.py` for
+setup, tests, manual diagnosis, compatibility, and the explicit `reopen-delivery`
+recovery API. Full command schemas live in `RUNTIME_API.md`.
+
+Generic `delivery-view`, `delivery-inspect`, `delivery-read-source`, report-session,
+preview/render/publish/validate/close, and reopen commands are CLI-only diagnostics or
+compatibility operations. They are absent from the production MCP server. Do not pass a
+full session projection to any production Agent.
+`report-session-view` is for host/orchestrator recovery only in developer diagnostics.
+Do not pass the full session projection to Main or any fixed Delivery role.
+
+Use developer `reopen-delivery` only when regenerating or improving a report from a
+`CLOSED` run without reopening accepted Research. It preserves the accepted
+`DeliveryBasis` but starts a fresh mutable report-session pass. The prior canonical
+artifact is a pass-scoped snapshot and fails validation against the new publication
+revision; rebuild the Brief and obtain fresh version-bound review and Integrity
+certification before publishing its replacement.
+
+### DeepXiv credential setup
 
 The DeepXiv credential is a user-level install setting, not part of any
 ResearchRun. If `doctor` reports that the DeepXiv credential is missing, ask
@@ -815,14 +854,16 @@ providers need no changes. An explicit `DEEPXIV_TOKEN` environment variable
 always takes precedence and is never overwritten. After `configure-token`,
 rerun `doctor` to confirm.
 
-## Handle failures explicitly
+### CLI failure behavior
 
 The adapter emits one JSON object to stdout. Successful commands return `"ok": true`.
 Failures return nonzero and machine-readable JSON on stderr without a stack trace.
 
-External search and source attempts may advance the revision even when the provider
-fails because resource usage is authoritative. Read the error's `state_revision` or
-call `view` before retrying. Never replay with a stale revision.
+External search and source attempts reserve their limits in the independent operational
+usage ledger. They never advance semantic `state_revision`, including when the provider
+fails. A returned `observed_revision` identifies the State snapshot observed by the
+operation; call `research_view` before any later semantic commit if the snapshot may be
+stale.
 
 A failed `search-papers` attempt surfaces the provider's already-sanitized
 `failure_kind` and `reason` in the error JSON (e.g. `INVALID_RESPONSE` +

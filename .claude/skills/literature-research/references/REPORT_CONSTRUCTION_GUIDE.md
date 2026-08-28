@@ -20,7 +20,7 @@ optional BriefRepairContext
 
 `ReportConstructionContext` 暴露 Contract、accepted Approach semantics、Findings、Open Problems、Delivery-relevant unresolved Gaps 与 stable semantic refs；它不默认暴露 paper inventory、representative-paper refs、authors、DOI、canonical URL 或 raw evidence locators。
 
-通常应直接从这些 accepted field semantics 完成报告构造。只有当某个已有语义对象缺少理解当前设计所需的解释细节时，才按 stable ref 定向 `delivery-inspect`。如果仍需核对一手来源，只为确认已经接受的语义所需的狭窄细节使用 `delivery-read-source`；不要通过重新阅读原始证据形成新的跨论文关系、consensus、generalization 或其他 contract-facing research judgment。若 Brief 只有在形成这类新判断后才可成立，应返回 Research。
+通常应直接从这些 accepted field semantics 完成报告构造。只有当某个已有语义对象缺少理解当前设计所需的解释细节时，才按 stable ref 定向 `constructor_inspect`。如果仍需核对一手来源，只为确认已经接受的语义所需的狭窄细节使用 `constructor_read_source`；不要通过重新阅读原始证据形成新的跨论文关系、consensus、generalization 或其他 contract-facing research judgment。若 Brief 只有在形成这类新判断后才可成立，应通过 `constructor_request_research_reopen` 请求返回 Research。
 
 Contract 决定报告必须回答什么，也约束用户已经明确的目标读者意图。Constructor 可以在这些边界内解释 audience；若读者没有被明确指定，应根据 mission 与 deliverable 保守推断，而不是为了更方便写作自行更换读者。
 
@@ -99,7 +99,11 @@ Brief 只声明这套最小充分心智模型的编辑意图，不把它展开�
 
 ## 4. BRIEF repair 与升级
 
-Repair mode 读取 previous Brief，以及每项 neutral `problem` 与 optional `location`。反馈描述认知交付哪里失败，不规定具体 heading、新 section 数量、固定文本或局部写作方案。
+Repair mode 读取 previous Brief，以及每项 neutral `problem`、optional `location` 与
+optional `attribution_note`。`problem` 必须完整保留 Phase 1 Reader 的 observation 与
+reader effect；当 Phase 2 Brief Check 选择 BRIEF attribution 时，`attribution_note`
+保留其 attribution rationale。反馈描述认知交付哪里失败，不规定具体 heading、新
+section 数量、固定文本或局部写作方案，也不能把 Reader 问题压缩成只剩 rationale。
 
 默认保留没有被反馈推翻的有效设计，只做 minimal sufficient reconstruction。
 

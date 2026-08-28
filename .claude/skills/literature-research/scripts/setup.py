@@ -89,6 +89,14 @@ def main() -> int:
     venv_dir = skill / ".venv"
     requirements = skill / "runtime" / "requirements.txt"
 
+    if sys.version_info < (3, 11):
+        print(
+            "literature-research requires Python 3.11 or newer "
+            "(the MCP SDK itself requires Python 3.10+).",
+            file=sys.stderr,
+        )
+        return 1
+
     if not requirements.is_file():
         print(
             "runtime/requirements.txt not found; this Skill has no bundled "
@@ -114,6 +122,7 @@ def main() -> int:
         "Standalone runtime ready. Configure the DeepXiv credential once with:\n"
         "    python scripts/harness.py configure-token\n"
         "Then verify with: python scripts/doctor.py --workspace PATH\n"
+        "The MCP stdio entry point is: python scripts/mcp_server.py\n"
         "An explicit DEEPXIV_TOKEN environment variable still takes precedence."
     )
     return 0

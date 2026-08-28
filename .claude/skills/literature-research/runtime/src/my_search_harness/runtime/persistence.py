@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import tempfile
+
+from filelock import FileLock
 
 from my_search_harness.domain.model import ResearchRun
 from my_search_harness.domain.validation import (
@@ -48,6 +51,9 @@ class JsonResearchRunRepository:
     def _state_path(self, run_id: str) -> Path:
         return self._run_directory(run_id) / "state.json"
 
+    def _state_lock(self, run_id: str) -> FileLock:
+        return FileLock(self._run_directory(run_id) / ".state.lock")
+
     def load(self, run_id: str) -> ResearchRun:
         path = self._state_path(run_id)
         try:
@@ -73,40 +79,51 @@ class JsonResearchRunRepository:
             raise DomainValidationError("a newly created run must start at revision 1")
         run_directory = self._run_directory(run.id)
         state_path = run_directory / "state.json"
-        if state_path.exists():
-            raise RunAlreadyExistsError(f"research run {run.id!r} already exists")
+        # The directory must exist before the per-run lock can be opened. mkdir is
+        # itself safe when concurrent creators request the same run identifier;
+        # the state existence check is deliberately repeated inside the lock.
         run_directory.mkdir(exist_ok=True)
-        try:
+        with self._state_lock(run.id):
+            if state_path.exists():
+                raise RunAlreadyExistsError(
+                    f"research run {run.id!r} already exists"
+                )
             self._write_atomic(state_path, run_to_json(run))
-        except BaseException:
-            temporary = run_directory / "state.json.tmp"
-            temporary.unlink(missing_ok=True)
-            try:
-                run_directory.rmdir()
-            except OSError:
-                pass
-            raise
 
     def save(self, run: ResearchRun, expected_revision: int) -> None:
-        current = self.load(run.id)
-        if current.state_revision != expected_revision:
-            raise RevisionConflictError(
-                f"expected revision {expected_revision}, found "
-                f"{current.state_revision}"
-            )
+        # Validation of the proposed snapshot can happen before acquiring the
+        # lock. The comparison, transition validation against the latest state,
+        # and atomic replacement form the actual cross-process CAS boundary.
         validate_run(run)
-        validate_transition(current, run)
-        self._write_atomic(self._state_path(run.id), run_to_json(run))
+        with self._state_lock(run.id):
+            current = self.load(run.id)
+            if current.state_revision != expected_revision:
+                raise RevisionConflictError(
+                    f"expected revision {expected_revision}, found "
+                    f"{current.state_revision}"
+                )
+            validate_transition(current, run)
+            self._write_atomic(self._state_path(run.id), run_to_json(run))
 
     @staticmethod
     def _write_atomic(path: Path, payload: str) -> None:
-        temporary = path.with_name(f"{path.name}.tmp")
+        temporary_path: Path | None = None
         try:
-            with temporary.open("w", encoding="utf-8", newline="\n") as stream:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                newline="\n",
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                dir=path.parent,
+                delete=False,
+            ) as stream:
+                temporary_path = Path(stream.name)
                 stream.write(payload)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temporary, path)
+            os.replace(temporary_path, path)
         except BaseException:
-            temporary.unlink(missing_ok=True)
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
             raise

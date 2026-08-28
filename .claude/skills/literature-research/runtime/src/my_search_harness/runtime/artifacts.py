@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,7 +23,12 @@ class ArtifactValidationError(RuntimeError):
 class ReportArtifactMetadata:
     artifact_kind: ArtifactKind
     delivery_basis: DeliveryBasis
+    publication_state_revision: int
     content_sha256: str
+    brief_digest: str
+    manuscript_digest: str
+    reader_certification_sha256: str
+    integrity_certification_sha256: str
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -30,7 +36,12 @@ class ReportArtifact:
     artifact_kind: ArtifactKind
     path: Path
     delivery_basis: DeliveryBasis
+    publication_state_revision: int
     content_sha256: str
+    brief_digest: str
+    manuscript_digest: str
+    reader_certification_sha256: str
+    integrity_certification_sha256: str
 
 
 class LocalArtifactStore:
@@ -45,6 +56,9 @@ class LocalArtifactStore:
         run_id: str,
         content: str,
         delivery_basis: DeliveryBasis,
+        publication_state_revision: int,
+        brief_digest: str,
+        manuscript_digest: str,
     ) -> ReportArtifact:
         content_bytes = content.encode("utf-8")
         content_sha256 = hashlib.sha256(content_bytes).hexdigest()
@@ -57,10 +71,24 @@ class LocalArtifactStore:
         basis_data = delivery_basis_to_dict(delivery_basis)
         if basis_data is None:
             raise ArtifactValidationError("report delivery basis must not be null")
+        _require_state_revision(publication_state_revision)
+        _require_sha256(brief_digest, "brief_digest")
+        _require_sha256(manuscript_digest, "manuscript_digest")
+        reader_certification = _certification_digest(
+            "reader", None, brief_digest, manuscript_digest
+        )
+        integrity_certification = _certification_digest(
+            "integrity", basis_data, brief_digest, manuscript_digest
+        )
         metadata = {
             "artifact_kind": ArtifactKind.REPORT.value,
             "delivery_basis": basis_data,
+            "publication_state_revision": publication_state_revision,
             "content_sha256": content_sha256,
+            "brief_digest": brief_digest,
+            "manuscript_digest": manuscript_digest,
+            "reader_certification_sha256": reader_certification,
+            "integrity_certification_sha256": integrity_certification,
         }
         metadata_bytes = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode(
             "utf-8"
@@ -71,7 +99,12 @@ class LocalArtifactStore:
             artifact_kind=ArtifactKind.REPORT,
             path=report_path,
             delivery_basis=delivery_basis,
+            publication_state_revision=publication_state_revision,
             content_sha256=content_sha256,
+            brief_digest=brief_digest,
+            manuscript_digest=manuscript_digest,
+            reader_certification_sha256=reader_certification,
+            integrity_certification_sha256=integrity_certification,
         )
 
     def read_report_metadata(self, run_id: str) -> ReportArtifactMetadata:
@@ -88,27 +121,50 @@ class LocalArtifactStore:
             if not isinstance(value, dict) or set(value) != {
                 "artifact_kind",
                 "delivery_basis",
+                "publication_state_revision",
                 "content_sha256",
+                "brief_digest",
+                "manuscript_digest",
+                "reader_certification_sha256",
+                "integrity_certification_sha256",
             }:
                 raise ArtifactValidationError(
-                    "report metadata must contain exactly the V1 provenance fields"
+                    "report metadata must contain exactly the certified snapshot fields"
                 )
             artifact_kind = ArtifactKind(value["artifact_kind"])
             delivery_basis = delivery_basis_from_dict(value["delivery_basis"])
+            publication_state_revision = value["publication_state_revision"]
             content_sha256 = value["content_sha256"]
+            brief_digest = value["brief_digest"]
+            manuscript_digest = value["manuscript_digest"]
+            reader_certification = value["reader_certification_sha256"]
+            integrity_certification = value["integrity_certification_sha256"]
             if delivery_basis is None:
                 raise ArtifactValidationError(
                     "report metadata delivery basis must not be null"
                 )
-            if (
-                not isinstance(content_sha256, str)
-                or len(content_sha256) != 64
-                or any(
-                    character not in "0123456789abcdef" for character in content_sha256
-                )
+            _require_state_revision(publication_state_revision)
+            _require_sha256(content_sha256, "content_sha256")
+            _require_sha256(brief_digest, "brief_digest")
+            _require_sha256(manuscript_digest, "manuscript_digest")
+            _require_sha256(
+                reader_certification, "reader_certification_sha256"
+            )
+            _require_sha256(
+                integrity_certification, "integrity_certification_sha256"
+            )
+            basis_data = delivery_basis_to_dict(delivery_basis)
+            if reader_certification != _certification_digest(
+                "reader", None, brief_digest, manuscript_digest
             ):
                 raise ArtifactValidationError(
-                    "report metadata content_sha256 must be a lowercase SHA-256 digest"
+                    "report Reader certification does not match snapshot versions"
+                )
+            if integrity_certification != _certification_digest(
+                "integrity", basis_data, brief_digest, manuscript_digest
+            ):
+                raise ArtifactValidationError(
+                    "report Integrity certification does not match snapshot provenance"
                 )
         except ArtifactValidationError:
             raise
@@ -118,11 +174,19 @@ class LocalArtifactStore:
         return ReportArtifactMetadata(
             artifact_kind=artifact_kind,
             delivery_basis=delivery_basis,
+            publication_state_revision=publication_state_revision,
             content_sha256=content_sha256,
+            brief_digest=brief_digest,
+            manuscript_digest=manuscript_digest,
+            reader_certification_sha256=reader_certification,
+            integrity_certification_sha256=integrity_certification,
         )
 
     def validate_report(
-        self, run_id: str, expected_basis: DeliveryBasis | None
+        self,
+        run_id: str,
+        expected_basis: DeliveryBasis | None,
+        expected_publication_state_revision: int,
     ) -> ReportArtifact:
         report_path = self._artifact_directory(run_id) / "report.md"
         try:
@@ -144,12 +208,24 @@ class LocalArtifactStore:
             raise ArtifactValidationError(
                 "report delivery basis does not match the current run"
             )
+        if (
+            metadata.publication_state_revision
+            != expected_publication_state_revision
+        ):
+            raise ArtifactValidationError(
+                "report artifact belongs to a prior Delivery pass"
+            )
 
         return ReportArtifact(
             artifact_kind=ArtifactKind.REPORT,
             path=report_path,
             delivery_basis=metadata.delivery_basis,
+            publication_state_revision=metadata.publication_state_revision,
             content_sha256=metadata.content_sha256,
+            brief_digest=metadata.brief_digest,
+            manuscript_digest=metadata.manuscript_digest,
+            reader_certification_sha256=metadata.reader_certification_sha256,
+            integrity_certification_sha256=metadata.integrity_certification_sha256,
         )
 
     def _artifact_directory(self, run_id: str) -> Path:
@@ -158,13 +234,59 @@ class LocalArtifactStore:
 
     @staticmethod
     def _write_atomic(path: Path, payload: bytes) -> None:
-        temporary = path.with_name(f"{path.name}.tmp")
+        temporary: Path | None = None
         try:
-            with temporary.open("wb") as stream:
+            with tempfile.NamedTemporaryFile(
+                mode="wb",
+                dir=path.parent,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as stream:
+                temporary = Path(stream.name)
                 stream.write(payload)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, path)
         except BaseException:
-            temporary.unlink(missing_ok=True)
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
             raise
+
+
+def _require_sha256(value: object, name: str) -> None:
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(character not in "0123456789abcdef" for character in value)
+    ):
+        raise ArtifactValidationError(
+            f"report metadata {name} must be a lowercase SHA-256 digest"
+        )
+
+
+def _require_state_revision(value: object) -> None:
+    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        raise ArtifactValidationError(
+            "report metadata publication_state_revision must be a positive integer"
+        )
+
+
+def _certification_digest(
+    role: str,
+    delivery_basis: dict[str, object] | None,
+    brief_digest: str,
+    manuscript_digest: str,
+) -> str:
+    payload = json.dumps(
+        {
+            "role": role,
+            "delivery_basis": delivery_basis,
+            "brief_digest": brief_digest,
+            "manuscript_digest": manuscript_digest,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()

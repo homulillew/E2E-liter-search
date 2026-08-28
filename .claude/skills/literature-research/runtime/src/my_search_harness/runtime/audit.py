@@ -49,6 +49,16 @@ class AuditReadError(RuntimeError):
     """Audit diagnostics cannot parse the append-only log."""
 
 
+@dataclass(slots=True, frozen=True, kw_only=True)
+class AuditHistory:
+    """Bounded newest-first operational history; never evidence or State."""
+
+    events: tuple[AuditEvent, ...]
+    total: int
+    offset: int
+    next_offset: int | None
+
+
 class LocalAuditLog:
     """One JSON line per event; deliberately independent from state repository reads."""
 
@@ -122,6 +132,33 @@ class LocalAuditLog:
                 ) from exc
             events.append(event)
         return tuple(events)
+
+    def history(
+        self,
+        run_id: str,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> AuditHistory:
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or limit < 1
+            or limit > 200
+        ):
+            raise ValueError("audit history limit must be between 1 and 200")
+        if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+            raise ValueError("audit history offset must be a non-negative integer")
+        all_events = self.read(run_id)
+        newest_first = tuple(reversed(all_events))
+        page = newest_first[offset : offset + limit]
+        next_offset = offset + len(page)
+        return AuditHistory(
+            events=page,
+            total=len(all_events),
+            offset=offset,
+            next_offset=next_offset if next_offset < len(all_events) else None,
+        )
 
     def _event_path(self, run_id: str) -> Path:
         validate_ref(run_id, "run", "run_id")

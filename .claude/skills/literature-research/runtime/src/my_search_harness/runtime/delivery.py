@@ -27,7 +27,12 @@ class PublishReportResult:
     artifact_kind: ArtifactKind
     path: Path
     delivery_basis: DeliveryBasis
+    publication_state_revision: int
     content_sha256: str
+    brief_digest: str
+    manuscript_digest: str
+    reader_certification_sha256: str
+    integrity_certification_sha256: str
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -40,6 +45,7 @@ class _ReportPublicationAuthorization:
     """
 
     delivery_basis: DeliveryBasis
+    publication_state_revision: int
     brief_digest: str
     manuscript_digest: str
     reader_brief_digest: str
@@ -109,6 +115,10 @@ class DeliveryCommands:
             raise CommandRejectedError(
                 "report certification binds a stale DeliveryBasis"
             )
+        if authorization.publication_state_revision != run.state_revision:
+            raise CommandRejectedError(
+                "report certification binds a stale Delivery pass"
+            )
         if authorization.integrity_delivery_basis != run.delivery_basis:
             raise CommandRejectedError(
                 "integrity certification binds a stale DeliveryBasis"
@@ -130,7 +140,12 @@ class DeliveryCommands:
             )
 
         artifact = self._artifact_store.write_report(
-            run.id, content, run.delivery_basis
+            run.id,
+            content,
+            run.delivery_basis,
+            run.state_revision,
+            authorization.brief_digest,
+            authorization.manuscript_digest,
         )
         self._append_audit(
             run,
@@ -141,7 +156,12 @@ class DeliveryCommands:
             artifact_kind=artifact.artifact_kind,
             path=artifact.path,
             delivery_basis=artifact.delivery_basis,
+            publication_state_revision=artifact.publication_state_revision,
             content_sha256=artifact.content_sha256,
+            brief_digest=artifact.brief_digest,
+            manuscript_digest=artifact.manuscript_digest,
+            reader_certification_sha256=artifact.reader_certification_sha256,
+            integrity_certification_sha256=artifact.integrity_certification_sha256,
         )
 
     def validate_delivery(self, run_id: str) -> DeliveryValidationResult:
@@ -303,7 +323,11 @@ class DeliveryCommands:
         validated: set[ArtifactKind] = set()
         for artifact_kind in current_contracts[0].deliverable.required_artifacts:
             if artifact_kind is ArtifactKind.REPORT:
-                self._artifact_store.validate_report(run.id, run.delivery_basis)
+                self._artifact_store.validate_report(
+                    run.id,
+                    run.delivery_basis,
+                    run.state_revision,
+                )
                 validated.add(artifact_kind)
             else:
                 raise CommandRejectedError(

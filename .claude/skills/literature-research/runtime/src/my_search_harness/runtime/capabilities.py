@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from threading import BoundedSemaphore
 
 from my_search_harness.domain.model import (
     CompletionVerdict,
@@ -15,7 +16,7 @@ from my_search_harness.domain.model import (
 )
 
 from .artifacts import LocalArtifactStore
-from .audit import AuditSink, LocalAuditLog
+from .audit import AuditHistory, AuditSink, LocalAuditLog
 from .commands import (
     BlockingGapSpec,
     CompletionSubmissionResult,
@@ -56,7 +57,16 @@ from .paper_search import (
     PaperSearchResult,
     PaperSearchService,
 )
+from .operational_usage import OperationalUsageStore
 from .persistence import JsonResearchRunRepository
+from .reading_work import (
+    DeepReadResult,
+    DeepReadSubmissionReceipt,
+    ReadingAssignment,
+    ReadingWorkError,
+    ReadingWorkStore,
+    StoredDeepReadResult,
+)
 from .source_access import (
     InspectSourceResult,
     ReadSourceResult,
@@ -79,12 +89,16 @@ class ResearcherCapabilities:
         source_access: SourceAccessService,
         context: ContextProjectionService,
         repository: JsonResearchRunRepository,
+        reading_work: ReadingWorkStore,
+        audit_log: LocalAuditLog,
     ) -> None:
         self._commands = commands
         self._paper_search = paper_search
         self._source_access = source_access
         self._context = context
         self._repository = repository
+        self._reading_work = reading_work
+        self._audit_log = audit_log
 
     def create_run(self, request: CreateRunRequest) -> CreateRunResult:
         return self._commands.create_run(request)
@@ -104,16 +118,16 @@ class ResearcherCapabilities:
     def inspect(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int,
         refs: tuple[str, ...],
     ) -> InspectResult:
         self._require_research(run_id)
-        return self._context.inspect(run_id, expected_revision, refs)
+        return self._context.inspect(run_id, basis_revision, refs)
 
     def search_papers(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         query: str,
         *,
         limit: int = 10,
@@ -123,7 +137,7 @@ class ResearcherCapabilities:
     ) -> PaperSearchResult:
         return self._paper_search.search_papers(
             run_id,
-            expected_revision,
+            basis_revision,
             query,
             limit=limit,
             offset=offset,
@@ -142,30 +156,86 @@ class ResearcherCapabilities:
     def inspect_source(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         paper_ref: str,
     ) -> InspectSourceResult:
         self._require_research(run_id)
         return self._source_access.inspect_source(
             run_id,
-            expected_revision,
+            basis_revision,
             paper_ref,
         )
 
     def read_source(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         paper_ref: str,
         locator: SourceLocator | None = None,
     ) -> ReadSourceResult:
         self._require_research(run_id)
         return self._source_access.read_source(
             run_id,
-            expected_revision,
+            basis_revision,
             paper_ref,
             locator,
         )
+
+    def create_reading_assignment(
+        self,
+        run_id: str,
+        basis_revision: int,
+        paper_ref: str,
+        focus: str,
+        context: str = "",
+    ) -> ReadingAssignment:
+        run = self._repository.load(run_id)
+        if run.lifecycle is not LifecycleMode.RESEARCH:
+            raise CapabilityUnavailableError(
+                "reading assignments require RESEARCH lifecycle"
+            )
+        if run.state_revision != basis_revision:
+            raise ReadingWorkError(
+                f"basis revision {basis_revision} is stale; found "
+                f"{run.state_revision}"
+            )
+        paper = run.papers.get(paper_ref)
+        if paper is None:
+            raise ReadingWorkError(
+                f"paper {paper_ref!r} is not retained in this research run"
+            )
+        if paper.research_status is not PaperResearchStatus.ACTIVE:
+            raise ReadingWorkError("reading assignments require an ACTIVE paper")
+        return self._reading_work.create_assignment(
+            run_id=run_id,
+            paper_ref=paper_ref,
+            basis_revision=basis_revision,
+            focus=focus,
+            context=context,
+        )
+
+    def get_reading_result(
+        self,
+        run_id: str,
+        assignment_ref: str,
+    ) -> StoredDeepReadResult:
+        self._require_research(run_id)
+        assignment = self._reading_work.load_assignment(assignment_ref)
+        if assignment.run_id != run_id:
+            raise ReadingWorkError("assignment does not belong to this research run")
+        return self._reading_work.load_result(assignment_ref)
+
+    def audit_history(
+        self,
+        run_id: str,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> AuditHistory:
+        """Read bounded operational attempts; callers must not treat it as evidence."""
+
+        self._require_research(run_id)
+        return self._audit_log.history(run_id, limit=limit, offset=offset)
 
     def apply_research_mutation(
         self,
@@ -395,23 +465,23 @@ class CompletionCheckerCapabilities:
     def inspect(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int,
         refs: tuple[str, ...],
     ) -> InspectResult:
         self._require_completion(run_id)
-        return self._context.inspect(run_id, expected_revision, refs)
+        return self._context.inspect(run_id, basis_revision, refs)
 
     def read_source(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int,
         paper_ref: str,
         locator: SourceLocator | None = None,
     ) -> ReadSourceResult:
         self._require_completion(run_id)
         return self._source_access.read_source(
             run_id,
-            expected_revision,
+            basis_revision,
             paper_ref,
             locator,
         )
@@ -441,6 +511,69 @@ class CompletionCheckerCapabilities:
             LifecycleMode.COMPLETION_CHECK,
             "Completion Checker",
         )
+
+
+class DeepReaderCapabilities:
+    """Paper-local source and work-product authority for Deep Reader agents."""
+
+    def __init__(
+        self,
+        source_access: SourceAccessService,
+        repository: JsonResearchRunRepository,
+        reading_work: ReadingWorkStore,
+    ) -> None:
+        self._source_access = source_access
+        self._repository = repository
+        self._reading_work = reading_work
+
+    def get_assignment(self, assignment_ref: str) -> ReadingAssignment:
+        return self._require_active_assignment(assignment_ref)
+
+    def inspect_source(self, assignment_ref: str) -> InspectSourceResult:
+        assignment = self._require_active_assignment(assignment_ref)
+        return self._source_access.inspect_source(
+            assignment.run_id,
+            None,
+            assignment.paper_ref,
+        )
+
+    def read_source(
+        self,
+        assignment_ref: str,
+        locator: SourceLocator | None = None,
+    ) -> ReadSourceResult:
+        assignment = self._require_active_assignment(assignment_ref)
+        return self._source_access.read_source(
+            assignment.run_id,
+            None,
+            assignment.paper_ref,
+            locator,
+        )
+
+    def submit_result(
+        self,
+        assignment_ref: str,
+        result: DeepReadResult,
+    ) -> DeepReadSubmissionReceipt:
+        self._require_active_assignment(assignment_ref)
+        return self._reading_work.submit_result(assignment_ref, result)
+
+    def _require_active_assignment(
+        self,
+        assignment_ref: str,
+    ) -> ReadingAssignment:
+        assignment = self._reading_work.load_assignment(assignment_ref)
+        run = self._repository.load(assignment.run_id)
+        if run.lifecycle is not LifecycleMode.RESEARCH:
+            raise CapabilityUnavailableError(
+                "Deep Reader capability requires RESEARCH lifecycle"
+            )
+        paper = run.papers.get(assignment.paper_ref)
+        if paper is None:
+            raise ReadingWorkError("assignment paper is no longer retained")
+        if paper.research_status is not PaperResearchStatus.ACTIVE:
+            raise ReadingWorkError("assignment paper is no longer ACTIVE")
+        return assignment
 
 
 class DeliveryCapabilities:
@@ -481,23 +614,23 @@ class DeliveryCapabilities:
     def inspect(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int,
         refs: tuple[str, ...],
     ) -> InspectResult:
         self._require_delivery(run_id)
-        return self._context.inspect(run_id, expected_revision, refs)
+        return self._context.inspect(run_id, basis_revision, refs)
 
     def read_source(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int,
         paper_ref: str,
         locator: SourceLocator | None = None,
     ) -> ReadSourceResult:
         self._require_delivery(run_id)
         return self._source_access.read_source(
             run_id,
-            expected_revision,
+            basis_revision,
             paper_ref,
             locator,
         )
@@ -550,6 +683,7 @@ class DeliveryCapabilities:
 @dataclass(slots=True, frozen=True, kw_only=True)
 class RuntimeCapabilities:
     researcher: ResearcherCapabilities
+    deep_reader: DeepReaderCapabilities
     completion_checker: CompletionCheckerCapabilities
     delivery: DeliveryCapabilities
 
@@ -562,19 +696,38 @@ def build_runtime_capabilities(
     source_access_provider: SourceAccessProvider | None,
     context_limits: ContextLimits = ContextLimits(),
     audit_sink: AuditSink | None = None,
+    usage_store: OperationalUsageStore | None = None,
+    reading_work: ReadingWorkStore | None = None,
+    provider_concurrency: int = 4,
 ) -> RuntimeCapabilities:
     """Compose narrow façades while keeping persistence primitives internal."""
 
-    effective_audit_sink = (
-        audit_sink if audit_sink is not None else LocalAuditLog(repository.root)
+    local_audit_log = LocalAuditLog(repository.root)
+    effective_audit_sink = audit_sink if audit_sink is not None else local_audit_log
+    if (
+        not isinstance(provider_concurrency, int)
+        or isinstance(provider_concurrency, bool)
+        or provider_concurrency < 1
+    ):
+        raise ValueError("provider_concurrency must be a positive integer")
+    effective_usage_store = usage_store or OperationalUsageStore(repository.root)
+    effective_reading_work = reading_work or ReadingWorkStore(
+        repository.root.parent / "scratch"
     )
+    provider_semaphore = BoundedSemaphore(provider_concurrency)
     research_commands = ResearchCommands(repository, effective_audit_sink)
     source_access = SourceAccessService(
         repository,
         source_access_provider,
+        effective_usage_store,
         effective_audit_sink,
+        provider_semaphore,
     )
-    context = ContextProjectionService(repository, limits=context_limits)
+    context = ContextProjectionService(
+        repository,
+        limits=context_limits,
+        usage_store=effective_usage_store,
+    )
     delivery_commands = DeliveryCommands(
         repository,
         artifact_store,
@@ -586,11 +739,20 @@ def build_runtime_capabilities(
             PaperSearchService(
                 repository,
                 paper_search_provider,
+                effective_usage_store,
                 effective_audit_sink,
+                provider_semaphore,
             ),
             source_access,
             context,
             repository,
+            effective_reading_work,
+            local_audit_log,
+        ),
+        deep_reader=DeepReaderCapabilities(
+            source_access,
+            repository,
+            effective_reading_work,
         ),
         completion_checker=CompletionCheckerCapabilities(
             research_commands,

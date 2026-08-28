@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
+from contextlib import nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
+from threading import BoundedSemaphore
 from typing import Protocol
 
 from my_search_harness.domain.model import (
@@ -15,6 +16,7 @@ from my_search_harness.domain.model import (
 )
 
 from .audit import AuditEvent, AuditScalar, AuditSink, append_audit
+from .operational_usage import OperationalUsageLimitError, OperationalUsageStore
 from .persistence import JsonResearchRunRepository, RevisionConflictError
 
 
@@ -85,7 +87,7 @@ class SourceAccessRejectedError(RuntimeError):
 
 
 class SourceAccessAttemptError(RuntimeError):
-    """An accounted source attempt failed after its revision was committed."""
+    """An accounted source attempt failed without mutating Research State."""
 
     def __init__(
         self,
@@ -96,6 +98,12 @@ class SourceAccessAttemptError(RuntimeError):
         super().__init__(f"source access attempt failed: {failure_kind.value}")
         self.state_revision = state_revision
         self.failure_kind = failure_kind
+
+    @property
+    def observed_revision(self) -> int:
+        """Semantic revision observed before the provider attempt."""
+
+        return self.state_revision
 
 
 class SourceAccessProvider(Protocol):
@@ -125,14 +133,25 @@ class SourceAccessProvider(Protocol):
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class InspectSourceResult:
+    # ``state_revision`` is retained as a CLI compatibility field. New
+    # adapters expose the more precise ``observed_revision`` name.
     state_revision: int
     outline: SourceOutline
+
+    @property
+    def observed_revision(self) -> int:
+        return self.state_revision
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ReadSourceResult:
+    # See InspectSourceResult.state_revision.
     state_revision: int
     source_content: SourceContent
+
+    @property
+    def observed_revision(self) -> int:
+        return self.state_revision
 
 
 class SourceAccessService:
@@ -142,21 +161,25 @@ class SourceAccessService:
         self,
         repository: JsonResearchRunRepository,
         provider: SourceAccessProvider | None,
+        usage_store: OperationalUsageStore,
         audit_sink: AuditSink | None = None,
+        provider_semaphore: BoundedSemaphore | None = None,
     ) -> None:
         self._repository = repository
         self._provider = provider
+        self._usage_store = usage_store
         self._audit_sink = audit_sink
+        self._provider_semaphore = provider_semaphore
 
     def inspect_source(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         paper_ref: str,
     ) -> InspectSourceResult:
         current, source = self._validate_common(
             run_id,
-            expected_revision,
+            basis_revision,
             paper_ref,
             operation="inspect_source",
         )
@@ -169,76 +192,76 @@ class SourceAccessService:
                 failure_kind=exc.failure_kind,
             ) from None
 
-        attempted_revision = self._record_attempt(
+        self._reserve_attempt(
             current,
-            expected_revision,
             _SOURCE_INSPECT_ATTEMPTS,
         )
         try:
-            outline = provider.inspect_source(paper_ref, source)
+            with self._provider_semaphore or nullcontext():
+                outline = provider.inspect_source(paper_ref, source)
         except SourceAccessProviderError as exc:
             self._audit_attempt(
                 run_id,
-                attempted_revision,
+                current.state_revision,
                 action="source_inspect_attempt",
                 paper_ref=paper_ref,
                 outcome="FAILURE",
                 provider_outcome=exc.failure_kind.value,
             )
             raise SourceAccessAttemptError(
-                state_revision=attempted_revision,
+                state_revision=current.state_revision,
                 failure_kind=exc.failure_kind,
             ) from None
         except Exception:
             self._audit_attempt(
                 run_id,
-                attempted_revision,
+                current.state_revision,
                 action="source_inspect_attempt",
                 paper_ref=paper_ref,
                 outcome="FAILURE",
                 provider_outcome=SourceAccessFailureKind.SOURCE_UNAVAILABLE.value,
             )
             raise SourceAccessAttemptError(
-                state_revision=attempted_revision,
+                state_revision=current.state_revision,
                 failure_kind=SourceAccessFailureKind.SOURCE_UNAVAILABLE,
             ) from None
 
         if not self._valid_outline(outline, paper_ref):
             self._audit_attempt(
                 run_id,
-                attempted_revision,
+                current.state_revision,
                 action="source_inspect_attempt",
                 paper_ref=paper_ref,
                 outcome="FAILURE",
                 provider_outcome=SourceAccessFailureKind.INVALID_RESPONSE.value,
             )
             raise SourceAccessAttemptError(
-                state_revision=attempted_revision,
+                state_revision=current.state_revision,
                 failure_kind=SourceAccessFailureKind.INVALID_RESPONSE,
             )
         self._audit_attempt(
             run_id,
-            attempted_revision,
+            current.state_revision,
             action="source_inspect_attempt",
             paper_ref=paper_ref,
             outcome="SUCCESS",
             provider_outcome="SUCCESS",
         )
         return InspectSourceResult(
-            state_revision=attempted_revision,
+            state_revision=current.state_revision,
             outline=outline,
         )
 
     def read_source(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         paper_ref: str,
         locator: SourceLocator | None = None,
     ) -> ReadSourceResult:
         current, source = self._validate_common(
             run_id,
-            expected_revision,
+            basis_revision,
             paper_ref,
             operation="read_source",
         )
@@ -252,17 +275,17 @@ class SourceAccessService:
                 failure_kind=exc.failure_kind,
             ) from None
 
-        attempted_revision = self._record_attempt(
+        self._reserve_attempt(
             current,
-            expected_revision,
             _SOURCE_READ_ATTEMPTS,
         )
         try:
-            content = provider.read_source(paper_ref, source, locator)
+            with self._provider_semaphore or nullcontext():
+                content = provider.read_source(paper_ref, source, locator)
         except SourceAccessProviderError as exc:
             self._audit_attempt(
                 run_id,
-                attempted_revision,
+                current.state_revision,
                 action="source_read_attempt",
                 paper_ref=paper_ref,
                 locator=locator,
@@ -270,13 +293,13 @@ class SourceAccessService:
                 provider_outcome=exc.failure_kind.value,
             )
             raise SourceAccessAttemptError(
-                state_revision=attempted_revision,
+                state_revision=current.state_revision,
                 failure_kind=exc.failure_kind,
             ) from None
         except Exception:
             self._audit_attempt(
                 run_id,
-                attempted_revision,
+                current.state_revision,
                 action="source_read_attempt",
                 paper_ref=paper_ref,
                 locator=locator,
@@ -284,14 +307,14 @@ class SourceAccessService:
                 provider_outcome=SourceAccessFailureKind.SOURCE_UNAVAILABLE.value,
             )
             raise SourceAccessAttemptError(
-                state_revision=attempted_revision,
+                state_revision=current.state_revision,
                 failure_kind=SourceAccessFailureKind.SOURCE_UNAVAILABLE,
             ) from None
 
         if not self._valid_content(content, paper_ref, locator):
             self._audit_attempt(
                 run_id,
-                attempted_revision,
+                current.state_revision,
                 action="source_read_attempt",
                 paper_ref=paper_ref,
                 locator=locator,
@@ -299,12 +322,12 @@ class SourceAccessService:
                 provider_outcome=SourceAccessFailureKind.INVALID_RESPONSE.value,
             )
             raise SourceAccessAttemptError(
-                state_revision=attempted_revision,
+                state_revision=current.state_revision,
                 failure_kind=SourceAccessFailureKind.INVALID_RESPONSE,
             )
         self._audit_attempt(
             run_id,
-            attempted_revision,
+            current.state_revision,
             action="source_read_attempt",
             paper_ref=paper_ref,
             locator=locator,
@@ -312,22 +335,22 @@ class SourceAccessService:
             provider_outcome="SUCCESS",
         )
         return ReadSourceResult(
-            state_revision=attempted_revision,
+            state_revision=current.state_revision,
             source_content=content,
         )
 
     def _validate_common(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         paper_ref: str,
         *,
         operation: str,
     ) -> tuple[ResearchRun, PaperSource]:
         current = self._repository.load(run_id)
-        if current.state_revision != expected_revision:
+        if basis_revision is not None and current.state_revision != basis_revision:
             raise RevisionConflictError(
-                f"expected revision {expected_revision}, found "
+                f"basis revision {basis_revision} is stale; found "
                 f"{current.state_revision}"
             )
         if current.lifecycle not in {
@@ -352,24 +375,23 @@ class SourceAccessService:
             raise SourceAccessRejectedError("source access provider is not configured")
         return self._provider
 
-    def _record_attempt(
+    def _reserve_attempt(
         self,
         current: ResearchRun,
-        expected_revision: int,
         resource_key: str,
-    ) -> int:
-        current_usage = current.resources.usage.get(resource_key, 0)
+    ) -> None:
         local_limit = current.resources.limits.get(resource_key)
-        if local_limit is not None and current_usage >= local_limit:
+        try:
+            self._usage_store.reserve(
+                current.id,
+                resource_key,
+                local_limit,
+                legacy_usage=current.resources.usage,
+            )
+        except OperationalUsageLimitError:
             raise SourceAccessRejectedError(
                 f"{resource_key.replace('_', ' ')} limit is exhausted"
-            )
-
-        attempted = deepcopy(current)
-        attempted.state_revision = current.state_revision + 1
-        attempted.resources.usage[resource_key] = current_usage + 1
-        self._repository.save(attempted, expected_revision)
-        return attempted.state_revision
+            ) from None
 
     def _audit_attempt(
         self,

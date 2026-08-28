@@ -25,6 +25,7 @@ from my_search_harness.domain.model import (
 )
 
 from .persistence import JsonResearchRunRepository, RevisionConflictError
+from .operational_usage import OperationalUsageStore
 
 
 class ContextProjectionError(RuntimeError):
@@ -425,10 +426,12 @@ class ContextProjectionService:
         repository: JsonResearchRunRepository,
         *,
         limits: ContextLimits = ContextLimits(),
+        usage_store: OperationalUsageStore | None = None,
     ) -> None:
         self._validate_limits(limits)
         self._repository = repository
         self._limits = limits
+        self._usage_store = usage_store
 
     def view(
         self,
@@ -671,13 +674,21 @@ class ContextProjectionService:
             if gap.resolution is None
         }
         landscape = run.literature_landscape
+        usage = (
+            self._usage_store.view(
+                run.id,
+                legacy_usage=run.resources.usage,
+            ).usage
+            if self._usage_store is not None
+            else tuple(sorted(run.resources.usage.items()))
+        )
         return ResearchView(
             state_revision=run.state_revision,
             lifecycle=run.lifecycle,
             contract=self._contract_context(run),
             resources=ResourceContext(
                 limits=tuple(sorted(run.resources.limits.items())),
-                usage=tuple(sorted(run.resources.usage.items())),
+                usage=usage,
             ),
             approach_families=self._page(
                 run,

@@ -78,6 +78,9 @@ _bootstrap_runtime()
 from my_search_harness.runtime.credentials import (  # noqa: E402
     resolve_deepxiv_token,
 )
+from my_search_harness.runtime.adapter_security import (  # noqa: E402
+    safe_message as _safe_message,
+)
 
 _token = resolve_deepxiv_token()
 if _token is not None and not os.environ.get("DEEPXIV_TOKEN", "").strip():
@@ -101,11 +104,13 @@ from my_search_harness.runtime import (  # noqa: E402
     ContextContinuation,
     ContextSection,
     CreateRunRequest,
+    DeepReadResult,
     IntegrityDisposition,
     LocalAuditLog,
     LocalV1Runtime,
     NewBlockingGap,
     PaperSearchHit,
+    PaperUnderstanding,
     PutApproachFamily,
     PutInvestigationGap,
     PutLandscapeFinding,
@@ -181,25 +186,6 @@ def _jsonable(value: object) -> object:
 def _emit(stream: TextIO, payload: Mapping[str, object]) -> None:
     stream.write(json.dumps(_jsonable(payload), ensure_ascii=False, sort_keys=True))
     stream.write("\n")
-
-
-def _safe_message(value: Exception | str) -> str:
-    """Redact the DeepXiv token from any error message or reason string.
-
-    Accepts either an Exception (its ``str()`` form) or an already-extracted
-    reason string. The adapter already sanitizes provider responses into a
-    safe description before raising, but a defensive redaction here ensures
-    a token that somehow reached the message can never leak through the CLI
-    error JSON.
-    """
-    if isinstance(value, str):
-        message = value
-    else:
-        message = str(value) or value.__class__.__name__
-    token = os.environ.get("DEEPXIV_TOKEN")
-    if token:
-        message = message.replace(token, "[REDACTED]")
-    return message
 
 
 def _load_input(path: str) -> dict[str, object]:
@@ -441,6 +427,53 @@ def _optional_grounded_statements(
     )
 
 
+def _deep_read_result(value: Mapping[str, object]) -> DeepReadResult:
+    _shape(
+        value,
+        required=frozenset(
+            {"paper_understanding", "answer_to_current_uncertainty"}
+        ),
+        optional=frozenset(
+            {"unexpected_discoveries", "unresolved_source_limits"}
+        ),
+    )
+    raw_understanding = value["paper_understanding"]
+    if not isinstance(raw_understanding, dict):
+        raise AdapterInputError("paper_understanding must be an object")
+    _shape(
+        raw_understanding,
+        required=frozenset({"summary", "relevance_to_current_question"}),
+        optional=frozenset(
+            {"contributions", "key_results", "limitations", "material_conditions"}
+        ),
+    )
+    return DeepReadResult(
+        paper_understanding=PaperUnderstanding(
+            summary=_string(raw_understanding["summary"], "summary"),
+            relevance_to_current_question=_string(
+                raw_understanding["relevance_to_current_question"],
+                "relevance_to_current_question",
+            ),
+            contributions=_optional_grounded_statements(
+                raw_understanding, "contributions"
+            ),
+            key_results=_optional_grounded_statements(raw_understanding, "key_results"),
+            limitations=_optional_grounded_statements(raw_understanding, "limitations"),
+            material_conditions=_optional_grounded_statements(
+                raw_understanding, "material_conditions"
+            ),
+        ),
+        answer_to_current_uncertainty=_string(
+            value["answer_to_current_uncertainty"],
+            "answer_to_current_uncertainty",
+        ),
+        unexpected_discoveries=_optional_strings(value, "unexpected_discoveries"),
+        unresolved_source_limits=_optional_strings(
+            value, "unresolved_source_limits"
+        ),
+    )
+
+
 def _related_refs(value: Mapping[str, object]) -> frozenset[str]:
     has_v2 = "related_refs" in value
     has_v1 = "approach_refs" in value
@@ -638,11 +671,14 @@ def _brief_repair_feedback(value: object) -> BriefRepairFeedback:
     _shape(
         value,
         required=frozenset({"problem"}),
-        optional=frozenset({"location"}),
+        optional=frozenset({"location", "attribution_note"}),
     )
     return BriefRepairFeedback(
         problem=_string(value["problem"], "feedback.problem"),
         location=_optional_string(value.get("location"), "feedback.location"),
+        attribution_note=_optional_string(
+            value.get("attribution_note"), "feedback.attribution_note"
+        ),
     )
 
 
@@ -799,6 +835,31 @@ def _parser() -> argparse.ArgumentParser:
     mutation = commands.add_parser("apply-research-mutation")
     _add_run_revision(mutation)
     mutation.add_argument("--input", required=True)
+
+    create_assignment = commands.add_parser("create-reading-assignment")
+    _add_run_revision(create_assignment)
+    create_assignment.add_argument("--paper-ref", required=True)
+    create_assignment.add_argument("--focus", required=True)
+    create_assignment.add_argument("--context", default="")
+
+    get_result = commands.add_parser("get-reading-result")
+    get_result.add_argument("--run-id", required=True)
+    get_result.add_argument("--assignment-ref", required=True)
+
+    reader_assignment = commands.add_parser("reader-get-assignment")
+    reader_assignment.add_argument("--assignment-ref", required=True)
+
+    reader_inspect = commands.add_parser("reader-inspect-source")
+    reader_inspect.add_argument("--assignment-ref", required=True)
+
+    reader_read = commands.add_parser("reader-read-source")
+    reader_read.add_argument("--assignment-ref", required=True)
+    reader_read.add_argument("--locator-kind")
+    reader_read.add_argument("--locator-value")
+
+    reader_submit = commands.add_parser("reader-submit-result")
+    reader_submit.add_argument("--assignment-ref", required=True)
+    reader_submit.add_argument("--input", required=True)
 
     for name in (
         "inspect-source",
@@ -980,6 +1041,16 @@ def _research_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> obj
                 reason=_optional_string(value.get("reason"), "reason"),
             ),
         )
+    if command == "create-reading-assignment":
+        return researcher.create_reading_assignment(
+            args.run_id,
+            args.expected_revision,
+            args.paper_ref,
+            args.focus,
+            args.context,
+        )
+    if command == "get-reading-result":
+        return researcher.get_reading_result(args.run_id, args.assignment_ref)
     if command == "inspect-source":
         return researcher.inspect_source(
             args.run_id, args.expected_revision, args.paper_ref
@@ -1330,6 +1401,14 @@ _RESEARCH_COMMANDS = {
     "reopen-gap",
     "set-paper-status",
     "request-completion",
+    "create-reading-assignment",
+    "get-reading-result",
+}
+_READER_COMMANDS = {
+    "reader-get-assignment",
+    "reader-inspect-source",
+    "reader-read-source",
+    "reader-submit-result",
 }
 _COMPLETION_COMMANDS = {
     "completion-view",
@@ -1364,6 +1443,8 @@ _EXTERNAL_COMMANDS = {
     "read-source",
     "completion-read-source",
     "delivery-read-source",
+    "reader-inspect-source",
+    "reader-read-source",
 }
 _WIKI_COMMANDS = {
     "wiki-query",
@@ -1457,6 +1538,18 @@ def _execute(
         return _wiki_dispatch(args, runtime)
     if args.command in _RESEARCH_COMMANDS:
         return _research_dispatch(args, runtime)
+    if args.command in _READER_COMMANDS:
+        reader = runtime.deep_reader
+        if args.command == "reader-get-assignment":
+            return reader.get_assignment(args.assignment_ref)
+        if args.command == "reader-inspect-source":
+            return reader.inspect_source(args.assignment_ref)
+        if args.command == "reader-read-source":
+            return reader.read_source(args.assignment_ref, _locator_args(args))
+        return reader.submit_result(
+            args.assignment_ref,
+            _deep_read_result(_load_input(args.input)),
+        )
     if args.command in _COMPLETION_COMMANDS:
         return _completion_dispatch(args, runtime)
     if args.command in _DELIVERY_COMMANDS:

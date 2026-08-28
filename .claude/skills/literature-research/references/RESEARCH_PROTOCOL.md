@@ -380,21 +380,21 @@ subagent/task capability, assign one read-only Deep Reader per Paper. Without re
 parallelism, retain the same permissions instead of inventing a Python WorkerPool,
 ReaderQueue, Task entity, or fallback state machine.
 
-Each Reader receives bounded temporary Context: selected Paper identity, relevant
-Contract requirements, current uncertainty/Gap when present, minimal relevant
-Approach/Finding semantics, and a specific source need. The cold-start wave may use the
-Contract plus map-building objective. It returns paper-local grounded understanding:
-problem, mechanism, contribution, conditions, results, limitations, Primary Source
-locations, Contract relevance, and bottom-up discoveries outside the initial question.
+Each Reader receives one immutable `ReadingAssignment`: an `assignment_ref`, run and
+Paper binding, semantic `basis_revision`, specific focus, and minimal context such as a
+relevant Contract requirement or current uncertainty. The cold-start wave may use the
+Contract plus map-building objective. Runtime persists the assignment before delegation,
+so a Reader starts by loading the exact work order rather than relying on conversational
+handoff. It returns paper-local grounded understanding: problem, mechanism, contribution,
+conditions, results, limitations, Primary Source locations, Contract relevance, and
+bottom-up discoveries outside the initial question.
 
-### Ephemeral Deep Reader handoff
+### Persisted, non-authoritative Deep Reader handoff
 
-Use one lightweight handoff shape so parallel paper-local results can be compared without
-creating another State model:
+Use one typed `DeepReadResult` shape so parallel paper-local results can be recovered and
+compared without creating another State model:
 
 ```yaml
-paper_ref: paper_...
-
 paper_understanding:
   summary: ...
   relevance_to_current_question: ...
@@ -417,6 +417,12 @@ paper_understanding:
         - kind: ...
           value: ...
 
+  material_conditions:
+    - statement: ...
+      locators:
+        - kind: ...
+          value: ...
+
 answer_to_current_uncertainty: ...
 
 unexpected_discoveries:
@@ -426,16 +432,23 @@ unresolved_source_limits:
   - ...
 ```
 
+The Agent payload does not contain `run_id`, `paper_ref`, `basis_revision`, or
+`assignment_ref`. Runtime stamps those envelope fields from the immutable
+`ReadingAssignment`; the Reader cannot redirect or relabel its result.
+
 `paper_understanding` is paper-local; `answer_to_current_uncertainty` explains what the
 read resolved or qualified. `unexpected_discoveries` lets a Reader surface a mechanism,
 moderator, or contradiction outside the initial question without creating a Finding or
 Gap. `unresolved_source_limits` names unavailable appendices, unclear conditions, or
 other Primary Source boundaries.
 
-This handoff is ephemeral. It is not authoritative Research State, has no stable
-identity, and is not a `PaperEvidenceArtifact`. The Main Researcher decides which content
+Runtime writes the result once at
+`scratch/<run_id>/reading/<assignment_ref>/result.json`. Retrying the same canonical
+payload is idempotent; a different second payload conflicts. The result is persisted for
+coordination and recovery, but it is not authoritative Research State and is not a
+`PaperEvidenceArtifact`. Main retrieves it by `assignment_ref` and decides which content
 becomes PaperAnalysis and which cross-paper interpretations enter Landscape or
-InvestigationGap. Do not persist or validate the handoff.
+InvestigationGap. Submitting or reading it never advances `state_revision`.
 
 **Deep Reader owns:** paper-local problem, mechanism, contributions, results, conditions,
 limitations, source locations, current-question answer, and unexpected paper-local
@@ -447,7 +460,7 @@ Gaps, Paper disposition, and global synthesis.
 
 ### Language at durable State admission
 
-The Deep Reader's ephemeral handoff serves accurate paper-local understanding first. It
+The Deep Reader's non-authoritative result serves accurate paper-local understanding first. It
 may preserve canonical terminology from the Primary Source; it is not publishable prose
 and does not need to translate every English term merely for surface uniformity.
 
@@ -477,9 +490,10 @@ importance, decide final taxonomy or consensus, create the final Finding/OpenPro
 resolve a Gap, choose Delivery prominence, or mutate authoritative State.
 
 The unresolved candidates — `ACTIVE + analysis is None` — are the **Reading Frontier**.
-It is a derived view of current State, not a persisted queue: the Harness has no
-`ReadingTask`, `ReadingPlan`, `ReadingRound`, or reading subsystem. At any moment the
-Frontier is "every retained paper that is neither integrated nor retired." A material
+It is a derived view of current State, not a persisted queue. Persisted
+ReadingAssignments coordinate paper-local work; they do not define Frontier membership,
+create a second lifecycle, or become a `ReadingPlan`. At any moment the Frontier is
+"every retained paper that is neither integrated nor retired." A material
 candidate on the Frontier cannot silently disappear: it must end `ACTIVE+analyzed` or
 `RETIRED+reason`.
 
@@ -506,8 +520,9 @@ After Readers finish, the Main Researcher reloads latest authoritative State and
 performs cross-paper synthesis. It may update PaperAnalysis, create/refine/retract
 Approaches, Findings, and OpenProblems, create/resolve/reopen Gaps, reconsider source
 relations, and change Paper dispositions. It submits the coherent result as one atomic
-semantic mutation. Search/source accounting may advance revision during a reading wave;
-a revision conflict requires reload and re-synthesis, never Python semantic merge.
+semantic mutation. Search/source accounting and reading work never advance semantic
+revision. A concurrent semantic writer can still cause a revision conflict; that
+requires reload and re-synthesis, never Python semantic merge.
 
 ## Evidence acquisition
 
@@ -602,44 +617,52 @@ reasoning. Synthesis is what turns a search loop into a research loop.
 
 ## State and revision discipline
 
-Every mutation is optimistic and revision-bound. Use the revision returned by the last
-command. Search and source access count external attempts before making the call, so a
-failed attempt can still produce a newer revision. Treat revision errors as a signal to
-view State, reassess/re-synthesize against the latest aggregate, and submit a new batch;
-never as permission to alter persistence directly or ask Python to merge semantics. A
-cognitive reading wave is not a `state_revision`: external accounting may legitimately
-advance revision while Readers work.
+Every semantic mutation is optimistic and revision-bound. Use the revision returned by
+the last semantic command, and treat conflicts as a signal to view State,
+reassess/re-synthesize against the latest aggregate, and submit a new batch. Search and
+source access reserve attempts in a separately locked `usage.json` ledger before calling
+the provider; success and failure leave `state.json` bytes and `state_revision`
+unchanged. Reading assignment/result persistence is likewise non-semantic. An operation's
+`observed_revision` reports its State snapshot, not a new revision. Never alter
+persistence directly or ask Python to merge semantics.
 
 The run workspace is authoritative. Conversation history, scratch notes, and search hit
 output are not. Resume by viewing state, inspecting stable references, reading current
 open gaps, and consulting `audit-history` for external attempt parameters.
 
 `<workspace>/runs/<run_id>/` is Runtime-owned persisted run data. Of it, only
-`state.json` is authoritative Research State; `events.jsonl` is Runtime-owned
-audit history and `artifacts/` is Runtime-owned delivery artifacts — neither is
-an event-sourcing log or a second Research State truth source. Everything else
-is disposable: command inputs and any explicit stdout captures belong in
-`<workspace>/scratch/`, never in the project root, the repository root, or the
-Skill directory. `scratch/` is working area, not a second knowledge store —
-deleting it must not change authoritative state, and a run can be recovered
-from `runs/<run_id>/` alone.
+`state.json` is authoritative Research State. `usage.json` is independently locked
+operational accounting; `events.jsonl` is audit history; and `artifacts/` contains the
+canonical pass-scoped published delivery snapshot. `delivery/report_session.json` is mutable,
+non-authoritative Delivery work-product persistence: its Brief, Manuscript, reviews,
+input digests and retry receipts never advance `state_revision`. A published REPORT is
+an immutable certified snapshot within its Delivery pass; metadata binds DeliveryBasis,
+publication `state_revision`, content, Brief and Manuscript versions, plus Reader/Integrity
+version-binding certification identities. Reopening Delivery makes the old canonical
+artifact stale, and a later successful publication supersedes it. None is an event-sourcing log or a second Research State truth
+source. Command inputs and explicit stdout captures belong in `<workspace>/scratch/`,
+never in the project root, repository root, or Skill directory. Runtime also owns
+`scratch/<run_id>/reading/` for immutable assignments and write-once results. Deleting
+scratch can discard unfinished paper-local work but must not change State, usage, events,
+or artifacts; global cognition remains recoverable from `runs/<run_id>/`.
 
 ## Completion and delivery
 
 The Researcher requests completion only after it can point to structured evidence for
 each contract requirement and explain known limits. Before requesting completion, close
 the Reading Frontier: every retained paper must be `ACTIVE+analyzed` or
-`RETIRED+reason`. The Harness enforces this as a hard gate — `request-completion` is
+`RETIRED+reason`. The Harness enforces this as a hard gate —
+`research_request_completion` is
 rejected while any ACTIVE paper lacks a `PaperAnalysis`, listing the unresolved
 candidates. Analyze or retire them first. This is deterministic state consistency, not a
 paper count or sufficiency score: the gate asks "is the corpus closed?" not "is the
 corpus large enough?"
 
-A fresh checker then follows `COMPLETION_GUIDE.md`; it cannot search or mutate research
-state. `completion-view` exposes every retained paper — not only representative ones —
+A fresh fixed `completion-checker` Agent then follows `COMPLETION_GUIDE.md`; it cannot
+search or mutate research state. `completion_view` exposes every retained paper — not only representative ones —
 as a per-paper closure summary (`research_status`, `has_analysis`, `retirement_reason`),
 so the checker can judge candidate closure across the whole corpus, not merely whether
-the read papers were enough. Detailed `PaperAnalysis` stays behind `completion-inspect`.
+the read papers were enough. Detailed `PaperAnalysis` stays behind `completion_inspect`.
 
 Completion applies two semantic views. Forward research sufficiency asks whether the
 State covers the Contract's major field structure, important uncertainties,
@@ -656,13 +679,23 @@ semantic stages, resolves citations deterministically, publishes the artifact, v
 it, and closes the run. Unsupported report content returns to Research instead of being
 repaired through prose alone.
 
+Reader repair routing preserves both phases: the frozen Phase 1 issues state what failed,
+the reader effect and location; Phase 2 supplies only `MANUSCRIPT | BRIEF` ownership and
+an attribution note. Runtime projects both to the repair role. Integrity PASS freezes
+Brief/Manuscript work products. After publication, only artifact validation and closure
+are legal in that Delivery pass.
+
 ## Recovery checklist
 
 On a resumed run:
 
-1. Call the lifecycle-appropriate view command.
-2. Record the current revision and current contract revision.
-3. Inspect open gaps and latest completion feedback.
-4. Inspect relevant approaches, findings, problems, and papers.
-5. Call `audit-history` to review search terms, date filters, offsets, and failed attempts.
-6. Select the next evidence need; do not repeat the previous session mechanically.
+1. Call `orchestrator_run_status`, which exposes routing metadata only.
+2. Route `RESEARCH` to `research_view`, `COMPLETION_CHECK` to a fresh fixed
+   completion checker with only `run_id` (the returned pending ref is routing
+   confirmation; `completion_view` resolves authoritative review input), `DELIVERY`
+   to `delivery_orchestrator_status`, and `CLOSED` to stop.
+3. Record the current revision and current contract revision when Research resumes.
+4. Inspect open gaps and latest completion feedback.
+5. Inspect relevant approaches, findings, problems, and papers.
+6. Call `research_audit_history` to review search terms, date filters, offsets, and failed attempts.
+7. Select the next evidence need; do not repeat the previous session mechanically.

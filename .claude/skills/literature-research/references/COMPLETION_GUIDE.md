@@ -1,17 +1,26 @@
 # Completion Guide
 
-Completion is an independent verification boundary. The checker must be freshly created
-after `request-completion` and must not inherit the Researcher's hidden chain of thought,
+Completion is an independent verification boundary. Spawn a fresh fixed
+`completion-checker` Agent after `research_request_completion`; it must not inherit the
+Researcher's hidden chain of thought,
 scratch material, or conversational confidence.
+
+After a process restart, Main must first call `orchestrator_run_status`. If lifecycle is
+`COMPLETION_CHECK`, spawn a fresh checker with only `run_id`; the returned
+`pending_completion_check_ref` is routing confirmation, while the checker obtains its
+authoritative pending context through `completion_view`. Do not try to recover the prior
+Agent conversation. If lifecycle is `RESEARCH`,
+resume Research instead. `DELIVERY` and `CLOSED` must be routed to their corresponding
+orchestration paths rather than guessed from a cached local step.
 
 ## Allowed evidence actions
 
 The checker may only use:
 
-- `completion-view` for the complete contract-facing projection;
-- `completion-inspect` for exact retained objects behind stable references;
-- `completion-read-source` for targeted verification of primary evidence;
-- `submit-completion` to record one verdict.
+- `completion_view` for the complete contract-facing projection;
+- `completion_inspect` for exact retained objects behind stable references;
+- `completion_read_source` for targeted verification of primary evidence;
+- `completion_submit` to record one verdict.
 
 It must not search, retain papers, add or edit analyses, create findings, resolve gaps,
 write the report, or modify persistence. If new work is needed, return CONTINUE with
@@ -26,8 +35,10 @@ open Gaps and retained evidence, not from the attempt history.
 
 Completion evaluates Primary Source grounding and verifiability, not historical tool
 invocation. The checker does not ask whether the Researcher previously called
-`inspect-source` or `read-source`; it uses `completion-inspect` and, where needed,
-`completion-read-source` to decide whether the current claim can be verified.
+`research_inspect_source` or `research_read_source`; it uses `completion_inspect` and,
+where needed, `completion_read_source` to decide whether the current claim can be verified.
+For these read-only snapshot calls, `basis_revision` names the state snapshot being read.
+Only semantic compare-and-swap writes use `expected_revision`.
 
 ## Evaluation criteria
 
@@ -72,12 +83,12 @@ Check all of the following:
    discovery path and the Gap is closed (`resolve-gap`), judge normally.
 10. The landscape can support the promised deliverable without inventing new research
     during report writing.
-11. Candidate closure holds across the whole retained corpus. `completion-view` exposes
+11. Candidate closure holds across the whole retained corpus. `completion_view` exposes
     every retained paper — not only representative ones — as a per-paper closure summary
     (`research_status`, `has_analysis`, `retirement_reason`). Judge the corpus, not just
     the read subset: every ACTIVE paper must have a `PaperAnalysis`, and every RETIRED
     paper must carry a `retirement_reason` defensible against the current Contract and
-    landscape. The hard gate at `request-completion` already blocks the obvious failure
+    landscape. The hard gate at `research_request_completion` already blocks the obvious failure
     (an ACTIVE paper with no analysis), so a paper reaching the checker as ACTIVE has
     been analyzed; the checker's job is the semantic judgment the gate cannot make —
     whether the analyzed set actually supports the landscape, and whether each retired
@@ -85,8 +96,8 @@ Check all of the following:
     failed with the gap recorded) rather than a rationalization for skipping work that
     mattered. For a retired paper whose loss could plausibly change a contract-facing
     judgment — a frontier/mechanism-novel candidate, a contradictory result, a
-    representative of a route not otherwise covered — use `completion-inspect` /
-    `completion-read-source` to spot-check that the retirement reason survives the
+    representative of a route not otherwise covered — use `completion_inspect` /
+    `completion_read_source` to spot-check that the retirement reason survives the
     evidence. This is risk-based, not exhaustive: a defensible retirement in a
     well-covered region needs no spot-check; a retirement that would change the
     landscape if wrong does.
@@ -129,7 +140,7 @@ the deficiency merely from whether a historical Researcher tool call is present.
 A retired paper whose `retirement_reason` does not survive the evidence is also a
 CONTINUE case — name the paper and why the retirement is indefensible (e.g., it
 represents a route not otherwise covered, or its loss would change a contract-facing
-judgment). The hard gate at `request-completion` already blocks ACTIVE+unanalyzed
+judgment). The hard gate at `research_request_completion` already blocks ACTIVE+unanalyzed
 papers, so this case concerns a RETIRED paper whose reason is a rationalization for
 skipping material work, not a structurally unresolved one.
 

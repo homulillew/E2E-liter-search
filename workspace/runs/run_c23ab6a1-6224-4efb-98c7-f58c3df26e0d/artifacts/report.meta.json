@@ -1,0 +1,13 @@
+{
+  "artifact_kind": "REPORT",
+  "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+  "content_sha256": "c94bed409951edf56c77020bcf5736056a896cf60a3033a13d07ec63e776af1b",
+  "delivery_basis": {
+    "completion_check_ref": "check_71647cbc-60e7-4aa1-8cce-5fdf2f0fbd88",
+    "type": "completion_pass"
+  },
+  "integrity_certification_sha256": "aa265037e92d106f69c107d6ee2f70231ae436f30e923e0fa0eb43ba57f85547",
+  "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1",
+  "publication_state_revision": 12,
+  "reader_certification_sha256": "bb567bd074300393510800cc147924efaa12a0d098ee44be876ccd0a9031f594"
+}

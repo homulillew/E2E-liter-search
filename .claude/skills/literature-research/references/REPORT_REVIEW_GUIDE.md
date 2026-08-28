@@ -15,13 +15,16 @@ Reviewer 不是“编辑老师”，也不是“风格打分器”。它问的�
 
 ## 两阶段冷读
 
-每个新 Manuscript 必须由新的 Reviewer instance 审查。任何 Manuscript 修改都会使旧 Reader PASS 失效。
+每个新 Manuscript 必须依次由两个不同的新 Reviewer instance 审查：固定
+`report-reader-blind` 只执行 Phase 1，另一个新建的固定
+`report-reader-brief-check` 只执行 Phase 2。任何 Manuscript 修改都会使旧 Reader
+PASS 失效，并要求重新创建这两个 Reviewer。
 
 两阶段不能倒置：如果一开始就读取 Brief，Reviewer 会知道作者意图并自动替文章补全缺失逻辑，削弱 first-time-reader validation。
 
 ```text
-Phase 1 — Blind Read：不看 Brief，重建读者实际获得的认知结构
-Phase 2 — Brief Check：读取 Brief 与 Contract，判断认知差异发生在哪一层
+Phase 1 — `blind_reader_get_input` / `blind_reader_submit`：不看 Brief，重建读者实际获得的认知结构
+Phase 2 — `brief_check_get_input` / `brief_check_submit`：读取 frozen Blind Read、Brief 与 Contract，判断认知差异发生在哪一层
 ```
 
 ## Phase 1 — Blind Read
@@ -225,6 +228,21 @@ NEW Reviewer
 不能让同一 Reviewer 直接确认“我看到你按我说的改了，所以 PASS”。
 
 Reader PASS 属于具体版本产物，不属于流程阶段。
+
+当 Phase 2 归因到 `MANUSCRIPT` 或 `BRIEF` 时，Runtime 传给修复角色的是两部分信息：
+
+- Phase 1 `ReaderIssue.observation + reader_effect + location`，说明具体哪里、如何阻碍理解；
+- Phase 2 `rationale` 作为 `attribution_note`，只说明为什么该层拥有修复责任。
+
+归因说明不得替代、压缩或改写 frozen blocking issues。没有 Phase 1 blocker 时，Phase 2
+不能凭空创建 repair target。完全相同的 blind/brief-check submission 可以幂等重试，
+不同 payload 的第二次提交必须 fail closed。
+
+发布后的 REPORT 是绑定 DeliveryBasis、publication `state_revision`、Brief/Manuscript
+digest 与 Reader/Integrity certification identity 的 pass-scoped 不可变快照；这些
+certification digest 证明版本绑定，不是 reviewer private reasoning 的 hash。
+`report_session.json` 仍只是非权威 Delivery work product。重新打开 Delivery 后旧
+canonical 快照对新 pass 失效，新的认证发布会 supersede 它。
 
 ## 最终原则
 

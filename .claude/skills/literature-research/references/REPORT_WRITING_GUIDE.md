@@ -134,9 +134,9 @@ Authoring 从 Brief 与 accepted field semantics 出发，先确定当前要让�
 
 如果高层语义已足以完成当前认知任务，就保持在该抽象层，不为“技术感”继续加细节。
 
-如果仍缺少机制、条件、代表实现或证据边界，再按 stable ref 使用 `delivery-inspect` 获取相关 Research object 与 PaperAnalysis。PaperAnalysis 与其中的 GroundedStatement 是论文级技术物化的主要入口。
+如果仍缺少机制、条件、代表实现或证据边界，再按 stable ref 使用 `authoring_inspect` 获取相关 Research object 与 PaperAnalysis。PaperAnalysis 与其中的 GroundedStatement 是论文级技术物化的主要入口。
 
-只有当 PaperAnalysis / GroundedStatement 仍不足以支撑当前解释所需的精度或必要细节时，才使用 targeted `delivery-read-source`，例如恢复精确数字、实验设置、公式、算法步骤、作者明确陈述的 limitation 或其他 source-level detail。
+只有当 PaperAnalysis / GroundedStatement 仍不足以支撑当前解释所需的精度或必要细节时，才使用 targeted `authoring_read_source`，例如恢复精确数字、实验设置、公式、算法步骤、作者明确陈述的 limitation 或其他 source-level detail。
 
 ```text
 accepted field semantics
@@ -303,18 +303,25 @@ Brief 没有指定具体论文、数字、公式、表格、heading、section �
 
 Authoring 应先使用 accepted semantics 与合理的 targeted evidence drilldown 尝试忠实实现 Brief。
 
-只有当当前认知设计本身无法被忠实实现时，才使用 `submit-brief-insufficient` 返回 Report Constructor。例如：
+只有当当前认知设计本身无法被忠实实现时，才使用 `authoring_submit_brief_insufficient` 返回 Report Constructor。例如：
 
 - `frame` 无法组织 accepted major semantics，却必须换一个新的全文解释框架；
 - `promise` 要求一个 accepted Research State 无法支持的重要认知；
 - `arc` 要求的认知依赖与 accepted semantics 实质冲突；
 - faithful realization 必须改变 Brief 的 audience / promise / frame / arc / focus。
 
-提交中性的 `problem` 与可选 `location`，描述为什么认知设计无法实现；不要把 Authoring 私有的写作方案、paper list、指定 heading 或局部改稿方案传给 Constructor。
+提交中性的 `problem` 与可选 `location`，描述为什么认知设计无法实现；不要把 Authoring 私有的写作方案、paper list、指定 heading 或局部改稿方案传给 Constructor。若修复来自 Reader，Authoring 收到的 `problem` 必须保留 Phase 1 的 observation 与 reader effect，`location` 原样保留，Phase 2 rationale 仅作为 `attribution_note`，不能覆盖具体问题。
 
 如果 targeted source reading 暴露出可能的 Research-level semantic defect，Authoring 不自行修改 accepted research judgment。将其作为无法忠实实现当前 Brief 的上游问题返回，由 Constructor 判断是否能够重建 Brief，或必须返回 Research。
 
 正文实现本身的问题——材料选错、解释过浅或过深、结构不清、表格使用不当、语言不自然——由 Authoring 自行修复，不应升级成 Brief 问题。
+
+每次 canonical submission 都绑定 `input_digest`。响应丢失时可以原样重试同一 payload；
+Runtime 会返回原 semantic receipt。同一 digest 携带不同 payload 会冲突，过期 digest 不能
+被 compatibility adapter 自动重绑。Integrity PASS 后 Manuscript 已冻结；发布 artifact
+认证的是当时通过 Reader 与 Integrity 的精确 Brief/Manuscript render，并绑定发布时的
+Delivery-pass `state_revision`，而不是之后的草稿。重新打开 Delivery 后旧 canonical artifact
+对新 pass 失效；新认证发布会替代它。
 
 ## 最终原则
 

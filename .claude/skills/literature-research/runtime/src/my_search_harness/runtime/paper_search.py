@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from copy import deepcopy
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
+from threading import BoundedSemaphore
 from typing import Protocol
 
 from my_search_harness.domain.model import LifecycleMode, ResearchRun
 
 from .audit import AuditEvent, AuditScalar, AuditSink, append_audit
+from .operational_usage import OperationalUsageLimitError, OperationalUsageStore
 from .persistence import JsonResearchRunRepository, RevisionConflictError
 
 
@@ -62,7 +64,7 @@ class PaperSearchRejectedError(RuntimeError):
 
 
 class PaperSearchAttemptError(RuntimeError):
-    """An accounted provider attempt failed after its revision was committed.
+    """An accounted provider attempt failed without mutating Research State.
 
     Carries the provider's already-sanitized failure reason (the same safe
     message the adapter raised in ``PaperSearchProviderError``) so callers,
@@ -88,6 +90,10 @@ class PaperSearchAttemptError(RuntimeError):
         self.failure_kind = failure_kind
         self.reason = reason
 
+    @property
+    def observed_revision(self) -> int:
+        return self.state_revision
+
 
 class PaperSearchProvider(Protocol):
     def search(
@@ -111,9 +117,14 @@ class PaperSearchPage:
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class PaperSearchResult:
+    # Retained for CLI compatibility; MCP exposes ``observed_revision``.
     state_revision: int
     total_count: int
     hits: tuple[PaperSearchHit, ...]
+
+    @property
+    def observed_revision(self) -> int:
+        return self.state_revision
 
 
 class PaperSearchService:
@@ -123,16 +134,20 @@ class PaperSearchService:
         self,
         repository: JsonResearchRunRepository,
         provider: PaperSearchProvider | None,
+        usage_store: OperationalUsageStore,
         audit_sink: AuditSink | None = None,
+        provider_semaphore: BoundedSemaphore | None = None,
     ) -> None:
         self._repository = repository
         self._provider = provider
+        self._usage_store = usage_store
         self._audit_sink = audit_sink
+        self._provider_semaphore = provider_semaphore
 
     def search_papers(
         self,
         run_id: str,
-        expected_revision: int,
+        basis_revision: int | None,
         query: str,
         *,
         limit: int = 10,
@@ -141,9 +156,9 @@ class PaperSearchService:
         date_to: str | None = None,
     ) -> PaperSearchResult:
         current = self._repository.load(run_id)
-        if current.state_revision != expected_revision:
+        if basis_revision is not None and current.state_revision != basis_revision:
             raise RevisionConflictError(
-                f"expected revision {expected_revision}, found "
+                f"basis revision {basis_revision} is stale; found "
                 f"{current.state_revision}"
             )
         if current.lifecycle is not LifecycleMode.RESEARCH:
@@ -174,24 +189,27 @@ class PaperSearchService:
         if self._provider is None:
             raise PaperSearchRejectedError("paper search provider is not configured")
 
-        current_usage = current.resources.usage.get(_PAPER_SEARCH_ATTEMPTS, 0)
         local_limit = current.resources.limits.get(_PAPER_SEARCH_ATTEMPTS)
-        if local_limit is not None and current_usage >= local_limit:
+        try:
+            self._usage_store.reserve(
+                current.id,
+                _PAPER_SEARCH_ATTEMPTS,
+                local_limit,
+                legacy_usage=current.resources.usage,
+            )
+        except OperationalUsageLimitError:
             raise PaperSearchRejectedError("paper search attempt limit is exhausted")
 
-        attempted = deepcopy(current)
-        attempted.state_revision = current.state_revision + 1
-        attempted.resources.usage[_PAPER_SEARCH_ATTEMPTS] = current_usage + 1
-        self._repository.save(attempted, expected_revision)
 
         try:
-            page = self._provider.search(
-                query.strip(),
-                limit=limit,
-                offset=offset,
-                date_from=date_from,
-                date_to=date_to,
-            )
+            with self._provider_semaphore or nullcontext():
+                page = self._provider.search(
+                    query.strip(),
+                    limit=limit,
+                    offset=offset,
+                    date_from=date_from,
+                    date_to=date_to,
+                )
         except PaperSearchProviderError as exc:
             # The adapter already produced a sanitized, token-free reason in
             # the PaperSearchProviderError message (e.g. "invalid paper search
@@ -201,7 +219,7 @@ class PaperSearchService:
             # persisting the raw provider response or HTTP body.
             safe_reason = str(exc) or None
             self._audit_attempt(
-                attempted,
+                current,
                 outcome="FAILURE",
                 provider_outcome=exc.failure_kind.value,
                 query=query.strip(),
@@ -212,7 +230,7 @@ class PaperSearchService:
                 reason=safe_reason,
             )
             raise PaperSearchAttemptError(
-                state_revision=attempted.state_revision,
+                state_revision=current.state_revision,
                 failure_kind=exc.failure_kind,
                 reason=safe_reason,
             ) from None
@@ -222,7 +240,7 @@ class PaperSearchService:
             # internals) as a reason. Record the attempt as OTHER and let the
             # CLI's _safe_message redaction handle the error text.
             self._audit_attempt(
-                attempted,
+                current,
                 outcome="FAILURE",
                 provider_outcome=ProviderFailureKind.OTHER.value,
                 query=query.strip(),
@@ -232,7 +250,7 @@ class PaperSearchService:
                 date_to=date_to,
             )
             raise PaperSearchAttemptError(
-                state_revision=attempted.state_revision,
+                state_revision=current.state_revision,
                 failure_kind=ProviderFailureKind.OTHER,
             ) from None
 
@@ -250,7 +268,7 @@ class PaperSearchService:
             # object (which could carry provider internals).
             safe_reason = "provider returned a structurally invalid search page"
             self._audit_attempt(
-                attempted,
+                current,
                 outcome="FAILURE",
                 provider_outcome=ProviderFailureKind.INVALID_RESPONSE.value,
                 query=query.strip(),
@@ -261,12 +279,12 @@ class PaperSearchService:
                 reason=safe_reason,
             )
             raise PaperSearchAttemptError(
-                state_revision=attempted.state_revision,
+                state_revision=current.state_revision,
                 failure_kind=ProviderFailureKind.INVALID_RESPONSE,
                 reason=safe_reason,
             )
         self._audit_attempt(
-            attempted,
+            current,
             outcome="SUCCESS",
             provider_outcome="SUCCESS",
             query=query.strip(),
@@ -278,7 +296,7 @@ class PaperSearchService:
             total_count=page.total_count,
         )
         return PaperSearchResult(
-            state_revision=attempted.state_revision,
+            state_revision=current.state_revision,
             total_count=page.total_count,
             hits=page.hits,
         )

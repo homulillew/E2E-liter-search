@@ -12,3 +12,67 @@ workspace/archive/literature-research-runtime/bytecode/
 
 # Local timestamped skill backups (not deliverables)
 .claude/skills/literature-research.backup-*/
+.claude/_skill_backups/
+
+# Transient runtime scratch / debug captures (not deliverables)
+.claude/skills/literature-research/scratch/
+workspace/scratch/
+
+# Transient runtime command-output files dumped at repo root during runs.
+# These are intermediate reader/search payloads (reader-*, submit_out*, *_out.*,
+# deep_read_*, deepread_*, read_*, sec_*, *_section.txt, etc.), not project content.
+/*_out.txt
+/*_out.json
+/*_out2.txt
+/*_out2.json
+/*_out3.txt
+/appendix_out.txt
+/assignment_out.json
+/assignment_out.txt
+/assignment_output.txt
+/background_section.txt
+/build_prms.txt
+/concl_out.txt
+/conclusion.txt
+/deep_read_*.json
+/deepread_*.json
+/discussion.txt
+/downstream.txt
+/exp_out.json
+/exp_out.txt
+/gen_data.txt
+/inspect2_out.txt
+/inspect_nover.txt
+/inspect_out.json
+/inspect_out.txt
+/inspect_out2.txt
+/intro_out.json
+/intro_out.txt
+/intro_section.txt
+/lim_out.json
+/lim_out.txt
+/limitations_section.txt
+/method_out.json
+/method_out.txt
+/method_section.txt
+/nover_deepread_result.json
+/read_*.txt
+/readall2_out.txt
+/readall_out.txt
+/readhelp_out.txt
+/related_section.txt
+/relwork_out.txt
+/result_out.json
+/results_section.txt
+/sec_*.txt
+/setup_section.txt
+/submit_out.json
+/submit_out.txt
+/submit_out2.json
+/submit_out2.txt
+/submit_out3.txt
+/submit_result.txt
+/sv_deep_read_result.json
+/taxonomy.txt
+/use_prms.txt
+/workspace/seva_deepread_result.json

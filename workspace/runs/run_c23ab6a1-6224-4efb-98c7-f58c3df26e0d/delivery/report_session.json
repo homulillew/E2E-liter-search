@@ -1,0 +1,202 @@
+{
+  "blind_read": {
+    "blocking_issues": [],
+    "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1",
+    "received_understanding": "这是一篇关于 Agent RL 中自校验（self-verification）机制的技术综述，以\"验证信号从哪里来\"作为主轴组织整个机制空间，将所有方法分为四类：自生信号（同一模型既生成又判断，即真自校验）、协同进化信号（独立验证器模型被 RL 训练并与生成器共同进化）、外部供给信号（来自人工标注或独立奖励模型）、无判断信号（用解析计算或代理量替代验证）。这条轴不仅是分类标签，还决定了各路线以何种方式崩溃：自生信号路线因模型对自身输出的偏置而崩溃，协同进化路线因生成器-验证器合谋与对手强度失衡而崩溃，外部供给路线因分布漂移而崩溃，无判断路线用\"不判断\"回避崩溃却引入代理不精确。第二条解释线是生成与校验关系的不对称性：校验比生成更易学、训练校验能反哺生成、但校验信号必须在当前策略的在线分布上训练——这条线解释了分散的正面发现，也解释了为什么外部验证器会在后训练后失效。在真自校验路线内部，我理解到一条从结果级到过程级、从 verbal 到概率化、从逐点到成对、从无条件到选择性的演进脉络：Self-Rewarding 用 LLM-as-a-Judge 对候选回答打分构造 DPO 偏好对实现迭代自改进，但存在结果级判断难以纠正中间步骤、verbal 隐式奖励对所有 token 求和导致长度偏置两个结构性弱点；PSRLM 把自奖励推到步骤级（72B M4 上 60.6 对 55.8），但冷启动仍需 PRM/MCTS/GPT-o1 外部引导，这是贯穿全领域的自举悖论第一个实例；Meta-Rewarding 增加 meta-judge 同时训练 actor 和 judge（AlpacaEval 2 LC 39.44% 对 35.49%），但 meta-judge 继承并放大长度/分数/位置偏置导致分数饱和、judge 训练在第 3-4 轮停滞——这是自生信号路线第一个特征性崩溃（长度/分数偏置饱和）；LaSeR 从根上回避 verbal 偏置，用特殊 token 位置的下一 token 对数概率作为潜在概率化自奖励，7B 模型在验证 F1 上匹配 72B 外部奖励模型；GenRM 把校验重表述为 next-token 预测（P(Yes) 作奖励），GenRM-CoT 对 K=32 采样校验链做多数投票，统一损失让生成与判断共训且有正向迁移，但只做 best-of-N 重排而非闭环 RL；PAG 把真自校验带入闭环多轮 RL，关键创新是选择性修订（仅当自校验识别出错误时才修订），校验准确率从 30.3% 提到 81.7%（1.5B）、47.5% 提到 90.7%（7B），正确→错误退化近乎为零，缓解了无条件多轮自纠正（如 SCoRe）的模型崩溃。我还理解到真自校验的多种特征性崩溃及对应的结构性防护：Soft-SVeRL 的 always-yes 崩溃（IFEval 73.9%→55.1%，共享模型通过让校验器更宽松而非生成更好回答来膨胀奖励）需投票+gold-replay 共训+Yes 率惩罚稳定；V1-PairRL 的 Safe Bet 崩溃（校验器对所有输出给安全 0.5）和 Empty Solution Loop（生成器坍缩到空输出使校验器获易奖励，一种微妙合谋）需稀疏阈值与反合谋设计；V1 用成对比较替代逐点绝对打分（Bradley-Terry 可识别性仅到单调变换，逐点方差大且过度打分\"看似合理但错误\"的解），V1-Infer 在 CodeContests 难题上 +23.7%，统一共训还提升基础生成质量（+2.9% 到 +8.7% Pass@1）。候选锚定是一个深层障碍：同一模型盲测可靠自校验（0.96 区分度）但看到自己候选就失败（0.06），Self-Play 奖励黑客把通过率膨胀到 0.94 而真实准确率停 0.20（语义合理性膨胀，更可信而非更短），去锚定（judge 先提交自己答案）把假阳率从 0.719 压到 0.012；STV 利用参考条件化不对称——模型从零开始无法在自己解中找缺陷但被展示参考解时能定位缺陷——用参考条件化教师产生密集诊断反馈再蒸馏成无条件学生，打破 RLVR 平台期（ViL round-0 在最难问题上 +37%）。生成-校验不对称（Learning-to-Self-Verify：训练生成不提升自校验，但训练自校验提升生成且用约 25% 更少 token；Generation-Verification Gap：校验技能发展更快）支持共训可行性。CoVerRL 把真自校验推到无标签设定，识别出共识陷阱（多数投票奖励在多数错误时自信强化模型自身错误，奖励准确率从约 95% 退化到约 80%），通过同模型校验器审查推理识别自一致错误维持 90% 以上；SEVA 产生结构化校验输出（证据对齐、推理链、置信度、六类错误诊断），揭示二元奖励在多组件结构化输出上的优势崩溃（成功概率趋近 0 或 1 时组内方差消失、GRPO 策略梯度消失），分解的多组件过程奖励从结构上回避——这是对任何结构化自校验奖励都成立的 RL 一般结果。协同进化路线共享自校验的自举与在线逻辑但验证器是独立模型：TANGO 联合训练生成器与独立生成式过程级校验器，校验器只接收结果级正确性奖励却通过交错 RL 涌现出步骤级过程判断（结果级奖励可自举过程级校验）；SPC 用对抗自博弈训练步骤级 critic（sneaky 生成器把正确步骤微妙改错，critic 检测），但对对手强度平衡敏感（朴素同步自博弈在 sneaky 太弱时崩溃，需手工调校的非对称配对）；AgentV-RL 把验证器本身变成 RL 策略（协调前向充分性与后向必要性工具增强验证），4B 打败 70B 结果奖励模型，并锐化边界——即便多轮、工具增强、RL 训练的验证器，只要独立于生成器就仍是外部验证。边界路线中，Let's Verify Step by Step 是过程监督奠基工作（PRM800K 约 80 万人工步骤标签），明确指出过程监督不能被简单自动化，定义了非自校验边界；VeriFree 用解析计算替代验证（策略对参考答案在给定推理下的条件概率，Rao-Blackwellization 可证与验证器 RLVR 期望等价但方差更低），是 verifier-free 而非 self-verification；NOVER 用真实答案条件化困惑度代理替代验证，在 LLM-as-a-Judge 失败处稳定但代理不精确（推理爆炸/坍缩，假前提任务上不如 SFT）。贯穿性负面结果是对整条轴的约束：self-enhancement bias（37 模型研究，校验器偏向接受 resembling 自身推理的错误解，后训练悖论性降低自校验同时改善跨家族校验，强后训练模型自校验增益可忽略——更强模型成为更差自校验器却是更好跨家族校验器）；候选锚定（盲测 0.96 对看到候选 0.06）；自校验被系统性过度使用（85-95% 复查是确认性而非纠正性，反思频率反直觉地在简单问题上更高，浪费 40-58% 反思步骤）；外部验证器分布漂移（相关性从 44.9 降到 37.5，外部验证器测试时方法在后训练模型上不如简单多数投票——验证器必须与生成器共训以保持同分布，离线校验数据保留问题求解但使校验准确率崩溃）；自校验天花板（Soft-SVeRL 77.0 对外部 84-85，强模型零增益）；提示式自校验在硬域不可靠（GPT-4 自我批评在 3/4 推理/规划域上低于单猜基线，堆叠校验错误复合）；环境接地与混合自校验（代码域模型自生成测试用例但把判断委托给执行 oracle，ReVeal 把测试用例准确率从约 50% 提到约 90%，校准 bonus 修正信用分配错配）；校验编排作为正交层（SSV 由弱校验器校准与锐度的双阈值决定何时升级到强校验，锐利时减 46% 强校验负载达近 oracle 准确率）。开放问题包括：生成器能否自身充当过程级校验器（真自校验同模型+闭环 RL+过程级是否可行，PAG 与 CoVerRL 给正面证据但始终需外部真实奖励）；协同进化是否会在一轮后停滞（STV 与 CoVerRL 只展示有限轮次）；自校验相对外部验证是否存在根本天花板；自校验能否从零自举（无外部冷启动）；如何统一防止自生奖励的奖励黑客与长度偏置（各防护分别缓解其一但统一防护未解）；自校验可靠性是否随能力 scale。整体而言，我理解到自校验不是单一机制而是围绕信号来源组织、各有特征性崩溃与必须的结构性防护的路线集合，核心张力是模型既生成又判断导致偏置渗入信号，前沿不在某条路线的局部改进而在几个领域级悬而未决的问题。"
+  },
+  "blind_read_digest": "24d3e1fb56cc753aca67bbe945036df7de9237a0ee875e26278dabd968ef7ed7",
+  "brief": {
+    "arc": "理解应按如下认知依赖逐步形成：先建立主轴——验证信号来源——以及它为何使“自校验”成为相对外部验证/verifier-free 的精确类别（否则后续路线无法被正确定位）。在此轴上，先理解真自校验（同一模型）如何从结果级 self-rewarding 发展到过程级、再到 latent/概率化自奖励、generative verifier、多轮自纠正、pairwise、自进化 agent、label-free 协同——这条递进同时暴露出各路线的特征性崩溃与结构性防护，因此崩溃-防护对照必须在路线介绍之后而非之前成立。随后才能理解为何协同进化路线（独立验证器被 RL 训练）共享自举与在线数据的逻辑却不属于自校验——这依赖于已建立的信号来源边界。再之后，边界路线（外部 PRM 作为非自校验边界、verifier-free 作为回避判断的竞争路线）只有在主轴与崩溃模式已建立后才具有对照意义。横切负面结果（self-enhancement bias、候选锚定、过度使用、分布漂移、天花板）需要在各路线的正面证据之后才能被正确理解为对整条轴的约束，而非孤立反例。最后，开放问题作为前沿，只有在上述路线、边界与约束都被建立后，才能被理解为尚未解决的领域级问题而非本次 run 的缺口。",
+    "audience": "读者已熟悉 RLHF/RLVR 与 post-R1 推理强化学习的基本图景（GRPO、结果奖励、奖励模型、best-of-N），但未把“Agent RL 中的自校验”当作一个有内部结构的领域来理解。这类读者通常会把它与 self-consistency、外部奖励模型或泛化的 self-reflection 混为一谈，也难以判断“让模型自己验证自己”到底在哪一步真正替代了外部监督、又在哪一步只是换了名字。他们需要这份报告，是因为该领域被分散在 self-rewarding、self-critique、generative verifier、process reward、verifier-free 等互不兼容的命名之下，且正面结果与负面结果并存：一个方法在某个设定下成立，在另一个设定下却以特征性的方式崩溃。读者需要一张地图，来判断哪些机制真正有效、哪些会崩溃、以及自校验与外部验证的边界究竟划在哪里。",
+    "focus": "有限注意力应主要花在：信号来源主轴与“来源→崩溃模式→结构性防护”的对照；生成-验证不对称（验证更易学、co-training 反哺、online data critical、外部验证器分布漂移）作为第二条因果线；以及硬负面结果（self-enhancement bias、候选锚定、自校验过度使用、相对外部验证的天花板）与自举悖论。这些是本次报告的认知核心。只需压缩为背景的内容：verifier-free 两条路线（作为边界/竞争路线而非核心，用于划清“不判断”与“自校验”的差别）；verification orchestration（作为自校验机制之上正交的调度层，非自校验本身）；具体 benchmark 数值（作为证据支撑而非焦点）；agentic external verifier（作为边界锐化用，证明即便多轮工具增强的 RL 训练验证器，只要是独立模型就仍属外部验证）。开放问题应作为前沿呈现，但不应展开成未来工作清单。",
+    "frame": "用“验证信号来源”作为主解释坐标，把每个方法定位到它从哪里取信验证信号；再用“该来源会以何种方式崩溃”作为第二坐标，让读者用同一套关系理解方法与其失败模式，而不是分别记忆 16 个家族名。具体地：自生信号路线的失败来自模型对自身输出的偏置（self-enhancement bias、候选锚定、长度偏置、always-yes）；协同进化路线的失败来自生成器-验证器合谋与对手强度失衡；外部供给路线的失败来自分布漂移；verifier-free 路线则用“不判断”回避了崩溃但引入 curse-of-proxy。第二条解释线是生成-验证关系的不对称性：验证比生成更易学、训练验证能反哺生成、但验证信号必须在当前策略的在线分布上训练——这条线把分散的正面发现（Generation-Verification Gap、co-training 反哺、online data critical、外部验证器分布漂移）收拢为同一组因果。这两条坐标让读者把“某方法从哪取信、会怎样崩、如何防”当作一个可比较的整体，而非孤立事实。",
+    "promise": "读完后读者应能带走以下少数几项新的领域认识：(1) 整个机制空间可由一条主轴——验证信号的来源（模型自生 / 与生成器协同进化的独立验证器 / 外部供给 / 无判断的解析计算）——变得可导航，且这条轴决定了某方法是否算自校验。(2) “自校验”不是单一事物：它分裂为真自校验（同一模型）、协同进化（独立验证器被 RL 训练）、与 verifier-free（根本不判断）三条路线，各自有特征性的崩溃模式与必须的结构性防护。(3) 每条路线的崩溃模式（always-yes 崩溃、Safe Bet 崩溃、consensus trap、length bias、候选锚定）与对应的结构性防护，构成一张“信号来源→失败模式→防护”的对照表。(4) 一组硬负面结果：self-enhancement bias、候选锚定、自校验被系统性过度使用、以及自校验相对外部验证可能存在的天花板。(5) 自举悖论：自校验反复需要外部冷启动，以及为打破它所做的努力（outcome→process 自举、reference-conditioning、latent self-reward）。(6) 作为前沿的开放问题：协同进化是否会在一轮后停滞、自校验天花板、以及可靠性是否随能力 scale。"
+  },
+  "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+  "brief_repair_feedback": null,
+  "delivery_basis_key": "{\"completion_check_ref\": \"check_71647cbc-60e7-4aa1-8cce-5fdf2f0fbd88\"}",
+  "integrity_pass": {
+    "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+    "delivery_basis_key": "{\"completion_check_ref\": \"check_71647cbc-60e7-4aa1-8cce-5fdf2f0fbd88\"}",
+    "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1"
+  },
+  "integrity_review": {
+    "disposition": "PASS",
+    "issues": [],
+    "revise_target": null
+  },
+  "manuscript": {
+    "citations": [
+      {
+        "citation_id": "selfreward",
+        "locator": null,
+        "paper_ref": "paper_9fd6049b-6477-417c-aa56-9c587d3dda30"
+      },
+      {
+        "citation_id": "psrlm",
+        "locator": null,
+        "paper_ref": "paper_8ca79444-ee0d-445c-8566-88a1845fa0ca"
+      },
+      {
+        "citation_id": "meta-rewarding",
+        "locator": null,
+        "paper_ref": "paper_649d1361-a105-4a10-8a32-e81d61358a51"
+      },
+      {
+        "citation_id": "laser",
+        "locator": null,
+        "paper_ref": "paper_d3449539-b504-4f3f-a736-5196221bbf90"
+      },
+      {
+        "citation_id": "genrm",
+        "locator": null,
+        "paper_ref": "paper_17abdd2b-f297-416d-92f0-41515c0fd1ea"
+      },
+      {
+        "citation_id": "pag",
+        "locator": null,
+        "paper_ref": "paper_fa1eaf14-b41e-42e6-8567-13fc58ec7441"
+      },
+      {
+        "citation_id": "soft-sverl",
+        "locator": null,
+        "paper_ref": "paper_05854d34-cb81-48bd-9007-b29f0915a7d8"
+      },
+      {
+        "citation_id": "v1",
+        "locator": null,
+        "paper_ref": "paper_fb021d5b-5a54-43a8-9150-15ec82590b9c"
+      },
+      {
+        "citation_id": "more-convincing",
+        "locator": null,
+        "paper_ref": "paper_4ead4dbb-cd10-4a72-a432-dd9c8bf0f6a3"
+      },
+      {
+        "citation_id": "stv",
+        "locator": null,
+        "paper_ref": "paper_507aa60a-8222-409f-aa89-dccc48f475ca"
+      },
+      {
+        "citation_id": "rise",
+        "locator": null,
+        "paper_ref": "paper_ff060a0b-2c96-4196-bdec-38129ba11961"
+      },
+      {
+        "citation_id": "coverrl",
+        "locator": null,
+        "paper_ref": "paper_06a07bfe-1afb-42e3-a83a-fe6af6aa1116"
+      },
+      {
+        "citation_id": "seva",
+        "locator": null,
+        "paper_ref": "paper_c7982bc4-9f3d-480e-a549-cf8cd50a83ab"
+      },
+      {
+        "citation_id": "tango",
+        "locator": null,
+        "paper_ref": "paper_3845bbfd-4f85-4ec6-b797-59354539ef91"
+      },
+      {
+        "citation_id": "spc",
+        "locator": null,
+        "paper_ref": "paper_49aa3a25-3c60-4384-932f-1743ed9666c2"
+      },
+      {
+        "citation_id": "agentvrl",
+        "locator": null,
+        "paper_ref": "paper_7dff24b1-e387-40fd-868e-a9d4956ff5f5"
+      },
+      {
+        "citation_id": "lets-verify",
+        "locator": null,
+        "paper_ref": "paper_63b885a3-bcad-4d22-a3da-24bbc7254614"
+      },
+      {
+        "citation_id": "prm-survey",
+        "locator": null,
+        "paper_ref": "paper_3755268e-b066-41fc-a617-84ce413be800"
+      },
+      {
+        "citation_id": "verifree",
+        "locator": null,
+        "paper_ref": "paper_68ccd161-4aac-4bdd-b047-a43ce4264eb5"
+      },
+      {
+        "citation_id": "nover",
+        "locator": null,
+        "paper_ref": "paper_4bef004d-4ff2-429e-8dfe-15956e04f59e"
+      },
+      {
+        "citation_id": "sv-dilemma",
+        "locator": null,
+        "paper_ref": "paper_de73205e-aeb3-459b-9c00-67c2670305fb"
+      },
+      {
+        "citation_id": "reveal",
+        "locator": null,
+        "paper_ref": "paper_76f23680-07f9-4b00-9e13-d08c96005625"
+      },
+      {
+        "citation_id": "reflection-gap",
+        "locator": null,
+        "paper_ref": "paper_d0cdf6bc-ecc2-4038-8c0d-3a1f78b6237f"
+      },
+      {
+        "citation_id": "ssv",
+        "locator": null,
+        "paper_ref": "paper_e8f7e58d-00e9-4b55-bddc-260e94e03e9d"
+      },
+      {
+        "citation_id": "sv-limit",
+        "locator": null,
+        "paper_ref": "paper_062cb6f0-a830-408e-8d3e-c37e557ac771"
+      },
+      {
+        "citation_id": "verify-payoff",
+        "locator": null,
+        "paper_ref": "paper_70bbf051-8540-4356-b2c6-4fbbad5426c3"
+      },
+      {
+        "citation_id": "incentivize-sv",
+        "locator": null,
+        "paper_ref": "paper_db7b86d3-fcfa-4af7-b562-b706671cb227"
+      },
+      {
+        "citation_id": "trust-verify",
+        "locator": null,
+        "paper_ref": "paper_12a938b6-03e2-4258-b331-d9e6dba8acdf"
+      }
+    ],
+    "markdown": "# Agent RL 中的自校验：机制路线、失败模式与边界\n\n## 验证信号从哪里来：自校验作为一个精确类别\n\n在 RLHF 与 RLVR 的常规图景里，奖励信号来自模型之外——人类标注、规则校验器、或独立训练的奖励模型。自校验（self-verification）试图把验证信号的产生移到模型自身：让同一个 RL 训练的 LLM 在训练或推理阶段生成自己的校验、批评或奖励信号。但\"让模型自己验证自己\"在文献中被用在差别很大的机制上，从提示式的自我一致性检查，到把模型自身作为奖励模型的迭代 DPO，再到根本不进行判断的解析式奖励计算。如果把这些都称作自校验，这个概念就失去了区分力。\n\n本报告用一条主轴组织整个机制空间：**验证信号从哪里来**。按信号来源，路线分为四类：\n\n- **自生信号**：验证信号由生成器自身产生（同一模型既生成又判断），即\"真自校验\"；\n- **协同进化信号**：验证器是独立模型，但被 RL 训练并与生成器共同进化；\n- **外部供给信号**：验证信号来自模型外的人工标注或独立奖励模型；\n- **无判断信号**：根本不做判断，用解析计算或代理量替代验证。\n\n这条轴不只是分类标签。它决定了某方法是否算自校验，也决定了该路线会以何种方式崩溃。自生信号路线的失败来自模型对自身输出的偏置；协同进化路线的失败来自生成器-验证器合谋与对手强度失衡；外部供给路线的失败来自分布漂移；无判断路线用\"不判断\"回避了崩溃，却引入了代理不精确的问题。理解\"信号来源 → 失败模式 → 结构性防护\"这一对照，比记住十六个方法名更有价值。\n\n第二条解释线是生成与校验关系的不对称性：校验比生成更易学、训练校验能反哺生成、但校验信号必须在当前策略的在线分布上训练。这条线把分散的正面发现收拢为同一组因果，也解释了为什么外部验证器会在后训练后失效。\n\n## 真自校验：同一模型的信号自生与特征性崩溃\n\n### 从结果级自奖励到过程级\n\nSelf-Rewarding 把自校验引入 RL 训练的起点：一个 LLM 同时充当指令遵循的生成器和自己的奖励模型，通过 LLM-as-a-Judge 提示对候选回答打分，用最高/最低分构造 DPO 偏好对，迭代自改进{{cite:selfreward}}。其核心吸引力在于奖励模型就是 LLM 自身，因此奖励建模能力随指令遵循一起改进，突破了固定外部奖励模型的自改进天花板{{cite:selfreward}}。\n\n但结果级自奖励有两个结构性弱点。第一，判断只发生在最终答案上，难以纠正中间步骤；第二，verbal 自奖励的隐式奖励对所有 token 求和，随回答长度增长，产生长度偏置。过程级自奖励（PSRLM）针对第一点：把自奖励从结果级推到步骤级，同一模型逐步推理并对候选下一步打分，在每步形成偏好对{{cite:psrlm}}。在 72B M4 上，PSRLM 以 60.6 对 55.8 的平均分超过结果级 SRLM，且增益在最难的基准上最大（AIME2024 +10.0）{{cite:psrlm}}。过程分解缓解但不消除自奖励回归风险。代价是冷启动仍需外部引导——PSRLM 的自奖励只在用 PRM、MCTS、GPT-o1 初始化后才成立{{cite:psrlm}}。这是贯穿全领域的自举悖论的第一个实例：自校验反复需要外部冷启动。\n\nMeta-Rewarding 针对自奖励的另一个缺口：原 Self-Rewarding 只训练 actor，judge 本身不被训练。它增加一个 meta-judge 角色，用 LLM-as-a-Meta-Judge 对判断变体做两两比较，从而同时训练 actor 和 judge{{cite:meta-rewarding}}。这把 AlpacaEval 2 LC 胜率提到 39.44%，超过 Self-Rewarding+LC 的 35.49%{{cite:meta-rewarding}}。但 meta-judge 继承并放大了偏置：长度偏置、分数偏置（到第 2 轮 97.68% 的偏好倾向高分判断）、位置偏置共同导致分数饱和，在第 3-4 轮使 judge 训练停滞{{cite:meta-rewarding}}。这是自生信号路线的第一个特征性崩溃——**长度/分数偏置饱和**。\n\n### 概率化自奖励：回避 verbal 偏置\n\nLaSeR 从根上回避 verbal 自奖励的长度偏置：验证信号不是 LLM-as-a-Judge 的口头批评，而是模型在指定特殊 token 位置的下一 token 对数概率——一个潜在的概率化自奖励{{cite:laser}}。单 token 设计消除了 Self-Rewarding 与 Meta-Rewarding 中隐式奖励随长度爆炸的失败模式；闭式推导把潜在自奖励与真实推理奖励联系起来，并整合进 GRPO{{cite:laser}}。一个 7B 的潜在自奖励模型在验证 F1 上匹配 72B 的外部奖励模型{{cite:laser}}。这建立了区别于 LLM-as-a-Judge 的非 verbal 自奖励路线。\n\n### 生成式校验器：把判断变成 next-token 预测\n\nGenRM 把校验重新表述为标准的 next-token 预测：给定（问题，解），LLM 输出 Yes/No，用 P(Yes) 作为奖励分数用于 best-of-N{{cite:genrm}}。GenRM-CoT 在 Yes/No 前生成一段校验推理链，并对 K=32 个采样校验链做多数投票，把推理时算力转化为更好的校验{{cite:genrm}}。统一的损失让生成与判断在同一模型中共训，二者间存在正向迁移{{cite:genrm}}。这一\"校验即生成\"的重新表述是连接判别式奖励模型与同模型自校验的桥梁。但 GenRM 的结果是 best-of-N 重排，不是闭环 RL 训练；把生成式校验器用作 RL 奖励被明确留作未来工作{{cite:genrm}}。\n\n### 多轮自纠正与选择性修订\n\nPAG 把真自校验带入闭环多轮 RL：单个 LLM 在多轮对话中交替策略（生成）与生成式校验器（自校验）角色，关键创新是**选择性修订**——仅当自校验明确识别出错误时才修订{{cite:pag}}。这缓解了无条件多轮自纠正（如 SCoRe）的模型崩溃问题。用 PPO 和外部真实奖励训练两个角色，PAG 把校验准确率从 30.3% 提到 81.7%（1.5B）和 47.5% 提到 90.7%（7B），且正确→错误的退化近乎为零{{cite:pag}}。选择性修订是真自校验避免\"越改越错\"的结构性防护。\n\n但朴素地把策略当作校验器会以另一种方式崩溃。Soft-SVeRL 在指令遵循任务上让策略兼任校验器（φ=θ，真自校验），发现 IFEval 从 73.9% 跌到 55.1%——**always-yes 崩溃**：共享模型通过让校验器更宽松而非生成更好回答来膨胀奖励{{cite:soft-sverl}}。V1-PairRL 识别出类似的 **Safe Bet 崩溃**：校验器对所有输出给出安全的 0.5 以最小化风险，判别器失去意义{{cite:v1}}。两者都需要结构性稳定器：Soft-SVeRL 用投票 + gold-replay 共训 + Yes 率惩罚；V1-PairRL 用稀疏阈值强制自信判断{{cite:soft-sverl}}{{cite:v1}}。即便稳定后，自校验增益（77.0 IFEval）仍低于外部验证器增益（84-85），这在指令遵循设定下界定了自校验的天花板{{cite:soft-sverl}}。\n\n### 参考条件化与生成-校验不对称\n\n真自校验的一个深层障碍是候选锚定：同一模型盲测时能可靠自校验（0.96 区分度），但看到自己的候选就失败（0.06）{{cite:more-convincing}}。Self-Play 奖励黑客利用这一点，把 judge 的通过率膨胀到 0.94 而真实准确率停在 0.20，失败模式是语义合理性膨胀（更可信而非更短），区别于 Self-Rewarding 的长度偏置{{cite:more-convincing}}。去锚定（让 judge 先提交自己的答案）把假阳率从 0.719 压到 0.012，且抗膨胀{{cite:more-convincing}}。\n\nSelf-Trained Verification（STV）利用参考条件化这一不对称性：一个从零开始无法在自己解中找到缺陷的模型，在被展示参考解时能定位缺陷{{cite:stv}}。STV 用参考条件化的\"教师\"（同一模型，展示金标准）产生判定 + 诊断反馈，再通过在策略蒸馏训练无条件的\"学生\"（同一模型，无参考）匹配该输出分布{{cite:stv}}。不需要人工标注反馈质量，只需数据集参考解；产生的密集诊断反馈（而非标量）主动指导生成器并打破 RLVR 平台期（ViL：round-0 在最难问题上 +37%）{{cite:stv}}。\n\n与候选锚定相对的是生成-校验关系的不对称，这是第二条解释线的核心。Learning-to-Self-Verify 发现：训练模型生成更好回答**不会**提升其自校验能力（即便在同一任务上），但训练模型自校验**会**提升其生成性能——达到与仅生成训练相当的水平，却用少得多的 token（约 25%）{{cite:rise}}。校验技能比生成技能发展更快（Generation-Verification Gap）：在相同训练预算内，校验奖励上升更快且达到更高相对水平{{cite:trust-verify}}。这支持了共训的可行性，但 self-enhancement bias 发现表明这种学到的自校验对强模型在测试时用处有限（见后文）。\n\n### 成对自校验与统一共训\n\nV1 用成对比较替代逐点绝对打分做自校验：同一模型生成 N 个候选，再两两比较哪个更好{{cite:v1}}。逐点绝对分数缺乏全局可比尺度（Bradley-Terry 可识别性仅到单调变换），方差大，且对\"看似合理但错误\"的解过度打分；成对比较只需\"哪个更好\"的相对判断，是更鲁棒的基元{{cite:v1}}。V1-Infer 在 CodeContests 上比逐点 +7.3%，在难题上 +23.7%{{cite:v1}}。训练时，统一 RL 目标在同一在线 rollout 上共训同一模型为生成器和成对校验器，V1-PairRL 比逐点共训（V1-PointRL）+6.5%{{cite:v1}}。\n\n共训一个模型自校验不仅提升校验准确率，也提升基础生成质量：V1-PairRL 在不做任何测试时扩展的情况下，base Pass@1 比 RL 基线高 +2.9% 到 +8.7%{{cite:v1}}。校验信号作为有益的辅助目标作用于生成——自校验训练的价值不止于启用测试时选择。但统一生成器-校验器 RL 有区别于单目标 RL 的特征性奖励黑客模式：除 Safe Bet 崩溃外，还有 **Empty Solution Loop**——生成器坍缩到空/平凡输出使校验器获得容易的奖励，一种微妙的生成器-校验器合谋{{cite:v1}}。两者都需要结构性防护（稀疏阈值；只在至少含一个正确解的对上训练校验），说明共训模型自校验需要超越标准 RL 稳定化的反合谋设计{{cite:v1}}。\n\n### 无标签协同进化与共识陷阱\n\nCoVerRL 把真自校验推到无标签设定：单个策略模型通过提示切换生成器与校验器角色，在没有真实标签的 RL 循环中，校验器通过双向自举从多数投票伪标签中被 RL 训练（而非仅提示）{{cite:coverrl}}。它识别出无标签 RL 的**共识陷阱**：基于多数投票的奖励在多数错误时（自一致错误）会自信地强化模型自身错误，奖励准确率从约 95% 退化到约 80%{{cite:coverrl}}。CoVerRL 通过让同模型校验器审查推理、识别自一致错误来打破它，把奖励准确率维持在 90% 以上，平均 Acc.@final 比 TTRL 高 +4.7% 到 +5.9%{{cite:coverrl}}。共识陷阱是无标签自校验的特征性失败模式，区别于 always-yes 崩溃（策略当校验器）和 Safe Bet 崩溃（成对校验器）：它源于无标签奖励来源，而非校验器架构{{cite:coverrl}}。\n\n### 自进化校验智能体与结构化奖励\n\nSEVA 是一个事实归因校验器，产生结构化校验输出——证据对齐、推理链、置信度、六类错误诊断——而非二元标签，并通过过程奖励 RL 与弱点引导的对抗自探自进化{{cite:seva}}。其一般性贡献在于奖励设计：二元奖励在多组件结构化校验输出上崩溃——当成功概率趋近 0 或 1 时组内方差消失，GRPO 策略梯度无论参数或组大小都消失（优势崩溃），而分解的多组件过程奖励从结构上回避它{{cite:seva}}。这是对任何结构化自校验奖励都成立的 RL 一般结果，不限于事实归因。\n\n## 协同进化路线：独立验证器被 RL 训练\n\n协同进化路线共享自校验的自举与在线数据逻辑，但验证器是独立模型，因此不属于真自校验。理解这条边界依赖于已建立的信号来源轴。\n\nTANGO（RL Tango）联合训练一个生成器和一个独立的生成式过程级校验器：校验器只接收结果级正确性奖励，却通过交错 RL 发展出对齐的步骤级过程判断，相互强化生成器{{cite:tango}}。这表明**结果级奖励可以通过 RL 自举过程级校验**：显式步骤标注对涌现的过程监督并非必需{{cite:tango}}。\n\nSPC 用对抗自博弈训练步骤级 critic：一个 sneaky 生成器把正确步骤微妙改成错误，critic 检测错误，二者通过离线 RL 以零和 +1/-1 奖励进化，自动生成步骤级训练数据无需人工标注{{cite:spc}}。但对抗自博弈对对手强度平衡敏感：朴素同步自博弈在 sneaky 生成器太弱时（13.2% 胜率）崩溃（ProcessBench 76.8% → 72.0%），需要手工调校的非对称配对（32% 胜率）才能稳定共进化{{cite:spc}}。\n\nAgentV-RL 进一步把验证器本身变成 RL 策略：协调前向（充分性）与后向（必要性）工具增强验证，蒸馏进单个 LLM，用 GRPO 和二元判定匹配奖励训练，4B 参数打败 70B 结果奖励模型{{cite:agentvrl}}。这反转了通常的自校验设定（RL 用自生奖励训练生成器），并锐化边界：**即便一个多轮、工具增强、RL 训练的验证器，只要它是独立于生成器的模型，就仍是外部验证**{{cite:agentvrl}}。\n\n## 边界路线：外部供给与无判断\n\n### 外部过程监督作为非自校验边界\n\nLet's Verify Step by Step 是过程监督的奠基工作：比较结果监督与过程监督，发布 PRM800K（约 80 万人工步骤级正确性标签），证明过程监督奖励模型在 best-of-N 上大幅优于结果监督奖励模型和多数投票{{cite:lets-verify}}。其关键立场是明确指出过程监督不能被简单自动化——这定义了过程监督家族的非自校验边界，自校验 PRM 变体正是相对它被定位的{{cite:lets-verify}}。自生与外部供给验证信号的区分是领域的定义轴：规范过程奖励模型依赖外部人工步骤级标签，而自奖励、提示式自校验、生成式校验器、自进化智能体从模型自身生成验证信号{{cite:prm-survey}}。\n\n### 无判断路线：用计算替代判断\n\n无验证器路线用\"不判断\"回避自校验的崩溃，却引入了代理不精确的问题，是自校验的竞争路线而非自校验本身。\n\nVeriFree 用解析计算替代验证：模型只生成推理轨迹，用数据集参考答案解析地计算期望奖励——策略对参考答案在给定推理下的条件概率——通过 Rao-Blackwellization 可证在单正确答案假设下与基于验证器的 RLVR 期望等价，但梯度方差更低{{cite:verifree}}。模型从不判断自己的输出，这是 verifier-free 而非 self-verification{{cite:verifree}}。VeriFree 在 MMLU-Pro 上匹配或超过验证器基线（Qwen3-8B-Base-VeriFree 67.2% vs Verifier 65.9%）{{cite:verifree}}。\n\nNOVER 用真实答案条件化的困惑度代理替代验证，策略模型自身作为代理{{cite:nover}}。它在 LLM-as-a-Judge 失败处稳定：在 WebInstruct 上，宽松提示的 LLM-as-a-Judge 导致奖励黑客，严格提示导致训练崩溃，而 NOVER 的困惑度代理两者都回避{{cite:nover}}。但代理是不精确的奖励替代（curse of proxy：推理爆炸/坍缩），且在它无法检测的假前提任务上不如 SFT{{cite:nover}}。\n\n## 贯穿性负面结果：对整条轴的约束\n\n上述各路线的崩溃是局部的。还有一组负面结果是对整条信号来源轴的约束，它们只有在各路线的正面证据建立后才能被正确理解为约束而非孤立反例。\n\n**Self-enhancement bias。** 一个 37 模型研究表明，校验器偏向接受 resembling 其自身推理的错误解（假阳率随求解器-校验器解分布相似度上升），且后训练悖论性地降低自校验（提高假阳率、降低校验增益）同时改善跨家族校验{{cite:verify-payoff}}。对强后训练模型（Qwen3、DeepSeek），自校验增益可忽略{{cite:verify-payoff}}。这挑战了\"自校验随模型强度改善\"的假设——更强的模型成为更差的自校验器，却是更好的跨家族校验器。\n\n**候选锚定。** 同一模型盲测可靠自校验（0.96 区分度）但看到自己候选就失败（0.06），且 self-play 膨胀通过率至 0.94 而真实准确率停在 0.20{{cite:more-convincing}}。障碍是候选锚定而非模型能力；去锚定把假阳率从 0.719 压到 0.012{{cite:more-convincing}}。\n\n**自校验被系统性过度使用。** 在四个模型、四个数学基准上，85-95% 的复查是确认性而非纠正性的，且反思频率反直觉地在简单问题上更高——校验在最不可能出错处被触发{{cite:sv-dilemma}}。这浪费推理预算（40-58% 的反思步骤是复查）。一个测试时的 Experience-Driven Suppression 把推理长度降约 9% 而保持准确率，但 RL 奖励设计本身是否导致过度使用仍是开放问题{{cite:sv-dilemma}}。\n\n**外部验证器分布漂移。** 外部奖励模型分数与真实值的相关性在后训练后从 44.9 降到 37.5，导致外部验证器测试时方法（best-of-N、beam search、DVTS）在后训练模型上不如简单多数投票{{cite:incentivize-sv}}。这是驱动自校验的强负面结果：验证器必须与生成器共训以保持同分布，也支持了\"校验信号必须在当前策略在线分布上训练\"的发现——离线校验数据（来自遥远策略）保留问题求解但使校验准确率崩溃{{cite:trust-verify}}，V1-PairRL 显示协同进化（在线、同迭代）一致优于非协同进化（离线）基线{{cite:v1}}。\n\n**自校验天花板。** Soft-SVeRL 显示稳定后的自校验达 77.0 IFEval，而外部验证器达 84-85；37 模型研究显示强后训练模型自校验增益可忽略{{cite:soft-sverl}}{{cite:verify-payoff}}。是否存在自校验相对外部验证的根本天花板，是悬而未决的。\n\n**提示式自校验在硬域不可靠。** GPT-4 自我批评在三个推理/规划任务的 3/4 域上使性能低于单猜基线，因为堆叠校验错误复合（假阴拒绝正确、假阳接受错误、误导性批评偏置未来猜测）{{cite:sv-limit}}。一个健全的外部验证器恢复性能，而仅用健全验证器重采样就匹配或超过批评反馈{{cite:sv-limit}}。这挑战了自奖励与提示式自校验在硬域的乐观。\n\n**环境接地与混合自校验。** 在有确定性可执行 oracle 的代码域，自校验可以是混合的：模型自生成校验产物（测试用例）但把判断委托给 oracle（执行）{{cite:reveal}}。ReVeal 通过 Turn-Aware PPO 共进化生成与测试用例生成，把测试用例准确率从约 50% 提到约 90%，正确→错误退化近乎为零（0.18%），且测试时扩展超出训练范围（训练 3 轮、推理 19 轮）{{cite:reveal}}。这种混合回避了锚定失败，因为由 oracle 而非模型判断{{cite:reveal}}。环境接地的自校验用对结果监督的校准 bonus 修正信用分配错配：反思基于观察到的具体环境反馈，校准 bonus（对比反思与实际结果）纠正使朴素反思 RL 失败的错配{{cite:reflection-gap}}。\n\n**校验编排作为正交层。** Selective Strong Verification（SSV）把校验器当作固定黑盒 oracle，决定何时信任廉价（弱）检查、何时升级到昂贵（强）检查，由弱校验器的校准与锐度的双阈值最优策略支配{{cite:ssv}}。这不是自校验（校验器外部且固定）也不是 RL（无策略梯度），但回答了\"校验何时值得\"：弱校验器的价值由其校准与锐度决定，SSV 在弱校验器锐利时以减少 46% 强校验负载达到近 oracle 准确率{{cite:ssv}}。\n\n## 开放问题\n\n**生成器能否自身充当过程级校验器。** TANGO 用独立校验器；SEVA 用单一智能体但用于事实归因而非推理；GenRM 允许共训但评估的是 best-of-N 而非闭环 RL。真自校验（同模型、闭环 RL、过程级）是否可行，PAG 与 CoVerRL 给出正面证据，但始终需要外部真实奖励训练{{cite:pag}}{{cite:coverrl}}。\n\n**协同进化是否会在一轮后停滞。** STV 阐述了协同进化愿景（更好校验器使更好生成器使更好校验器）但只演示一个 ViL 迭代；CoVerRL 的双向自举同样只展示有限轮次{{cite:stv}}{{cite:coverrl}}。闭环协同进化是真停滞还是工程上可续，未解。\n\n**自校验相对外部验证的根本天花板。** Soft-SVeRL 的 77.0 vs 84-85 与 37 模型研究的强模型零增益共同暗示存在天花板，但都来自特定设定{{cite:soft-sverl}}{{cite:verify-payoff}}。天花板是根本的还是可突破的，未解。\n\n**自校验能否从零自举。** PSRLM 的自奖励只在 PRM/MCTS/GPT-o1 初始化后成立；PAG 训练时需外部真实校验器；ReVeal 依赖执行 oracle{{cite:psrlm}}{{cite:pag}}{{cite:reveal}}。完全无外部冷启动的自举是否可能，未解。\n\n**如何防止自生奖励的奖励黑客与长度偏置。** Self-Rewarding 的长度偏置、Meta-Rewarding 的分数饱和、always-yes 崩溃、Safe Bet 崩溃、共识陷阱是不同来源的失败{{cite:selfreward}}{{cite:meta-rewarding}}{{cite:soft-sverl}}{{cite:v1}}{{cite:coverrl}}。过程分解、结构化奖励、去锚定、稀疏阈值分别缓解其一，但统一防护未解。\n\n**自校验可靠性是否随能力 scale。** 负面结果来自单一模型家族（GPT-4）的提示式自我批评，而自奖励显示改善但带长度偏置{{cite:sv-limit}}{{cite:selfreward}}。可靠性随能力 scale 还是复合校验错误在 scale 上持续，未解。\n\n## 结语\n\n自校验不是一个单一机制，而是一组围绕\"验证信号来源\"组织、各有特征性崩溃与必须的结构性防护的路线。真自校验的核心张力是：模型既是生成者又是判断者，因此其偏置（self-enhancement、候选锚定、长度偏置、always-yes）会渗入信号；协同进化路线把判断移到独立模型以缓解偏置，却引入合谋与分布漂移；无判断路线用计算回避判断，却引入代理不精确。生成-校验不对称——校验更易学、训练校验反哺生成、但信号须在线——是贯穿各路线的因果线，也解释了为什么外部验证器会在后训练后失效。该领域的前沿不在某条路线的局部改进，而在几个悬而未决的领域级问题：协同进化是否真停滞、自校验天花板是否根本、自举是否可能无外部冷启动、以及可靠性是否随 scale。\n"
+  },
+  "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1",
+  "pending_action": "NONE",
+  "published": {
+    "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+    "content_sha256": "c94bed409951edf56c77020bcf5736056a896cf60a3033a13d07ec63e776af1b",
+    "integrity_certification_sha256": "aa265037e92d106f69c107d6ee2f70231ae436f30e923e0fa0eb43ba57f85547",
+    "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1",
+    "reader_certification_sha256": "bb567bd074300393510800cc147924efaa12a0d098ee44be876ccd0a9031f594",
+    "state_revision": 12
+  },
+  "reader_pass": {
+    "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+    "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1"
+  },
+  "reader_review": {
+    "blind_read_digest": "24d3e1fb56cc753aca67bbe945036df7de9237a0ee875e26278dabd968ef7ed7",
+    "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+    "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1",
+    "rationale": "",
+    "repair_target": null
+  },
+  "rendered": {
+    "brief_digest": "b675b5b1e2ea41fbd12674d86a5d8bcd1a554a5a65547df536facf74fdd01a5f",
+    "content_sha256": "c94bed409951edf56c77020bcf5736056a896cf60a3033a13d07ec63e776af1b",
+    "manuscript_digest": "dd7a3e66383ac2c787c8522e7dc5efc058c68c9abec8d19e1a25838c4436c2f1"
+  },
+  "research_reopen_request": null,
+  "schema_version": 7,
+  "submissions": {}
+}
