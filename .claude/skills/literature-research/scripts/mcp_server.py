@@ -10,7 +10,9 @@ import sys
 
 
 def _skill_dir() -> Path:
-    configured = os.environ.get("CLAUDE_SKILL_DIR")
+    configured = os.environ.get("CLAUDE_SKILL_DIR") or os.environ.get(
+        "LITERATURE_RESEARCH_SKILL_DIR"
+    )
     if configured:
         return Path(configured).expanduser().resolve()
     return Path(__file__).resolve().parents[1]

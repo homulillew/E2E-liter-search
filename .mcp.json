@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "literature_research": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "${CLAUDE_PROJECT_DIR}/.claude/skills/literature-research/scripts/mcp_server.py"
+      ],
+      "env": {
+        "LITERATURE_RESEARCH_SKILL_DIR": "${CLAUDE_PROJECT_DIR}/.claude/skills/literature-research"
+      }
+    }
+  }
+}
