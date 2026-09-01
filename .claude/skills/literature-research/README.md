@@ -67,18 +67,22 @@ Contract 提供研究边界和完成依据。搜索次数、论文数量和分�
 
 ### 多来源论文发现
 
-主要论文发现由 DeepXiv 提供。
+主要论文发现由 DeepXiv 提供，它是本地生产路径中唯一的发现渠道。
 
-对于最新论文、快速变化的研究方向，以及学术语义搜索可能遗漏的工作，Claude Code 还可以使用原生 Web Search 进行独立补充检索。
+对于最新论文、快速变化的研究方向，以及学术语义搜索可能遗漏的工作，研究会通过
+明确的时间窗口查询（`--date-from` / `--date-to`）和基于已有结果的术语/机制扩展在
+DeepXiv 内部完成召回检查；DeepXiv 无法覆盖的材料性缺口会以 provider-coverage Gap
+显式记录。原生 Web 工具（WebSearch/WebFetch）不属于本地生产路径；未来若作为可选
+host extension 引入，也永远不会成为 Completion 的前置条件。
 
 典型流程为：
 
 ```text
 DeepXiv
-→ 学术语义检索
+→ 学术语义检索（含时间窗口与术语扩展召回检查）
 
-Web Search
-→ 最新论文与遗漏检查
+Provider Coverage Gap
+→ DeepXiv 无法覆盖的材料性缺口显式记录
 
 Primary Source
 → 正式证据
@@ -325,12 +329,14 @@ claude --agent main-researcher
 
 `main-researcher` 只拥有 Research 工具、窄 Delivery Orchestrator 工具，以及派发固定
 角色的权限，但没有 `Bash`、`Write`、`Edit` 或各专业角色的提交工具。Completion、
-Constructor、Author、两个不同的 Fresh Reader、Integrity Reviewer 都使用独立的
-role-scoped MCP allowlist。
+Constructor、Author、两个不同的 Fresh Reader、Integrity Reviewer 和 Wiki Builder
+都使用独立的 role-scoped MCP allowlist。
 
 Main 以 `orchestrator_run_status` 作为跨生命周期恢复入口；它只返回 lifecycle、State
 revision、pending completion ref 和 Delivery routing stage/action，不返回 Research、
-Completion 或 report-session 语义内容。Source MCP 默认最多内联 48,000 字符，并在
+Completion 或 report-session 语义内容。中断恢复时，Main 再用 `research_view` 读取
+状态、`research_list_reading_work` 分页列出未完成的阅读工作单并只重新派发缺失部分；
+该列名接口只读，不会推进 `state_revision`。Source MCP 默认最多内联 48,000 字符，并在
 `tools/list` 用 `_meta["anthropic/maxResultSizeChars"]` 向 Claude Code 声明相同上限；超过
 上限会确定性要求更窄 locator，不会给受限 Agent 增加通用文件权限。
 
@@ -465,9 +471,9 @@ literature-research/
 | `scripts/mcp_server.py`       | 生产 stdio MCP Adapter 入口 |
 | `runtime/`                    | 随 Skill 发布的 Python Runtime    |
 
-consumer 项目还需提供 `.mcp.json`，以及 `.claude/agents/` 下的八个固定受限 profile：
+consumer 项目还需提供 `.mcp.json`，以及 `.claude/agents/` 下的九个固定受限 profile：
 Main、Deep Reader、Completion Checker、Constructor、Author、Blind Reader、
-Brief-check Reader 与 Integrity Reviewer。
+Brief-check Reader、Integrity Reviewer 与 Wiki Builder。
 
 ## 设计原则
 

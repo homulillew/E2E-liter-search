@@ -57,16 +57,19 @@ Research State 保存已经形成的研究认知，并驱动后续搜索和阅�
 
 ## 论文发现与阅读
 
-DeepXiv 提供主要的学术语义检索。
+DeepXiv 提供主要的学术语义检索，也是本地生产路径中唯一的发现渠道。
 
-对于最新论文、快速变化的研究方向，以及 DeepXiv 可能遗漏的工作，Claude Code 可以使用原生 Web Search 做补充检索。
+对于最新论文、快速变化的研究方向，研究会通过明确的时间窗口查询和术语扩展
+在 DeepXiv 内部完成召回检查；DeepXiv 无法覆盖的材料性缺口会以 provider-coverage
+Gap 显式记录。原生 Web 工具不属于本地生产路径，未来只作为可选扩展，永远不会成为
+Completion 的前置条件。
 
 ```text
 DeepXiv
-→ 学术论文发现
+→ 学术论文发现（含时间窗口与术语扩展召回检查）
 
-Web Search
-→ 最新工作与遗漏检查
+Provider Coverage Gap
+→ DeepXiv 无法覆盖的材料性缺口显式记录
 
 论文原文
 → 技术结论确认

@@ -161,11 +161,12 @@ Completion Checker.
 
 Before requesting Completion for a latest/recent task, the Researcher must be able to
 state the newest retained relevant publication date, searched recent window, frontier
-queries, terminology-driven follow-ups, whether pagination exposed newer work, whether
-an independent Web counter-search ran, what it found beyond DeepXiv, and whether every
-important Web discovery was retained and source-verified. This is a self-check against
+queries, terminology-driven follow-ups, and whether pagination exposed newer work.
+This is a self-check against
 the retained corpus and audit history. The fresh Completion Checker still sees only
-retained state and structured synthesis.
+retained state and structured synthesis. There is no independent Web counter-search
+step in the local production path; do not claim one was performed, and never treat
+the absence of a Web channel as a Completion blocker.
 
 ## Reading-wave selection
 
@@ -192,49 +193,42 @@ value, and synthesis coherence. Inspect the existing Reading Frontier before sea
 Choose the smallest complementary set likely to change, validate, or close an important
 judgment; do not choose importance top-k or impose a fixed batch size.
 
-## Independent frontier counter-recall
+## Local discovery: DeepXiv is the production channel
 
-Keep DeepXiv as the primary scholarly discovery and source-access path. Use Claude Code
-native `WebSearch` as an independent frontier counter-recall channel for recent papers,
-terminology-shifted work, and known papers absent from semantic results. Explicit
-latest/current/recent/SOTA intent requires both a DeepXiv recent sweep and at least one
-independent Web frontier sweep. A suspicious gap between the current date and newest
-retained relevant paper also blocks Completion until counter-recall is attempted.
+Keep DeepXiv as the sole production discovery and source-access path:
+`research_search_papers` with explicit `date_from`/`date_to` windows for
+latest/current/recent/SOTA intent, followed by terminology- and
+mechanism-driven expansion queries built from real method names, model names,
+training algorithms, reward designs, benchmarks, authors, and lab names found
+in the recent results. A suspicious gap between the current date and the
+newest retained relevant paper is a reason to run more explicit recent-window
+and terminology-expansion searches — not a reason to block on a channel that
+does not exist in this environment.
 
-Design Web queries from terminology learned during research rather than surface
-paraphrases: method and model names, training algorithms, reward designs, mechanisms,
-benchmarks, authors, and lab names can expose different candidate sets. Prefer scholarly
-targets on arXiv and OpenReview. A publisher page or DOI is also suitable; a lab post,
-repository, blog, news item, or social post is only a lead to a canonical paper.
+When DeepXiv provider coverage is clearly insufficient for the contract
+(for example, a route or venue the provider demonstrably cannot reach),
+persist a research-coverage Gap describing exactly which discovery coverage is
+missing and its research consequence, instead of retrying indefinitely or
+fabricating coverage.
 
-Use `WebSearch` to discover scholarly URLs and `WebFetch` to verify canonical identity and
-metadata. Confirm only fields actually present on the canonical page; leave unavailable
-authors, dates, identifiers, or venue data empty instead of inferring them from memory,
-an identifier, title, or snippet. Promote a selected candidate through the existing
-provider-neutral `retain-papers` command. No Web observation creates State directly.
+Native `WebSearch`/`WebFetch` do **not** exist in the local production path.
+Never claim an independent Web recall step was completed, and never treat
+their absence as a Completion gate. If a future host adds Web tools as an
+**optional extension**, their semantics would remain: candidate discovery
+only — Web observations are never research evidence, never create State
+directly, and never substitute for Harness `inspect-source`/`read-source`.
+Completion Checkers and Integrity Reviewers would still be forbidden from
+broad discovery and from using non-primary pages to support claims.
 
-`WebSearch` results, snippets, and `WebFetch` pages are not research evidence. After
-retention, use Harness `inspect-source` and `read-source`; only targeted primary-source
-evidence may become `PaperAnalysis`, Findings, Landscape synthesis, or report claims.
-Agreement between DeepXiv and Web discovery does not prove exhaustive coverage. A
-Web-only relevant paper or disagreement between channels is a reason to continue.
-
-Native Web calls belong to the Claude Code host. Do not manufacture Python resource
-counters or audit events for them, and do not persist raw Web results. Resume from State,
-gaps, retained papers, Landscape, and DeepXiv audit history; rerun only the Web search
-needed to repair an unresolved frontier gap. Completion Checkers cannot use WebSearch or
-broad discovery, and Integrity Reviewers cannot use snippets or non-primary Web pages to
-support report claims.
-
-If canonical Web discovery and retention succeed but DeepXiv source inspection fails,
+If retention succeeds but DeepXiv source inspection fails,
 record a primary-source provider coverage gap. Do not add a source fallback in this
 workflow; source-provider expansion requires a separate architecture decision.
 
 ## External Discovery Failure Closure
 
 A tool invocation is not a usable discovery outcome, and a usable discovery outcome
-is not the same as the research objective being satisfied. When DeepXiv or native
-`WebSearch` fails or returns a clearly inconclusive result, close the loop explicitly:
+is not the same as the research objective being satisfied. When DeepXiv fails or
+returns a clearly inconclusive result, close the loop explicitly:
 
 ```text
 failure / inconclusive outcome
@@ -253,19 +247,19 @@ another genuinely equivalent discovery path resolves the original uncertainty, c
 without a Gap. When a Gap is warranted, describe the **research consequence**, never
 the tool log:
 
-> Correct: "Independent frontier recall for the requested recent window remains
-> unresolved; current coverage has not been independently counter-checked for
-> potentially missed work."
+> Correct: "Recent-window frontier recall for the requested window remains
+> unresolved; current coverage has not been counter-checked for
+> potentially missed work within DeepXiv's reachable set."
 >
-> Wrong: "WebSearch failed." / "DeepXiv returned INVALID_RESPONSE."
+> Wrong: "The search tool failed." / "DeepXiv returned INVALID_RESPONSE."
 
 Tool-failure history stays in the host observation stream and the DeepXiv audit log
 (`audit-history`), never in `ResearchRun`. Persist decisions, not trajectories. If
-WebSearch later recovers or another genuinely equivalent discovery path closes the
+the provider later recovers or another genuinely equivalent discovery path closes the
 uncertainty, `resolve-gap` with a `--resolution` that describes the **research closure**
-(e.g. "Independent frontier counter-recall was completed using usable WebSearch results
-across the current route terminology; all material candidates were assessed and the
-evidence did not change the frontier judgment"), not "WebSearch works now."
+(e.g. "Frontier recall for the recent window was completed across the current route
+terminology; all material candidates were assessed and the evidence did not change
+the frontier judgment"), not "the tool works now."
 
 ### DeepXiv failure handling
 
@@ -288,42 +282,29 @@ OTHER             → one lightweight diagnostic recovery when justified
 Never form "retry N times because N is the rule." If the original query fails but a
 semantic-equivalent query succeeds and resolves the uncertainty, no Gap is needed.
 
-### WebSearch failure handling
+### Native Web tools: not part of the local production path
 
-Native `WebSearch` is a host capability outside the Harness. Do not manufacture Python
-`WebSearchFailureKind`, `WebSearchAttempt`, `WebSearchStatus`, `ProviderHealth`, or
-`DiscoveryChannelState` for it. Judge only: **did WebSearch produce a usable discovery
-outcome?** Clearly inconclusive signals include no actual result entries, no usable
-source URLs, tool wrapper/meta text instead of results, or a known-target control query
-that also produces no usable result. An inconclusive WebSearch outcome means "the
-discovery channel is currently inconclusive/unavailable," **not** "no relevant
-literature exists." Keep diagnosis small:
+`WebSearch` / `WebFetch` are host capabilities. They are **not** part of the local
+production path: the committed agent allowlists do not grant them, and no stage of
+the protocol may require them. Do not manufacture Python `WebSearchFailureKind`,
+`WebSearchAttempt`, `WebSearchStatus`, `ProviderHealth`, or `DiscoveryChannelState`
+for them, and never treat their absence as a research blocker or a Completion gate.
 
-```text
-normal frontier query
-→ unexpected empty / malformed outcome
-→ materially different query formulation
-→ if still suspicious, one known-target control query when useful
-→ if the known target also cannot be discovered → stop reformulating,
-  treat the channel as unavailable/inconclusive
-```
-
-No fixed query count.
-
-### WebSearch vs WebFetch semantic boundary
+If a future host configuration ever grants a Web tool as an **optional extension**,
+judge it by its actual semantic — can the action reveal previously-unknown candidates
+(discovery) or only re-verify a known source (canonical verification)?
 
 ```text
-WebSearch              = candidate discovery / recall
-WebFetch(known URL)    = canonical verification
+discovery-capable action   = can reveal unknown candidates → a discovery observation
+known-URL fetch             = canonical verification only, never frontier recall
 ```
 
-`WebSearch failed` + `WebFetch(existing arXiv URL) succeeded` does **not** mean
-independent frontier recall succeeded — fetching an already-known URL does not answer
-"are there material candidates we do not already know?" But this is not "WebFetch can
-never be used for discovery": if WebFetch actually visits a search/listing/index page
-and can reveal previously-unknown candidates, treat it by its actual semantic as a
-discovery observation. **Judge the action by whether it can reveal unknown candidates,
-not by the tool name.**
+A known-URL fetch succeeding does **not** mean frontier recall succeeded — visiting
+an already-known URL does not answer "are there material candidates we do not already
+know?" Judge the action by whether it can reveal unknown candidates, not by the tool
+name. When a Web extension is unavailable, inconclusive, or absent, record the
+research consequence as a provider-coverage Gap (see the discovery section above);
+do not manufacture tool-state records for it.
 
 ## Primary Evidence Gate
 

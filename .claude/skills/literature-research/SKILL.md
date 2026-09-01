@@ -1,6 +1,6 @@
 ---
 name: literature-research
-description: Conduct deep, recoverable academic literature research with DeepXiv scholarly search, native Web frontier discovery, primary-source reading, explicit synthesis, independent completion checking, and cited report delivery.
+description: Conduct deep, recoverable academic literature research with DeepXiv scholarly search, primary-source reading, explicit synthesis, independent completion checking, and cited report delivery.
 ---
 
 # Literature Research
@@ -203,28 +203,31 @@ does not reactivate it automatically. Re-examine whether the updated State makes
 investigation necessary, and if it does, explicitly set the paper back to `ACTIVE` with
 `research_apply_mutation` before deep-reading or citing it again.
 
-## Search through independent discovery channels
+## Search through the local discovery channel
 
-Use DeepXiv through `research_search_papers` first. It remains the primary scholarly semantic
-search, pagination, source inspection, and targeted reading path. Begin broadly, learn
-canonical routes and terminology, then expand by mechanism and explicit date windows.
-
-Use Claude Code native `WebSearch` as an independent frontier counter-recall channel,
-not a second authoritative paper database. For explicit latest/current/recent/SOTA
-requests, always perform at least one Web frontier counter-search in addition to a
-DeepXiv recent sweep. Also use it when retained recency is suspiciously stale, recent
-terminology shifts, or a known paper is missing from DeepXiv results.
+Use DeepXiv through `research_search_papers` as the sole production discovery
+channel. Begin broadly, learn canonical routes and terminology, then expand by
+mechanism and explicit date windows. This environment has no native
+`WebSearch`/`WebFetch` channel in the production path; do not claim a Web
+recall step, and never treat the absence of a Web channel as a Completion
+blocker. If a host later adds Web tools, they would be an **optional extension**
+for candidate discovery — never a Completion gate and never a substitute for
+Harness source verification.
 
 ```text
-foundation and route discovery → DeepXiv recent sweep → emerging-term expansion
-→ native WebSearch counter-search → WebFetch canonical scholarly page
+foundation and route discovery → DeepXiv recent sweep (explicit date windows)
+→ terminology / mechanism expansion from real results
+→ route-specific and emerging-term searches → pagination / novelty reassessment
 → retain selected identity → Harness source verification → gap-driven follow-up
 ```
 
-Keep this adaptive. Generate Web queries from actual methods, algorithms, rewards,
-benchmarks, mechanisms, authors, and emerging terms; use `site:arxiv.org` or
-`site:openreview.net` when useful. Prefer native `WebSearch` and `WebFetch`; never call
-search engines through Bash or custom APIs.
+Keep this adaptive. For explicit latest/current/recent/SOTA requests, use
+`date_from`/`date_to` windows in `research_search_papers`, extract real method
+names, algorithms, benchmarks, authors, and emerging terms from the recent
+results, and use them to drive expansion searches. When DeepXiv provider
+coverage is clearly insufficient for the contract, persist a research-coverage
+Gap describing the discovery provider's boundary instead of retrying
+indefinitely or fabricating coverage.
 
 Search output includes provider-reported `total_count`, and hits include publication
 date as well as year when available. Use `total_count`, new unique identities, route
@@ -232,15 +235,13 @@ novelty, and recent-paper novelty to decide whether to page; do not mechanically
 all results. A first page is discovery input, not proof of coverage, and local date
 sorting of retrieved candidates is not a global latest-paper search.
 
-DeepXiv hits, WebSearch results/snippets, and WebFetch pages are observations, not
-evidence. Use WebSearch to find scholarly URLs and `WebFetch` to verify canonical
-metadata. Follow blogs, labs, repositories, or news to an arXiv, OpenReview, DOI, or
-publisher paper page; never retain the lead or fabricate an unconfirmed field.
-
-Promote an important Web-discovered candidate with `research_retain_papers`, using only
-verified metadata. Then use `research_inspect_source` and `research_read_source` before formal
-analysis or claims; WebFetch does not bypass evidence access. If DeepXiv cannot inspect a
-retained Web-only paper, record a source coverage gap rather than inventing a fallback.
+DeepXiv hits are observations, not evidence. Follow up on any candidate through
+the Harness itself: promote an important candidate with
+`research_retain_papers`, using only verified provider metadata. Then use
+`research_inspect_source` and `research_read_source` before formal analysis or
+claims — search metadata never bypasses evidence access. If DeepXiv cannot
+inspect a retained paper, record a source coverage gap rather than inventing a
+fallback.
 
 ### Select the first and later reading waves
 
@@ -262,8 +263,8 @@ judgment; do not impose a fixed batch size or retry count.
 ## External Discovery Failure Closure
 
 A tool invocation is not a usable discovery outcome, and a usable discovery outcome
-is not the same as the research objective being satisfied. When DeepXiv or native
-`WebSearch` fails or returns a clearly inconclusive result, close the loop
+is not the same as the research objective being satisfied. When DeepXiv fails or
+returns a clearly inconclusive result, close the loop
 explicitly before deciding whether the research uncertainty is resolved:
 
 ```text
@@ -278,17 +279,13 @@ A failed tool call does **not** automatically create an InvestigationGap. Only a
 **unresolved, contract-material research consequence** becomes a Gap — describe the
 research consequence, never the tool log. Tool-failure history stays in the host
 observation stream and the bounded operational projection (`research_audit_history`), never in
-`ResearchRun`. Persist decisions, not trajectories.
-
-`WebFetch` of a known URL is canonical verification, **not** independent candidate
-recall — fetching an already-known URL does not answer "are there material
-candidates we do not already know?" But judge the action by whether it can reveal
-unknown candidates, not by the tool name: a `WebFetch` that visits a
-search/listing/index page and surfaces previously-unknown candidates is a discovery
-observation.
+`ResearchRun`. Persist decisions, not trajectories. When DeepXiv coverage itself is
+the boundary (the provider cannot reach a part of the field the contract needs),
+persist a research-coverage Gap stating exactly which discovery coverage is missing,
+rather than retrying indefinitely.
 
 See `references/RESEARCH_PROTOCOL.md` for provider-specific diagnosis and recovery
-guidance (DeepXiv `failure_kind` semantics, WebSearch inconclusive diagnosis,
+guidance (DeepXiv `failure_kind` semantics, inconclusive-outcome diagnosis,
 known-target control query, and Gap creation / resolution semantics).
 
 ## Inspect before reading
@@ -327,8 +324,15 @@ The Deep Reading Control Loop is how papers move out of the unresolved middle st
 Select a coherent reading wave from the current Frontier. For each paper, call
 `research_create_reading_assignment` with the current basis revision, a specific focus,
 and minimal context, then invoke one `deep-reader` with the returned `assignment_ref`.
-Readers may run in parallel through the shared project MCP connection. If execution is
-sequential, preserve the same assignment and authority boundary.
+**At most 4 `deep-reader` Agents may be active at once.** A reading wave may contain
+more than 4 papers; dispatch it in batches of ≤ 4 and let each batch converge before
+dispatching the next. On overload / rate-limit / provider 503, keep the assignment —
+it stays reusable — let active readers converge, then retry with a smaller batch;
+never discard an assignment to "restart" it. This LLM-agent dispatch policy is
+deliberately separate from `LITERATURE_RESEARCH_PROVIDER_CONCURRENCY`, which only caps
+concurrent provider HTTP calls inside the Runtime. Readers run through the shared
+project MCP connection. If execution is sequential, preserve the same assignment and
+authority boundary.
 
 The immutable assignment and write-once `DeepReadResult` are persisted under Runtime
 scratch for recovery and exact paper binding. They are non-authoritative work products,
@@ -435,10 +439,11 @@ This is workload guidance, not a paper-count or Completion threshold.
 
 Before requesting Completion for a latest/recent task, answer from the retained corpus:
 the newest relevant paper date, the searched recent window, the frontier queries used,
-whether emerging terminology triggered follow-up searches, whether pagination added
-recent work, whether native Web counter-search found DeepXiv misses, and whether every
-important Web discovery was retained and source-verified. This is a Researcher self-check;
-the fresh Completion Checker judges only retained state and the structured landscape.
+whether emerging terminology triggered follow-up searches, and whether pagination added
+recent work. This is a Researcher self-check; the fresh Completion Checker judges only
+retained state and the structured landscape. There is no Web counter-search step in the
+local production path; discovery coverage is judged from the DeepXiv-driven search
+record.
 
 ## Resume from authoritative state
 
@@ -449,12 +454,20 @@ When resuming, ignore conversational memory as authority. Recover from:
    only `run_id` (the pending ref is routing confirmation, and the checker resolves
    authoritative input through `completion_view`); `DELIVERY` →
    `delivery_orchestrator_status`; `CLOSED` → stop;
-3. `research_inspect` for exact objects behind stable references when in Research;
-4. targeted source reads when evidence must be rechecked;
-5. `research_audit_history` for prior search queries, pagination, filters, and external attempts.
+3. `research_list_reading_work` for a bounded, paginated inventory of this run's
+   persisted reading work (`assignment_ref`, `paper_ref`, `basis_revision`, `focus`,
+   `has_result`, `result_digest`): reuse still-valid pending/completed assignments,
+   re-fetch completed results through `research_get_reading_result`, and re-dispatch
+   only the assignments that are genuinely missing. It is a read-only operational
+   projection: it never writes Research State and never advances `state_revision`;
+   when `scratch/` is absent it simply returns an empty listing and the Reading
+   Frontier is rebuilt from Research State;
+4. `research_inspect` for exact objects behind stable references when in Research;
+5. targeted source reads when evidence must be rechecked;
+6. `research_audit_history` for prior search queries, pagination, filters, and external attempts.
 
-Raw Web results are not recoverable state. Do not repeat searches blindly, but rerun a
-needed Web counter-search after resume when a frontier gap remains unresolved. The
+Raw discovery results are not recoverable state. Do not repeat searches blindly;
+rerun a needed search after resume only when a frontier gap remains unresolved. The
 `scratch/` directory is disposable: if it is missing or deleted, recover from the
 authoritative `runs/<run_id>/` state alone — `research_view`, `research_inspect`, and
 `research_audit_history`
@@ -505,7 +518,7 @@ their Primary Source locations, and reorganize the same knowledge for different 
 This is semantic judgment, never a Python score or paper-count threshold.
 
 It must not search, retain papers, mutate research objects, or inherit the Researcher's
-private reasoning. It must not use WebSearch or broad Web discovery. CONTINUE must
+private reasoning. It must not perform broad discovery of any kind. CONTINUE must
 identify concrete blocking gaps; control then returns to Research. UNCERTAIN is used
 when available evidence cannot justify either PASS or a specific repair plan. PASS alone
 authorizes complete Delivery.
@@ -633,7 +646,7 @@ constructor_get_input
    └─ REOPEN_RESEARCH → delivery_orchestrator_reopen_research → Research loop
 → delivery_orchestrator_publish_certified
 → delivery_orchestrator_validate
-→ Wiki Delivery (see WIKI_BUILD_GUIDE.md)
+→ Wiki Delivery (see references/WIKI_BUILD_GUIDE.md)
 → delivery_orchestrator_close
 ```
 
@@ -783,10 +796,9 @@ runtime. Eligible sources are `DELIVERY` or `CLOSED` runs backed by
 `CompletionPassBasis`; partial authorization and active Research/Completion runs are
 excluded. Wiki failure never invalidates the report or reopens Research.
 
-Before synthesis, load the repository-root `WIKI_BUILD_GUIDE.md` as the Wiki Builder's
-semantic authority. In a packaged Skill, load `references/WIKI_BUILD_GUIDE.md`; the
-packager installs that file from the repository-root canonical guide. Do not reproduce
-its semantic policy in Runtime code.
+Before synthesis, load `references/WIKI_BUILD_GUIDE.md` as the Wiki Builder's
+semantic authority — it is the single canonical copy in this installation. Do not
+reproduce its semantic policy in Runtime code.
 
 Run `wiki_projection`, preserve its `source_runs` values identified by
 `(run_id, completion_check_ref)`, and use its compact Landscapes, all retained Paper

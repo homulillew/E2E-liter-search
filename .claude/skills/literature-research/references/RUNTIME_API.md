@@ -211,12 +211,15 @@ candidate whose loss could plausibly change a Contract-facing judgment, then sel
 next small complementary wave from the unresolved retained Frontier. Do not retain every
 hit, but do not leave a material candidate transient merely because it is not read next.
 
-## Web-discovered paper promotion
+## Harness-discovered paper promotion
 
-Claude Code native Web tools are host-level discovery capabilities, not Harness commands.
-After `WebSearch` discovers a candidate, use `WebFetch` on its canonical arXiv,
-OpenReview, DOI, or publisher page and construct the same provider-neutral hit shape for
-`retain-papers`. Fill only metadata verified on that page; optional fields may be omitted.
+All production discovery flows through `search-papers` (DeepXiv MCP / CLI). When a
+candidate outside the provider's reachable set must be considered as an optional
+host extension, construct the same provider-neutral hit shape for `retain-papers`
+from metadata verified on the candidate's canonical page; optional fields may be
+omitted. In the local production path there is no such extension: do not fabricate
+hits, and record an open provider-coverage Gap when the provider cannot surface a
+material candidate.
 
 ```json
 {
@@ -234,9 +237,9 @@ OpenReview, DOI, or publisher page and construct the same provider-neutral hit s
 ```
 
 This input promotes bibliographic identity into authoritative State; it does not promote
-a Web snippet or page into technical evidence. Use `inspect-source` and `read-source`
+a snippet or page into technical evidence. Use `inspect-source` and `read-source`
 before synthesis. Do not invent missing authors, dates, identifiers, abstracts, or venue
-metadata, and do not create host-Web audit events in the Harness.
+metadata, and do not create host-level audit events in the Harness.
 
 ## Research evidence
 
@@ -274,6 +277,26 @@ retry is idempotent, and a different second payload conflicts. Assignment and re
 files live under `scratch/<run_id>/reading/<assignment_ref>/`; they are recoverable
 coordination records, not Research State, and none of these operations advances
 `state_revision`.
+
+### Reading work recovery
+
+After an interruption, recover outstanding reading work without touching Research
+State:
+
+```text
+research_list_reading_work(run_id, cursor?, limit?)
+→ { assignments: [ { assignment_ref, paper_ref, basis_revision, focus,
+                     has_result, result_digest } ], next_cursor }
+
+CLI: list-reading-work --run-id RUN [--cursor CURSOR] [--limit N]
+```
+
+The listing is read-only, bounded (default 20, max 100 per page), and paginated by
+`cursor`. `limit` values outside 1..100 or an unknown `run_id` fail closed. Each entry
+reports whether a result was already submitted (`has_result`) plus a `result_digest`,
+so a resuming orchestrator can re-dispatch only the assignments still missing and reuse
+already-submitted results. When the reading directory is absent the listing is empty.
+Listing reading work never advances `state_revision`.
 
 `put-paper-analysis --input FILE`:
 
