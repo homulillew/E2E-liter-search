@@ -78,6 +78,30 @@ class DeepReadSubmissionReceipt:
     created: bool
 
 
+@dataclass(slots=True, frozen=True, kw_only=True)
+class ReadingWorkSummary:
+    """Bounded operational listing entry; never authoritative Research State."""
+
+    assignment_ref: str
+    run_id: str
+    paper_ref: str
+    basis_revision: int
+    focus: str
+    has_result: bool
+    result_digest: str | None
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class ReadingWorkListing:
+    """One bounded page of reading work for a single run."""
+
+    run_id: str
+    total_count: int
+    offset: int
+    limit: int
+    items: tuple[ReadingWorkSummary, ...]
+
+
 class ReadingWorkStore:
     """Own immutable assignment files and idempotent, write-once results."""
 
@@ -197,6 +221,87 @@ class ReadingWorkStore:
         ):
             raise ReadingWorkError("result envelope does not match its assignment")
         return stored
+
+    def list_assignments(
+        self,
+        *,
+        run_id: str,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> ReadingWorkListing:
+        """Enumerate this run's persisted assignments in bounded pages.
+
+        Operational recovery projection only: listing never advances
+        ``state_revision`` and the full result stays behind ``load_result``.
+        Entries are ordered by persisted assignment reference so pages are
+        stable across listings of the same scratch tree.
+        """
+
+        validate_ref(run_id, "run", "run_id")
+        if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+            raise ReadingWorkError("offset must be a non-negative integer")
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or limit < 1
+            or limit > 100
+        ):
+            raise ReadingWorkError("limit must be an integer from 1 to 100")
+        reading_root = self._root / run_id / "reading"
+        assignment_dirs = (
+            sorted(path for path in reading_root.glob("read_*") if path.is_dir())
+            if reading_root.is_dir()
+            else ()
+        )
+        page = assignment_dirs[offset : offset + limit]
+        items: list[ReadingWorkSummary] = []
+        for directory in page:
+            try:
+                assignment = self._assignment_from_dict(
+                    self._read_json(directory / "assignment.json")
+                )
+            except ReadingWorkError:
+                # A malformed assignment cannot be recovered through the
+                # listing; fail closed for that entry without hiding its
+                # neighbors from resume.
+                continue
+            if assignment.run_id != run_id:
+                raise ReadingWorkError(
+                    "assignment path does not match its persisted run_id"
+                )
+            has_result = (directory / "result.json").is_file()
+            result_digest: str | None = None
+            if has_result:
+                try:
+                    stored = self._stored_result_from_dict(
+                        self._read_json(directory / "result.json")
+                    )
+                    result_digest = self._result_digest(
+                        self._stored_result_to_dict(stored)["result"]
+                    )
+                except ReadingWorkError:
+                    # Keep the boolean signal honest even when the stored
+                    # result cannot be projected to a digest.
+                    has_result = True
+                    result_digest = None
+            items.append(
+                ReadingWorkSummary(
+                    assignment_ref=assignment.assignment_ref,
+                    run_id=assignment.run_id,
+                    paper_ref=assignment.paper_ref,
+                    basis_revision=assignment.basis_revision,
+                    focus=assignment.focus,
+                    has_result=has_result,
+                    result_digest=result_digest,
+                )
+            )
+        return ReadingWorkListing(
+            run_id=run_id,
+            total_count=len(assignment_dirs),
+            offset=offset,
+            limit=limit,
+            items=tuple(items),
+        )
 
     def _assignment_directory(self, run_id: str, assignment_ref: str) -> Path:
         validate_ref(run_id, "run", "run_id")

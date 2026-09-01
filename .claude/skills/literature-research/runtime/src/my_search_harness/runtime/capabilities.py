@@ -64,6 +64,7 @@ from .reading_work import (
     DeepReadSubmissionReceipt,
     ReadingAssignment,
     ReadingWorkError,
+    ReadingWorkListing,
     ReadingWorkStore,
     StoredDeepReadResult,
 )
@@ -224,6 +225,28 @@ class ResearcherCapabilities:
         if assignment.run_id != run_id:
             raise ReadingWorkError("assignment does not belong to this research run")
         return self._reading_work.load_result(assignment_ref)
+
+    def list_reading_work(
+        self,
+        run_id: str,
+        *,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> ReadingWorkListing:
+        """Bounded, read-only resume projection of this run's reading work.
+
+        Sessions recovered after a restart enumerate persisted assignments
+        here, then re-fetch full results through ``get_reading_result``.
+        Listing touches no semantic State and never advances
+        ``state_revision``.
+        """
+
+        self._require_research(run_id)
+        return self._reading_work.list_assignments(
+            run_id=run_id,
+            offset=offset,
+            limit=limit,
+        )
 
     def audit_history(
         self,

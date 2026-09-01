@@ -846,6 +846,11 @@ def _parser() -> argparse.ArgumentParser:
     get_result.add_argument("--run-id", required=True)
     get_result.add_argument("--assignment-ref", required=True)
 
+    list_reading_work = commands.add_parser("list-reading-work")
+    list_reading_work.add_argument("--run-id", required=True)
+    list_reading_work.add_argument("--offset", type=int, default=0)
+    list_reading_work.add_argument("--limit", type=int, default=20)
+
     reader_assignment = commands.add_parser("reader-get-assignment")
     reader_assignment.add_argument("--assignment-ref", required=True)
 
@@ -1051,6 +1056,10 @@ def _research_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> obj
         )
     if command == "get-reading-result":
         return researcher.get_reading_result(args.run_id, args.assignment_ref)
+    if command == "list-reading-work":
+        return researcher.list_reading_work(
+            args.run_id, offset=args.offset, limit=args.limit
+        )
     if command == "inspect-source":
         return researcher.inspect_source(
             args.run_id, args.expected_revision, args.paper_ref
@@ -1403,6 +1412,7 @@ _RESEARCH_COMMANDS = {
     "request-completion",
     "create-reading-assignment",
     "get-reading-result",
+    "list-reading-work",
 }
 _READER_COMMANDS = {
     "reader-get-assignment",

@@ -814,6 +814,30 @@ def create_mcp_server(
             )
         )
 
+    @server.tool(name="research_list_reading_work", annotations=read_only)
+    def research_list_reading_work(
+        run_id: str,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> dict[str, Any]:
+        """List this run's persisted reading work in bounded resume pages.
+
+        Read-only recovery projection: enumerate persisted Deep Reader
+        assignments (and whether each already carries a result) so a
+        resumed Main can reuse completed or pending work instead of
+        rebuilding reading waves from scratch. The full result stays
+        behind ``research_get_reading_result``; listing never advances
+        the semantic state revision.
+        """
+
+        return _jsonable(
+            _invoke(
+                lambda: runtime.researcher.list_reading_work(
+                    run_id, offset=offset, limit=limit
+                )
+            )
+        )
+
     @server.tool(name="research_apply_mutation", annotations=semantic_write)
     def research_apply_mutation(
         run_id: str,
