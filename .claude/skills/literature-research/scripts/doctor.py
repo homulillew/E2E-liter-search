@@ -99,7 +99,182 @@ def _math_renderer_status(skill: Path) -> dict[str, object]:
     }
 
 
-def run_checks(workspace: Path, skill: Path | None = None) -> dict[str, object]:
+def _parse_agent_tools(path: Path) -> list[str]:
+    """Extract the tools list from an agent markdown frontmatter (offline)."""
+
+    import re
+
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.DOTALL)
+    if not match:
+        return []
+    tools: list[str] = []
+    lines = match.group(1).splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("tools:"):
+            rest = line[len("tools:"):].strip()
+            if rest:
+                tools.extend(t.strip() for t in rest.split(",") if t.strip())
+                i += 1
+            else:
+                i += 1
+                while i < len(lines) and lines[i].lstrip().startswith("- "):
+                    tools.append(lines[i].lstrip()[2:].strip())
+                    i += 1
+            continue
+        i += 1
+    return tools
+
+
+def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object]:
+    """Deterministic offline Claude Code Host integration check (GAP-E).
+
+    Fail closed: any missing file, unparseable config, allowlist drift, or
+    over-privileged agent makes the check unhealthy. Never touches the
+    network and never approves workspace/MCP trust.
+    """
+
+    import asyncio
+
+    agent_names = (
+        "main-researcher",
+        "deep-reader",
+        "completion-checker",
+        "report-constructor",
+        "report-author",
+        "report-reader-blind",
+        "report-reader-brief-check",
+        "integrity-reviewer",
+        "wiki-builder",
+    )
+    specialist_only_submits = {
+        "reader_submit_result",
+        "completion_submit",
+        "constructor_submit_brief",
+        "authoring_submit_manuscript",
+        "blind_reader_submit",
+        "brief_check_submit",
+        "integrity_submit",
+    }
+    forbidden = {"Bash", "Write", "Edit", "WebSearch", "WebFetch"}
+
+    mcp_json_path = project_dir / ".mcp.json"
+    mcp_json: dict | None = None
+    mcp_json_error: str | None = None
+    try:
+        mcp_json = json.loads(mcp_json_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        mcp_json_error = ".mcp.json not found at project root"
+    except (OSError, json.JSONDecodeError) as exc:
+        mcp_json_error = f".mcp.json unreadable: {exc}"
+
+    server_ok = False
+    entrypoint_ok = False
+    entrypoint: str | None = None
+    if isinstance(mcp_json, dict):
+        server = (mcp_json.get("mcpServers") or {}).get("literature_research")
+        if not isinstance(server, dict):
+            mcp_json_error = mcp_json_error or "literature_research server missing"
+        else:
+            server_ok = server.get("type") in (None, "stdio") and bool(
+                server.get("command")
+            )
+            for arg in server.get("args") or []:
+                if isinstance(arg, str) and "mcp_server.py" in arg:
+                    entrypoint = arg
+                    rel = arg.replace("${CLAUDE_PROJECT_DIR}/", "")
+                    entrypoint_ok = (project_dir / rel).is_file()
+                    break
+            if entrypoint is None:
+                mcp_json_error = mcp_json_error or "no mcp_server.py in server args"
+
+    agents_present: dict[str, bool] = {
+        name: (project_dir / ".claude" / "agents" / f"{name}.md").is_file()
+        for name in agent_names
+    }
+    agent_tools: dict[str, list[str]] = {}
+    for name, present in agents_present.items():
+        agent_tools[name] = (
+            _parse_agent_tools(project_dir / ".claude" / "agents" / f"{name}.md")
+            if present
+            else []
+        )
+
+    # The MCP inventory is the real adapter's list_tools() — not a copy.
+    inventory: set[str] = set()
+    inventory_error: str | None = None
+    try:
+        from my_search_harness.runtime.local_runtime import LocalV1Runtime
+        from my_search_harness.runtime.mcp_adapter import create_mcp_server
+
+        async def _list_tools() -> set[str]:
+            runtime = LocalV1Runtime(
+                Path(tempfile.mkdtemp()),
+                paper_search_provider=None,
+                source_access_provider=None,
+            )
+            server = create_mcp_server(runtime)
+            return {tool.name for tool in await server.list_tools()}
+
+        inventory = asyncio.run(_list_tools())
+    except Exception as exc:  # noqa: BLE001 — fail closed with the reason
+        inventory_error = f"could not build MCP inventory: {exc}"
+
+    allowlist_drift: list[str] = []
+    over_privilege: list[str] = []
+    if inventory:
+        for name, tools in agent_tools.items():
+            mcp_tools = {t for t in tools if not t.startswith(("Agent", "Read"))}
+            unknown = mcp_tools - inventory
+            if unknown:
+                allowlist_drift.append(
+                    f"{name}: nonexistent tools {sorted(unknown)}"
+                )
+            if forbidden & set(tools):
+                over_privilege.append(f"{name}: forbidden tools {sorted(forbidden & set(tools))}")
+            if name == "main-researcher":
+                leaked = mcp_tools & specialist_only_submits
+                if leaked:
+                    over_privilege.append(
+                        f"main-researcher: specialist submit tools {sorted(leaked)}"
+                    )
+            elif any(t.startswith("Agent") for t in tools) or "Read" in tools:
+                over_privilege.append(f"{name}: must not dispatch agents or read files")
+
+    ok = (
+        mcp_json is not None
+        and mcp_json_error is None
+        and server_ok
+        and entrypoint_ok
+        and all(agents_present.values())
+        and inventory_error is None
+        and not allowlist_drift
+        and not over_privilege
+    )
+    return {
+        "ok": bool(ok),
+        "project_dir": str(project_dir),
+        "mcp_json": {
+            "present": mcp_json is not None or mcp_json_path.is_file(),
+            "parses": mcp_json is not None,
+            "server": server_ok,
+            "entrypoint": entrypoint,
+            "entrypoint_exists": entrypoint_ok,
+            "error": mcp_json_error,
+        },
+        "agents_present": agents_present,
+        "inventory_count": len(inventory),
+        "inventory_error": inventory_error,
+        "allowlist_drift": allowlist_drift,
+        "over_privilege": over_privilege,
+    }
+
+
+def run_checks(
+    workspace: Path, skill: Path | None = None, project_dir: Path | None = None
+) -> dict[str, object]:
     skill = _skill_dir() if skill is None else skill
     _bootstrap_runtime(skill)
     try:
@@ -183,14 +358,35 @@ def run_checks(workspace: Path, skill: Path | None = None) -> dict[str, object]:
         and all(reference_results.values())
         and checks["math_renderer"]["ok"]  # type: ignore[index]
     )
+    if project_dir is not None:
+        checks["host_integration"] = _host_integration_checks(project_dir, skill)
+        ok = ok and bool(checks["host_integration"]["ok"])  # type: ignore[index]
     return {"healthy": bool(ok), "checks": checks}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", default="workspace")
+    parser.add_argument(
+        "--project-dir",
+        default=None,
+        help=(
+            "Repository root of the project-scoped integration. When given, "
+            "also verifies the Claude Code Host integration (.mcp.json, "
+            "agent files, allowlist/MCP inventory alignment). Omit to run the "
+            "standalone Skill doctor only."
+        ),
+    )
     args = parser.parse_args()
-    result = run_checks(Path(args.workspace).expanduser().resolve())
+    project_dir = (
+        Path(args.project_dir).expanduser().resolve()
+        if args.project_dir
+        else None
+    )
+    result = run_checks(
+        Path(args.workspace).expanduser().resolve(),
+        project_dir=project_dir,
+    )
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0 if result["healthy"] else 1
 
