@@ -446,7 +446,8 @@ literature-research/
 │   ├── setup.py
 │   ├── doctor.py
 │   ├── harness.py
-│   └── mcp_server.py
+│   ├── mcp_server.py
+│   └── mcp_launcher.js
 └── runtime/
     ├── requirements.txt
     └── src/
@@ -469,6 +470,7 @@ literature-research/
 | `scripts/doctor.py`           | 检查安装和 workspace               |
 | `scripts/harness.py`          | 开发、测试和诊断用兼容 CLI Adapter |
 | `scripts/mcp_server.py`       | 生产 stdio MCP Adapter 入口 |
+| `scripts/mcp_launcher.js`     | 极薄跨平台 Node 启动器，解析 Python 并 spawn mcp_server.py |
 | `runtime/`                    | 随 Skill 发布的 Python Runtime    |
 
 consumer 项目还需提供 `.mcp.json`，以及 `.claude/agents/` 下的九个固定受限 profile：

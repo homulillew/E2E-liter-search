@@ -7,11 +7,36 @@ role-scoped tools; callers never pass an arbitrary filesystem path. Main Researc
 and Delivery roles use their corresponding tools. Tool results are structured objects,
 and application failures are returned as sanitized MCP tool errors.
 
-The MCP process is launched by `.mcp.json` through `scripts/mcp_server.py`. That launcher
-re-execs into the Skill-local virtual environment just like the CLI. Normal production
-agents do not invoke either script directly. The command-line adapter below remains for
+The production entrypoint is:
+
+```text
+claude --agent main-researcher
+```
+
+`main-researcher` preloads the `literature-research` skill via `skills:` frontmatter
+and holds only Research tools, narrow Delivery Orchestrator tools, and the right to
+dispatch the eight fixed specialist subagents. The compat `/literature-research`
+invocation remains for development/diagnostics but is **not** an equivalent security
+boundary; production research should use the agent entrypoint.
+
+The MCP process is launched by `.mcp.json` through `scripts/mcp_launcher.js`, a thin
+cross-platform Node bootstrap that resolves a Python interpreter (preferring the
+Skill-local `.venv`, then platform-appropriate system fallbacks) and spawns
+`scripts/mcp_server.py` with inherited stdio and env. The launcher contains no MCP
+schema, no research logic, and no credentials. `mcp_server.py` re-execs into the
+Skill-local virtual environment as defense-in-depth. Normal production agents do not
+invoke either script directly. The command-line adapter below remains for
 development, tests, diagnostics, and compatibility; both adapters call the same
 `LocalV1Runtime` capability composition.
+
+### Terminology: MCP server tool name vs Claude Code host tool name
+
+The MCP adapter exposes tools under **bare** names (e.g. `research_view`) — this is
+the *MCP server tool name*. Claude Code's host renames each to a **host tool name** of
+the form `mcp__literature_research__<tool>` (i.e. `mcp__<server>__<tool>`). Therefore
+`.claude/agents/*.md` `tools:` allowlists must use the fully-qualified host form
+(`mcp__literature_research__research_view`), never the bare form. The bare names below
+are the adapter contract; the host form is what an agent allowlist must list.
 
 Key Research/Reader MCP tools are:
 

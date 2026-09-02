@@ -19,12 +19,22 @@ surface; host Web observations remain ephemeral until promoted with
 ## Runtime adapters
 
 The production Claude workflow uses the project-scoped `literature_research` MCP server.
+The production entrypoint is `claude --agent main-researcher`; the
+`main-researcher` agent preloads this skill via `skills:` frontmatter and holds
+only Research tools, narrow Delivery Orchestrator tools, and the right to dispatch
+the eight fixed specialist subagents. The compat `/literature-research` invocation
+remains for development/diagnostics but is not an equivalent security boundary.
 Use its typed `research_*`, `reader_*`, `completion_*`, `constructor_*`,
 `authoring_*`, `blind_reader_*`, `brief_check_*`, `integrity_*`, and
 `delivery_orchestrator_*` tools. Do not build temporary JSON files or invoke shell
 commands for normal Agent operations. Every fixed Agent receives only its role tools.
 The CLI is a developer/test compatibility adapter documented in the Developer / CLI
 appendix of `RUNTIME_API.md`; it is not the production Agent command language.
+
+The MCP adapter exposes tools under **bare** names (e.g. `research_view`), but
+Claude Code's host renames each to a **host tool name** of the form
+`mcp__literature_research__<tool>`. Agent `tools:` allowlists in
+`.claude/agents/*.md` must use the fully-qualified host form, never the bare form.
 
 ## Read the protocol before acting
 

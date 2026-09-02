@@ -277,17 +277,29 @@ python scripts/harness.py --workspace PATH doctor
 
 ## 使用
 
-在 Claude Code 中调用：
+生产入口使用项目 `.mcp.json` 注册的 `literature_research` server 与受限
+`main-researcher` agent：
 
 ```text
-/literature-research 调研任务 T 的主要技术路线、证据边界和最新进展
+claude --agent main-researcher
 ```
 
-也可以给出更完整的研究要求：
+`main-researcher` 只拥有 Research 工具、窄 Delivery Orchestrator 工具，以及派发固定
+角色的权限，但没有 `Bash`、`Write`、`Edit` 或各专业角色的提交工具。它通过
+`skills:` 预加载 `literature-research` skill 指令。Completion、Constructor、Author、
+两个不同的 Fresh Reader、Integrity Reviewer 和 Wiki Builder 都使用独立的
+role-scoped MCP allowlist。
+
+`/literature-research` 仍可作为兼容/开发入口调用，但它不提供与
+`claude --agent main-researcher` 等价的安全边界，生产研究应使用 agent 入口。
 
 ```text
-/literature-research
+claude --agent main-researcher
+```
 
+也可以给出更完整的研究要求，例如：
+
+```text
 调研任务 T 的主要技术路线。
 
 重点比较方法 A、方法 B 和方法 C 的核心机制、
@@ -301,6 +313,14 @@ python scripts/harness.py --workspace PATH doctor
 ```
 
 Claude Code 会根据 Research Contract 和当前 Research State 自行决定搜索、阅读和综合顺序。
+
+### 术语注记：MCP server tool name 与 Claude Code host tool name
+
+MCP adapter 暴露的工具使用 *bare* 名字（如 `research_view`），这是
+**MCP server tool name**。Claude Code Host 在 agent `tools:` allowlist 中
+看到的是 *host tool name*，形如 `mcp__literature_research__research_view`
+（即 `mcp__<server>__<tool>`）。因此 `.claude/agents/*.md` 的 `tools:` 必须使用
+全限定 host 名字，而不是 bare 名字；bare 名字只存在于 MCP adapter 层。
 
 ## Harness
 
@@ -327,7 +347,9 @@ literature-research/
 ├── scripts/
 │   ├── setup.py
 │   ├── doctor.py
-│   └── harness.py
+│   ├── harness.py
+│   ├── mcp_server.py
+│   └── mcp_launcher.js
 └── runtime/
     └── src/
         └── my_search_harness/
@@ -336,6 +358,10 @@ literature-research/
 `SKILL.md` 负责 Claude Code 的总体研究流程。
 
 `references/` 保存研究、Completion、报告和 Wiki 的详细规则。
+
+`scripts/mcp_launcher.js` 是极薄的跨平台 Node 启动器，只负责解析 Python 解释器
+并 spawn `mcp_server.py`，不含 MCP schema、研究逻辑或凭据。
+`scripts/mcp_server.py` 是生产 stdio MCP Adapter 入口。
 
 `runtime/` 负责状态、持久化和其他确定性行为。
 
