@@ -128,8 +128,48 @@ def _parse_agent_tools(path: Path) -> list[str]:
     return tools
 
 
+def _parse_agent_skills(path: Path) -> list[str]:
+    """Extract the skills list from an agent markdown frontmatter (offline)."""
+
+    import re
+
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.DOTALL)
+    if not match:
+        return []
+    skills: list[str] = []
+    lines = match.group(1).splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("skills:"):
+            rest = line[len("skills:"):].strip()
+            if rest:
+                skills.extend(s.strip() for s in rest.split(",") if s.strip())
+                i += 1
+            else:
+                i += 1
+                while i < len(lines) and lines[i].lstrip().startswith("- "):
+                    skills.append(lines[i].lstrip()[2:].strip())
+                    i += 1
+            continue
+        i += 1
+    return skills
+
+
+# Prefix that turns a bare MCP server tool name into a Claude Code host tool
+# name. Shared with the test suite so doctor and tests derive host inventory
+# the same way.
+HOST_PREFIX = "mcp__literature_research__"
+
+
 def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object]:
-    """Deterministic offline Claude Code Host integration check (GAP-E).
+    """Deterministic offline Claude Code Host integration check.
+
+    Splits the bare MCP-server inventory (``research_view``) from the host
+    inventory (``mcp__literature_research__research_view``). Agent ``tools:``
+    allowlists are checked against the *host* inventory, and bare-name leaks
+    are reported separately.
 
     Fail closed: any missing file, unparseable config, allowlist drift, or
     over-privileged agent makes the check unhealthy. Never touches the
@@ -158,6 +198,7 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
         "brief_check_submit",
         "integrity_submit",
     }
+    wiki_tools = {"publish_wiki", "wiki_query", "wiki_projection", "wiki_inspect"}
     forbidden = {"Bash", "Write", "Edit", "WebSearch", "WebFetch"}
 
     mcp_json_path = project_dir / ".mcp.json"
@@ -173,6 +214,9 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
     server_ok = False
     entrypoint_ok = False
     entrypoint: str | None = None
+    uses_node_launcher = False
+    uses_default_bearing_dir = False
+    bare_project_dir_drift = False
     if isinstance(mcp_json, dict):
         server = (mcp_json.get("mcpServers") or {}).get("literature_research")
         if not isinstance(server, dict):
@@ -181,29 +225,36 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
             server_ok = server.get("type") in (None, "stdio") and bool(
                 server.get("command")
             )
+            uses_node_launcher = server.get("command") == "node"
             for arg in server.get("args") or []:
-                if isinstance(arg, str) and "mcp_server.py" in arg:
+                if isinstance(arg, str) and "mcp_launcher.js" in arg:
                     entrypoint = arg
-                    rel = arg.replace("${CLAUDE_PROJECT_DIR}/", "")
+                    rel = arg.replace("${CLAUDE_PROJECT_DIR:-.}/", "")
                     entrypoint_ok = (project_dir / rel).is_file()
+                    uses_default_bearing_dir = "${CLAUDE_PROJECT_DIR:-.}" in arg
                     break
             if entrypoint is None:
-                mcp_json_error = mcp_json_error or "no mcp_server.py in server args"
+                mcp_json_error = mcp_json_error or "no mcp_launcher.js in server args"
+            # Detect bare ${CLAUDE_PROJECT_DIR} (without :-. default) drift.
+            raw = mcp_json_path.read_text(encoding="utf-8")
+            bare_project_dir_drift = (
+                "${CLAUDE_PROJECT_DIR}/" in raw
+                or '"${CLAUDE_PROJECT_DIR}"' in raw
+            )
 
     agents_present: dict[str, bool] = {
         name: (project_dir / ".claude" / "agents" / f"{name}.md").is_file()
         for name in agent_names
     }
     agent_tools: dict[str, list[str]] = {}
+    agent_skills: dict[str, list[str]] = {}
     for name, present in agents_present.items():
-        agent_tools[name] = (
-            _parse_agent_tools(project_dir / ".claude" / "agents" / f"{name}.md")
-            if present
-            else []
-        )
+        agent_path = project_dir / ".claude" / "agents" / f"{name}.md"
+        agent_tools[name] = _parse_agent_tools(agent_path) if present else []
+        agent_skills[name] = _parse_agent_skills(agent_path) if present else []
 
-    # The MCP inventory is the real adapter's list_tools() — not a copy.
-    inventory: set[str] = set()
+    # The bare inventory is the real adapter's list_tools() — not a copy.
+    bare_inventory: set[str] = set()
     inventory_error: str | None = None
     try:
         from my_search_harness.runtime.local_runtime import LocalV1Runtime
@@ -218,40 +269,82 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
             server = create_mcp_server(runtime)
             return {tool.name for tool in await server.list_tools()}
 
-        inventory = asyncio.run(_list_tools())
+        bare_inventory = asyncio.run(_list_tools())
     except Exception as exc:  # noqa: BLE001 — fail closed with the reason
         inventory_error = f"could not build MCP inventory: {exc}"
+    host_inventory = {f"{HOST_PREFIX}{n}" for n in bare_inventory}
 
     allowlist_drift: list[str] = []
+    bare_name_leak: list[str] = []
     over_privilege: list[str] = []
-    if inventory:
+    skill_preload_issues: list[str] = []
+    if bare_inventory:
         for name, tools in agent_tools.items():
-            mcp_tools = {t for t in tools if not t.startswith(("Agent", "Read"))}
-            unknown = mcp_tools - inventory
+            # Host-form MCP tools the agent declares.
+            host_tools = {t for t in tools if t.startswith(HOST_PREFIX)}
+            # Bare-name leak: tools that look like MCP tool names (lowercase
+            # identifiers with underscores) but lack the host prefix. Agent /
+            # Read are host-native and excluded.
+            native = {t for t in tools if t.startswith(("Agent", "Read"))}
+            bare_ish = set(tools) - host_tools - native
+            if bare_ish:
+                bare_name_leak.append(
+                    f"{name}: bare-name MCP tools (need {HOST_PREFIX} prefix): "
+                    f"{sorted(bare_ish)}"
+                )
+            # Unknown host tools: declared but not in the real host inventory.
+            unknown = host_tools - host_inventory
             if unknown:
                 allowlist_drift.append(
-                    f"{name}: nonexistent tools {sorted(unknown)}"
+                    f"{name}: nonexistent host tools {sorted(unknown)}"
                 )
             if forbidden & set(tools):
-                over_privilege.append(f"{name}: forbidden tools {sorted(forbidden & set(tools))}")
+                over_privilege.append(
+                    f"{name}: forbidden tools {sorted(forbidden & set(tools))}"
+                )
+            # Derive bare names from host tools for role-boundary checks.
+            bare_declared = {t[len(HOST_PREFIX):] for t in host_tools}
             if name == "main-researcher":
-                leaked = mcp_tools & specialist_only_submits
+                leaked = bare_declared & specialist_only_submits
                 if leaked:
                     over_privilege.append(
                         f"main-researcher: specialist submit tools {sorted(leaked)}"
                     )
-            elif any(t.startswith("Agent") for t in tools) or "Read" in tools:
-                over_privilege.append(f"{name}: must not dispatch agents or read files")
+                wiki_leak = bare_declared & wiki_tools
+                if wiki_leak:
+                    over_privilege.append(
+                        f"main-researcher: Wiki tools must move to wiki-builder "
+                        f"{sorted(wiki_leak)}"
+                    )
+                if "literature-research" not in agent_skills.get(name, []):
+                    skill_preload_issues.append(
+                        "main-researcher: must preload literature-research skill"
+                    )
+            else:
+                if any(t.startswith("Agent") for t in tools) or "Read" in tools:
+                    over_privilege.append(
+                        f"{name}: must not dispatch agents or read files"
+                    )
+                if "literature-research" in agent_skills.get(name, []):
+                    skill_preload_issues.append(
+                        f"{name}: must NOT preload literature-research skill "
+                        f"(Main only)"
+                    )
 
     ok = (
         mcp_json is not None
         and mcp_json_error is None
         and server_ok
         and entrypoint_ok
+        and uses_node_launcher
+        and uses_default_bearing_dir
+        and not bare_project_dir_drift
         and all(agents_present.values())
         and inventory_error is None
         and not allowlist_drift
+        and not bare_name_leak
         and not over_privilege
+        and not skill_preload_issues
     )
     return {
         "ok": bool(ok),
@@ -260,15 +353,24 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
             "present": mcp_json is not None or mcp_json_path.is_file(),
             "parses": mcp_json is not None,
             "server": server_ok,
+            "uses_node_launcher": uses_node_launcher,
+            "uses_default_bearing_dir": uses_default_bearing_dir,
+            "bare_project_dir_drift": bare_project_dir_drift,
             "entrypoint": entrypoint,
             "entrypoint_exists": entrypoint_ok,
             "error": mcp_json_error,
         },
         "agents_present": agents_present,
-        "inventory_count": len(inventory),
+        "main_preloads_skill": (
+            "literature-research" in agent_skills.get("main-researcher", [])
+        ),
+        "bare_inventory_count": len(bare_inventory),
+        "host_inventory_count": len(host_inventory),
         "inventory_error": inventory_error,
         "allowlist_drift": allowlist_drift,
+        "bare_name_leak": bare_name_leak,
         "over_privilege": over_privilege,
+        "skill_preload_issues": skill_preload_issues,
     }
 
 
