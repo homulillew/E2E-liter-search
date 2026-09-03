@@ -986,6 +986,9 @@ def _parser() -> argparse.ArgumentParser:
     submit_semantic = commands.add_parser("submit-wiki-semantic-validation")
     submit_semantic.add_argument("--input", required=True)
 
+    prepare_validation = commands.add_parser("prepare-wiki-validation")
+    prepare_validation.add_argument("--input", required=True)
+
     publish_wiki = commands.add_parser("publish-wiki")
     publish_wiki.add_argument("--input", required=True)
     return parser
@@ -1391,40 +1394,40 @@ def _wiki_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> object:
         return runtime.wiki.inspect(args.run_id, tuple(args.refs))
     if args.command == "wiki-semantic-validation-input":
         value = _load_input(args.input)
+        _shape(value, required=frozenset({"attempt_id"}))
+        attempt_id = _string(value["attempt_id"], "attempt_id")
+        return runtime.wiki.semantic_validation_input(attempt_id)
+    if args.command == "submit-wiki-semantic-validation":
+        value = _load_input(args.input)
+        _shape(
+            value,
+            required=frozenset({"attempt_id", "issues"}),
+        )
+        attempt_id = _string(value["attempt_id"], "attempt_id")
+        raw_issues = value["issues"]
+        if not isinstance(raw_issues, list):
+            raise AdapterInputError("issues must be an array")
+        issues = tuple(_wiki_validation_issue(item) for item in raw_issues)
+        return runtime.wiki.submit_semantic_validation(attempt_id, issues)
+    if args.command == "prepare-wiki-validation":
+        value = _load_input(args.input)
         _shape(value, required=frozenset({"areas"}))
         raw_areas = value["areas"]
         if not isinstance(raw_areas, list) or not raw_areas:
             raise AdapterInputError("areas must be a non-empty array")
         areas = tuple(_wiki_area_draft(item) for item in raw_areas)
-        return runtime.wiki.semantic_validation_input(areas)
-    if args.command == "submit-wiki-semantic-validation":
-        value = _load_input(args.input)
-        _shape(
-            value,
-            required=frozenset({"attempt_id", "areas", "issues"}),
+        repair_of = value.get("repair_of_attempt_id")
+        if repair_of is not None:
+            repair_of = _string(repair_of, "repair_of_attempt_id")
+        attempt_id = runtime.wiki.prepare_wiki_validation(
+            areas, repair_of_attempt_id=repair_of
         )
-        attempt_id = _string(value["attempt_id"], "attempt_id")
-        raw_areas = value["areas"]
-        if not isinstance(raw_areas, list) or not raw_areas:
-            raise AdapterInputError("areas must be a non-empty array")
-        areas = tuple(_wiki_area_draft(item) for item in raw_areas)
-        raw_issues = value["issues"]
-        if not isinstance(raw_issues, list):
-            raise AdapterInputError("issues must be an array")
-        issues = tuple(_wiki_validation_issue(item) for item in raw_issues)
-        return runtime.wiki.submit_semantic_validation(attempt_id, areas, issues)
+        return {"attempt_id": attempt_id}
 
     value = _load_input(args.input)
-    _shape(value, required=frozenset({"source_runs", "areas"}))
-    raw_source_runs = value["source_runs"]
-    if not isinstance(raw_source_runs, list):
-        raise AdapterInputError("source_runs must be an array")
-    source_runs = tuple(_wiki_source_run(item) for item in raw_source_runs)
-    raw_areas = value["areas"]
-    if not isinstance(raw_areas, list) or not raw_areas:
-        raise AdapterInputError("areas must be a non-empty array")
-    areas = tuple(_wiki_area_draft(item) for item in raw_areas)
-    return runtime.wiki.publish(source_runs, areas)
+    _shape(value, required=frozenset({"attempt_id"}))
+    attempt_id = _string(value["attempt_id"], "attempt_id")
+    return runtime.wiki.publish(attempt_id)
 
 
 def _wiki_validation_issue(value: object) -> WikiValidationIssue:
@@ -1537,6 +1540,7 @@ _WIKI_COMMANDS = {
     "wiki-inspect",
     "wiki-semantic-validation-input",
     "submit-wiki-semantic-validation",
+    "prepare-wiki-validation",
     "publish-wiki",
 }
 

@@ -164,6 +164,9 @@ SPECIALIST_BARE_ALLOWLISTS: dict[str, set[str]] = {
         "publish_wiki",
         "wiki_build_context",
         "wiki_active_constraints",
+        "prepare_wiki_validation",
+    },
+    "wiki-validator": {
         "wiki_semantic_validation_input",
         "submit_wiki_semantic_validation",
     },
@@ -190,8 +193,8 @@ SPECIALIST_ONLY_SUBMIT_BARE = {
     "integrity_submit",
 }
 
-# Wiki semantic/publish tools — Main must NOT hold these (Wiki authority →
-# wiki-builder only).
+# Wiki tools — Main must NOT hold these (Wiki authority → wiki-builder /
+# wiki-validator only).
 WIKI_BARE_TOOLS = {
     "publish_wiki",
     "wiki_query",
@@ -199,6 +202,7 @@ WIKI_BARE_TOOLS = {
     "wiki_inspect",
     "wiki_build_context",
     "wiki_active_constraints",
+    "prepare_wiki_validation",
     "wiki_semantic_validation_input",
     "submit_wiki_semantic_validation",
 }
@@ -270,7 +274,7 @@ class AgentContractTests(support.unittest.TestCase):
             for name in ALL_AGENT_NAMES
         }
 
-    def test_all_nine_agents_exist_with_model_inherit(self) -> None:
+    def test_all_ten_agents_exist_with_model_inherit(self) -> None:
         self.assertTrue(AGENTS_DIR.is_dir(), ".claude/agents must exist")
         for name in ALL_AGENT_NAMES:
             path = AGENTS_DIR / f"{name}.md"
@@ -322,7 +326,7 @@ class AgentContractTests(support.unittest.TestCase):
         # Main must NOT hold Wiki tools (Wiki authority → wiki-builder only).
         wiki_leak = bare & WIKI_BARE_TOOLS
         self.assertEqual(wiki_leak, set(), f"Main must not hold Wiki tools: {wiki_leak}")
-        # Agent allowlist covers exactly the eight specialists, no more.
+        # Agent allowlist covers exactly the nine specialists, no more.
         m = re.search(r"Agent\(([^)]*)\)", "\n".join(tools))
         self.assertIsNotNone(m, "Main must restrict Agent to fixed types")
         listed = {t.strip() for t in m.group(1).split(",")}
@@ -560,6 +564,31 @@ class SemanticMarkerTests(support.unittest.TestCase):
             "Wiki must not be closed-only",
         )
 
+    # --- Wiki Validator (§13: Builder/Validator role separation) ---------
+
+    def test_wiki_validator_has_no_publish_authority(self) -> None:
+        text = self._body("wiki-validator")
+        # The Validator must not claim publish authority.
+        for m in re.finditer(r"publish_wiki", text):
+            window = text[max(0, m.start() - 80): m.end() + 20].lower()
+            self.assertTrue(
+                any(neg in window for neg in
+                    ("not", "never", "do not", "no ")),
+                f"wiki-validator references publish_wiki without negation: {window!r}",
+            )
+
+    def test_wiki_validator_no_research_mutation(self) -> None:
+        text = self._body("wiki-validator")
+        # The Validator must not claim research mutation authority. Mentions
+        # are allowed only when negated (e.g., "No research_apply_mutation").
+        for m in re.finditer(r"research_apply_mutation", text):
+            window = text[max(0, m.start() - 80): m.end() + 20].lower()
+            self.assertTrue(
+                any(neg in window for neg in
+                    ("not", "never", "do not", "no ")),
+                f"wiki-validator references research_apply_mutation without negation: {window!r}",
+            )
+
     # --- Main Researcher (§9) --------------------------------------------
 
     def test_main_no_wiki_authority(self) -> None:
@@ -577,6 +606,10 @@ class SemanticMarkerTests(support.unittest.TestCase):
     def test_main_dispatches_wiki_builder(self) -> None:
         text = self._body("main-researcher")
         self.assertIn("wiki-builder", text, "Main must dispatch wiki-builder")
+
+    def test_main_dispatches_wiki_validator(self) -> None:
+        text = self._body("main-researcher")
+        self.assertIn("wiki-validator", text, "Main must dispatch wiki-validator")
 
     # --- Docs / production entrypoint ------------------------------------
 

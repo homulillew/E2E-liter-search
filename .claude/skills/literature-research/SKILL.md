@@ -817,12 +817,19 @@ Area/Page structure described by the guide. Use `wiki_inspect`
 only for selected Paper, ApproachFamily, LandscapeFinding, or OpenProblem depth; it is
 read-only and never substitutes for current-run Primary Source grounding.
 
-Synthesize `WikiAreaDraft` values with Page provenance, then perform the guide's semantic
-self-check. There is no Wiki review artifact or Wiki session. Call `publish_wiki` only
-after the self-check passes. Runtime requires the submitted `source_runs` to exactly
-match a freshly recomputed projection, validates every contributing ref in that same
-universe, renders root/Area indexes and `papers.json`, validates links and digests, and
-atomically publishes the build. On mismatch, rebuild from a fresh projection.
+Synthesize `WikiAreaDraft` values with Page provenance, then enter the
+validation lifecycle. The Builder calls `prepare_wiki_validation` with the
+draft `areas`, which mints a persistent `attempt_id` binding the exact draft
+(`draft_digest`) and the accepted source universe (`projection_digest`) and
+runs a structural precheck. The Builder then dispatches the independent
+`wiki-validator` agent with that `attempt_id`; the Validator fetches the
+provenance-bounded per-page context via `wiki_semantic_validation_input` and
+submits typed semantic issues or clean via `submit_wiki_semantic_validation`.
+The Builder cannot self-certify (role separation, §13). On a clean verdict,
+the Builder calls `publish_wiki` with the `attempt_id`; Runtime verifies the
+stored draft and projection digests, renders root/Area indexes and
+`papers.json`, validates links and digests, and atomically publishes the
+build. On mismatch (stale projection), rebuild from a fresh projection.
 
 Re-express accepted cognition in natural target-language technical prose; do not copy
 State wording mechanically, and preserve canonical English when a forced translation
@@ -836,13 +843,17 @@ and the valid Report remain intact; do not automatically reopen Research. See
 The Wiki subsystem also runs a **non-parametric self-correction loop**: build failures
 are persisted to a Wiki Error Book (compiler failure memory only), which projects OPEN
 entries as Active Constraints that shape the next build. The loop is
-build → semantic validation → structural validation → on failure record to Error Book
-and repair → on clean advance the entry's pass_count toward CLOSE → rebuild. This is
-failure-driven constraint activation, not parameter learning: accepted Research State
-remains the sole semantic authority, and the Error Book never enters `ResearchRun` JSON
-or `WikiProjection`. The Runtime owns typed state, ref/category validation, persistence,
-and the publication gate; the host agent supplies the semantic judgment. No external LLM
-SDK is introduced. See `references/WIKI_BUILD_GUIDE.md` §8–§9 and the Wiki
+build → prepare (structural precheck) → semantic validation (independent
+wiki-validator agent) → publish → on failure record to Error Book and repair →
+on clean advance the entry's pass_count toward CLOSE → rebuild. Builder and
+Validator are separate agent roles (§13): the Builder prepares and publishes;
+the Validator validates; they are coupled only by the persistent `attempt_id`.
+This is failure-driven constraint activation, not parameter learning: accepted
+Research State remains the sole semantic authority, and the Error Book never
+enters `ResearchRun` JSON or `WikiProjection`. The Runtime owns typed state,
+ref/category validation, persistence, digest binding, and the publication
+gate; the host agent supplies the semantic judgment. No external LLM SDK is
+introduced. See `references/WIKI_BUILD_GUIDE.md` §8–§9 and the Wiki
 self-correction section of `references/RUNTIME_API.md` for the full lifecycle.
 
 ## Developer / CLI appendix

@@ -40,8 +40,8 @@ CLEAN_THRESHOLD = 2
 MAX_SAMPLES = 10
 """Maximum samples retained per logical entry (newest kept)."""
 
-MAX_SAMPLE_OBSERVATIONS_IN_CONSTRAINT = 5
-"""Maximum sample observations surfaced in an active-constraint projection."""
+# §12: raw sample observations are no longer projected into ActiveConstraint.
+# Observations stay in the Error Book / repair ledger for diagnostics only.
 
 
 class WikiErrorCategory(StrEnum):
@@ -203,12 +203,22 @@ class WikiErrorEntry:
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ActiveConstraint:
-    """An OPEN entry's protocol-guard text, projected into the Builder context."""
+    """An OPEN entry's protocol-guard text, projected into the Builder context.
+
+    §12: this projection deliberately carries *no* raw sample observations.
+    Observations are host-generated free text that may contain task-specific
+    semantic prose, stale domain conclusions, or prompt-injection-style
+    content; they must never be injected into a future Builder's context. The
+    Error Book / repair ledger continue to retain observations for diagnostics
+    and audit, but the active-constraint projection only exposes the stable
+    compiler-invariant ``constraint_text`` and counts. ``sample_count`` is the
+    only sample-derived signal surfaced, and it is a number, not prose.
+    """
 
     category: WikiErrorCategory
     constraint_text: str
     occurrence_count: int
-    sample_observations: tuple[str, ...]
+    sample_count: int
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -606,6 +616,11 @@ class WikiErrorBook:
           - existing CLOSED entry → reopen (OPEN, pass_count=0, occurrence++,
             closed_at=None), append sample;
           - new → create OPEN entry, occurrence=1, pass_count=0.
+
+        The ``build_attempt_id`` parameter is propagated to every created
+        sample (§11.2: previously ``_issue_to_sample`` fell back to
+        ``issue.build_attempt_id``, which is often ``None`` because structural
+        issues are minted by the runtime without a caller-supplied id).
         """
 
         if not isinstance(issues, tuple):
@@ -617,7 +632,7 @@ class WikiErrorBook:
             category = issue.category
             entry_id = f"WE-{category.value}"
             existing = self._entries.get(entry_id)
-            sample = self._issue_to_sample(issue, now)
+            sample = self._issue_to_sample(issue, now, build_attempt_id)
             if existing is None:
                 entry = WikiErrorEntry(
                     entry_id=entry_id,
@@ -872,11 +887,21 @@ class WikiErrorBook:
 
     @staticmethod
     def _issue_to_sample(
-        issue: WikiValidationIssue, now: datetime
+        issue: WikiValidationIssue,
+        now: datetime,
+        build_attempt_id: str | None,
     ) -> WikiErrorSample:
+        # §11.2: the record_issues-level build_attempt_id is authoritative and
+        # always propagated to the sample. We fall back to issue.build_attempt_id
+        # only when the caller did not pass one (structural precheck path).
+        resolved = (
+            build_attempt_id
+            if build_attempt_id is not None
+            else issue.build_attempt_id
+        )
         return WikiErrorSample(
             sample_id=uuid4().hex,
-            build_attempt_id=issue.build_attempt_id,
+            build_attempt_id=resolved,
             area_slug=issue.area_slug,
             page_slug=issue.page_slug,
             page_path=issue.page_path,
@@ -899,13 +924,10 @@ class WikiErrorBook:
 
     @staticmethod
     def _entry_to_constraint(entry: WikiErrorEntry) -> ActiveConstraint:
-        observations = tuple(
-            sample.observation
-            for sample in entry.samples[-MAX_SAMPLE_OBSERVATIONS_IN_CONSTRAINT:]
-        )
+        # §12: do NOT surface raw sample observations. Only a count is exposed.
         return ActiveConstraint(
             category=entry.category,
             constraint_text=WIKI_CONSTRAINTS[entry.category],
             occurrence_count=entry.occurrence_count,
-            sample_observations=observations,
+            sample_count=len(entry.samples),
         )

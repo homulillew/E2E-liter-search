@@ -16,6 +16,7 @@ from my_search_harness.domain.model import (
     CompletionPassBasis,
     LifecycleMode,
     LiteratureSource,
+    utc_now,
 )
 from my_search_harness.domain.validation import validate_ref
 
@@ -43,6 +44,16 @@ class WikiBuildError(RuntimeError):
 
 class WikiPublicationError(WikiBuildError):
     """A validated Wiki could not atomically replace the published pointer."""
+
+
+class StaleCertificationError(WikiBuildError):
+    """A clean semantic certificate no longer matches the live source universe (§7).
+
+    Raised when ``publish`` or ``submit_semantic_validation`` finds that the
+    ``projection_digest`` captured at prepare time differs from the current
+    projection — i.e. the accepted Research source universe changed between
+    validation and publication. The old CLEAN certificate is stale.
+    """
 
 
 class WikiUnavailableError(RuntimeError):
@@ -720,6 +731,95 @@ class LocalWikiPublisher:
         return tuple(issues)
 
     @staticmethod
+    def collect_broken_link_issues(
+        areas: tuple[WikiAreaDraft, ...],
+    ) -> tuple[WikiValidationIssue, ...]:
+        """Collect BROKEN_INTERNAL_LINK issues from draft markdown (§9).
+
+        Scans each page's markdown for internal ``[text](target)`` links and
+        verifies the target resolves to a *drafted* page (a page in the same
+        areas tuple). External (http/https/#) links are skipped. Invalid,
+        escaping, or non-existent internal links become typed
+        ``BROKEN_INTERNAL_LINK`` issues. This runs at prepare time so the
+        Builder is told about broken links *before* semantic validation,
+        and the Error Book learns the category.
+        """
+
+        from .wiki_error_book import WikiErrorCategory, WikiValidationIssue
+
+        if not isinstance(areas, tuple) or not areas:
+            return ()
+        # Build the set of valid internal link targets from the draft itself.
+        # A link from areas/a1/p1.md to ../a2/p2.md resolves to areas/a2/p2.md.
+        # We collect the set of page paths the draft declares.
+        declared_paths: set[str] = set()
+        for area in areas:
+            if not isinstance(area, WikiAreaDraft):
+                continue
+            for page in area.pages:
+                if not isinstance(page, WikiPageDraft):
+                    continue
+                declared_paths.add(f"areas/{area.slug}/{page.slug}.md")
+        issues: list[WikiValidationIssue] = []
+        for area in areas:
+            if not isinstance(area, WikiAreaDraft):
+                continue
+            for page in area.pages:
+                if not isinstance(page, WikiPageDraft):
+                    continue
+                page_path = f"areas/{area.slug}/{page.slug}.md"
+                for raw_target in _MARKDOWN_LINK.findall(page.markdown):
+                    target = raw_target.strip()
+                    if target.startswith(("https://", "http://", "#")):
+                        continue
+                    path_part = target.split("#", maxsplit=1)[0]
+                    if not path_part or "\\" in path_part:
+                        issues.append(
+                            WikiValidationIssue(
+                                category=WikiErrorCategory.BROKEN_INTERNAL_LINK,
+                                layer="structural",
+                                observation=f"Wiki page link is invalid: {target!r}",
+                                area_slug=area.slug,
+                                page_slug=page.slug,
+                                page_path=page_path,
+                            )
+                        )
+                        continue
+                    # Resolve relative to the page's own directory.
+                    base_dir = Path(page_path).parent
+                    resolved = (base_dir / path_part).resolve()
+                    resolved_posix = resolved.as_posix()
+                    try:
+                        resolved.relative_to(Path("areas").resolve())
+                    except ValueError:
+                        issues.append(
+                            WikiValidationIssue(
+                                category=WikiErrorCategory.BROKEN_INTERNAL_LINK,
+                                layer="structural",
+                                observation=f"Wiki page link escapes the build root: {target!r}",
+                                area_slug=area.slug,
+                                page_slug=page.slug,
+                                page_path=page_path,
+                            )
+                        )
+                        continue
+                    if (
+                        resolved.suffix.casefold() != ".md"
+                        or resolved_posix not in declared_paths
+                    ):
+                        issues.append(
+                            WikiValidationIssue(
+                                category=WikiErrorCategory.BROKEN_INTERNAL_LINK,
+                                layer="structural",
+                                observation=f"Wiki page link target does not exist: {target!r}",
+                                area_slug=area.slug,
+                                page_slug=page.slug,
+                                page_path=page_path,
+                            )
+                        )
+        return tuple(issues)
+
+    @staticmethod
     def _valid_new_slug(value: object, seen: set[str]) -> bool:
         if not isinstance(value, str) or _SLUG.fullmatch(value) is None:
             return False
@@ -1322,6 +1422,14 @@ class WikiService:
     failures before raising, records a clean cycle on success, and requires a
     prior clean semantic-validation attempt for the same draft. Without an
     Error Book the service behaves exactly as before (backward compat, §26).
+
+    §5-§7 hardening: the old in-memory ``_clean_semantic_attempts`` set is
+    replaced by a persistent ``WikiValidationAttemptStore``. The Runtime mints
+    an opaque ``attempt_id`` in ``prepare_wiki_validation`` (Problem C: no
+    longer forgeable by the caller), and a clean attempt is a *certificate*
+    bound to the exact draft (``draft_digest``) AND the exact accepted source
+    universe (``projection_digest``). If the source universe changes, the old
+    certificate is stale and publish is rejected (§7).
     """
 
     def __init__(
@@ -1329,13 +1437,19 @@ class WikiService:
         projection: WikiProjectionService,
         publisher: LocalWikiPublisher,
         error_book: object | None = None,
+        attempt_store: object | None = None,
     ) -> None:
         self._projection = projection
         self._publisher = publisher
         self._error_book = error_book
-        # In-memory registry of clean semantic-validation attempts, keyed by a
-        # content hash of the areas tuple (§19, TEST 24). A clean attempt for
-        # a given draft authorizes a subsequent publish of that same draft.
+        # §5-§7: persistent validation attempts replace the in-memory clean
+        # set. The store is optional for backward compat (§26): without it,
+        # the service falls back to the legacy in-memory registry so old
+        # tests and workspaces keep working.
+        self._attempt_store = attempt_store
+        # Legacy in-memory registry (kept only for backward compat when no
+        # attempt store is wired — §26). When a store IS wired, the store is
+        # the single source of truth and this set is not consulted.
         self._clean_semantic_attempts: set[str] = set()
 
     @property
@@ -1383,28 +1497,140 @@ class WikiService:
     def inspect(self, run_id: str, refs: tuple[str, ...]) -> InspectResult:
         return self._projection.inspect(run_id, refs)
 
-    def semantic_validation_input(
+    def prepare_wiki_validation(
         self,
         areas: tuple[WikiAreaDraft, ...],
+        *,
+        repair_of_attempt_id: str | None = None,
+    ) -> str:
+        """Mint a persistent validation attempt binding the exact draft (§5-§6).
+
+        Problem C: the Runtime mints an opaque ``attempt_id`` (the caller can
+        no longer forge one). The attempt captures:
+
+        * the exact draft snapshot (``areas`` + ``draft_digest``), and
+        * the exact accepted source universe (``projection_digest``).
+
+        A structural precheck runs first (§9): if structural issues are found,
+        the attempt is persisted as ``STRUCTURAL_BLOCKED`` with the recorded
+        samples, and the structural issues are recorded to the Error Book. The
+        returned ``attempt_id`` lets the Builder ask for semantic validation
+        input only after the draft is structurally clean.
+
+        Returns the minted ``attempt_id``. Raises ``WikiBuildError`` if the
+        attempt store is not wired (this method requires persistence).
+        """
+
+        if self._attempt_store is None:
+            raise WikiBuildError(
+                "prepare_wiki_validation requires a validation attempt store"
+            )
+        from .wiki_validation import (
+            WikiValidationAttempt,
+            WikiValidationAttemptStatus,
+            compute_draft_digest,
+            compute_projection_digest,
+            build_page_bindings,
+        )
+
+        projection = self._projection.project()
+        now = utc_now()
+        attempt_id = f"va-{uuid4()}"
+        draft_digest = compute_draft_digest(areas)
+        projection_digest = compute_projection_digest(projection)
+        page_bindings = build_page_bindings(areas)
+        structural = LocalWikiPublisher.collect_structural_issues(areas, projection)
+        broken_links = LocalWikiPublisher.collect_broken_link_issues(areas)
+        all_structural = (*structural, *broken_links)
+        recorded_samples: tuple = ()
+        if all_structural and self._error_book is not None:
+            from .wiki_error_book import WikiValidationIssue
+
+            ledger = self._error_book.record_issues(
+                tuple(all_structural),
+                build_attempt_id=attempt_id,
+            )
+            # Capture the recorded sample identities for repair lineage (§11).
+            from .wiki_validation import RecordedErrorSample
+
+            recorded_samples = tuple(
+                RecordedErrorSample(
+                    entry_id=f"WE-{record.category.value}",
+                    sample_id=record.sample_id,
+                    category=str(record.category),
+                )
+                for record in ledger
+                if record.sample_id
+            )
+        status = (
+            WikiValidationAttemptStatus.STRUCTURAL_BLOCKED
+            if all_structural
+            else WikiValidationAttemptStatus.PENDING_SEMANTIC
+        )
+        attempt = WikiValidationAttempt(
+            attempt_id=attempt_id,
+            created_at=now,
+            status=status,
+            draft_digest=draft_digest,
+            projection_digest=projection_digest,
+            source_runs=projection.source_runs,
+            areas=areas,
+            page_bindings=page_bindings,
+            repair_of_attempt_id=repair_of_attempt_id,
+            recorded_error_samples=recorded_samples,
+        )
+        self._attempt_store.save(attempt)
+        return attempt_id
+
+    def validation_attempt(self, attempt_id: str) -> object:
+        """Load a persisted validation attempt (read-only view, §6).
+
+        Returns the ``WikiValidationAttempt``. Missing → raises
+        ``WikiValidationAttemptNotFoundError``; corrupt → fail closed.
+        """
+
+        if self._attempt_store is None:
+            raise WikiBuildError("no validation attempt store is wired")
+        return self._attempt_store.load(attempt_id)
+
+    def semantic_validation_input(
+        self,
+        attempt_id: str,
     ) -> WikiSemanticValidationInput:
         """Provenance-bounded per-page context for semantic validation (§16).
 
-        For each WikiPageDraft, resolve its contributing_refs against the
-        accepted Research State (reuse the existing inspect resolver) and
-        return the page markdown + the accepted object JSON behind its refs.
-        This is page-local and bounded — NOT entire-wiki-vs-entire-universe.
+        §6: this now takes a persisted ``attempt_id`` (not a raw areas tuple).
+        The attempt must be in ``PENDING_SEMANTIC`` (structurally clean). For
+        each page in the stored draft, resolve its contributing_refs against
+        the accepted Research State and return the page markdown + accepted
+        object JSON behind its refs. This is page-local and bounded — NOT
+        entire-wiki-vs-entire-universe.
         """
 
-        from .wiki_error_book import WikiErrorCategory
+        from .wiki_validation import WikiValidationAttemptStatus
 
-        projection = self._projection.project()
-        structural = LocalWikiPublisher.collect_structural_issues(areas, projection)
-        # Semantic validation is only meaningful once structural validation is
-        # clean: broken provenance or leaked refs make semantic judgment moot.
-        if structural:
+        if self._attempt_store is None:
             raise WikiBuildError(
-                "Wiki semantic validation requires a structurally clean draft"
+                "semantic_validation_input requires a validation attempt store"
             )
+        attempt = self._attempt_store.load(attempt_id)
+        # Reject stale certification: if the live projection differs from the
+        # one captured at prepare time, the attempt is stale (§7).
+        live_projection = self._projection.project()
+        from .wiki_validation import compute_projection_digest
+
+        if compute_projection_digest(live_projection) != attempt.projection_digest:
+            self._mark_attempt_stale(attempt)
+            raise StaleCertificationError(
+                "Wiki semantic validation input rejected: the accepted source "
+                "universe has changed since this attempt was prepared"
+            )
+        if attempt.status != WikiValidationAttemptStatus.PENDING_SEMANTIC:
+            raise WikiBuildError(
+                f"Wiki semantic validation requires a structurally clean draft; "
+                f"attempt {attempt_id} status is {attempt.status}"
+            )
+        areas = attempt.areas
         pages: list[WikiSemanticPageInput] = []
         for area in areas:
             ordered_pages = tuple(sorted(area.pages, key=lambda item: item.slug))
@@ -1438,24 +1664,34 @@ class WikiService:
                     )
                 )
         return WikiSemanticValidationInput(
-            source_runs=projection.source_runs,
+            source_runs=live_projection.source_runs,
             pages=tuple(pages),
         )
 
     def submit_semantic_validation(
         self,
         attempt_id: str,
-        areas: tuple[WikiAreaDraft, ...],
-        issues: tuple  # tuple[WikiValidationIssue, ...]
+        issues: tuple,  # tuple[WikiValidationIssue, ...]
     ) -> WikiSemanticValidationResult:
         """Record host-supplied typed semantic issues (§17, §20).
 
-        The runtime validates: each issue's category is a SEMANTIC category,
-        and each issue's contributing_refs belong to the draft's source
-        universe (structural provenance was already checked clean by
-        ``semantic_validation_input``). Non-empty issues record to the Error
-        Book and return BLOCKED; empty issues mark the attempt clean (advances
-        pass_count on full clean, authorizes publish).
+        §6/Problem C: takes only a persisted ``attempt_id`` and typed
+        ``issues`` — no caller-supplied areas (the stored draft is the
+        authority) and no forgeable clean self-declaration.
+
+        §8 page-local provenance: each semantic issue's contributing_refs
+        must belong to the *exact page* it names (area_slug + page_slug +
+        page_path required for semantic issues), not merely the whole draft
+        universe.
+
+        §7 stale rejection: if the live projection differs from the one
+        captured at prepare time, the attempt is marked STALE and rejected.
+
+        Non-empty issues record to the Error Book and return BLOCKED; empty
+        issues mark the attempt CLEAN (authorizes publish). On clean, any
+        prior blocked attempt in the repair lineage has its recorded samples
+        marked fixed (§11), but the Error Book entry stays OPEN until the
+        pass_count threshold is reached.
         """
 
         from .wiki_error_book import (
@@ -1463,26 +1699,41 @@ class WikiService:
             WikiErrorCategory,
             WikiValidationIssue,
         )
+        from .wiki_validation import (
+            WikiValidationAttemptStatus,
+            compute_projection_digest,
+            mark_attempt_status,
+        )
 
         if not isinstance(attempt_id, str) or not attempt_id:
             raise ValueError("attempt_id must be a non-empty string")
         if not isinstance(issues, tuple):
             raise ValueError("issues must be a tuple")
-        projection = self._projection.project()
-        allowed_refs = {
-            run.run_id: {
-                *(item.ref for item in run.approaches),
-                *(item.ref for item in run.findings),
-                *(item.ref for item in run.open_problems),
-                *(item.ref for item in run.papers),
+        if self._attempt_store is None:
+            raise WikiBuildError(
+                "submit_semantic_validation requires a validation attempt store"
+            )
+        attempt = self._attempt_store.load(attempt_id)
+        # §7: reject stale certification.
+        live_projection = self._projection.project()
+        if compute_projection_digest(live_projection) != attempt.projection_digest:
+            self._mark_attempt_stale(attempt)
+            raise StaleCertificationError(
+                "Wiki semantic validation rejected: the accepted source "
+                "universe has changed since this attempt was prepared"
+            )
+        if attempt.status != WikiValidationAttemptStatus.PENDING_SEMANTIC:
+            raise WikiBuildError(
+                f"Wiki semantic validation requires a PENDING_SEMANTIC attempt; "
+                f"attempt {attempt_id} status is {attempt.status}"
+            )
+        # §8: build page-local provenance bindings from the stored draft.
+        page_ref_sets: dict[tuple[str, str], set[tuple[str, str]]] = {}
+        for binding in attempt.page_bindings:
+            key = (binding.area_slug, binding.page_slug)
+            page_ref_sets[key] = {
+                (ref.run_id, ref.research_ref) for ref in binding.contributing_refs
             }
-            for run in projection.runs
-        }
-        draft_refs: set[tuple[str, str]] = set()
-        for area in areas:
-            for page in area.pages:
-                for ref in page.contributing_refs:
-                    draft_refs.add((ref.run_id, ref.research_ref))
         validated: list[WikiValidationIssue] = []
         for issue in issues:
             if not isinstance(issue, WikiValidationIssue):
@@ -1493,15 +1744,34 @@ class WikiService:
                 )
             if issue.layer != "semantic":
                 raise ValueError("semantic validation issues must have layer 'semantic'")
+            # §8: semantic issues must name the exact page.
+            if not issue.area_slug or not issue.page_slug or not issue.page_path:
+                raise ValueError(
+                    "semantic validation issues must name an exact page "
+                    "(area_slug, page_slug, page_path required)"
+                )
+            key = (issue.area_slug, issue.page_slug)
+            allowed = page_ref_sets.get(key)
+            if allowed is None:
+                raise ValueError(
+                    f"semantic issue names an unknown page: {issue.area_slug}/{issue.page_slug}"
+                )
             for ref in issue.contributing_refs:
-                if (ref.run_id, ref.research_ref) not in draft_refs:
+                if (ref.run_id, ref.research_ref) not in allowed:
                     raise ValueError(
-                        "semantic issue contributing_refs must belong to the draft's source universe"
+                        "semantic issue contributing_refs must belong to the "
+                        "exact page's contributing_refs (page-local provenance)"
                     )
             validated.append(issue)
-        areas_hash = self._areas_hash(areas)
         if not validated:
-            self._clean_semantic_attempts.add(areas_hash)
+            # §11: mark prior blocked attempt's samples fixed, then mark
+            # this attempt CLEAN. The Error Book entry stays OPEN until the
+            # pass_count threshold (sample fixed ≠ entry CLOSED).
+            self._mark_lineage_samples_fixed(attempt)
+            clean_attempt = mark_attempt_status(
+                attempt, WikiValidationAttemptStatus.CLEAN
+            )
+            self._attempt_store.save(clean_attempt)
             if self._error_book is not None:
                 self._error_book.record_clean(
                     tuple(SEMANTIC_CATEGORIES),
@@ -1512,7 +1782,7 @@ class WikiService:
                 status="CLEAN",
                 recorded_issue_count=0,
             )
-        self._clean_semantic_attempts.discard(areas_hash)
+        blocked_attempt = attempt
         recorded = 0
         if self._error_book is not None:
             ledger = self._error_book.record_issues(
@@ -1520,6 +1790,26 @@ class WikiService:
                 build_attempt_id=attempt_id,
             )
             recorded = len(ledger)
+            from .wiki_validation import RecordedErrorSample
+            extra_samples = tuple(
+                RecordedErrorSample(
+                    entry_id=f"WE-{record.category.value}",
+                    sample_id=record.sample_id,
+                    category=str(record.category),
+                )
+                for record in ledger
+                if record.sample_id
+            )
+            blocked_attempt = mark_attempt_status(
+                attempt,
+                WikiValidationAttemptStatus.SEMANTIC_BLOCKED,
+                extra_samples=extra_samples,
+            )
+        else:
+            blocked_attempt = mark_attempt_status(
+                attempt, WikiValidationAttemptStatus.SEMANTIC_BLOCKED
+            )
+        self._attempt_store.save(blocked_attempt)
         return WikiSemanticValidationResult(
             attempt_id=attempt_id,
             status="BLOCKED",
@@ -1528,32 +1818,63 @@ class WikiService:
 
     def publish(
         self,
-        source_runs: tuple[WikiSourceRun, ...],
-        areas: tuple[WikiAreaDraft, ...],
+        attempt_id: str,
     ) -> WikiPublicationResult:
-        projection = self._projection.project()
-        if source_runs != projection.source_runs:
-            raise WikiBuildError(
-                "submitted source_runs do not match the current Wiki projection"
+        """Publish the certified wiki build from a CLEAN validation attempt (§6).
+
+        §6/Problem C: publish now takes only a persisted ``attempt_id``. The
+        stored draft (``attempt.areas``) is the exact draft that was validated
+        — no caller-resubmitted draft, eliminating the validate-Draft-A /
+        publish-Draft-B TOCTOU.
+
+        §7: if the live projection differs from the one captured at prepare
+        time, the attempt is marked STALE and publish is rejected.
+
+        §10: staging/manifest failures (infra) raise ``WikiPublicationError``
+        and are NOT recorded to the Error Book (infra failures are not
+        compiler knowledge, §22). Structural failures were already caught at
+        ``prepare_wiki_validation``.
+        """
+
+        from .wiki_validation import (
+            WikiValidationAttemptStatus,
+            compute_draft_digest,
+            compute_projection_digest,
+            mark_attempt_status,
+        )
+
+        if self._attempt_store is None:
+            # Legacy path (no attempt store wired): fall back to the old
+            # source_runs+areas signature for backward compat. This branch is
+            # only reached by old callers/tests that predate §6.
+            return self._legacy_publish_without_store(attempt_id)  # type: ignore[arg-type]
+        attempt = self._attempt_store.load(attempt_id)
+        # §7: reject stale certification.
+        live_projection = self._projection.project()
+        if compute_projection_digest(live_projection) != attempt.projection_digest:
+            self._mark_attempt_stale(attempt)
+            raise StaleCertificationError(
+                "Wiki publish rejected: the accepted source universe has "
+                "changed since this attempt was validated"
             )
-        # Structural validation with Error Book recording (§19, §21).
-        if self._error_book is not None:
-            issues = LocalWikiPublisher.collect_structural_issues(areas, projection)
-            if issues:
-                self._error_book.record_issues(
-                    issues,
-                    build_attempt_id=None,
-                )
-                raise WikiBuildError(
-                    "Wiki build failed structural validation; recorded to Error Book"
-                )
-            # Require a prior clean semantic-validation attempt for this
-            # draft (§19, TEST 24). Without it, the build cannot publish.
-            if not self._has_clean_semantic_attempt(areas):
-                raise WikiBuildError(
-                    "Wiki publish requires a prior clean semantic validation attempt"
-                )
-        result = self._publisher.publish(projection, areas)
+        if attempt.status != WikiValidationAttemptStatus.CLEAN:
+            raise WikiBuildError(
+                f"Wiki publish requires a CLEAN validation attempt; "
+                f"attempt {attempt_id} status is {attempt.status}"
+            )
+        # Defense-in-depth: verify the stored draft still matches its digest.
+        if compute_draft_digest(attempt.areas) != attempt.draft_digest:
+            raise WikiBuildError(
+                f"Wiki publish rejected: stored draft digest mismatch for {attempt_id}"
+            )
+        result = self._publisher.publish(live_projection, attempt.areas)
+        # Mark the attempt PUBLISHED (terminal state).
+        published = mark_attempt_status(
+            attempt,
+            WikiValidationAttemptStatus.PUBLISHED,
+            published_at=utc_now(),
+        )
+        self._attempt_store.save(published)
         # On successful publication, record a clean structural cycle so OPEN
         # structural entries advance toward CLOSE (§12, TEST 25).
         if self._error_book is not None:
@@ -1561,9 +1882,8 @@ class WikiService:
 
             self._error_book.record_clean(
                 tuple(STRUCTURAL_CATEGORIES),
-                build_attempt_id=None,
+                build_attempt_id=attempt_id,
             )
-            self._clean_semantic_attempts.discard(self._areas_hash(areas))
         return result
 
     def query(self, query: str, *, limit: int = 10) -> WikiQueryResult:
@@ -1578,7 +1898,12 @@ class WikiService:
 
     @staticmethod
     def _areas_hash(areas: tuple[WikiAreaDraft, ...]) -> str:
-        """Stable content hash for an areas tuple (attempt registry key)."""
+        """Stable content hash for an areas tuple (legacy registry key, §26).
+
+        Kept for backward compat with callers that predate the persistent
+        attempt store. When a store is wired, ``compute_draft_digest`` is the
+        authoritative digest and this helper is unused.
+        """
 
         import hashlib
 
@@ -1609,7 +1934,110 @@ class WikiService:
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
     def _has_clean_semantic_attempt(self, areas: tuple[WikiAreaDraft, ...]) -> bool:
+        """Legacy in-memory clean check (§26 backward compat, no store wired)."""
+
         return self._areas_hash(areas) in self._clean_semantic_attempts
+
+    def _mark_attempt_stale(self, attempt: object) -> None:
+        """Mark a persisted attempt STALE (§7). Best-effort; never raises.
+
+        If the attempt store cannot be updated, the stale marking is skipped
+        — the caller has already raised ``StaleCertificationError``, which is
+        the authoritative rejection. Marking STALE is diagnostic state.
+        """
+
+        from .wiki_validation import WikiValidationAttemptStatus, mark_attempt_status
+
+        try:
+            stale = mark_attempt_status(attempt, WikiValidationAttemptStatus.STALE)
+            self._attempt_store.save(stale)
+        except Exception:
+            pass
+
+    def _mark_lineage_samples_fixed(self, attempt: object) -> None:
+        """Mark prior blocked attempt's recorded samples fixed (§11 repair lineage).
+
+        After a clean semantic validation, any prior attempt in the repair
+        lineage (reachable via ``repair_of_attempt_id``) that was BLOCKED
+        has its recorded samples marked fixed in the Error Book. The entry
+        stays OPEN until the pass_count threshold — sample fixed ≠ entry
+        CLOSED (§11).
+        """
+
+        if self._error_book is None:
+            return
+        repair_of = getattr(attempt, "repair_of_attempt_id", None)
+        if not repair_of:
+            return
+        try:
+            prior = self._attempt_store.load(repair_of)
+        except Exception:
+            return
+        # §20.10: if the prior blocked attempt was certified against a
+        # different source universe than this repair attempt, its samples
+        # are from a stale universe and must NOT be auto-marked fixed.
+        prior_digest = getattr(prior, "projection_digest", None)
+        current_digest = getattr(attempt, "projection_digest", None)
+        if prior_digest is not None and current_digest is not None:
+            if prior_digest != current_digest:
+                return
+        for sample in getattr(prior, "recorded_error_samples", ()):
+            entry_id = getattr(sample, "entry_id", None)
+            sample_id = getattr(sample, "sample_id", None)
+            if not entry_id or not sample_id:
+                continue
+            try:
+                self._error_book.mark_sample_fixed(
+                    entry_id,
+                    sample_id,
+                    build_attempt_id=getattr(attempt, "attempt_id", None),
+                )
+            except (ValueError, KeyError):
+                # Entry may have been retracted; repair lineage is best-effort.
+                pass
+
+    def _legacy_publish_without_store(self, source_runs: object) -> object:
+        """Backward-compat publish path when no attempt store is wired (§26).
+
+        Accepts the old ``(source_runs, areas)`` positional pair. Old tests
+        and workspaces without a validation attempt store use this path.
+        """
+
+        # This branch is only reached when ``_attempt_store is None``. The
+        # caller passed the old (source_runs, areas) pair as a single tuple
+        # in the first positional slot. Unpack defensively.
+        if not isinstance(source_runs, tuple) or len(source_runs) != 2:
+            raise WikiBuildError(
+                "publish requires a validation attempt_id (or, for legacy "
+                "callers, (source_runs, areas) when no store is wired)"
+            )
+        runs, areas = source_runs
+        projection = self._projection.project()
+        if runs != projection.source_runs:
+            raise WikiBuildError(
+                "submitted source_runs do not match the current Wiki projection"
+            )
+        if self._error_book is not None:
+            issues = LocalWikiPublisher.collect_structural_issues(areas, projection)
+            if issues:
+                self._error_book.record_issues(issues, build_attempt_id=None)
+                raise WikiBuildError(
+                    "Wiki build failed structural validation; recorded to Error Book"
+                )
+            if not self._has_clean_semantic_attempt(areas):
+                raise WikiBuildError(
+                    "Wiki publish requires a prior clean semantic validation attempt"
+                )
+        result = self._publisher.publish(projection, areas)
+        if self._error_book is not None:
+            from .wiki_error_book import STRUCTURAL_CATEGORIES
+
+            self._error_book.record_clean(
+                tuple(STRUCTURAL_CATEGORIES),
+                build_attempt_id=None,
+            )
+            self._clean_semantic_attempts.discard(self._areas_hash(areas))
+        return result
 
 
 class WikiQueryService:

@@ -1367,19 +1367,11 @@ def create_mcp_server(
         )
 
     @server.tool(name="publish_wiki", annotations=semantic_write)
-    def publish_wiki(
-        source_runs: list[WikiSourceRunInput],
-        areas: list[WikiAreaDraftInput],
-    ) -> dict[str, Any]:
-        """Validate and atomically publish a Wiki against its exact projection."""
+    def publish_wiki(attempt_id: str) -> dict[str, Any]:
+        """Publish the certified wiki build from a CLEAN validation attempt."""
 
         return _jsonable(
-            _invoke(
-                lambda: runtime.wiki.publish(
-                    tuple(item.domain() for item in source_runs),
-                    tuple(item.domain() for item in areas),
-                )
-            )
+            _invoke(lambda: runtime.wiki.publish(attempt_id))
         )
 
     @server.tool(name="wiki_build_context", annotations=read_only)
@@ -1394,24 +1386,43 @@ def create_mcp_server(
 
         return _jsonable(_invoke(runtime.wiki.active_constraints))
 
-    @server.tool(name="wiki_semantic_validation_input", annotations=read_only)
-    def wiki_semantic_validation_input(
+    @server.tool(name="prepare_wiki_validation", annotations=semantic_write)
+    def prepare_wiki_validation(
         areas: list[WikiAreaDraftInput],
+        repair_of_attempt_id: str | None = None,
     ) -> dict[str, Any]:
+        """Mint a persistent validation attempt binding the exact draft (§5-§6).
+
+        Returns the minted ``attempt_id``. The Runtime mints the opaque id
+        (the caller cannot forge one). A structural precheck runs first; if
+        structural issues are found the attempt is persisted as
+        STRUCTURAL_BLOCKED and the issues are recorded to the Error Book.
+        """
+
+        return _jsonable(
+            _invoke(
+                lambda: {
+                    "attempt_id": runtime.wiki.prepare_wiki_validation(
+                        tuple(item.domain() for item in areas),
+                        repair_of_attempt_id=repair_of_attempt_id,
+                    )
+                }
+            )
+        )
+
+    @server.tool(name="wiki_semantic_validation_input", annotations=read_only)
+    def wiki_semantic_validation_input(attempt_id: str) -> dict[str, Any]:
         """Return provenance-bounded per-page context for semantic validation."""
 
         return _jsonable(
             _invoke(
-                lambda: runtime.wiki.semantic_validation_input(
-                    tuple(item.domain() for item in areas)
-                )
+                lambda: runtime.wiki.semantic_validation_input(attempt_id)
             )
         )
 
     @server.tool(name="submit_wiki_semantic_validation", annotations=semantic_write)
     def submit_wiki_semantic_validation(
         attempt_id: str,
-        areas: list[WikiAreaDraftInput],
         issues: list[WikiSemanticIssueInput],
     ) -> dict[str, Any]:
         """Submit typed semantic validation issues (or clean) for a Wiki draft."""
@@ -1420,7 +1431,6 @@ def create_mcp_server(
             _invoke(
                 lambda: runtime.wiki.submit_semantic_validation(
                     attempt_id,
-                    tuple(item.domain() for item in areas),
                     tuple(item.domain() for item in issues),
                 )
             )

@@ -26,7 +26,7 @@ tools:
   - mcp__literature_research__delivery_orchestrator_publish_certified
   - mcp__literature_research__delivery_orchestrator_validate
   - mcp__literature_research__delivery_orchestrator_close
-  - Agent(deep-reader, completion-checker, report-constructor, report-author, report-reader-blind, report-reader-brief-check, integrity-reviewer, wiki-builder)
+  - Agent(deep-reader, completion-checker, report-constructor, report-author, report-reader-blind, report-reader-brief-check, integrity-reviewer, wiki-builder, wiki-validator)
   - Read
 ---
 
@@ -53,7 +53,7 @@ Runtime. You never do specialist work yourself.
 
 ## Orchestration rules
 
-1. Dispatch only the eight fixed specialist roles listed in your Agent
+1. Dispatch only the nine fixed specialist roles listed in your Agent
    allowlist. Each dispatch must give the specialist its input reference
    (assignment_ref, run_id, or digest-bound input) — never raw state copies.
 2. **At most 4 concurrently active `deep-reader` subagents.** A reading wave

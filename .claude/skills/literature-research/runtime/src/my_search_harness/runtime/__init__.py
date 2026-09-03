@@ -266,6 +266,7 @@ from .wiki import (
     WikiService,
     WikiSourceRun,
     WikiSourceRef,
+    StaleCertificationError,
     WikiUnavailableError,
 )
 from .wiki_error_book import (
@@ -281,6 +282,15 @@ from .wiki_error_book import (
     WikiErrorSample,
     WikiValidationIssue,
     WIKI_CONSTRAINTS,
+)
+from .wiki_validation import (
+    CorruptValidationAttemptError,
+    RecordedErrorSample,
+    WikiPageBinding,
+    WikiValidationAttempt,
+    WikiValidationAttemptNotFoundError,
+    WikiValidationAttemptStatus,
+    WikiValidationAttemptStore,
 )
 from .delivery import (
     CloseRunResult,

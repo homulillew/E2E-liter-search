@@ -651,7 +651,7 @@ Research State、Completion gate 或 Report 生命周期。
 
 ### 构建生命周期
 
-一次完整的 Wiki 构建现在遵循：
+一次完整的 Wiki 构建现在遵循 Builder→Validator→publish 分离（§13）：
 
 ```text
 wiki-build-context
@@ -660,40 +660,66 @@ wiki-build-context
         ↓
 形成 Area / Page 草稿（复用仍然合理的现有布局）
         ↓
+prepare-wiki-validation
+        ↓  （Builder 提交草稿；Runtime 铸造 attempt_id 并绑定
+              draft_digest + projection_digest；结构预检先跑）
+  ├── 结构问题 → 记录 Error Book，attempt 状态 STRUCTURAL_BLOCKED，
+  │              返回 attempt_id（不进入语义校验）
+  └── 结构干净 → attempt 状态 PENDING_SEMANTIC，返回 attempt_id
+        ↓
+Builder 派发 wiki-validator（独立 agent，§13）
+        ↓
 wiki-semantic-validation-input
-        ↓  （provenance-bounded per-page context）
-独立语义校验：host agent 返回 typed 语义 issues 或 clean
+        ↓  （provenance-bounded per-page context，按 attempt_id 取）
+独立语义校验：wiki-validator 返回 typed 语义 issues 或 clean
         ↓
 submit-wiki-semantic-validation
-        ↓
-  ├── issues 非空 → Error Book 记录，阻塞发布
-  └── clean → 标记本次草稿语义干净
+        ↓  （wiki-validator 提交；Runtime 校验 refs/categories）
+  ├── issues 非空 → Error Book 记录，attempt 状态 SEMANTIC_BLOCKED，
+  │                  阻塞发布
+  └── clean → attempt 状态 CLEAN，授权 Builder 发布
         ↓
 publish-wiki
-        ↓
-  ├── 结构校验失败 → Error Book 记录 + repair ledger，抛出 WikiBuildError，
+        ↓  （Builder 按 attempt_id 发布；Runtime 校验 stored draft 与
+              projection digest 一致）
+  ├── 结构/发布失败 → Error Book 记录 + repair ledger，抛出异常，
   │                  指针不移动
-  └── 结构干净 + 已有干净语义校验 → 原子发布，
-                                  record_clean 推进 pass_count
+  └── 干净 + 已 CLEAN → 原子发布，record_clean 推进 pass_count
         ↓
   pass_count 达阈值（默认 2 次干净周期）→ 对应 Error Book 条目 CLOSED
 ```
+
+Builder 与 Validator 是**两个独立 agent 角色**（§13）：Builder 持有
+`prepare_wiki_validation` 与 `publish_wiki`，不持有语义校验工具；Validator
+持有 `wiki_semantic_validation_input` 与 `submit_wiki_semantic_validation`，
+不持有 `prepare_wiki_validation` 或 `publish_wiki`。Builder 不能自校验
+（Problem A），Validator 不能构建或发布。两者通过持久化的 `attempt_id`
+解耦：Builder 铸造 attempt，Validator 校验 attempt，Builder 发布 attempt。
 
 ### 信任边界（诚实声明）
 
 语义校验的输入/输出是 typed 的：Runtime 校验每个 issue 的
 `contributing_refs` 属于该 Page 草稿的 source universe，且 `category`
 是已知的 SEMANTIC 类别。Runtime 不做语义判断本身——host agent 供应语义判断。
-如果 Builder 与语义校验者是同一个 agent 实例，则至少保证：typed I/O、
-Runtime 对 refs/categories 的校验、以及显式的完成状态（clean / BLOCKED）。
-这是一个结构化边界，不是独立第三方。
+
+§13 角色分离后，语义校验由独立的 `wiki-validator` agent 执行，与 Builder
+是不同的 agent 实例。Builder 铸造 `attempt_id` 并派发 Validator；Validator
+按 `attempt_id` 取 per-page 上下文、提交 typed issues 或 clean；Builder 按
+`attempt_id` 发布。三者通过持久化的 attempt 解耦，Builder 无法自校验
+（Problem A）。Runtime 保证：typed I/O、对 refs/categories 的校验、
+draft_digest/projection_digest 绑定、以及显式的完成状态（CLEAN / BLOCKED）。
+这是一个结构化边界加上角色隔离，不是第三方人类审核。
 
 ### 发布前语义自检
 
-在把 Wiki draft 交给 Runtime 做确定性校验之前，仍然只做一次轻量语义自检。
-不创建 Wiki Review artifact，不产生 PASS / FAIL，不建立新的 Reviewer role。
+语义校验由独立的 `wiki-validator` agent 执行（§13），不再是 Builder 自检。
+Builder 通过 `prepare_wiki_validation` 铸造 attempt 后派发 Validator；
+Validator 按 `attempt_id` 取 per-page provenance-bounded 上下文，应用
+下面的语义检查，并通过 `submit_wiki_semantic_validation` 提交 typed issues
+或 clean。不创建 Wiki Review artifact，不产生额外的 PASS / FAIL 文档，
+不建立新的 Reviewer role——Validator 的输出就是 attempt 的 CLEAN / BLOCKED 状态。
 
-检查：
+Validator 的语义检查维度：
 
 ### 是否越过 Research State
 
@@ -753,7 +779,8 @@ Area scope、Page title 和开头是否使用了足够稳定、具体的领域�
 
 ## 9. Builder 工作方式
 
-Wiki Builder 的正常认知流程现在包含自校正循环：
+Wiki Builder 的正常认知流程现在包含自校正循环，Builder 与 Validator 分离
+（§13）：
 
 ```text
 wiki-build-context
@@ -770,22 +797,32 @@ wiki-build-context
         ↓
 重新综合 Areas / Pages / cross-links
         ↓
-完成一次轻量语义自检
+prepare-wiki-validation
+        ↓  （Builder 提交草稿；Runtime 铸造 attempt_id，绑定
+              draft_digest + projection_digest，跑结构预检）
+  ├── 结构问题 → STRUCTURAL_BLOCKED，记录 Error Book → 修复草稿 → 重新 prepare
+  └── 结构干净 → PENDING_SEMANTIC
+        ↓
+Builder 派发 wiki-validator（独立 agent）
         ↓
 wiki-semantic-validation-input
-        ↓  （provenance-bounded per-page context）
-独立语义校验：返回 typed issues 或 clean
+        ↓  （provenance-bounded per-page context，按 attempt_id 取）
+Validator 返回 typed issues 或 clean
         ↓
 submit-wiki-semantic-validation
-        ↓
-  ├── issues → Error Book 记录 → 修复草稿 → 重新校验
-  └── clean → 授权发布
+        ↓  （Validator 提交；Runtime 校验 refs/categories）
+  ├── issues → SEMANTIC_BLOCKED，记录 Error Book → 修复草稿 → 重新 prepare
+  └── clean → CLEAN，授权 Builder 发布
         ↓
 publish-wiki
-        ↓
-  ├── 结构失败 → Error Book 记录 + repair ledger → 修复 → 重新发布
+        ↓  （Builder 按 attempt_id 发布）
+  ├── 结构/发布失败 → Error Book 记录 + repair ledger → 修复 → 重新发布
   └── 干净 → 原子发布，record_clean 推进 pass_count
 ```
+
+Builder 负责构建与发布，不负责语义校验；Validator 负责语义校验，不负责
+构建或发布。两者通过持久化的 `attempt_id` 解耦。Builder 不能自校验
+（Problem A），Validator 不能构建或发布。
 
 Area / Page plan 是 Builder 的临时认知结果，不需要持久化。
 

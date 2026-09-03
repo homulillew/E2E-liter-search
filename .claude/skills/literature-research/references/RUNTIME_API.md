@@ -724,9 +724,10 @@ wiki-projection
 wiki-build-context
 wiki-active-constraints
 wiki-inspect --run-id RUN --refs REF [REF ...]
-wiki-semantic-validation-input --input FILE
+prepare-wiki-validation --input FILE
+wiki-semantic-validation-input --attempt-id ATTEMPT
 submit-wiki-semantic-validation --input FILE
-publish-wiki --input FILE
+publish-wiki --attempt-id ATTEMPT
 wiki-query --query TEXT [--limit N]
 ```
 
@@ -769,16 +770,56 @@ an eligible source. It has no `expected_revision`, search, mutation, primary-sou
 read, or other side effect. Wiki prose remains only a prior: current Research must
 re-establish evidence through its own Search and Primary Source Read.
 
-`publish-wiki --input FILE` accepts `source_runs` (the value returned by the
-projection) and reviewed `areas`. The Runtime recomputes the current projection and
-requires an exact `source_runs` match before validating page provenance against that
-same universe. Input shape:
+`prepare-wiki-validation --input FILE` is the Builder's entry point to the
+validation lifecycle. The Builder submits the draft `areas` (and optionally
+`repair_of_attempt_id` to link a repair to a prior blocked attempt, §11). The
+Runtime mints an opaque `attempt_id` (the caller cannot forge one, Problem C),
+computes `draft_digest` (canonical SHA-256 over Area/Page slug/title/scope +
+Page markdown/contributing_refs) and `projection_digest` (binds the authoritative
+Wiki input — source_runs + approaches/findings/open_problems/papers, EXCLUDING
+existing_layout prose), and runs a structural precheck. If structural issues are
+found, the attempt is persisted as `STRUCTURAL_BLOCKED` with recorded samples
+and the issues go to the Error Book; if structurally clean, the attempt is
+`PENDING_SEMANTIC`, ready for the Validator. Input shape:
 
 ```json
 {
-  "source_runs": [
-    {"run_id": "run_...", "completion_check_ref": "check_..."}
+  "areas": [
+    {
+      "slug": "retrieval",
+      "title": "Retrieval",
+      "scope": "Methods for retrieving relevant literature.",
+      "pages": [
+        {
+          "slug": "methods",
+          "title": "Methods",
+          "markdown": "# Methods\n\nAccepted cross-run knowledge.",
+          "contributing_refs": [
+            {"run_id": "run_...", "research_ref": "finding_..."}
+          ]
+        }
+      ]
+    }
   ],
+  "repair_of_attempt_id": "va-..."
+}
+```
+
+`publish-wiki --attempt-id ATTEMPT` publishes the certified wiki build from a
+CLEAN validation attempt. The Runtime takes only the persisted `attempt_id` —
+the stored draft (the exact `areas` bound at `prepare-wiki-validation` time by
+`draft_digest` + `projection_digest`) is the authority, eliminating the
+validate-Draft-A / publish-Draft-B TOCTOU. The Runtime recomputes the current
+projection and verifies the attempt's `projection_digest` still matches the live
+universe; if the accepted source universe has changed since prepare time, the
+attempt is marked STALE and publish is rejected (`StaleCertificationError`).
+
+The `source_runs` and `areas` are no longer caller-supplied at publish time;
+they come from the stored attempt. The original `areas` input shape (used at
+`prepare-wiki-validation` time) is:
+
+```json
+{
   "areas": [
     {
       "slug": "retrieval",
@@ -827,47 +868,29 @@ Runtime is the authority for typed state, ref/category validation, persistence, 
 publication gate; the host agent supplies the semantic judgment. No external LLM SDK is
 introduced.
 
-`wiki-semantic-validation-input --input FILE` accepts the draft `areas` and returns a
-provenance-bounded per-page context: for each Page, its markdown plus the accepted
-Research objects behind *its own* `contributing_refs` (resolved through the Wiki
-projection's inspect primitive). This is page-local, not entire-wiki-vs-entire-universe.
-The accepted objects are serialized via the codec's canonical per-type serializers.
-Input shape:
+`wiki-semantic-validation-input --attempt-id ATTEMPT` takes a persisted
+`attempt_id` (not a raw `areas` tuple) and returns a provenance-bounded
+per-page context: for each Page in the stored draft, its markdown plus the
+accepted Research objects behind *its own* `contributing_refs` (resolved through
+the Wiki projection's inspect primitive). This is page-local, not
+entire-wiki-vs-entire-universe. The accepted objects are serialized via the
+codec's canonical per-type serializers. The attempt must be in
+`PENDING_SEMANTIC` (structurally clean); if the accepted source universe has
+changed since prepare time, the Runtime raises `StaleCertificationError`.
+
+`submit-wiki-semantic-validation --input FILE` takes the `attempt_id` and a
+typed `issues` array — no caller-resubmitted `areas` (the stored draft is the
+authority). The Runtime validates that each issue's `contributing_refs` belong
+to that Page's draft source universe (page-local provenance, §8: each semantic
+issue must name `area_slug`, `page_slug`, `page_path`) and that each `category`
+is a known SEMANTIC category. Non-empty issues are recorded to the Error Book
+and block publication (attempt status `SEMANTIC_BLOCKED`); an empty issues
+array marks the attempt clean (status `CLEAN`), which authorizes `publish-wiki`
+for that draft. Input shape:
 
 ```json
 {
-  "areas": [
-    {
-      "slug": "retrieval",
-      "title": "Retrieval",
-      "scope": "Methods for retrieving relevant literature.",
-      "pages": [
-        {
-          "slug": "methods",
-          "title": "Methods",
-          "markdown": "# Methods\n\nAccepted cross-run knowledge.",
-          "contributing_refs": [
-            {"run_id": "run_...", "research_ref": "finding_..."}
-          ]
-        }
-      ]
-    }
-  ]
-}
-```
-
-`submit-wiki-semantic-validation --input FILE` accepts the `attempt_id` returned by the
-input command, the same `areas`, and a typed `issues` array. The Runtime validates that
-each issue's `contributing_refs` belong to that Page's draft source universe and that
-each `category` is a known SEMANTIC category. Non-empty issues are recorded to the Error
-Book and block publication (status `BLOCKED`); an empty issues array marks the attempt
-clean (status `CLEAN`), which authorizes `publish-wiki` for that draft. A clean attempt
-is tracked by a content hash of the areas tuple. Input shape for an issue:
-
-```json
-{
-  "attempt_id": "wsv_...",
-  "areas": [ /* same areas as the input call */ ],
+  "attempt_id": "va-...",
   "issues": [
     {
       "category": "CONDITIONAL_TO_UNIVERSAL",
@@ -893,18 +916,23 @@ SEMANTIC:   UNSUPPORTED_SYNTHESIS, CONDITIONAL_TO_UNIVERSAL,
             CROSS_PAGE_CONTRADICTION
 ```
 
-Structural issues are collected by the Runtime during `publish-wiki`; semantic issues
-are supplied by the host agent through `submit-wiki-semantic-validation`. Both are
-recorded to the Error Book as typed `WikiValidationIssue` values.
+Structural issues are collected by the Runtime during `prepare-wiki-validation`
+(structural precheck) and during `publish-wiki` (staging/manifest validation);
+semantic issues are supplied by the host agent through
+`submit-wiki-semantic-validation`. Both are recorded to the Error Book as typed
+`WikiValidationIssue` values.
 
-`publish-wiki` now requires a prior clean semantic-validation attempt for the same
-draft before it will proceed. On a structural failure, it records the typed issues to
-the Error Book, appends a `RepairLedgerRecord` to the append-only
-`repair_ledger.jsonl`, and raises `WikiBuildError` without moving the `current.json`
-pointer. On a clean complete build (structural + prior semantic clean), it atomically
-publishes and calls `record_clean` on all checked categories, advancing each OPEN
-entry's `pass_count`; when `pass_count` reaches the threshold (default 2 clean cycles),
-the entry is `CLOSED`. A `CLOSED` entry that reappears on a later build is reopened.
+`publish-wiki --attempt-id ATTEMPT` requires the named attempt to be in `CLEAN`
+status (prior semantic validation passed). It takes only the `attempt_id` —
+the stored draft is the authority. The Runtime verifies the attempt's
+`draft_digest` and `projection_digest` are consistent before publishing. On a
+staging/manifest (infra) failure, it raises `WikiPublicationError` (infra
+failures are NOT recorded to the Error Book, §22). On a clean complete build
+(structural + prior semantic clean), it atomically publishes and calls
+`record_clean` on all checked categories, advancing each OPEN entry's
+`pass_count`; when `pass_count` reaches the threshold (default 2 clean cycles),
+the entry is `CLOSED`. A `CLOSED` entry that reappears on a later build is
+reopened.
 
 The Error Book is **one logical entry per category** (stable `entry_id = "WE-<category>"`),
 not per-occurrence: recurrence updates the same entry (`occurrence_count` increments,
