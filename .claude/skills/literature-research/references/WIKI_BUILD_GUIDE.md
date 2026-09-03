@@ -621,10 +621,76 @@ Wiki completeness 是**认知完整性**，不是对象覆盖率。
 
 ---
 
-## 8. 发布前语义自检
+## 8. 自校正构建循环
 
-在把 Wiki draft 交给 Runtime 做确定性校验之前，只做一次轻量语义自检。
+Wiki 是可重建的，并且现在拥有一个**编译器自校正循环**（非参数化自演化）。
+当一次构建失败时，失败被持久化进 **Wiki Error Book**（编译器失败记忆），
+形成 **Active Constraint**（协议守卫），并影响下一次构建。这不是参数学习，
+也不是 Research State 自演化；accepted Research State 始终是唯一语义权威。
 
+### 两个循环
+
+```text
+Loop A（不变）：Research Run → Completion PASS → accepted State → Wiki rebuild
+Loop B（本节）：Wiki Build → Validation → Failure → Error Book →
+              Current Repair → Future Active Constraint →
+              Next Build → Validation → Close/Reopen
+```
+
+Loop A 由 Research 主循环拥有；Loop B 完全在 Wiki 子系统内部，不触碰
+Research State、Completion gate 或 Report 生命周期。
+
+### 权限表
+
+| 层 | 角色 | 权限边界 |
+|---|---|---|
+| Research State | 语义权威 | 决定 Wiki 可以形成什么领域判断；不可被 Wiki 改写 |
+| Wiki | 可重建的长期认知投影 | 正文始终从当前 accepted State 重新生成 |
+| Wiki Error Book | 编译器失败记忆 | 只记录 Wiki 构建失败类别；**绝不进入** `ResearchRun` JSON 或 `WikiProjection` |
+| Active Constraints | 协议守卫 | 只来自 Error Book 的 OPEN 条目；是构建提示，不是语义来源 |
+
+### 构建生命周期
+
+一次完整的 Wiki 构建现在遵循：
+
+```text
+wiki-build-context
+        ↓  （projection + active constraints）
+理解 accepted Landscape 与当前 OPEN 失败类别
+        ↓
+形成 Area / Page 草稿（复用仍然合理的现有布局）
+        ↓
+wiki-semantic-validation-input
+        ↓  （provenance-bounded per-page context）
+独立语义校验：host agent 返回 typed 语义 issues 或 clean
+        ↓
+submit-wiki-semantic-validation
+        ↓
+  ├── issues 非空 → Error Book 记录，阻塞发布
+  └── clean → 标记本次草稿语义干净
+        ↓
+publish-wiki
+        ↓
+  ├── 结构校验失败 → Error Book 记录 + repair ledger，抛出 WikiBuildError，
+  │                  指针不移动
+  └── 结构干净 + 已有干净语义校验 → 原子发布，
+                                  record_clean 推进 pass_count
+        ↓
+  pass_count 达阈值（默认 2 次干净周期）→ 对应 Error Book 条目 CLOSED
+```
+
+### 信任边界（诚实声明）
+
+语义校验的输入/输出是 typed 的：Runtime 校验每个 issue 的
+`contributing_refs` 属于该 Page 草稿的 source universe，且 `category`
+是已知的 SEMANTIC 类别。Runtime 不做语义判断本身——host agent 供应语义判断。
+如果 Builder 与语义校验者是同一个 agent 实例，则至少保证：typed I/O、
+Runtime 对 refs/categories 的校验、以及显式的完成状态（clean / BLOCKED）。
+这是一个结构化边界，不是独立第三方。
+
+### 发布前语义自检
+
+在把 Wiki draft 交给 Runtime 做确定性校验之前，仍然只做一次轻量语义自检。
 不创建 Wiki Review artifact，不产生 PASS / FAIL，不建立新的 Reviewer role。
 
 检查：
@@ -687,14 +753,16 @@ Area scope、Page title 和开头是否使用了足够稳定、具体的领域�
 
 ## 9. Builder 工作方式
 
-Wiki Builder 的正常认知流程是：
+Wiki Builder 的正常认知流程现在包含自校正循环：
 
 ```text
-读取 compact Wiki projection
+wiki-build-context
+        ↓  （projection + active constraints）
+读取 compact Wiki projection 与当前 OPEN 失败类别
         ↓
 理解各 source Run 的 accepted Landscape 及其重叠与差异
         ↓
-形成临时 Area / Page mental map
+形成临时 Area / Page mental map，并参考 active constraints
         ↓
 尽量复用仍然合理的现有布局
         ↓
@@ -704,13 +772,37 @@ Wiki Builder 的正常认知流程是：
         ↓
 完成一次轻量语义自检
         ↓
-交给 Runtime 做确定性校验与发布
+wiki-semantic-validation-input
+        ↓  （provenance-bounded per-page context）
+独立语义校验：返回 typed issues 或 clean
+        ↓
+submit-wiki-semantic-validation
+        ↓
+  ├── issues → Error Book 记录 → 修复草稿 → 重新校验
+  └── clean → 授权发布
+        ↓
+publish-wiki
+        ↓
+  ├── 结构失败 → Error Book 记录 + repair ledger → 修复 → 重新发布
+  └── 干净 → 原子发布，record_clean 推进 pass_count
 ```
 
 Area / Page plan 是 Builder 的临时认知结果，不需要持久化。
 
 不要把 Area / Page 规划升级成新的 Wiki semantic work product，也不要创建 Wiki Brief、Wiki Session、Wiki Topic、Wiki Claim 或独立 Wiki lifecycle。Wiki Builder 的语义工作应尽量在一次可重建的构建过程中完成。
 
+### Error Book 不是语义来源
+
+Error Book 条目是协议守卫，不是知识。它们告诉 Builder 过去哪些失败类别反复出现，
+但不提供任何领域判断。一个 CLOSED 条目不再注入构建上下文（§18）。
+旧 Wiki 正文同样只是布局连续性，不是语义来源。
+
+### 失败驱动，不是参数学习
+
+自校正循环是**非参数化**的：它通过外部持久记忆（Error Book）和失败驱动的
+约束激活来改进未来构建，而不是通过更新模型参数。accepted Research State
+始终是唯一语义权威；Error Book 只在 Wiki 编译器层工作。
+
 最终边界始终是：
 
-> **Claude 负责组织和压缩 accepted research cognition；Python 负责保证路径、链接、provenance、论文索引和发布过程在机械上正确。**
+> **Claude 负责组织和压缩 accepted research cognition；Python 负责保证路径、链接、provenance、论文索引、Error Book 生命周期和发布过程在机械上正确。**

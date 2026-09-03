@@ -72,6 +72,7 @@ from .wiki import (
     WikiProvenanceRef,
     WikiSourceRun,
 )
+from .wiki_error_book import WikiErrorCategory, WikiValidationIssue
 
 
 logger = logging.getLogger(__name__)
@@ -465,6 +466,30 @@ class WikiAreaDraftInput(_InputModel):
             title=self.title,
             scope=self.scope,
             pages=tuple(item.domain() for item in self.pages),
+        )
+
+
+class WikiSemanticIssueInput(_InputModel):
+    """A host-supplied typed semantic validation issue (§17, §20)."""
+
+    category: str = Field(min_length=1)
+    observation: str = Field(min_length=1)
+    contributing_refs: list[WikiProvenanceRefInput] = Field(min_length=1)
+    area_slug: str | None = None
+    page_slug: str | None = None
+    page_path: str | None = None
+
+    def domain(self) -> WikiValidationIssue:
+        return WikiValidationIssue(
+            category=WikiErrorCategory(self.category),
+            layer="semantic",
+            observation=self.observation,
+            area_slug=self.area_slug,
+            page_slug=self.page_slug,
+            page_path=self.page_path,
+            contributing_refs=tuple(
+                item.domain() for item in self.contributing_refs
+            ),
         )
 
 
@@ -1353,6 +1378,50 @@ def create_mcp_server(
                 lambda: runtime.wiki.publish(
                     tuple(item.domain() for item in source_runs),
                     tuple(item.domain() for item in areas),
+                )
+            )
+        )
+
+    @server.tool(name="wiki_build_context", annotations=read_only)
+    def wiki_build_context() -> dict[str, Any]:
+        """Project accepted cognition + active Error Book constraints for the next build."""
+
+        return _jsonable(_invoke(runtime.wiki.build_context))
+
+    @server.tool(name="wiki_active_constraints", annotations=read_only)
+    def wiki_active_constraints() -> dict[str, Any]:
+        """Return OPEN Error Book constraints only (protocol guards)."""
+
+        return _jsonable(_invoke(runtime.wiki.active_constraints))
+
+    @server.tool(name="wiki_semantic_validation_input", annotations=read_only)
+    def wiki_semantic_validation_input(
+        areas: list[WikiAreaDraftInput],
+    ) -> dict[str, Any]:
+        """Return provenance-bounded per-page context for semantic validation."""
+
+        return _jsonable(
+            _invoke(
+                lambda: runtime.wiki.semantic_validation_input(
+                    tuple(item.domain() for item in areas)
+                )
+            )
+        )
+
+    @server.tool(name="submit_wiki_semantic_validation", annotations=semantic_write)
+    def submit_wiki_semantic_validation(
+        attempt_id: str,
+        areas: list[WikiAreaDraftInput],
+        issues: list[WikiSemanticIssueInput],
+    ) -> dict[str, Any]:
+        """Submit typed semantic validation issues (or clean) for a Wiki draft."""
+
+        return _jsonable(
+            _invoke(
+                lambda: runtime.wiki.submit_semantic_validation(
+                    attempt_id,
+                    tuple(item.domain() for item in areas),
+                    tuple(item.domain() for item in issues),
                 )
             )
         )

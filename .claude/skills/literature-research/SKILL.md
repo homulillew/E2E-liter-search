@@ -833,6 +833,18 @@ If Wiki validation or publication fails, correct the draft and retry. The previo
 and the valid Report remain intact; do not automatically reopen Research. See
 `RUNTIME_API.md` for the exact commands and input shape.
 
+The Wiki subsystem also runs a **non-parametric self-correction loop**: build failures
+are persisted to a Wiki Error Book (compiler failure memory only), which projects OPEN
+entries as Active Constraints that shape the next build. The loop is
+build → semantic validation → structural validation → on failure record to Error Book
+and repair → on clean advance the entry's pass_count toward CLOSE → rebuild. This is
+failure-driven constraint activation, not parameter learning: accepted Research State
+remains the sole semantic authority, and the Error Book never enters `ResearchRun` JSON
+or `WikiProjection`. The Runtime owns typed state, ref/category validation, persistence,
+and the publication gate; the host agent supplies the semantic judgment. No external LLM
+SDK is introduced. See `references/WIKI_BUILD_GUIDE.md` §8–§9 and the Wiki
+self-correction section of `references/RUNTIME_API.md` for the full lifecycle.
+
 ## Developer / CLI appendix
 
 Production Agents do not invoke the CLI. Developers may use `scripts/harness.py` for

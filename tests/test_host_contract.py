@@ -162,6 +162,10 @@ SPECIALIST_BARE_ALLOWLISTS: dict[str, set[str]] = {
         "wiki_projection",
         "wiki_inspect",
         "publish_wiki",
+        "wiki_build_context",
+        "wiki_active_constraints",
+        "wiki_semantic_validation_input",
+        "submit_wiki_semantic_validation",
     },
 }
 
@@ -188,7 +192,16 @@ SPECIALIST_ONLY_SUBMIT_BARE = {
 
 # Wiki semantic/publish tools — Main must NOT hold these (Wiki authority →
 # wiki-builder only).
-WIKI_BARE_TOOLS = {"publish_wiki", "wiki_query", "wiki_projection", "wiki_inspect"}
+WIKI_BARE_TOOLS = {
+    "publish_wiki",
+    "wiki_query",
+    "wiki_projection",
+    "wiki_inspect",
+    "wiki_build_context",
+    "wiki_active_constraints",
+    "wiki_semantic_validation_input",
+    "submit_wiki_semantic_validation",
+}
 
 FORBIDDEN_EVERYWHERE = {"Bash", "Write", "Edit", "WebSearch", "WebFetch"}
 

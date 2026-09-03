@@ -134,6 +134,7 @@ from my_search_harness.runtime import (  # noqa: E402
     WikiPageDraft,
     WikiProvenanceRef,
     WikiSourceRun,
+    WikiValidationIssue,
 )
 
 
@@ -972,10 +973,18 @@ def _parser() -> argparse.ArgumentParser:
     wiki.add_argument("--limit", type=int, default=10)
 
     commands.add_parser("wiki-projection")
+    commands.add_parser("wiki-build-context")
+    commands.add_parser("wiki-active-constraints")
 
     wiki_inspect = commands.add_parser("wiki-inspect")
     wiki_inspect.add_argument("--run-id", required=True)
     wiki_inspect.add_argument("--refs", nargs="+", required=True)
+
+    semantic_input = commands.add_parser("wiki-semantic-validation-input")
+    semantic_input.add_argument("--input", required=True)
+
+    submit_semantic = commands.add_parser("submit-wiki-semantic-validation")
+    submit_semantic.add_argument("--input", required=True)
 
     publish_wiki = commands.add_parser("publish-wiki")
     publish_wiki.add_argument("--input", required=True)
@@ -1374,8 +1383,36 @@ def _wiki_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> object:
     """
     if args.command == "wiki-projection":
         return runtime.wiki.project()
+    if args.command == "wiki-build-context":
+        return runtime.wiki.build_context()
+    if args.command == "wiki-active-constraints":
+        return runtime.wiki.active_constraints()
     if args.command == "wiki-inspect":
         return runtime.wiki.inspect(args.run_id, tuple(args.refs))
+    if args.command == "wiki-semantic-validation-input":
+        value = _load_input(args.input)
+        _shape(value, required=frozenset({"areas"}))
+        raw_areas = value["areas"]
+        if not isinstance(raw_areas, list) or not raw_areas:
+            raise AdapterInputError("areas must be a non-empty array")
+        areas = tuple(_wiki_area_draft(item) for item in raw_areas)
+        return runtime.wiki.semantic_validation_input(areas)
+    if args.command == "submit-wiki-semantic-validation":
+        value = _load_input(args.input)
+        _shape(
+            value,
+            required=frozenset({"attempt_id", "areas", "issues"}),
+        )
+        attempt_id = _string(value["attempt_id"], "attempt_id")
+        raw_areas = value["areas"]
+        if not isinstance(raw_areas, list) or not raw_areas:
+            raise AdapterInputError("areas must be a non-empty array")
+        areas = tuple(_wiki_area_draft(item) for item in raw_areas)
+        raw_issues = value["issues"]
+        if not isinstance(raw_issues, list):
+            raise AdapterInputError("issues must be an array")
+        issues = tuple(_wiki_validation_issue(item) for item in raw_issues)
+        return runtime.wiki.submit_semantic_validation(attempt_id, areas, issues)
 
     value = _load_input(args.input)
     _shape(value, required=frozenset({"source_runs", "areas"}))
@@ -1388,6 +1425,42 @@ def _wiki_dispatch(args: argparse.Namespace, runtime: LocalV1Runtime) -> object:
         raise AdapterInputError("areas must be a non-empty array")
     areas = tuple(_wiki_area_draft(item) for item in raw_areas)
     return runtime.wiki.publish(source_runs, areas)
+
+
+def _wiki_validation_issue(value: object) -> WikiValidationIssue:
+    """Parse a host-supplied typed semantic issue from CLI JSON input."""
+
+    from my_search_harness.runtime import WikiErrorCategory
+
+    if not isinstance(value, dict):
+        raise AdapterInputError("issues entries must be objects")
+    _shape(
+        value,
+        required=frozenset(
+            {"category", "observation", "contributing_refs"}
+        ),
+    )
+    category_raw = _string(value["category"], "category")
+    try:
+        category = WikiErrorCategory(category_raw)
+    except ValueError as exc:
+        raise AdapterInputError(
+            f"category must be a known WikiErrorCategory: {category_raw}"
+        ) from exc
+    raw_refs = value["contributing_refs"]
+    if not isinstance(raw_refs, list):
+        raise AdapterInputError("contributing_refs must be an array")
+    return WikiValidationIssue(
+        category=category,
+        layer="semantic",
+        observation=_string(value["observation"], "observation"),
+        area_slug=value.get("area_slug"),
+        page_slug=value.get("page_slug"),
+        page_path=value.get("page_path"),
+        contributing_refs=tuple(_wiki_provenance_ref(item) for item in raw_refs),
+        build_attempt_id=value.get("build_attempt_id"),
+        repair_metadata=value.get("repair_metadata"),
+    )
 
 
 _RESEARCH_COMMANDS = {
@@ -1459,7 +1532,11 @@ _EXTERNAL_COMMANDS = {
 _WIKI_COMMANDS = {
     "wiki-query",
     "wiki-projection",
+    "wiki-build-context",
+    "wiki-active-constraints",
     "wiki-inspect",
+    "wiki-semantic-validation-input",
+    "submit-wiki-semantic-validation",
     "publish-wiki",
 }
 

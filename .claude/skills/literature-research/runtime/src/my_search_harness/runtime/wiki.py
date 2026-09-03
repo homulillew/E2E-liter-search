@@ -138,6 +138,53 @@ class WikiProjection:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class WikiSemanticPageInput:
+    """Provenance-bounded per-page context for semantic validation (§16).
+
+    Each page's markdown is paired with only the accepted Research objects
+    behind *its own* contributing_refs — NOT the entire wiki vs the entire
+    universe. The host agent reads this and returns typed semantic issues.
+    """
+
+    area_slug: str
+    page_slug: str
+    page_path: str
+    markdown: str
+    contributing_refs: tuple[WikiProvenanceRef, ...]
+    accepted_object_json: tuple[str, ...]
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WikiSemanticValidationInput:
+    """Bounded context the host agent validates against (§16, §20)."""
+
+    source_runs: tuple[WikiSourceRun, ...]
+    pages: tuple[WikiSemanticPageInput, ...]
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WikiSemanticValidationResult:
+    """Outcome of a semantic validation submission (§20)."""
+
+    attempt_id: str
+    status: str  # "BLOCKED" | "CLEAN"
+    recorded_issue_count: int
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WikiBuildContext:
+    """Projection + active constraints for the next Wiki build (§18).
+
+    ``WikiProjection`` is unchanged (no Error Book field). Active constraints
+    are OPEN Error Book entries only, projected separately so the Builder
+    sees both accepted cognition and the protocol guards in one call.
+    """
+
+    projection: WikiProjection
+    active_constraints: tuple  # tuple[ActiveConstraint, ...] — typed in __init__.py
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class WikiProvenanceRef:
     run_id: str
     research_ref: str
@@ -228,6 +275,33 @@ class WikiQueryResult:
     area_hits: tuple[WikiAreaQueryHit, ...]
     page_hits: tuple[WikiQueryHit, ...]
     paper_hits: tuple[WikiPaperQueryHit, ...]
+
+
+def _inspectable_to_jsonable(kind: str, value: object) -> object:
+    """Convert an inspected domain object to a JSON-serializable dict.
+
+    Reuses the codec's per-type serializers so the host agent receives the
+    same canonical representation the repository stores. Only the kinds the
+    Wiki projection supports (papers, approaches, findings, open problems)
+    are reachable here.
+    """
+
+    from .codec import (
+        _approach_to_dict,
+        _finding_to_dict,
+        _open_problem_to_dict,
+        _paper_to_dict,
+    )
+
+    if kind == "paper":
+        return _paper_to_dict(value)  # type: ignore[arg-type]
+    if kind == "approach_family":
+        return _approach_to_dict(value)  # type: ignore[arg-type]
+    if kind == "landscape_finding":
+        return _finding_to_dict(value)  # type: ignore[arg-type]
+    if kind == "open_problem":
+        return _open_problem_to_dict(value)  # type: ignore[arg-type]
+    raise WikiBuildError(f"Wiki semantic validation cannot serialize kind: {kind}")
 
 
 class WikiProjectionService:
@@ -460,6 +534,190 @@ class LocalWikiPublisher:
                         not in (allowed_refs.get(ref.run_id) or set())
                     ):
                         raise WikiBuildError("Wiki page has invalid contributing ref")
+
+    @staticmethod
+    def collect_structural_issues(
+        areas: tuple[WikiAreaDraft, ...],
+        projection: WikiProjection,
+    ) -> tuple[WikiValidationIssue, ...]:
+        """Collect typed structural issues instead of raising (§15).
+
+        Mirrors ``validate_areas_against`` but maps each failure to a
+        ``WikiValidationIssue`` with a structural category. Returns an empty
+        tuple when the draft is structurally clean. ``validate_areas_against``
+        itself stays the existing raising gate for backward compatibility.
+        """
+
+        from .wiki_error_book import (
+            WikiErrorCategory,
+            WikiValidationIssue,
+        )
+
+        issues: list[WikiValidationIssue] = []
+        if not isinstance(areas, tuple) or not areas:
+            issues.append(
+                WikiValidationIssue(
+                    category=WikiErrorCategory.DUPLICATE_SLUG,
+                    layer="structural",
+                    observation="Wiki requires a non-empty tuple of Areas",
+                )
+            )
+            return tuple(issues)
+        allowed_refs = {
+            run.run_id: {
+                *(item.ref for item in run.approaches),
+                *(item.ref for item in run.findings),
+                *(item.ref for item in run.open_problems),
+                *(item.ref for item in run.papers),
+            }
+            for run in projection.runs
+        }
+        area_slugs: set[str] = set()
+        for area in areas:
+            if not isinstance(area, WikiAreaDraft):
+                issues.append(
+                    WikiValidationIssue(
+                        category=WikiErrorCategory.DUPLICATE_SLUG,
+                        layer="structural",
+                        observation="Wiki Areas must be WikiAreaDraft values",
+                    )
+                )
+                continue
+            if not LocalWikiPublisher._valid_new_slug(area.slug, area_slugs):
+                issues.append(
+                    WikiValidationIssue(
+                        category=WikiErrorCategory.DUPLICATE_SLUG,
+                        layer="structural",
+                        observation=f"Wiki Area slug is not a unique safe slug: {area.slug}",
+                        area_slug=area.slug,
+                    )
+                )
+            else:
+                area_slugs.add(area.slug)
+            if not isinstance(area.title, str) or not area.title.strip():
+                issues.append(
+                    WikiValidationIssue(
+                        category=WikiErrorCategory.DUPLICATE_SLUG,
+                        layer="structural",
+                        observation=f"Wiki Area title must be non-empty: {area.slug}",
+                        area_slug=area.slug,
+                    )
+                )
+            if not isinstance(area.scope, str) or not area.scope.strip():
+                issues.append(
+                    WikiValidationIssue(
+                        category=WikiErrorCategory.DUPLICATE_SLUG,
+                        layer="structural",
+                        observation=f"Wiki Area scope must be non-empty: {area.slug}",
+                        area_slug=area.slug,
+                    )
+                )
+            if not isinstance(area.pages, tuple) or not area.pages:
+                issues.append(
+                    WikiValidationIssue(
+                        category=WikiErrorCategory.DUPLICATE_SLUG,
+                        layer="structural",
+                        observation=f"Wiki Area pages must be a non-empty tuple: {area.slug}",
+                        area_slug=area.slug,
+                    )
+                )
+                continue
+            page_slugs: set[str] = set()
+            for page in area.pages:
+                page_path = f"areas/{area.slug}/{page.slug}.md" if isinstance(page, WikiPageDraft) else None
+                if not isinstance(page, WikiPageDraft):
+                    issues.append(
+                        WikiValidationIssue(
+                            category=WikiErrorCategory.DUPLICATE_SLUG,
+                            layer="structural",
+                            observation="Wiki pages must be WikiPageDraft values",
+                            area_slug=area.slug,
+                        )
+                    )
+                    continue
+                if not LocalWikiPublisher._valid_new_slug(page.slug, page_slugs):
+                    issues.append(
+                        WikiValidationIssue(
+                            category=WikiErrorCategory.DUPLICATE_SLUG,
+                            layer="structural",
+                            observation=f"Wiki page slug is not a unique safe slug within an Area: {page.slug}",
+                            area_slug=area.slug,
+                            page_slug=page.slug,
+                            page_path=page_path,
+                        )
+                    )
+                else:
+                    page_slugs.add(page.slug)
+                if not isinstance(page.title, str) or not page.title.strip():
+                    issues.append(
+                        WikiValidationIssue(
+                            category=WikiErrorCategory.DUPLICATE_SLUG,
+                            layer="structural",
+                            observation=f"Wiki page title must be non-empty: {page.slug}",
+                            area_slug=area.slug,
+                            page_slug=page.slug,
+                            page_path=page_path,
+                        )
+                    )
+                if not isinstance(page.markdown, str) or not page.markdown.strip():
+                    issues.append(
+                        WikiValidationIssue(
+                            category=WikiErrorCategory.DUPLICATE_SLUG,
+                            layer="structural",
+                            observation=f"Wiki page markdown must be non-empty: {page.slug}",
+                            area_slug=area.slug,
+                            page_slug=page.slug,
+                            page_path=page_path,
+                        )
+                    )
+                if _INTERNAL_REF.search(page.markdown):
+                    issues.append(
+                        WikiValidationIssue(
+                            category=WikiErrorCategory.INTERNAL_REF_LEAK,
+                            layer="structural",
+                            observation=f"Wiki prose must not expose internal stable refs: {page.slug}",
+                            area_slug=area.slug,
+                            page_slug=page.slug,
+                            page_path=page_path,
+                            contributing_refs=page.contributing_refs,
+                        )
+                    )
+                if (
+                    not isinstance(page.contributing_refs, tuple)
+                    or not page.contributing_refs
+                    or len(set(page.contributing_refs))
+                    != len(page.contributing_refs)
+                ):
+                    issues.append(
+                        WikiValidationIssue(
+                            category=WikiErrorCategory.INVALID_PROVENANCE,
+                            layer="structural",
+                            observation=f"Wiki page requires unique contributing Research refs: {page.slug}",
+                            area_slug=area.slug,
+                            page_slug=page.slug,
+                            page_path=page_path,
+                        )
+                    )
+                else:
+                    for ref in page.contributing_refs:
+                        if (
+                            not isinstance(ref, WikiProvenanceRef)
+                            or ref.research_ref
+                            not in (allowed_refs.get(ref.run_id) or set())
+                        ):
+                            issues.append(
+                                WikiValidationIssue(
+                                    category=WikiErrorCategory.INVALID_PROVENANCE,
+                                    layer="structural",
+                                    observation=f"Wiki page has invalid contributing ref: {page.slug}",
+                                    area_slug=area.slug,
+                                    page_slug=page.slug,
+                                    page_path=page_path,
+                                    contributing_refs=page.contributing_refs,
+                                )
+                            )
+                            break
+        return tuple(issues)
 
     @staticmethod
     def _valid_new_slug(value: object, seen: set[str]) -> bool:
@@ -1058,15 +1316,31 @@ class LocalWikiPublisher:
 
 
 class WikiService:
-    """Unified accepted-state projection, inspection, publication, and query."""
+    """Unified accepted-state projection, inspection, publication, and query.
+
+    When an Error Book is wired in (§18-§21), ``publish`` records structural
+    failures before raising, records a clean cycle on success, and requires a
+    prior clean semantic-validation attempt for the same draft. Without an
+    Error Book the service behaves exactly as before (backward compat, §26).
+    """
 
     def __init__(
         self,
         projection: WikiProjectionService,
         publisher: LocalWikiPublisher,
+        error_book: object | None = None,
     ) -> None:
         self._projection = projection
         self._publisher = publisher
+        self._error_book = error_book
+        # In-memory registry of clean semantic-validation attempts, keyed by a
+        # content hash of the areas tuple (§19, TEST 24). A clean attempt for
+        # a given draft authorizes a subsequent publish of that same draft.
+        self._clean_semantic_attempts: set[str] = set()
+
+    @property
+    def has_error_book(self) -> bool:
+        return self._error_book is not None
 
     def project(self) -> WikiProjection:
         projected = self._projection.project()
@@ -1076,8 +1350,181 @@ class WikiService:
             existing_layout=self._publisher.existing_layout_hint(),
         )
 
+    def build_context(self) -> WikiBuildContext:
+        """Projection + active constraints for the next Wiki build (§18).
+
+        This is the real loop connection: the next Builder call reads active
+        constraints alongside the projection. CLOSED constraints are absent.
+        """
+
+        projection = self.project()
+        constraints: tuple = ()
+        if self._error_book is not None:
+            constraints = self._error_book.active_constraints()
+        return WikiBuildContext(
+            projection=projection,
+            active_constraints=constraints,
+        )
+
+    def active_constraints(self) -> tuple:
+        """OPEN Error Book constraints only (TEST 11). Empty without an Error Book."""
+
+        if self._error_book is None:
+            return ()
+        return self._error_book.active_constraints()
+
+    def error_book_snapshot(self) -> object | None:
+        """Read-only Error Book snapshot for CLI/MCP; ``None`` if not wired."""
+
+        if self._error_book is None:
+            return None
+        return self._error_book.snapshot()
+
     def inspect(self, run_id: str, refs: tuple[str, ...]) -> InspectResult:
         return self._projection.inspect(run_id, refs)
+
+    def semantic_validation_input(
+        self,
+        areas: tuple[WikiAreaDraft, ...],
+    ) -> WikiSemanticValidationInput:
+        """Provenance-bounded per-page context for semantic validation (§16).
+
+        For each WikiPageDraft, resolve its contributing_refs against the
+        accepted Research State (reuse the existing inspect resolver) and
+        return the page markdown + the accepted object JSON behind its refs.
+        This is page-local and bounded — NOT entire-wiki-vs-entire-universe.
+        """
+
+        from .wiki_error_book import WikiErrorCategory
+
+        projection = self._projection.project()
+        structural = LocalWikiPublisher.collect_structural_issues(areas, projection)
+        # Semantic validation is only meaningful once structural validation is
+        # clean: broken provenance or leaked refs make semantic judgment moot.
+        if structural:
+            raise WikiBuildError(
+                "Wiki semantic validation requires a structurally clean draft"
+            )
+        pages: list[WikiSemanticPageInput] = []
+        for area in areas:
+            ordered_pages = tuple(sorted(area.pages, key=lambda item: item.slug))
+            for page in ordered_pages:
+                refs_by_run: dict[str, list[str]] = {}
+                for ref in page.contributing_refs:
+                    refs_by_run.setdefault(ref.run_id, []).append(ref.research_ref)
+                accepted_json: list[str] = []
+                for run_id, refs in refs_by_run.items():
+                    result = self._projection.inspect(run_id, tuple(refs))
+                    for obj in result.objects:
+                        accepted_json.append(
+                            json.dumps(
+                                {
+                                    "ref": obj.ref,
+                                    "kind": obj.kind,
+                                    "value": _inspectable_to_jsonable(obj.kind, obj.value),
+                                },
+                                sort_keys=True,
+                                ensure_ascii=False,
+                            )
+                        )
+                pages.append(
+                    WikiSemanticPageInput(
+                        area_slug=area.slug,
+                        page_slug=page.slug,
+                        page_path=f"areas/{area.slug}/{page.slug}.md",
+                        markdown=page.markdown,
+                        contributing_refs=page.contributing_refs,
+                        accepted_object_json=tuple(accepted_json),
+                    )
+                )
+        return WikiSemanticValidationInput(
+            source_runs=projection.source_runs,
+            pages=tuple(pages),
+        )
+
+    def submit_semantic_validation(
+        self,
+        attempt_id: str,
+        areas: tuple[WikiAreaDraft, ...],
+        issues: tuple  # tuple[WikiValidationIssue, ...]
+    ) -> WikiSemanticValidationResult:
+        """Record host-supplied typed semantic issues (§17, §20).
+
+        The runtime validates: each issue's category is a SEMANTIC category,
+        and each issue's contributing_refs belong to the draft's source
+        universe (structural provenance was already checked clean by
+        ``semantic_validation_input``). Non-empty issues record to the Error
+        Book and return BLOCKED; empty issues mark the attempt clean (advances
+        pass_count on full clean, authorizes publish).
+        """
+
+        from .wiki_error_book import (
+            SEMANTIC_CATEGORIES,
+            WikiErrorCategory,
+            WikiValidationIssue,
+        )
+
+        if not isinstance(attempt_id, str) or not attempt_id:
+            raise ValueError("attempt_id must be a non-empty string")
+        if not isinstance(issues, tuple):
+            raise ValueError("issues must be a tuple")
+        projection = self._projection.project()
+        allowed_refs = {
+            run.run_id: {
+                *(item.ref for item in run.approaches),
+                *(item.ref for item in run.findings),
+                *(item.ref for item in run.open_problems),
+                *(item.ref for item in run.papers),
+            }
+            for run in projection.runs
+        }
+        draft_refs: set[tuple[str, str]] = set()
+        for area in areas:
+            for page in area.pages:
+                for ref in page.contributing_refs:
+                    draft_refs.add((ref.run_id, ref.research_ref))
+        validated: list[WikiValidationIssue] = []
+        for issue in issues:
+            if not isinstance(issue, WikiValidationIssue):
+                raise ValueError("issues must be WikiValidationIssue values")
+            if issue.category not in SEMANTIC_CATEGORIES:
+                raise ValueError(
+                    f"semantic validation rejects non-semantic category: {issue.category}"
+                )
+            if issue.layer != "semantic":
+                raise ValueError("semantic validation issues must have layer 'semantic'")
+            for ref in issue.contributing_refs:
+                if (ref.run_id, ref.research_ref) not in draft_refs:
+                    raise ValueError(
+                        "semantic issue contributing_refs must belong to the draft's source universe"
+                    )
+            validated.append(issue)
+        areas_hash = self._areas_hash(areas)
+        if not validated:
+            self._clean_semantic_attempts.add(areas_hash)
+            if self._error_book is not None:
+                self._error_book.record_clean(
+                    tuple(SEMANTIC_CATEGORIES),
+                    build_attempt_id=attempt_id,
+                )
+            return WikiSemanticValidationResult(
+                attempt_id=attempt_id,
+                status="CLEAN",
+                recorded_issue_count=0,
+            )
+        self._clean_semantic_attempts.discard(areas_hash)
+        recorded = 0
+        if self._error_book is not None:
+            ledger = self._error_book.record_issues(
+                tuple(validated),
+                build_attempt_id=attempt_id,
+            )
+            recorded = len(ledger)
+        return WikiSemanticValidationResult(
+            attempt_id=attempt_id,
+            status="BLOCKED",
+            recorded_issue_count=recorded,
+        )
 
     def publish(
         self,
@@ -1089,7 +1536,35 @@ class WikiService:
             raise WikiBuildError(
                 "submitted source_runs do not match the current Wiki projection"
             )
-        return self._publisher.publish(projection, areas)
+        # Structural validation with Error Book recording (§19, §21).
+        if self._error_book is not None:
+            issues = LocalWikiPublisher.collect_structural_issues(areas, projection)
+            if issues:
+                self._error_book.record_issues(
+                    issues,
+                    build_attempt_id=None,
+                )
+                raise WikiBuildError(
+                    "Wiki build failed structural validation; recorded to Error Book"
+                )
+            # Require a prior clean semantic-validation attempt for this
+            # draft (§19, TEST 24). Without it, the build cannot publish.
+            if not self._has_clean_semantic_attempt(areas):
+                raise WikiBuildError(
+                    "Wiki publish requires a prior clean semantic validation attempt"
+                )
+        result = self._publisher.publish(projection, areas)
+        # On successful publication, record a clean structural cycle so OPEN
+        # structural entries advance toward CLOSE (§12, TEST 25).
+        if self._error_book is not None:
+            from .wiki_error_book import STRUCTURAL_CATEGORIES
+
+            self._error_book.record_clean(
+                tuple(STRUCTURAL_CATEGORIES),
+                build_attempt_id=None,
+            )
+            self._clean_semantic_attempts.discard(self._areas_hash(areas))
+        return result
 
     def query(self, query: str, *, limit: int = 10) -> WikiQueryResult:
         return WikiQueryService(self._publisher).query(query, limit=limit)
@@ -1100,6 +1575,41 @@ class WikiService:
         except WikiUnavailableError:
             return False
         return manifest.source_runs == self._projection.project().source_runs
+
+    @staticmethod
+    def _areas_hash(areas: tuple[WikiAreaDraft, ...]) -> str:
+        """Stable content hash for an areas tuple (attempt registry key)."""
+
+        import hashlib
+
+        payload = json.dumps(
+            [
+                {
+                    "slug": area.slug,
+                    "title": area.title,
+                    "scope": area.scope,
+                    "pages": [
+                        {
+                            "slug": page.slug,
+                            "title": page.title,
+                            "markdown": page.markdown,
+                            "contributing_refs": [
+                                {"run_id": ref.run_id, "research_ref": ref.research_ref}
+                                for ref in page.contributing_refs
+                            ],
+                        }
+                        for page in sorted(area.pages, key=lambda item: item.slug)
+                    ],
+                }
+                for area in sorted(areas, key=lambda item: item.slug)
+            ],
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def _has_clean_semantic_attempt(self, areas: tuple[WikiAreaDraft, ...]) -> bool:
+        return self._areas_hash(areas) in self._clean_semantic_attempts
 
 
 class WikiQueryService:

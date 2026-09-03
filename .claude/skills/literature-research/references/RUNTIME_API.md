@@ -721,7 +721,11 @@ files, `fsync`, and `os.replace`; no fixed `.tmp` name is shared by concurrent w
 
 ```text
 wiki-projection
+wiki-build-context
+wiki-active-constraints
 wiki-inspect --run-id RUN --refs REF [REF ...]
+wiki-semantic-validation-input --input FILE
+submit-wiki-semantic-validation --input FILE
 publish-wiki --input FILE
 wiki-query --query TEXT [--limit N]
 ```
@@ -732,6 +736,23 @@ required artifact. A run is eligible in `DELIVERY` or `CLOSED` only when its
 `DeliveryBasis` is a `CompletionPassBasis`; partial authorization, `RESEARCH`, and
 `COMPLETION_CHECK` are excluded. Wiki failure does not invalidate the report, mutate the
 run, reopen Research, or replace a previously valid Wiki.
+
+The Wiki subsystem additionally runs a **non-parametric self-correction loop**: build
+failures are persisted to a Wiki Error Book (compiler failure memory only), which
+projects OPEN entries as Active Constraints that shape the next build. The Error Book
+never enters `ResearchRun` JSON or `WikiProjection`; it lives at
+`<workspace>/wiki/error_book.json` with an append-only
+`<workspace>/wiki/repair_ledger.jsonl`. A missing `error_book.json` initializes empty
+(first-time / backward compat); a corrupt file fails closed
+(`CorruptErrorBookError`) rather than silently resetting.
+
+`wiki-build-context` returns the current authoritative projection **plus** active
+constraints (OPEN Error Book entries only) in one call. CLOSED entries are absent. Use
+this as the primary entry point for a build so the Builder sees both accepted cognition
+and the protocol guards from past recurring failure categories.
+
+`wiki-active-constraints` returns only the OPEN constraints, without the projection,
+for lightweight re-checks.
 
 `wiki-projection` returns the current authoritative projection of eligible runs. It
 omits process, delivery, report, and full-analysis data. Each run carries its accepted
@@ -797,6 +818,98 @@ grouped `area_hits`, `page_hits`, and `paper_hits`. Matching is deterministic
 case-insensitive substring search over Area title/scope, Page title/body, and Paper
 title/authors/DOI/arXiv. `limit` applies independently to each group. Query never calls
 an LLM and never mutates run state.
+
+### Wiki self-correction: semantic validation and the Error Book
+
+The Wiki self-correction loop adds an independent semantic-validation boundary before
+publication and a persistent Error Book that records recurring failure classes. The
+Runtime is the authority for typed state, ref/category validation, persistence, and the
+publication gate; the host agent supplies the semantic judgment. No external LLM SDK is
+introduced.
+
+`wiki-semantic-validation-input --input FILE` accepts the draft `areas` and returns a
+provenance-bounded per-page context: for each Page, its markdown plus the accepted
+Research objects behind *its own* `contributing_refs` (resolved through the Wiki
+projection's inspect primitive). This is page-local, not entire-wiki-vs-entire-universe.
+The accepted objects are serialized via the codec's canonical per-type serializers.
+Input shape:
+
+```json
+{
+  "areas": [
+    {
+      "slug": "retrieval",
+      "title": "Retrieval",
+      "scope": "Methods for retrieving relevant literature.",
+      "pages": [
+        {
+          "slug": "methods",
+          "title": "Methods",
+          "markdown": "# Methods\n\nAccepted cross-run knowledge.",
+          "contributing_refs": [
+            {"run_id": "run_...", "research_ref": "finding_..."}
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+`submit-wiki-semantic-validation --input FILE` accepts the `attempt_id` returned by the
+input command, the same `areas`, and a typed `issues` array. The Runtime validates that
+each issue's `contributing_refs` belong to that Page's draft source universe and that
+each `category` is a known SEMANTIC category. Non-empty issues are recorded to the Error
+Book and block publication (status `BLOCKED`); an empty issues array marks the attempt
+clean (status `CLEAN`), which authorizes `publish-wiki` for that draft. A clean attempt
+is tracked by a content hash of the areas tuple. Input shape for an issue:
+
+```json
+{
+  "attempt_id": "wsv_...",
+  "areas": [ /* same areas as the input call */ ],
+  "issues": [
+    {
+      "category": "CONDITIONAL_TO_UNIVERSAL",
+      "observation": "Page states the gain is universal, but the source finding is conditional on long-horizon settings.",
+      "contributing_refs": [
+        {"run_id": "run_...", "research_ref": "finding_..."}
+      ],
+      "area_slug": "retrieval",
+      "page_slug": "methods",
+      "page_path": "retrieval/methods.md"
+    }
+  ]
+}
+```
+
+The finite, fixed taxonomy is:
+
+```text
+STRUCTURAL: INVALID_PROVENANCE, DUPLICATE_SLUG, INTERNAL_REF_LEAK,
+            BROKEN_INTERNAL_LINK, MANIFEST_INCONSISTENCY
+SEMANTIC:   UNSUPPORTED_SYNTHESIS, CONDITIONAL_TO_UNIVERSAL,
+            QUALIFICATION_LOSS, DISAGREEMENT_FLATTENED,
+            CROSS_PAGE_CONTRADICTION
+```
+
+Structural issues are collected by the Runtime during `publish-wiki`; semantic issues
+are supplied by the host agent through `submit-wiki-semantic-validation`. Both are
+recorded to the Error Book as typed `WikiValidationIssue` values.
+
+`publish-wiki` now requires a prior clean semantic-validation attempt for the same
+draft before it will proceed. On a structural failure, it records the typed issues to
+the Error Book, appends a `RepairLedgerRecord` to the append-only
+`repair_ledger.jsonl`, and raises `WikiBuildError` without moving the `current.json`
+pointer. On a clean complete build (structural + prior semantic clean), it atomically
+publishes and calls `record_clean` on all checked categories, advancing each OPEN
+entry's `pass_count`; when `pass_count` reaches the threshold (default 2 clean cycles),
+the entry is `CLOSED`. A `CLOSED` entry that reappears on a later build is reopened.
+
+The Error Book is **one logical entry per category** (stable `entry_id = "WE-<category>"`),
+not per-occurrence: recurrence updates the same entry (`occurrence_count` increments,
+`pass_count` resets to 0, a new sample is appended). This keeps the constraint set
+finite and bounded.
 
 ## Revision and operational-limit failures
 

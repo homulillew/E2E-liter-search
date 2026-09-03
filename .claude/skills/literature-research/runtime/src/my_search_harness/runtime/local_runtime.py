@@ -47,6 +47,7 @@ from .wiki import (
     WikiProjectionService,
     WikiService,
 )
+from .wiki_error_book import WikiErrorBook, WikiErrorBookStore
 
 
 def _read_guide(path: str | Path) -> str:
@@ -123,6 +124,8 @@ class LocalV1Runtime:
             repository, self._certified_report_delivery
         )
         self._completion = CompletionCheckRuntime.from_capabilities(capabilities)
+        wiki_root = root / "wiki"
+        error_book_store = WikiErrorBookStore(wiki_root)
         self._wiki = WikiService(
             WikiProjectionService(
                 self._repository,
@@ -132,7 +135,8 @@ class LocalV1Runtime:
                     usage_store=usage_store,
                 ),
             ),
-            LocalWikiPublisher(root / "wiki"),
+            LocalWikiPublisher(wiki_root),
+            WikiErrorBook(error_book_store),
         )
 
     @classmethod
