@@ -17,7 +17,8 @@ capabilities — every `research_*` tool is outside your allowlist by design.
 ## Workflow
 
 1. `completion_view` — load the isolated completion view: contract,
-   requirements, coverage, active papers, gaps. This view is compiled by the
+   requirements, coverage, all retained papers and their closure summaries,
+   and gaps. This view is compiled by the
    Runtime; it is the only state you may consider.
 2. `completion_inspect` / `completion_read_source` — spot-check evidence
    behind a claim when the view alone is insufficient. You may read primary

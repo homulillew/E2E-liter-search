@@ -9,7 +9,7 @@ from enum import Enum
 import logging
 import os
 from pathlib import Path
-from typing import Annotated, Any, Literal, TypeVar
+from typing import Annotated, Any, Literal, TypeVar, cast
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -73,6 +73,7 @@ from .wiki import (
     WikiSourceRun,
 )
 from .wiki_error_book import WikiErrorCategory, WikiValidationIssue
+from .wiki_validation import WikiValidationAttempt
 
 
 logger = logging.getLogger(__name__)
@@ -1393,22 +1394,27 @@ def create_mcp_server(
     ) -> dict[str, Any]:
         """Mint a persistent validation attempt binding the exact draft (§5-§6).
 
-        Returns the minted ``attempt_id``. The Runtime mints the opaque id
-        (the caller cannot forge one). A structural precheck runs first; if
-        structural issues are found the attempt is persisted as
-        STRUCTURAL_BLOCKED and the issues are recorded to the Error Book.
+        Return ``attempt_id``, persisted ``status``, and bounded
+        ``structural_error_categories`` so the Builder can repair or hand off
+        to Main without calling Validator-only tools. No draft or Error Book
+        observations are returned. Only PENDING_SEMANTIC is ready for validation.
         """
 
-        return _jsonable(
-            _invoke(
-                lambda: {
-                    "attempt_id": runtime.wiki.prepare_wiki_validation(
-                        tuple(item.domain() for item in areas),
-                        repair_of_attempt_id=repair_of_attempt_id,
-                    )
-                }
+        def prepare() -> dict[str, Any]:
+            attempt_id = runtime.wiki.prepare_wiki_validation(
+                tuple(item.domain() for item in areas),
+                repair_of_attempt_id=repair_of_attempt_id,
             )
-        )
+            attempt = cast(WikiValidationAttempt, runtime.wiki.validation_attempt(attempt_id))
+            return {
+                "attempt_id": attempt_id,
+                "status": attempt.status.value,
+                "structural_error_categories": sorted(
+                    {sample.category for sample in attempt.recorded_error_samples}
+                ),
+            }
+
+        return _invoke(prepare)
 
     @server.tool(name="wiki_semantic_validation_input", annotations=read_only)
     def wiki_semantic_validation_input(attempt_id: str) -> dict[str, Any]:

@@ -188,6 +188,7 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
         "report-reader-brief-check",
         "integrity-reviewer",
         "wiki-builder",
+        "wiki-validator",
     )
     specialist_only_submits = {
         "reader_submit_result",
@@ -198,7 +199,16 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
         "brief_check_submit",
         "integrity_submit",
     }
-    wiki_tools = {"publish_wiki", "wiki_query", "wiki_projection", "wiki_inspect"}
+    wiki_role_tools = {
+        "wiki-builder": {
+            "publish_wiki", "wiki_query", "wiki_projection", "wiki_inspect",
+            "wiki_build_context", "wiki_active_constraints", "prepare_wiki_validation",
+        },
+        "wiki-validator": {
+            "wiki_semantic_validation_input", "submit_wiki_semantic_validation",
+        },
+    }
+    wiki_tools = set().union(*wiki_role_tools.values())
     forbidden = {"Bash", "Write", "Edit", "WebSearch", "WebFetch"}
 
     mcp_json_path = project_dir / ".mcp.json"
@@ -261,13 +271,14 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
         from my_search_harness.runtime.mcp_adapter import create_mcp_server
 
         async def _list_tools() -> set[str]:
-            runtime = LocalV1Runtime(
-                Path(tempfile.mkdtemp()),
-                paper_search_provider=None,
-                source_access_provider=None,
-            )
-            server = create_mcp_server(runtime)
-            return {tool.name for tool in await server.list_tools()}
+            with tempfile.TemporaryDirectory() as tmp:
+                runtime = LocalV1Runtime(
+                    Path(tmp),
+                    paper_search_provider=None,
+                    source_access_provider=None,
+                )
+                server = create_mcp_server(runtime)
+                return {tool.name for tool in await server.list_tools()}
 
         bare_inventory = asyncio.run(_list_tools())
     except Exception as exc:  # noqa: BLE001 — fail closed with the reason
@@ -304,6 +315,13 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
                 )
             # Derive bare names from host tools for role-boundary checks.
             bare_declared = {t[len(HOST_PREFIX):] for t in host_tools}
+            if name in wiki_role_tools:
+                extra = bare_declared - wiki_role_tools[name]
+                missing = wiki_role_tools[name] - bare_declared
+                if extra:
+                    over_privilege.append(f"{name}: tools outside role {sorted(extra)}")
+                if missing:
+                    allowlist_drift.append(f"{name}: missing role tools {sorted(missing)}")
             if name == "main-researcher":
                 leaked = bare_declared & specialist_only_submits
                 if leaked:
@@ -313,7 +331,7 @@ def _host_integration_checks(project_dir: Path, skill: Path) -> dict[str, object
                 wiki_leak = bare_declared & wiki_tools
                 if wiki_leak:
                     over_privilege.append(
-                        f"main-researcher: Wiki tools must move to wiki-builder "
+                        f"main-researcher: Wiki tools belong to Wiki specialists "
                         f"{sorted(wiki_leak)}"
                     )
                 if "literature-research" not in agent_skills.get(name, []):
@@ -388,9 +406,14 @@ def run_checks(
     references = (
         "RESEARCH_PROTOCOL.md",
         "RUNTIME_API.md",
+        "CLI_API.md",
         "COMPLETION_GUIDE.md",
+        "DELIVERY_WORKFLOW.md",
+        "REPORT_CONSTRUCTION_GUIDE.md",
         "REPORT_WRITING_GUIDE.md",
+        "REPORT_REVIEW_GUIDE.md",
         "RESEARCH_INTEGRITY_GUIDE.md",
+        "WIKI_BUILD_GUIDE.md",
     )
     reference_results = {
         name: (skill / "references" / name).is_file() for name in references

@@ -1,6 +1,6 @@
 ---
 name: report-reader-brief-check
-description: Phase-2 fresh reviewer of the finished report — checks the manuscript against the Lean Report Brief's claims and evidence bindings, attributing faults to brief or realization. Must be dispatched as a fresh invocation distinct from the blind reader.
+description: Attributes frozen Blind Read issues to Brief design or manuscript realization using the Lean Report Brief and Contract. Has no manuscript access; must be a fresh invocation distinct from the blind reader.
 model: inherit
 tools:
   - mcp__literature_research__brief_check_get_input
@@ -24,7 +24,10 @@ the frozen Blind Read. Your job is attribution only.
      the manuscript fails to realize it).
    - **BRIEF** — the fault lies in the Brief's cognitive design (ambiguous,
      unbuildable, or contradictory design).
-   - **None** — the observation is not a real fault → PASS.
+   - **None** — the frozen Blind Read has no blocking issues → PASS.
+   Choose one top-level target. If both layers have material faults, choose
+   BRIEF as the earliest repair layer. Frozen blockers require a repair target;
+   without a blocker, Phase 2 cannot invent one.
 3. `brief_check_submit` — submit your attribution report.
 
 Let the tool schemas guide your parameters; do not hand-write argument
