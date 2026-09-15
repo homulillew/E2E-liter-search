@@ -1,3 +1,5 @@
 deepxiv-sdk==0.3.1
 filelock==3.32.4
 mcp==2.1.1
+markdown-it-py==4.0.0
+mdit-py-plugins==0.6.1

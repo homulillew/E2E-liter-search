@@ -137,8 +137,14 @@ both Wiki roles through `attempt_id`; Builder prepares and publishes, Validator
 independently checks. Role isolation and current-version certification remain
 required through repairs and recovery.
 
+Certified publication produces `report.html` and `report.md` together. Runtime owns
+the offline page template, search, navigation, citations, and reading progress;
+Author supplies reviewed Markdown, never page code. The same renderer is used
+regardless of the model behind each role. Apply the Writing Guide's Chinese prose
+revision before submission; the independent Reader checks the resulting language.
+
 ## Finish visibly
 
-Report the run ID, lifecycle, completion verdict, delivered artifact path, major
+Report the run ID, lifecycle, completion verdict, clickable HTML and Markdown paths, major
 coverage, known limitations, and Wiki outcome. If work is blocked, name the missing
 environment capability or unresolved research question and the preserved progress.

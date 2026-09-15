@@ -127,6 +127,7 @@ class CertifiedReportRenderResult:
     content_sha256: str
     brief_digest: str
     manuscript_digest: str
+    html_content_sha256: str
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -881,6 +882,8 @@ class CertifiedReportDelivery:
         return status
 
     def render_certified(self, run_id: str) -> CertifiedReportRenderResult:
+        from .html_report import DeterministicHtmlRenderer
+
         view = self._delivery.view(run_id)
         with self._session_lock(run_id):
             session = self._load_current(run_id)
@@ -890,10 +893,16 @@ class CertifiedReportDelivery:
             if not content.strip():
                 raise CertifiedDeliveryError("citation renderer returned empty content")
             content_sha256 = _text_digest(content)
+            html_content = DeterministicHtmlRenderer().render(view, manuscript, content)
+            if not isinstance(html_content, str) or not html_content.strip():
+                raise CertifiedDeliveryError("HTML renderer returned empty content")
+            html_sha256 = _text_digest(html_content)
             rendered_path = self._session_directory(run_id) / "rendered_report.md"
             self._write_atomic(rendered_path, content)
+            self._write_atomic(rendered_path.with_suffix(".html"), html_content)
             session["rendered"] = {
                 "content_sha256": content_sha256,
+                "html_content_sha256": html_sha256,
                 "brief_digest": brief_digest(brief),
                 "manuscript_digest": manuscript_digest(manuscript),
             }
@@ -903,6 +912,7 @@ class CertifiedReportDelivery:
                 content_sha256=content_sha256,
                 brief_digest=brief_digest(brief),
                 manuscript_digest=manuscript_digest(manuscript),
+                html_content_sha256=html_sha256,
             )
 
     def publish_certified(
@@ -920,9 +930,16 @@ class CertifiedReportDelivery:
                 raise CertifiedDeliveryError(
                     "publish-certified-report requires render-certified-report first"
                 )
+            if not isinstance(rendered.get("html_content_sha256"), str):
+                raise CertifiedDeliveryError(
+                    "rendered report has no HTML receipt; run render-certified-report again"
+                )
             rendered_path = self._session_directory(run_id) / "rendered_report.md"
             try:
                 content = rendered_path.read_text(encoding="utf-8")
+                html_content = rendered_path.with_suffix(".html").read_text(
+                    encoding="utf-8"
+                )
             except (OSError, UnicodeError) as exc:
                 raise CertifiedDeliveryError(
                     "certified rendered report is unavailable"
@@ -931,6 +948,7 @@ class CertifiedReportDelivery:
             m_digest = manuscript_digest(manuscript)
             if (
                 rendered.get("content_sha256") != _text_digest(content)
+                or rendered.get("html_content_sha256") != _text_digest(html_content)
                 or rendered.get("brief_digest") != b_digest
                 or rendered.get("manuscript_digest") != m_digest
             ):
@@ -952,10 +970,12 @@ class CertifiedReportDelivery:
                     integrity_brief_digest=integrity_pass.brief_digest,
                     integrity_manuscript_digest=integrity_pass.manuscript_digest,
                 ),
+                html_content=html_content,
             )
             session["published"] = {
                 "state_revision": result.publication_state_revision,
                 "content_sha256": result.content_sha256,
+                "html_content_sha256": result.html_content_sha256,
                 "brief_digest": result.brief_digest,
                 "manuscript_digest": result.manuscript_digest,
                 "reader_certification_sha256": (

@@ -664,9 +664,10 @@ class DeliveryCapabilities:
         expected_revision: int,
         content: str,
         authorization: _ReportPublicationAuthorization,
+        html_content: str | None = None,
     ) -> PublishReportResult:
         return self._commands._publish_certified_report(
-            run_id, expected_revision, content, authorization
+            run_id, expected_revision, content, authorization, html_content=html_content
         )
 
     def validate_delivery(self, run_id: str) -> DeliveryValidationResult:

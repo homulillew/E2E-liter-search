@@ -1199,6 +1199,8 @@ class ReportPipeline:
         reader_pass: ReaderPass,
         integrity_pass: IntegrityPass,
     ) -> PublishReportResult:
+        from .html_report import DeterministicHtmlRenderer
+
         current_m_digest = manuscript_digest(manuscript)
         current_basis_key = _delivery_basis_key(view.delivery_basis)
         if (
@@ -1216,6 +1218,9 @@ class ReportPipeline:
             raise ReportPipelineError(
                 "citation renderer must return non-empty report content"
             )
+        html_content = DeterministicHtmlRenderer().render(view, manuscript, rendered)
+        if not isinstance(html_content, str) or not html_content.strip():
+            raise ReportPipelineError("HTML renderer must return non-empty report content")
         # Publish against the latest evidence revision: source access during
         # Integrity may have advanced state_revision past the initial view.
         return self._delivery._publish_certified_report(
@@ -1233,6 +1238,7 @@ class ReportPipeline:
                 integrity_brief_digest=integrity_pass.brief_digest,
                 integrity_manuscript_digest=integrity_pass.manuscript_digest,
             ),
+            html_content=html_content,
         )
 
     def _reopen(

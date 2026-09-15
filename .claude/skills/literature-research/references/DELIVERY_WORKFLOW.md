@@ -97,6 +97,29 @@ renders references and canonical links. Exact token shapes are in RUNTIME_API.
 Mathematical rendering is checked before Blind Read. Source reads exceeding the
 48,000-character MCP bound require narrower locators, not filesystem access.
 
+### Interactive HTML delivery
+
+The certified render creates both Markdown and a standalone HTML reading page.
+The HTML uses a fixed local template: section navigation, collapsible chapters,
+search, cited-paper cards, source links, reading progress, and a print layout.
+CSS, JavaScript, and rendered mathematical SVG are embedded in the file. Opening
+the page needs no server, model, or network; following source links needs network.
+
+Author keeps ownership of wording and reading order. A leading H1 becomes the
+title, its introductory paragraphs become the overview, and H2 sections become
+chapters; H3 headings stay within their chapter. Use the order that explains the
+topic. A comparison report need not adopt a learning path or a fixed chapter count.
+The renderer adds only paper metadata and declared citation locations to cards.
+It never summarizes accepted State or rewrites prose after certification.
+
+`render_certified` records both content hashes. `publish_certified` returns the
+Markdown `path` and `html_path`; validation checks both files against the published
+hashes. A previous render receipt without HTML needs a fresh render. Existing
+Markdown-only publications remain readable and valid; regenerating a CLOSED run
+uses the existing fresh-certification workflow. Main delivers the HTML link first,
+then Markdown and the Wiki outcome. Browser reading progress is personal reading
+state and has no effect on research completion or artifact certification.
+
 ## Wiki handoff before closure
 
 After report validation, Main reads [WIKI_BUILD_GUIDE.md](WIKI_BUILD_GUIDE.md) and

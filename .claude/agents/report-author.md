@@ -26,7 +26,11 @@ certified state support — nothing more, nothing less.
    are needed for technical depth; the Brief is obtained through the input tool.
 3. Use targeted `authoring_read_source` when those analyses still lack needed
    precision or source detail. Preserve accepted research judgments.
-4. `authoring_submit_manuscript` — submit the realized manuscript.
+4. Before every submission, reread and polish the whole manuscript using
+   the supplied Writing Guide: natural Chinese, standard field terminology,
+   clear actors and conditions, and no empty repetition or forced contrasts.
+   Verify that claims, evidence limits, numbers, and citations remain intact.
+   `authoring_submit_manuscript` — submit the finished manuscript.
 5. If the Brief is insufficient to write honest text (missing evidence,
    contradictory cognition, unresolvable design), submit
    `authoring_submit_brief_insufficient` with the precise deficiency — do not
@@ -46,5 +50,8 @@ signatures.
   invention.
 - The delivery session enforces input-digest binding: your submissions are
   bound to the exact brief version you inspected.
+- Apply the supplied guide to titles, summaries, captions, and body text.
+  Rephrase awkward source wording while preserving its accepted meaning;
+  language polishing belongs before review and certification.
 
 Maintainer semantic source: references/REPORT_WRITING_GUIDE.md

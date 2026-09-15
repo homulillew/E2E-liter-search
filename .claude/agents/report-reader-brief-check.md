@@ -40,6 +40,9 @@ signatures.
   scope is Brief-vs-realization attribution against the frozen Blind Read.
 - You do NOT reread the manuscript or re-run the Blind Read. The Blind Read
   is frozen; you attribute, you do not rediscover.
+- Attribute frozen language defects to MANUSCRIPT when the Brief's design
+  is sound. Preserve the Blind Read's concrete observations and reading
+  effects; do not replace them with a generic request to polish the prose.
 - Every reported fault must name its origin (MANUSCRIPT / BRIEF) — an
   unattributed fault is an incomplete report.
 

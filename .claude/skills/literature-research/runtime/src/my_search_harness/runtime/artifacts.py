@@ -29,6 +29,7 @@ class ReportArtifactMetadata:
     manuscript_digest: str
     reader_certification_sha256: str
     integrity_certification_sha256: str
+    html_content_sha256: str | None = None
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -42,6 +43,8 @@ class ReportArtifact:
     manuscript_digest: str
     reader_certification_sha256: str
     integrity_certification_sha256: str
+    html_path: Path | None = None
+    html_content_sha256: str | None = None
 
 
 class LocalArtifactStore:
@@ -59,21 +62,30 @@ class LocalArtifactStore:
         publication_state_revision: int,
         brief_digest: str,
         manuscript_digest: str,
+        html_content: str | None = None,
     ) -> ReportArtifact:
         content_bytes = content.encode("utf-8")
         content_sha256 = hashlib.sha256(content_bytes).hexdigest()
         artifact_directory = self._artifact_directory(run_id)
         artifact_directory.mkdir(parents=True, exist_ok=True)
         report_path = artifact_directory / "report.md"
+        html_path = artifact_directory / "report.html"
         metadata_path = artifact_directory / "report.meta.json"
 
-        self._write_atomic(report_path, content_bytes)
         basis_data = delivery_basis_to_dict(delivery_basis)
         if basis_data is None:
             raise ArtifactValidationError("report delivery basis must not be null")
         _require_state_revision(publication_state_revision)
         _require_sha256(brief_digest, "brief_digest")
         _require_sha256(manuscript_digest, "manuscript_digest")
+        if html_content is not None and (
+            not isinstance(html_content, str) or not html_content.strip()
+        ):
+            raise ArtifactValidationError("report HTML must be a non-empty string")
+        html_bytes = html_content.encode("utf-8") if html_content is not None else None
+        html_sha256 = (
+            hashlib.sha256(html_bytes).hexdigest() if html_bytes is not None else None
+        )
         reader_certification = _certification_digest(
             "reader", None, brief_digest, manuscript_digest
         )
@@ -90,9 +102,19 @@ class LocalArtifactStore:
             "reader_certification_sha256": reader_certification,
             "integrity_certification_sha256": integrity_certification,
         }
+        if html_sha256 is not None:
+            metadata["html_content_sha256"] = html_sha256
         metadata_bytes = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode(
             "utf-8"
         )
+        # A failed multi-file publication must not retain a valid receipt for
+        # any partially replaced files, even when the Markdown did not change.
+        metadata_path.unlink(missing_ok=True)
+        self._write_atomic(report_path, content_bytes)
+        if html_bytes is not None:
+            self._write_atomic(html_path, html_bytes)
+        else:
+            html_path.unlink(missing_ok=True)
         self._write_atomic(metadata_path, metadata_bytes)
 
         return ReportArtifact(
@@ -105,6 +127,8 @@ class LocalArtifactStore:
             manuscript_digest=manuscript_digest,
             reader_certification_sha256=reader_certification,
             integrity_certification_sha256=integrity_certification,
+            html_path=html_path if html_sha256 is not None else None,
+            html_content_sha256=html_sha256,
         )
 
     def read_report_metadata(self, run_id: str) -> ReportArtifactMetadata:
@@ -118,7 +142,7 @@ class LocalArtifactStore:
 
         try:
             value = json.loads(payload)
-            if not isinstance(value, dict) or set(value) != {
+            required_fields = {
                 "artifact_kind",
                 "delivery_basis",
                 "publication_state_revision",
@@ -127,7 +151,10 @@ class LocalArtifactStore:
                 "manuscript_digest",
                 "reader_certification_sha256",
                 "integrity_certification_sha256",
-            }:
+            }
+            if not isinstance(value, dict) or set(value) not in (
+                required_fields, required_fields | {"html_content_sha256"}
+            ):
                 raise ArtifactValidationError(
                     "report metadata must contain exactly the certified snapshot fields"
                 )
@@ -139,6 +166,7 @@ class LocalArtifactStore:
             manuscript_digest = value["manuscript_digest"]
             reader_certification = value["reader_certification_sha256"]
             integrity_certification = value["integrity_certification_sha256"]
+            html_sha256 = value.get("html_content_sha256")
             if delivery_basis is None:
                 raise ArtifactValidationError(
                     "report metadata delivery basis must not be null"
@@ -153,6 +181,8 @@ class LocalArtifactStore:
             _require_sha256(
                 integrity_certification, "integrity_certification_sha256"
             )
+            if "html_content_sha256" in value:
+                _require_sha256(html_sha256, "html_content_sha256")
             basis_data = delivery_basis_to_dict(delivery_basis)
             if reader_certification != _certification_digest(
                 "reader", None, brief_digest, manuscript_digest
@@ -180,6 +210,7 @@ class LocalArtifactStore:
             manuscript_digest=manuscript_digest,
             reader_certification_sha256=reader_certification,
             integrity_certification_sha256=integrity_certification,
+            html_content_sha256=html_sha256,
         )
 
     def validate_report(
@@ -216,6 +247,20 @@ class LocalArtifactStore:
                 "report artifact belongs to a prior Delivery pass"
             )
 
+        html_path = None
+        if metadata.html_content_sha256 is not None:
+            html_path = report_path.with_suffix(".html")
+            try:
+                html_content = html_path.read_bytes()
+            except FileNotFoundError as exc:
+                raise ArtifactValidationError("report HTML is missing") from exc
+            except OSError as exc:
+                raise ArtifactValidationError("report HTML cannot be read") from exc
+            if hashlib.sha256(html_content).hexdigest() != metadata.html_content_sha256:
+                raise ArtifactValidationError(
+                    "report HTML digest does not match metadata"
+                )
+
         return ReportArtifact(
             artifact_kind=ArtifactKind.REPORT,
             path=report_path,
@@ -226,6 +271,8 @@ class LocalArtifactStore:
             manuscript_digest=metadata.manuscript_digest,
             reader_certification_sha256=metadata.reader_certification_sha256,
             integrity_certification_sha256=metadata.integrity_certification_sha256,
+            html_path=html_path,
+            html_content_sha256=metadata.html_content_sha256,
         )
 
     def _artifact_directory(self, run_id: str) -> Path:

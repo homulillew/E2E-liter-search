@@ -159,6 +159,20 @@ analyses; `key_locators` only supports legacy persisted State.
 
 ## Manuscript tokens and rendering
 
+Certified publication always renders `report.md` and an interactive, offline
+`report.html` with the same manuscript and citations. No extra HTML tool or model
+output is required. `render_certified` adds `html_content_sha256` to its receipt;
+`publish_certified` adds `html_path` and `html_content_sha256` to the publication
+result. The HTML's section cards follow manuscript H2 headings; its paper cards
+follow citations within each section. Citation numbers jump to the bibliography,
+where canonical source links and declared citation locations are available.
+Presentation details and recovery are in [DELIVERY_WORKFLOW.md](DELIVERY_WORKFLOW.md#interactive-html-delivery).
+
+Use ordinary Markdown headings, paragraphs, lists, tables, code, and the supported
+math delimiters. Raw HTML is escaped. External images become explicit source links
+in the offline page; retain the necessary explanation in text so the report remains
+self-contained. The Markdown file preserves the original image references.
+
 The author submits `markdown` and optional `citations`. For example:
 
 ```json

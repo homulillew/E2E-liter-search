@@ -34,6 +34,11 @@ signatures.
   paragraph meant, that is a failure to report.
 - Phase 1 does NOT attribute faults to MANUSCRIPT vs BRIEF — that is Phase 2's
   job. Report observations and reader effects; attribution happens downstream.
+- Apply the supplied Review Guide's Chinese-language acceptance criteria.
+  Report recurring translationese, vague abstractions, or terminology drift
+  only with concrete locations and material reading effects. A key ambiguity
+  that prevents understanding the mechanism can also block. Avoid word
+  blacklists, taste-based scores, and generic requests to remove "AI style".
 - You are a fresh reviewer: do not assume, ask, or look anything up. What you
   cannot understand from the Reader Surface alone is exactly what you must
   report.

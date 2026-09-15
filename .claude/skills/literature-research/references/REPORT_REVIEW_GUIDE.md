@@ -1,6 +1,6 @@
 # Report Review Guide
 
-> 版本：v0.7
+> 版本：v0.8
 > 适用角色：Fresh Reader / Reader Acceptance Gate
 > 目标：验证最终稿是否真正作为面向目标读者的认知载体成立
 > 不负责：研究完成性判断、Research State 修改、Primary Source evidence 最终核验、事实修复
@@ -11,7 +11,7 @@ Fresh Reader 回答的是：
 
 它不回答研究判断最终是否被 Research State 与可核查的 Primary Source evidence 支持——后者属于 Research Integrity Review。Reader Gate 与 Research Integrity Gate 必须保持独立。
 
-Reviewer 不是“编辑老师”，也不是“风格打分器”。它问的是：作为第一次读者，我实际建立了什么理解？哪里无法继续建立理解？为什么？本 Guide 不使用统一质量分数。
+Reviewer 从第一次阅读的实际体验出发：我理解了什么？哪里读不下去或需要猜测？原因是什么？本 Guide 不使用统一质量分数。
 
 ## 两阶段冷读
 
@@ -81,9 +81,20 @@ Phase 1 只报告两类 material issue：
 
 孤立的措辞偏好、单句可优化、纯审美差异或“还可以更精炼”不构成 blocker。Reviewer 不做 checklist 式质量审计，也不对文章做逆向分析。
 
-Fresh Reader 不是逐句 copy editor，也不因为局部语言不够漂亮而阻塞稿件。但如果明显的 translationese、目标语言句法异常、内部研究 shorthand、不自然的术语翻译或抽象名词化表达在全文系统性出现，以至于稿件明显不能作为成熟的目标语言专业报告成立，或者持续增加读者理解成本，那么这已经不是 style preference，而是正文自身的 professional-finished-product defect，可以构成 blocker。
+### 中文表达如何影响验收
 
-局部 awkwardness 仍然不构成 blocker；系统性语言失败才可能达到 material threshold。若 Brief 的认知设计本身正确，这类缺陷在 Phase 2 归因于 `MANUSCRIPT`，沿用现有 `ReaderIssue` 表达，不新增语言字段、分数或独立 review artifact。
+按目标读者的专业背景判断文字是否自然、准确、易读。关注标题、摘要、图表说明和正文中的具体障碍：
+
+- 直译句式、抽象名词或内部简称反复出现，读者无法确定谁做什么、保存什么或比较什么。
+- 同一概念的译名和指代来回变化，或奖励、价值、动作等关键概念混用，妨碍读者理解机制。
+- 反复用套话、无关对比或同义复述包围主要判断，使核心关系持续难以辨认。
+- 依赖“沿用上一版”等内部背景，导致报告无法独立阅读。
+
+这些是判断方向，不是禁词清单。常用英文术语、必要的技术推理和局部不够顺的句子都不自动构成 blocker。个别措辞偏好不应阻塞；若表达持续妨碍主要理解，或关键术语歧义已经导致核心机制无法理解，应报告具体问题。发现术语冲突时只说明文本造成的歧义，不查证来源、不替作者选择研究结论。
+
+沿用 `ReaderIssue` 记录原文位置、可观察的问题与实际阅读影响。例如：`observation` 可写“第 2、3 节交替使用‘最终奖励’和‘状态价值’指代同一训练信号，未解释二者关系”；`reader_effect` 可写“无法判断训练直接使用完成任务后的奖励，还是价值模型的预测，因此无法理解更新依据”。仅写“AI 味重”“不够高级”或“建议润色”不足以构成 issue。
+
+若 Brief 的认知设计正确，这类正文问题在 Phase 2 归因于 `MANUSCRIPT`。保持现有字段和审查流程，不新增语言分数或独立审查产物。
 
 Phase 1 只诊断，不归因：只回答哪里发生了真实理解失败或足以阻止专业成品成立的系统性缺陷，不在这一阶段决定 `MANUSCRIPT` / `BRIEF` 修复目标。
 

@@ -33,6 +33,8 @@ class PublishReportResult:
     manuscript_digest: str
     reader_certification_sha256: str
     integrity_certification_sha256: str
+    html_path: Path | None = None
+    html_content_sha256: str | None = None
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
@@ -96,6 +98,7 @@ class DeliveryCommands:
         expected_revision: int,
         content: str,
         authorization: _ReportPublicationAuthorization,
+        html_content: str | None = None,
     ) -> PublishReportResult:
         run = self._load_expected(run_id, expected_revision)
         self._require_lifecycle(run, LifecycleMode.DELIVERY, "publish_certified_report")
@@ -106,6 +109,12 @@ class DeliveryCommands:
         if not isinstance(content, str) or not content.strip():
             raise CommandRejectedError(
                 "publish_certified_report content must be a non-empty string"
+            )
+        if html_content is not None and (
+            not isinstance(html_content, str) or not html_content.strip()
+        ):
+            raise CommandRejectedError(
+                "publish_certified_report HTML must be a non-empty string"
             )
         if not isinstance(authorization, _ReportPublicationAuthorization):
             raise CommandRejectedError(
@@ -146,11 +155,15 @@ class DeliveryCommands:
             run.state_revision,
             authorization.brief_digest,
             authorization.manuscript_digest,
+            html_content=html_content,
         )
         self._append_audit(
             run,
             action="report_published",
-            details={"content_sha256": artifact.content_sha256},
+            details={
+                "content_sha256": artifact.content_sha256,
+                "html_content_sha256": artifact.html_content_sha256,
+            },
         )
         return PublishReportResult(
             artifact_kind=artifact.artifact_kind,
@@ -162,6 +175,8 @@ class DeliveryCommands:
             manuscript_digest=artifact.manuscript_digest,
             reader_certification_sha256=artifact.reader_certification_sha256,
             integrity_certification_sha256=artifact.integrity_certification_sha256,
+            html_path=artifact.html_path,
+            html_content_sha256=artifact.html_content_sha256,
         )
 
     def validate_delivery(self, run_id: str) -> DeliveryValidationResult:

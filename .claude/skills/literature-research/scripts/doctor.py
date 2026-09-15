@@ -423,6 +423,15 @@ def run_checks(
     token = resolve_deepxiv_token()
     mcp_importable = importlib.util.find_spec("mcp") is not None
     filelock_importable = importlib.util.find_spec("filelock") is not None
+    html_runtime = skill / "runtime" / "src" / "my_search_harness" / "runtime"
+    html_dependencies = {
+        name: importlib.util.find_spec(name) is not None
+        for name in ("markdown_it", "mdit_py_plugins")
+    }
+    html_assets = {
+        name: (html_runtime / name).is_file()
+        for name in ("html_report.py", "report_assets/report.css", "report_assets/report.js", "math/render.js")
+    }
     try:
         from my_search_harness.runtime.mcp_adapter import create_mcp_server
 
@@ -469,6 +478,11 @@ def run_checks(
         },
         "references": reference_results,
         "math_renderer": _math_renderer_status(skill),
+        "html_renderer": {
+            "ok": all(html_dependencies.values()) and all(html_assets.values()),
+            "dependencies": html_dependencies,
+            "assets": html_assets,
+        },
     }
     ok = (
         checks["python"]["ok"]  # type: ignore[index]
@@ -482,6 +496,7 @@ def run_checks(
         and checks["workspace"]["writable"]  # type: ignore[index]
         and all(reference_results.values())
         and checks["math_renderer"]["ok"]  # type: ignore[index]
+        and checks["html_renderer"]["ok"]  # type: ignore[index]
     )
     if project_dir is not None:
         checks["host_integration"] = _host_integration_checks(project_dir, skill)
