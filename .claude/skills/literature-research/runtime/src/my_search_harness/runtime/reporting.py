@@ -52,6 +52,7 @@ from .context import (
 )
 from .delivery import PublishReportResult, _ReportPublicationAuthorization
 from .source_access import ReadSourceResult, SourceAccessAttemptError
+from .reading_guide import ReadingGuide, reading_guide_markdown, validate_reading_guide
 
 
 class ReportPipelineError(RuntimeError):
@@ -94,7 +95,7 @@ class ResearchEscalationRequired(RuntimeError):
 
 
 # ---------------------------------------------------------------------------
-# Stable, unchanged delivery value objects
+# Delivery value objects
 # ---------------------------------------------------------------------------
 
 
@@ -107,8 +108,23 @@ class CitationReference:
 
 @dataclass(slots=True, frozen=True, kw_only=True)
 class ReportManuscript:
-    markdown: str
+    """A structured reader guide and its canonical review text, or a legacy draft."""
+
+    markdown: str = ""
     citations: tuple[CitationReference, ...] = ()
+    reading_guide: ReadingGuide | None = None
+
+    def __post_init__(self) -> None:
+        if self.reading_guide is not None:
+            if not isinstance(self.markdown, str):
+                raise ValueError("ReportManuscript markdown must be a string")
+            if not isinstance(self.citations, tuple) or not all(isinstance(item, CitationReference) for item in self.citations):
+                raise ValueError("ReportManuscript citations must contain CitationReference values")
+            validate_reading_guide(self.reading_guide, tuple(item.citation_id for item in self.citations))
+            canonical = reading_guide_markdown(self.reading_guide)
+            if self.markdown and self.markdown != canonical:
+                raise ValueError("ReportManuscript markdown must equal the canonical reading_guide Markdown; omit markdown when submitting a guide")
+            object.__setattr__(self, "markdown", canonical)
 
 
 # ---------------------------------------------------------------------------
@@ -118,7 +134,7 @@ class ReportManuscript:
 # it is NOT stored in ResearchRun, has no stable identity, no independent
 # lifecycle, and no ArtifactKind. It has five natural-language fields that
 # declare intended reader cognition; Authoring owns manuscript realization.
-# There is no section/material IR, no outline_depth, no semantic_moves —
+# The Brief has no section/material IR; ReadingGuide belongs to Authoring.
 # Claude owns semantic judgment; Python owns only the deterministic invariant
 # that the five fields are present and non-empty.
 
@@ -389,12 +405,14 @@ def delivery_basis_key(basis: DeliveryBasis) -> str:
 
 
 def manuscript_digest(manuscript: ReportManuscript) -> str:
-    """A canonical digest of the manuscript markdown + citation declarations."""
+    """Bind all authored guide fields; preserve the digest of legacy Markdown."""
 
     payload = {
         "markdown": manuscript.markdown,
         "citations": [asdict(c) for c in manuscript.citations],
     }
+    if manuscript.reading_guide is not None:
+        payload["reading_guide"] = asdict(manuscript.reading_guide)
     return _digest(_canonical(payload))
 
 
@@ -958,6 +976,7 @@ class ReportPipeline:
         authoring_context = self._current_authoring_context()
         manuscript = self._writer.write(brief, self._writing_guide, authoring_context)
         self._validate_manuscript(manuscript)
+        require_reading_guide(manuscript)
         return manuscript
 
     def _current_authoring_context(self) -> ReportAuthoringContext:
@@ -1143,6 +1162,7 @@ class ReportPipeline:
             authoring_context=self._current_authoring_context(),
         )
         self._validate_manuscript(revised)
+        require_reading_guide(revised)
         if manuscript_digest(revised) == manuscript_digest(manuscript):
             raise ReportPipelineError(
                 "Integrity Manuscript repair must produce a new Manuscript version"
@@ -1296,6 +1316,8 @@ class ReportPipeline:
             raise ReportPipelineError(
                 "ReportManuscript citations must contain CitationReference"
             )
+        if manuscript.reading_guide is not None:
+            validate_reading_guide(manuscript.reading_guide, tuple(item.citation_id for item in manuscript.citations))
 
     @staticmethod
     def _validate_blind_read(blind: object, expected_manuscript_digest: str) -> None:
@@ -1473,6 +1495,16 @@ def validate_report_brief(view: DeliveryView, brief: object) -> None:
     """Apply the deterministic Report Brief boundary outside the actor loop."""
 
     ReportPipeline._validate_brief(view, brief)
+
+
+def require_reading_guide(manuscript: ReportManuscript) -> None:
+    """Require the fixed reader structure for newly authored or repaired reports."""
+    if manuscript.reading_guide is None:
+        raise ReportPipelineError(
+            "new report manuscripts require reading_guide with evolution, changes, "
+            "paths, basics, reviews and reading_steps; submit structured reader "
+            "content and omit markdown (legacy snapshots remain readable)"
+        )
 
 
 def validate_report_manuscript(manuscript: object) -> None:

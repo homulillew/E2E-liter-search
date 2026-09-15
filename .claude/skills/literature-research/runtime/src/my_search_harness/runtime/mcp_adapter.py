@@ -14,7 +14,7 @@ from typing import Annotated, Any, Literal, TypeVar, cast
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from my_search_harness.domain.model import (
     ArtifactKind,
@@ -53,6 +53,7 @@ from .deepxiv import DeepXivPaperSearchProvider, DeepXivSourceAccessProvider
 from .local_runtime import LocalV1Runtime
 from .paper_search import PaperSearchHit, PaperSearchResult
 from .reading_work import DeepReadResult, PaperUnderstanding
+from .reading_guide import ReadingGuide, reading_guide_from_mapping
 from .reporting import (
     BlindReadResult,
     BriefRepairFeedback,
@@ -332,15 +333,71 @@ class ReportBriefInput(_InputModel):
         )
 
 
+class GuideMilestoneInput(_InputModel):
+    period: str = Field(min_length=1, description="真实时间或有依据的阶段，不补造日期。")
+    title: str = Field(min_length=1)
+    summary: str = Field(min_length=1, description="这一阶段解决了什么问题，给后续工作留下什么问题。")
+    citation_ids: list[str] = Field(min_length=1)
+
+
+class GuideChangeInput(_InputModel):
+    title: str = Field(min_length=1)
+    summary: str = Field(min_length=1, description="跨阶段的方法变化及适用条件。")
+    citation_ids: list[str] = Field(min_length=1)
+
+
+class GuidePaperCardInput(_InputModel):
+    citation_id: str = Field(min_length=1)
+    label: str = Field(min_length=1, description="阅读链中的论文短名，沿用领域常见称呼。")
+    note: str = Field(min_length=1, description="论文短评：解释方法、在路径中的作用及关键边界。")
+    focus: str = Field(default="", description="有帮助时指出阅读重点。")
+    details: str = Field(default="", description="默认折叠的扩展细节、公式或补充证据。理解结论必需的条件写在默认可见的 note 中。")
+    code_url: str = Field(default="", description="已核实的 HTTP/HTTPS 代码地址；未知留空。")
+
+
+class GuidePathInput(_InputModel):
+    path_id: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
+    title: str = Field(min_length=1)
+    logic: str = Field(min_length=1, description="先说明这条路径要解决的问题，再说明论文之间的递进关系。")
+    papers: list[GuidePaperCardInput] = Field(min_length=1)
+
+
+class GuideReadingStepInput(_InputModel):
+    title: str = Field(min_length=1)
+    purpose: str = Field(min_length=1, description="读完这一步应理解什么，以及为什么按此顺序阅读。")
+    citation_ids: list[str] = Field(min_length=1, description="已出现在论文卡片中的引用，按推荐阅读顺序排列。")
+
+
+class ReadingGuideInput(_InputModel):
+    title: str = Field(min_length=1)
+    intro: str = Field(min_length=1, description="面向读者的简短导语：主题、范围和读后能理解的问题。")
+    evolution: list[GuideMilestoneInput] = Field(min_length=1)
+    changes: list[GuideChangeInput] = Field(min_length=1)
+    paths: list[GuidePathInput] = Field(min_length=1)
+    basics: list[GuidePaperCardInput]
+    reviews: list[GuidePaperCardInput]
+    reading_steps: list[GuideReadingStepInput] = Field(min_length=1)
+
+    def domain(self) -> ReadingGuide:
+        return reading_guide_from_mapping(self.model_dump())
+
+
 class ReportManuscriptInput(_InputModel):
-    markdown: str = Field(min_length=1)
+    reading_guide: ReadingGuideInput
+    markdown: str = Field(default="", description="留空，由 Harness 从 reading_guide 生成统一审查稿。")
     citations: list[CitationReferenceInput] = Field(default_factory=list)
 
     def domain(self) -> ReportManuscript:
         return ReportManuscript(
             markdown=self.markdown,
             citations=tuple(item.domain() for item in self.citations),
+            reading_guide=self.reading_guide.domain(),
         )
+
+    @model_validator(mode="after")
+    def validate_guide_bindings(self) -> ReportManuscriptInput:
+        self.domain()
+        return self
 
 
 class BriefRepairFeedbackInput(_InputModel):

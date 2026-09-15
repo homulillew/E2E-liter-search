@@ -622,10 +622,12 @@ def _research_mutation(value: object) -> ResearchPut:
 
 
 def _manuscript(value: Mapping[str, object]) -> ReportManuscript:
+    from my_search_harness.runtime.reading_guide import reading_guide_from_mapping
+
     _shape(
         value,
-        required=frozenset({"markdown"}),
-        optional=frozenset({"citations"}),
+        required=frozenset(),
+        optional=frozenset({"markdown", "citations", "reading_guide"}),
     )
     raw_citations = value.get("citations", [])
     if not isinstance(raw_citations, list):
@@ -646,10 +648,18 @@ def _manuscript(value: Mapping[str, object]) -> ReportManuscript:
                 locator=_locator(raw.get("locator")),
             )
         )
-    return ReportManuscript(
-        markdown=_string(value["markdown"], "markdown"),
-        citations=tuple(citations),
-    )
+    markdown = value.get("markdown", "")
+    if not isinstance(markdown, str):
+        raise AdapterInputError("markdown must be a string")
+    try:
+        return ReportManuscript(
+            markdown=markdown,
+            citations=tuple(citations),
+            reading_guide=(reading_guide_from_mapping(value["reading_guide"])
+                           if value.get("reading_guide") is not None else None),
+        )
+    except ValueError as exc:
+        raise AdapterInputError(str(exc)) from exc
 
 
 def _report_brief(value: Mapping[str, object]) -> ReportBrief:

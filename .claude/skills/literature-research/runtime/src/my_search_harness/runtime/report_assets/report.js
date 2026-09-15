@@ -5,10 +5,15 @@
   root.classList.add("js");
   const byId = (id) => document.getElementById(id);
   const all = (selector, within = document) => Array.from(within.querySelectorAll(selector));
-  const sections = all("#report-sections .report-section");
+  const guideMode = Boolean(byId("pathsBox"));
+  const sections = all(guideMode ? "#pathsBox .guide-path" : "#report-sections .report-section");
+  const guideSections = all(".guide-section");
   const disclosures = all("details.section-disclosure");
   const cards = all(".paper-card[data-paper-key]");
-  const toggles = all(".read-toggle[data-paper-key]");
+  const toggles = all(".paper-card .read-toggle");
+  toggles.forEach((toggle) => {
+    if (!toggle.dataset.paperKey) toggle.dataset.paperKey = toggle.closest(".paper-card").dataset.paperKey;
+  });
   const keys = new Set(cards.map((card) => card.dataset.paperKey));
   const search = byId("search");
   const unreadOnly = byId("unread-only");
@@ -84,7 +89,7 @@
     keys.forEach((key) => { if (readKeys.has(key)) count += 1; });
     toggles.forEach((toggle) => {
       toggle.checked = readKeys.has(toggle.dataset.paperKey);
-      const title = toggle.closest(".paper-card")?.querySelector("h3")?.textContent?.trim() || "这篇论文";
+      const title = toggle.closest(".paper-card")?.querySelector("h3")?.textContent?.trim() || (guideMode ? "这篇文献" : "这篇论文");
       toggle.setAttribute("aria-label", (toggle.checked ? "标记为未读：" : "标记为已读：") + title);
     });
     cards.forEach((card) => card.classList.toggle("is-read", readKeys.has(card.dataset.paperKey)));
@@ -92,9 +97,79 @@
     if (byId("progress-bar")) {
       byId("progress-bar").max = Math.max(1, keys.size);
       byId("progress-bar").value = count;
-      byId("progress-bar").setAttribute("aria-label", "已读 " + count + " 篇，共 " + keys.size + " 篇论文");
+      byId("progress-bar").setAttribute("aria-label", "已读 " + count + " 篇，共 " + keys.size + (guideMode ? " 篇文献" : " 篇论文"));
     }
     if (byId("reset-progress")) byId("reset-progress").disabled = count === 0;
+  }
+
+  function filterGuide(matches, query, unread, visibleKeys) {
+    const pathSection = byId("paths");
+    let visiblePaths = 0;
+    sections.forEach((section) => {
+      const introduction = sectionText.get(section) || "";
+      const pathMatches = matches(introduction);
+      let visibleCards = 0;
+      all(".paper-card[data-paper-key]", section).forEach((card) => {
+        const relevant = pathMatches || matches(introduction + " " + searchableText(card));
+        card.hidden = !relevant || (unread && readKeys.has(card.dataset.paperKey));
+        if (!card.hidden) {
+          visibleCards += 1;
+          visibleKeys.add(card.dataset.paperKey);
+        }
+      });
+      section.hidden = visibleCards === 0 && (unread || !pathMatches);
+      if (!section.hidden) {
+        visiblePaths += 1;
+        if (filtering) section.querySelector("details.section-disclosure").open = true;
+      }
+    });
+    if (pathSection) pathSection.hidden = visiblePaths === 0;
+
+    ["basics", "review"].forEach((id) => {
+      const group = byId(id);
+      if (!group) return;
+      const heading = all(".sec-head, .sec-sub", group).map(searchableText).join(" ");
+      const groupCards = all(".paper-card[data-paper-key]", group);
+      let count = 0;
+      groupCards.forEach((card) => {
+        card.hidden = !matches(heading + " " + searchableText(card)) || (unread && readKeys.has(card.dataset.paperKey));
+        if (!card.hidden) {
+          count += 1;
+          visibleKeys.add(card.dataset.paperKey);
+        }
+      });
+      const empty = group.querySelector(".empty-group");
+      const emptyMatches = Boolean(empty && (!query || matches(heading + " " + searchableText(empty))));
+      group.hidden = count === 0 && !emptyMatches;
+      if (empty) empty.hidden = groupCards.length > 0 || !emptyMatches;
+    });
+
+    [
+      ["evolution", ".timeline-item, .change-item"],
+      ["order", ".reading-step"],
+      ["lookup", ".lookup-group"],
+    ].forEach(([id, selector]) => {
+      const group = byId(id);
+      if (!group) return;
+      const heading = all(".sec-head, .sec-sub", group).map(searchableText).join(" ");
+      const items = all(selector, group);
+      let count = 0;
+      items.forEach((item) => {
+        item.hidden = !matches(heading + " " + searchableText(item));
+        if (!item.hidden) count += 1;
+      });
+      all(".timeline, .changes, .reading-steps", group).forEach((container) => {
+        container.hidden = all(selector, container).every((item) => item.hidden);
+      });
+      const empty = group.querySelector(".empty-group");
+      const emptyMatches = Boolean(empty && (!query || matches(heading + " " + searchableText(empty))));
+      group.hidden = count === 0 && !emptyMatches;
+      if (empty) empty.hidden = items.length > 0 || !emptyMatches;
+    });
+    return {
+      visiblePaths,
+      visibleGroups: guideSections.filter((section) => !section.hidden).length,
+    };
   }
 
   function filterContent() {
@@ -104,13 +179,14 @@
     const active = Boolean(query || unread);
     const matches = (text) => terms.every((term) => text.includes(term));
     const overview = document.querySelector('.hero');
-    const overviewMatches = Boolean(query && !unread && overview && matches(searchableText(overview)));
+    const overviewMatches = Boolean(query && overview && matches(searchableText(overview)));
     const previousFiltering = filtering;
     filtering = active;
     const visibleKeys = new Set();
     let visibleSections = 0;
 
-    sections.forEach((section) => {
+    const guideResult = guideMode ? filterGuide(matches, query, unread, visibleKeys) : null;
+    if (!guideMode) sections.forEach((section) => {
       const sectionCards = all(".paper-card[data-paper-key]", section);
       const proseMatches = matches(sectionText.get(section) || "");
       const sectionMatches = matches(searchableText(section));
@@ -128,7 +204,7 @@
       if (detail && active && !section.hidden) detail.open = true;
     });
 
-    if (references) {
+    if (!guideMode && references) {
       let count = 0;
       all(".paper-card[data-paper-key]", references).forEach((card) => {
         card.hidden = !matches(searchableText(card)) || (unread && readKeys.has(card.dataset.paperKey));
@@ -143,10 +219,19 @@
       disclosures.forEach((detail) => { detail.open = preferredOpen.get(detail) !== false; });
     }
     if (clearSearch) clearSearch.hidden = !query;
-    if (byId("empty-state")) byId("empty-state").hidden = overviewMatches || visibleSections > 0 || visibleKeys.size > 0;
-    if (status) status.textContent = active
-      ? (overviewMatches ? "概览匹配 · " : "") + "显示 " + visibleSections + " 个章节 · " + visibleKeys.size + " 篇论文"
-      : sections.length + " 个章节 · " + keys.size + " 篇论文";
+    if (byId("empty-state")) byId("empty-state").hidden = !active || overviewMatches || (guideResult?.visibleGroups || visibleSections) > 0 || visibleKeys.size > 0;
+    if (status) {
+      if (guideMode) {
+        status.textContent = query
+          ? (overviewMatches ? "概览匹配 · " : "") + "匹配 " + guideResult.visibleGroups + " 个栏目 · " + visibleKeys.size + " 篇文献"
+          : sections.length + " 条路径 · " + (unread ? visibleKeys.size + " 篇未读文献" : keys.size + " 篇文献");
+        if (unread) status.textContent += "；未读筛选仅作用于文献卡片";
+      } else {
+        status.textContent = active
+          ? (overviewMatches ? "概览匹配 · " : "") + "显示 " + visibleSections + " 个章节 · " + visibleKeys.size + " 篇论文"
+          : sections.length + " 个章节 · " + keys.size + " 篇论文";
+      }
+    }
     all(".sidebar-nav a[href^='#']").forEach((link) => {
       const target = byId(safeFragment(link.getAttribute("href")));
       link.classList.toggle("is-filtered", Boolean(target?.hidden));
@@ -225,23 +310,70 @@
     catch (_) { return (href || "").slice(1); }
   }
 
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest?.("a[href^='#']");
-    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const target = byId(safeFragment(link.getAttribute("href")));
-    if (!target) return;
+  function revealTarget(target) {
     if (filtering || target.hidden || target.closest("[hidden]")) {
       if (search) search.value = "";
       if (unreadOnly) unreadOnly.checked = false;
       filterContent();
     }
-    const detail = target.closest("details") || target.querySelector("details.section-disclosure");
-    if (detail) {
-      detail.open = true;
-      if (!filtering) preferredOpen.set(detail, true);
+    const details = [];
+    let ancestor = target.closest("details");
+    while (ancestor) {
+      details.push(ancestor);
+      ancestor = ancestor.parentElement?.closest("details");
     }
+    const child = target.querySelector("details.section-disclosure");
+    if (child) details.push(child);
+    details.forEach((detail) => {
+      detail.open = true;
+      if (detail.classList.contains("section-disclosure")) preferredOpen.set(detail, true);
+    });
+    saveState();
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href^='#']");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = byId(safeFragment(link.getAttribute("href")));
+    if (!target) return;
+    revealTarget(target);
     if (sidebar?.contains(link)) setMenu(false);
   });
+
+  all(".copy-links[data-copy-target]").forEach((button) => button.addEventListener("click", async () => {
+    const target = byId(button.dataset.copyTarget);
+    if (!target) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(target.textContent || "");
+        copied = true;
+      }
+    } catch (_) { /* Local files can use the synchronous fallback below. */ }
+    if (!copied) {
+      const input = document.createElement("textarea");
+      input.value = target.textContent || "";
+      input.readOnly = true;
+      input.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(input);
+      input.select();
+      try { copied = document.execCommand("copy"); } catch (_) { /* Keep the links selectable. */ }
+      input.remove();
+      button.focus({ preventScroll: true });
+    }
+    if (!copied) {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    const copyStatus = byId("copy-status");
+    if (copyStatus) {
+      const groupTitle = button.closest(".lookup-group")?.querySelector("h3")?.textContent?.trim() || "本组";
+      copyStatus.textContent = copied ? groupTitle + "的链接已复制。" : "链接已选中，可使用系统复制快捷键。";
+    }
+  }));
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -298,6 +430,13 @@
     requestAnimationFrame(() => { scrollPending = false; updateActiveNavigation(); });
   }, { passive: true });
   window.addEventListener("resize", updateActiveNavigation, { passive: true });
+  window.addEventListener("hashchange", () => {
+    const target = byId(safeFragment(location.hash));
+    if (target) {
+      revealTarget(target);
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  });
 
   window.addEventListener("storage", (event) => {
     if (event.key !== storageKey) return;
@@ -322,8 +461,7 @@
   filterContent();
   const initialTarget = byId(safeFragment(location.hash));
   if (initialTarget) {
-    const detail = initialTarget.closest("details") || initialTarget.querySelector("details.section-disclosure");
-    if (detail) { detail.open = true; preferredOpen.set(detail, true); }
+    revealTarget(initialTarget);
     requestAnimationFrame(() => initialTarget.scrollIntoView());
   }
 })();

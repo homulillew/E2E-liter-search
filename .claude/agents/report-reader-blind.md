@@ -39,6 +39,11 @@ signatures.
   only with concrete locations and material reading effects. A key ambiguity
   that prevents understanding the mechanism can also block. Avoid word
   blacklists, taste-based scores, and generic requests to remove "AI style".
+- Read the full guide surface, including path introductions, paper notes,
+  learning steps, and expanded details. Check whether it explains the field
+  and helps readers choose what to read. Report a material gap when paper
+  metadata or authoring instructions substitute for contribution notes, or
+  when the reading sequence leaves essential prerequisites unexplained.
 - You are a fresh reviewer: do not assume, ask, or look anything up. What you
   cannot understand from the Reader Surface alone is exactly what you must
   report.

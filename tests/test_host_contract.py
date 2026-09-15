@@ -464,14 +464,16 @@ class SemanticMarkerTests(support.unittest.TestCase):
 
     # --- Report Author (§13) ---------------------------------------------
 
-    def test_author_owns_concrete_structure(self) -> None:
+    def test_author_owns_content_within_fixed_reader_sections(self) -> None:
         text = self._body("report-author")
-        # Author must own headings/section order/paragraphs.
-        for marker in ("heading", "section order", "paragraph"):
+        # The page contract fixes sections; Author still chooses and explains
+        # the research material instead of deriving prose after certification.
+        for marker in ("reading_guide", "six-section contract", "representative papers",
+                       "learning sequence", "logic paragraph", "contribution note"):
             self.assertIn(
                 marker,
                 text,
-                f"Author must own concrete structure ({marker})",
+                f"Author must own content within the reader guide ({marker})",
             )
 
     def test_author_does_not_respect_brief_structure(self) -> None:

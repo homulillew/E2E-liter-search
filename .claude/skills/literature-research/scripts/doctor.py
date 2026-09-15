@@ -430,7 +430,7 @@ def run_checks(
     }
     html_assets = {
         name: (html_runtime / name).is_file()
-        for name in ("html_report.py", "report_assets/report.css", "report_assets/report.js", "math/render.js")
+        for name in ("html_report.py", "reading_guide.py", "reading_guide_html.py", "report_assets/report.css", "report_assets/report.js", "math/render.js")
     }
     try:
         from my_search_harness.runtime.mcp_adapter import create_mcp_server

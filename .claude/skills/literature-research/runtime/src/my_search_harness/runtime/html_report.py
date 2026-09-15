@@ -1,8 +1,9 @@
 """A fixed, offline reading surface for certified research manuscripts.
 
-The model supplies Markdown and structured citations, never HTML/CSS/JavaScript.
-Section order and all research prose belong to that manuscript. Paper cards add
-only identity metadata and declared citation locators, with no inferred claims.
+New manuscripts supply a structured reading guide and citations, never page code.
+This module dispatches their six-part renderer and retains the legacy Markdown
+renderer. All research prose is authored and reviewed before either presentation;
+rendering adds only layout, identity metadata, and declared citation locators.
 """
 
 from __future__ import annotations
@@ -178,8 +179,55 @@ def _render_math(tokens: list[Token]) -> dict[int, str]:
     return {id(token): _safe_svg(value) for token, value in zip(math_tokens, output, strict=True)}
 
 
+def _markdown_parser() -> MarkdownIt:
+    """One supported Markdown surface for legacy reports and reading guides."""
+    md = MarkdownIt("commonmark", {"html": False, "typographer": False}).enable(["table", "strikethrough"])
+    md.use(dollarmath_plugin, allow_labels=False, double_inline=True)
+    md.inline.ruler.before("escape", "bracket_math", _bracket_math)
+    md.block.ruler.before("fence", "bracket_math_block", _bracket_math_block)
+
+    def link_open(renderer, tokens, index, options, env):
+        token = tokens[index]
+        href = token.attrGet("href") or ""
+        if not href.startswith("#") and not _url(href):
+            token.attrs.pop("href", None)
+        elif not href.startswith("#"):
+            token.attrSet("target", "_blank")
+            token.attrSet("rel", "noopener noreferrer")
+        return renderer.renderToken(tokens, index, options, env)
+
+    def image_link(renderer, tokens, index, options, env):
+        token = tokens[index]
+        label = html.escape(token.content or "查看图片")
+        url = _url(token.attrGet("src"))
+        if not url:
+            return label
+        return f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{label}</a>'
+
+    md.add_render_rule("link_open", link_open)
+    md.add_render_rule("image", image_link)
+    return md
+
+
+def _bind_math(md: MarkdownIt, tokens: list[Token]) -> None:
+    rendered = _render_math(tokens)
+
+    def math_render(renderer, tokens, index, options, env):
+        token = tokens[index]
+        display = token.type != "math_inline"
+        return (f'<span class="math-{"display" if display else "inline"}" role="math" '
+                f'aria-label="{html.escape(token.content.strip(), quote=True)}">{rendered[id(token)]}</span>')
+
+    for kind in ("math_inline", "math_inline_double", "math_block"):
+        md.add_render_rule(kind, math_render)
+
+
 class DeterministicHtmlRenderer:
     def render(self, view: DeliveryView, manuscript: ReportManuscript, rendered_markdown: str) -> str:
+        if getattr(manuscript, "reading_guide", None) is not None:
+            from .reading_guide_html import render_reading_guide_html
+
+            return render_reading_guide_html(view, manuscript, rendered_markdown)
         citations = DeterministicCitationRenderer()
         if citations.render(view, manuscript) != rendered_markdown:
             raise HtmlReportError("HTML input does not match the current rendered manuscript")
@@ -200,45 +248,9 @@ class DeterministicHtmlRenderer:
             return f'[{label}](#paper-{keys[ref]})'
 
         source = _NAV.sub(paper_link, _CITE.sub(citation_link, manuscript.markdown))
-        md = MarkdownIt("commonmark", {"html": False, "typographer": False}).enable(["table", "strikethrough"])
-        md.use(dollarmath_plugin, allow_labels=False, double_inline=True)
-        md.inline.ruler.before("escape", "bracket_math", _bracket_math)
-        md.block.ruler.before("fence", "bracket_math_block", _bracket_math_block)
-
-        def link_open(renderer, tokens, index, options, env):
-            token = tokens[index]
-            href = token.attrGet("href") or ""
-            if not href.startswith("#") and not _url(href):
-                token.attrs.pop("href", None)
-            elif not href.startswith("#"):
-                token.attrSet("target", "_blank")
-                token.attrSet("rel", "noopener noreferrer")
-            return renderer.renderToken(tokens, index, options, env)
-
-        def image_link(renderer, tokens, index, options, env):
-            # A standalone report must remain useful offline. Remote figures
-            # are explicit source links, not invisible network dependencies.
-            token = tokens[index]
-            label = html.escape(token.content or "查看图片")
-            url = _url(token.attrGet("src"))
-            if not url:
-                return label
-            return f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{label}</a>'
-
-        md.add_render_rule("link_open", link_open)
-        md.add_render_rule("image", image_link)
+        md = _markdown_parser()
         tokens = md.parse(source)
-        math = _render_math(tokens)
-
-        def math_render(renderer, tokens, index, options, env):
-            token = tokens[index]
-            display = token.type != "math_inline"
-            expr = token.content.strip()
-            return (f'<span class="math-{ "display" if display else "inline" }" role="math" '
-                    f'aria-label="{html.escape(expr, quote=True)}">{math[id(token)]}</span>')
-
-        for kind in ("math_inline", "math_inline_double", "math_block"):
-            md.add_render_rule(kind, math_render)
+        _bind_math(md, tokens)
 
         def render(part: list[Token]) -> str:
             return md.renderer.render(part, md.options, {})

@@ -58,6 +58,7 @@ from .reporting import (
     validate_integrity_review,
     validate_report_brief,
     validate_report_manuscript,
+    require_reading_guide,
     validate_report_review,
 )
 
@@ -653,6 +654,7 @@ class CertifiedReportDelivery:
         context = self._delivery.report_authoring_context(run_id)
         basis_key = delivery_basis_key(context.delivery_basis)
         validate_report_manuscript(manuscript)
+        require_reading_guide(manuscript)
         self._renderer.audit(self._delivery.view(run_id), manuscript)
         new_digest = manuscript_digest(manuscript)
         with self._session_lock(run_id):
@@ -1680,6 +1682,8 @@ def _brief_from(value: Mapping[str, object]) -> ReportBrief:
 
 
 def _manuscript_from(value: Mapping[str, object]) -> ReportManuscript:
+    from .reading_guide import ReadingGuideError, reading_guide_from_mapping
+
     raw_citations = value.get("citations", [])
     if not isinstance(raw_citations, list):
         raise CertifiedDeliveryError("stored citations are invalid")
@@ -1694,10 +1698,15 @@ def _manuscript_from(value: Mapping[str, object]) -> ReportManuscript:
                 locator=_locator_from(raw.get("locator")),
             )
         )
-    return ReportManuscript(
-        markdown=_mapping_string(value, "markdown"),
-        citations=tuple(citations),
-    )
+    try:
+        return ReportManuscript(
+            markdown=_mapping_string(value, "markdown"),
+            citations=tuple(citations),
+            reading_guide=(reading_guide_from_mapping(value["reading_guide"])
+                           if value.get("reading_guide") is not None else None),
+        )
+    except (ReadingGuideError, ValueError) as exc:
+        raise CertifiedDeliveryError(f"stored Report Manuscript is invalid: {exc}") from exc
 
 
 def _blind_read_from(value: Mapping[str, object]) -> BlindReadResult:

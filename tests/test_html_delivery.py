@@ -14,6 +14,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness_support as support  # noqa: E402
+from test_reading_guide import fixture_guide  # noqa: E402
 
 from my_search_harness.domain.model import (  # noqa: E402
     ArtifactKind,
@@ -43,7 +44,10 @@ from my_search_harness.runtime.reporting import (  # noqa: E402
     ReportPipeline,
     ReportReviewResult,
     ResearchIntegrityReview,
+    CitationReference,
+    ReportPipelineError,
 )
+from my_search_harness.runtime.reading_guide import reading_guide_from_mapping, reading_guide_markdown  # noqa: E402
 
 
 HTML = "<!doctype html><html lang='zh-CN'><body>已审查的报告。</body></html>\n"
@@ -197,10 +201,25 @@ class CertifiedHtmlDeliveryTests(support.TempWorkspaceTestCase):
             ),
         )
         authoring = self.runtime.report_authoring.get_input(self.run_id)
+        with self.assertRaisesRegex(ReportPipelineError, "require reading_guide"):
+            self.runtime.report_authoring.submit_manuscript(
+                self.run_id, authoring.input_digest, ReportManuscript(markdown=MARKDOWN),
+            )
+        self.guide = fixture_guide()
+        manuscript = ReportManuscript(
+            reading_guide=self.guide,
+            citations=(CitationReference(citation_id="demo", paper_ref=paper.ref),),
+        )
         self.runtime.report_authoring.submit_manuscript(
-            self.run_id, authoring.input_digest, ReportManuscript(markdown=MARKDOWN),
+            self.run_id, authoring.input_digest, manuscript,
         )
         blind = self.runtime.blind_reader.get_input(self.run_id)
+        for text in (self.guide.paths[0].logic, self.guide.paths[0].papers[0].note,
+                     self.guide.paths[0].papers[0].focus, self.guide.paths[0].papers[0].details,
+                     self.guide.reading_steps[0].purpose):
+            self.assertIn(text, blind.reader_surface)
+        self.assertIn("<summary>扩展细节（默认折叠）</summary>", blind.reader_surface)
+        self.assertIn("</details>", blind.reader_surface)
         self.runtime.blind_reader.submit(
             self.run_id, blind.input_digest,
             BlindReadResult(
@@ -284,9 +303,12 @@ class CertifiedHtmlDeliveryTests(support.TempWorkspaceTestCase):
 
     def test_html_receipt_does_not_override_manuscript_version_binding(self) -> None:
         self._render()
-        self._mutate_session(
-            lambda value: value["manuscript"].update(markdown="Unreviewed manuscript")
-        )
+        def change_note(value):
+            manuscript = value["manuscript"]
+            manuscript["reading_guide"]["paths"][0]["papers"][0]["note"] = "Unreviewed card note"
+            manuscript["markdown"] = reading_guide_markdown(reading_guide_from_mapping(manuscript["reading_guide"]))
+
+        self._mutate_session(change_note)
         with self.assertRaisesRegex(CertifiedDeliveryError, "Manuscript digest is stale"):
             self._publish()
 

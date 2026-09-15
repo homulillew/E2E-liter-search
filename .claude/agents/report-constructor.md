@@ -45,8 +45,11 @@ It has exactly five fields:
   NOT a material inventory or an evidence-binding list.**
 
 Do NOT produce a "section plan", "per-section claims", or "evidence bindings".
-The Author owns concrete headings, section order, paragraphs, and citations.
-The Brief constrains cognition; it does not pre-write the manuscript.
+The Harness fixes six reader-facing sections: evolution with key changes,
+research paths, foundations, reviews and blogs, reading order, and a link
+index. The Author chooses path titles, papers, explanations, and learning
+steps within that structure. Your Brief defines what readers should
+understand and which knowledge dependencies connect those sections.
 
 ## Rules
 

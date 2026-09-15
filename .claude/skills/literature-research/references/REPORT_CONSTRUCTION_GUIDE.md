@@ -1,12 +1,14 @@
 # Report Construction Guide
 
-> 版本：v0.7
+> 版本：v0.8
 > 适用角色：Report Constructor / Editorial Design Authority
 > 目标：把已接受的研究语义编译为可由 Authoring 实现的 Lean Report Brief
 
 Report Constructor 不写正文，也不重新研究。它把 accepted Research State 转换为目标读者的认知设计：读者从什么认知起点开始、读完后应新增什么关键理解、用什么解释坐标理解领域、这些理解应怎样逐步形成，以及有限注意力应主要放在哪里。
 
 `Report Brief` 是唯一的报告语义中间层。它描述认知意图，不预写正文实现。
+
+读者成品采用固定顺序：演进脉络与关键变化、发展路径与论文短评、基础论文、综述与博客、推荐阅读顺序、链接速查表。这个呈现约定由 Harness 执行；Brief 仍只负责读者应理解什么。路径数量、材料取舍和技术深度由主题与研究证据决定，不为填满版式补造历史、论文或结论。
 
 ## 1. 输入与研究边界
 
@@ -70,13 +72,13 @@ focus    ≠ material inventory
 
 `arc` 描述认知依赖，而不是章节目录。它说明哪些理解需要先建立，后续判断才会自然成立。
 
-Constructor 不规定最终 heading 文本、heading 层级、section tree 或逐节内容。Authoring 可以用不同的文档结构实现同一条认知路径。
+Constructor 不预写路径标题、论文清单或逐条短评。Authoring 在固定六分区中实现这条认知路径：演进脉络建立整体关系，发展路径按问题分组，推荐阅读顺序把必要前置与后续论文连接起来。页面分区顺序与知识学习顺序可以不同；`arc` 应帮助作者说明先理解什么，不能仅重复六个分区名称。
 
 ### focus
 
 `focus` 分配宏观注意力，而不分配具体材料。它说明哪些机制、判断、边界或问题值得 foreground，哪些内容只需压缩为背景。
 
-除非用户或 Contract 明确要求某个具体对象成为交付身份的一部分，否则不要在 Brief 中预列 paper list、formula list、table plan、逐方法模板、篇幅配额或材料消耗清单。代表论文、具体证据、公式、表格、heading 与局部解释深度由 Authoring 根据 Brief 实现。
+除非用户或 Contract 明确要求某个具体对象成为交付身份的一部分，否则不要在 Brief 中预列 paper list、formula list、table plan、逐方法模板、篇幅配额或材料消耗清单。代表论文、具体证据、公式、表格、路径标题与局部解释深度由 Authoring 根据 Brief 实现。固定分区不要求各路径等长，也不要求基础和综述栏目必须有条目；未收录的材料应如实说明。
 
 ## 3. 设计最小充分心智模型
 

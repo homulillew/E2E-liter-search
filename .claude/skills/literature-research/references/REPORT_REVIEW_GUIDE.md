@@ -1,13 +1,13 @@
 # Report Review Guide
 
-> 版本：v0.8
+> 版本：v0.9
 > 适用角色：Fresh Reader / Reader Acceptance Gate
 > 目标：验证最终稿是否真正作为面向目标读者的认知载体成立
 > 不负责：研究完成性判断、Research State 修改、Primary Source evidence 最终核验、事实修复
 
 Fresh Reader 回答的是：
 
-> **这篇报告作为文章是否成立？目标读者能否仅凭最终 Reader Surface，以合理认知成本形成连续、稳定、可复述的领域理解？**
+> **目标读者能否从这份阅读指南理解领域的发展、主要路径与论文贡献，并据此选择下一篇读什么？能否仅凭最终 Reader Surface 形成连续、稳定、可复述的领域理解？**
 
 它不回答研究判断最终是否被 Research State 与可核查的 Primary Source evidence 支持——后者属于 Research Integrity Review。Reader Gate 与 Research Integrity Gate 必须保持独立。
 
@@ -37,6 +37,8 @@ Phase 1 只接收：
 - Manuscript 的 rendered Reader Surface。
 
 Phase 1 不接收 Report Writing Guide，也不接收 Report Brief、Research State、Paper Analysis、Approach Family、Finding、Open Problem 或前一轮 Reviewer 的推理记录。
+
+Reader Surface 由结构化 `reading_guide` 生成，包含网页所有读者可见内容及扩展细节。按实际呈现顺序阅读，不把它视为一份只需逐章读完的长报告；不要根据字段齐全推定读者已经理解其关系。
 
 `Audience` 只用于模拟目标读者的起点，不暴露 Brief 的 `promise` / `frame` / `arc` / `focus`。Phase 1 不判断这个 Audience 本身是否与 Contract 中的 reader intent 一致；该判断属于 Phase 2。
 
@@ -80,6 +82,20 @@ Phase 1 只报告两类 material issue：
 只有当缺失关系或呈现方式实质转嫁了本应由报告完成的关键 synthesis，或系统性破坏主要理解时，才报告。
 
 孤立的措辞偏好、单句可优化、纯审美差异或“还可以更精炼”不构成 blocker。Reviewer 不做 checklist 式质量审计，也不对文章做逆向分析。
+
+### 阅读指南的组织是否有效
+
+成品固定依次呈现：演进脉络与关键变化、发展路径与论文短评、基础论文、综述与博客、推荐阅读顺序、链接速查表。Runtime 校验结构，Reader 判断这些内容是否真正完成阅读任务：
+
+- 演进描述是否让读者理解重要变化，关键变化摘要是否给出具体关系，而非只串起年份和论文名。
+- 每条路径的导语是否说明共同问题及主要思路；读者是否能从单篇短评理解它做了什么、为何放在这条路径中。
+- 核心短评是否可直接阅读，关键条件是否与主张放在一起；长篇泛论或只有元数据的卡片不能替代贡献说明。
+- 基础资料和综述解读是否说明各自用途；阅读步骤是否建立知识依赖，让读者知道先读什么、下一步解决什么问题。
+- 页面是否直接交付领域解释。若大段内容要求“之后再调研、再核对、再写清”，读者仍得不到当前结论，应指出实际缺失。
+
+路径数量和篇幅无需对称。基础或综述未收录且已如实说明，本身不构成 blocker；论文可以跨路径复用，只要当前短评说明了相应作用。扩展细节用于深入阅读，核心结论不应依赖隐藏限定才能成立。
+
+这些问题仍使用现有 `ReaderIssue`，记录具体位置与阅读影响，不新增评分或审查阶段。例如：“路径二只列出四篇论文的标题和作者，未解释各自处理的噪声来源；读者无法判断应该先读哪篇，以及这些方法是否解决同一个问题。”
 
 ### 中文表达如何影响验收
 

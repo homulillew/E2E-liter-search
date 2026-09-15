@@ -46,8 +46,9 @@ Main → delivery_orchestrator_render_certified
 
 Each role first calls its input tool and submits the exact returned `input_digest`.
 The Lean Report Brief has `audience`, `promise`, `frame`, `arc`, and `focus`; its
-field semantics belong to the Construction Guide. Author owns headings, structure,
-evidence selection, tables, formulas, and explanation depth under the Writing Guide.
+field semantics belong to the Construction Guide. Author owns material selection,
+path logic, paper notes and reading order within the fixed six-part reading guide;
+the Writing Guide defines the reader-facing organization and explanation depth.
 State and Brief wording may be rephrased while preserving meaning and claim strength.
 
 Constructor, Author, and Integrity may inspect retained objects and read targeted
@@ -99,24 +100,34 @@ Mathematical rendering is checked before Blind Read. Source reads exceeding the
 
 ### Interactive HTML delivery
 
-The certified render creates both Markdown and a standalone HTML reading page.
-The HTML uses a fixed local template: section navigation, collapsible chapters,
-search, cited-paper cards, source links, reading progress, and a print layout.
-CSS, JavaScript, and rendered mathematical SVG are embedded in the file. Opening
-the page needs no server, model, or network; following source links needs network.
+Author submits `reading_guide` and structured citations. Runtime derives the complete
+Markdown review surface from that guide before Blind Read; Integrity sees the same
+guide and generated manuscript. Path logic, milestones, changes, paper notes,
+optional details/code links and reading-step purposes all bind to the manuscript
+digest. There is no separate Markdown essay or post-certification summarization.
 
-Author keeps ownership of wording and reading order. A leading H1 becomes the
-title, its introductory paragraphs become the overview, and H2 sections become
-chapters; H3 headings stay within their chapter. Use the order that explains the
-topic. A comparison report need not adopt a learning path or a fixed chapter count.
-The renderer adds only paper metadata and declared citation locations to cards.
-It never summarizes accepted State or rewrites prose after certification.
+The page has six fixed sections: evolution with key changes, development paths and
+annotated papers, foundations, reviews/blogs, reading order, and grouped links.
+The renderer uses named fields, never Markdown headings to infer these sections.
+Path count follows accepted research. A paper card contains its identity, optional
+problem focus, contribution note, sources and expandable detail. Reading steps link
+existing cards without repeating large bibliographies. Empty foundations/reviews
+remain explicit empty sections; never invent sources to fill them.
+
+The fixed template supplies search, path folding, shared reading progress, mobile
+navigation, link copying and print layout. CSS, JavaScript and mathematical SVG
+are embedded. Opening the file needs no server, model or network; source links need
+network. Author owns reader-facing wording within this structure and finishes
+Chinese prose revision before submission. Repair guide fields through Author and
+repeat the existing review cycle; Runtime does not reword certified claims.
 
 `render_certified` records both content hashes. `publish_certified` returns the
 Markdown `path` and `html_path`; validation checks both files against the published
 hashes. A previous render receipt without HTML needs a fresh render. Existing
-Markdown-only publications remain readable and valid; regenerating a CLOSED run
-uses the existing fresh-certification workflow. Main delivers the HTML link first,
+Markdown-only publications remain readable and valid. Previously certified plain
+Markdown can still render in its original layout for recovery; new Author
+submissions require a reading guide. To reorganize an existing report, regenerate
+through the existing fresh-certification workflow. Main delivers the HTML link first,
 then Markdown and the Wiki outcome. Browser reading progress is personal reading
 state and has no effect on research completion or artifact certification.
 

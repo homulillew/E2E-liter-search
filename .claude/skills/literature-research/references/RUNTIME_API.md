@@ -159,25 +159,34 @@ analyses; `key_locators` only supports legacy persisted State.
 
 ## Manuscript tokens and rendering
 
-Certified publication always renders `report.md` and an interactive, offline
-`report.html` with the same manuscript and citations. No extra HTML tool or model
-output is required. `render_certified` adds `html_content_sha256` to its receipt;
-`publish_certified` adds `html_path` and `html_content_sha256` to the publication
-result. The HTML's section cards follow manuscript H2 headings; its paper cards
-follow citations within each section. Citation numbers jump to the bibliography,
-where canonical source links and declared citation locations are available.
-Presentation details and recovery are in [DELIVERY_WORKFLOW.md](DELIVERY_WORKFLOW.md#interactive-html-delivery).
+Author submits one `reading_guide` plus `citations`. Runtime generates its complete
+Markdown manuscript for Blind Read and Integrity, then renders the certified guide
+into six fixed HTML sections. All authored fields participate in the manuscript
+digest. A separately supplied non-empty `markdown` must exactly match the generated
+text; normally omit it. Arbitrary Markdown-only input is retained only for old
+snapshot recovery and is rejected by new Author submissions.
 
-Use ordinary Markdown headings, paragraphs, lists, tables, code, and the supported
-math delimiters. Raw HTML is escaped. External images become explicit source links
-in the offline page; retain the necessary explanation in text so the report remains
-self-contained. The Markdown file preserves the original image references.
-
-The author submits `markdown` and optional `citations`. For example:
+The smallest structural example is below. Actual paths and annotations must deliver
+the accepted research and Brief; this example illustrates the schema, not sufficient
+research depth:
 
 ```json
 {
-  "markdown": "# Methods\n\n{{paper:method|Method Name}} supports this conditional result. {{cite:method}}",
+  "reading_guide": {
+    "title": "领域主题：发展路径与必读论文",
+    "intro": "说明本指南帮助读者理解的问题及覆盖范围。",
+    "evolution": [{"period": "2025", "title": "有依据的阶段变化", "summary": "这一阶段出现了什么变化。", "citation_ids": ["method"]}],
+    "changes": [{"title": "主要变化", "summary": "变化如何影响当前研究方向。", "citation_ids": ["method"]}],
+    "paths": [{
+      "path_id": "method_path",
+      "title": "围绕一个共同问题命名路径",
+      "logic": "该方向为什么出现，采用什么思路解决问题。",
+      "papers": [{"citation_id": "method", "label": "Method", "focus": "这篇论文解决的具体问题", "note": "主要做法、结果以及影响判断的适用条件。", "details": "可选的扩展解释。", "code_url": ""}]
+    }],
+    "basics": [],
+    "reviews": [],
+    "reading_steps": [{"title": "理解核心机制", "purpose": "读完这一步应理解什么，为什么先读这些材料。", "citation_ids": ["method"]}]
+  },
   "citations": [
     {
       "citation_id": "method",
@@ -188,23 +197,44 @@ The author submits `markdown` and optional `citations`. For example:
 }
 ```
 
-This is the manuscript value inside the typed submit call, not the complete call;
-use the current `run_id` and exact `input_digest` returned to Author. A citation's
-locator is optional when no targeted location applies.
+This is the manuscript value inside the typed submit call; use the current `run_id`
+and exact Author `input_digest` in that call. A citation's locator is optional when
+no targeted location applies. Every citation targets an ACTIVE, analyzed source.
+
+`evolution`, `changes`, `paths`, and `reading_steps` are non-empty ordered lists.
+Every path has a unique `path_id`, a title, logic and at least one paper card.
+`basics` and `reviews` use the same card fields and may be empty; their sections
+remain visible with a short absence statement. Cards require `citation_id`, `label`
+and `note`; `focus`, `details`, and `code_url` default to empty text. Labels are short
+names used in reading chains. Code URLs must be HTTP/HTTPS links grounded in the
+accepted source. Unknown code links stay empty.
+
+Timeline, changes and reading steps reference registered cards by `citation_ids`.
+Every declaration must have a card; cards can repeat across paths with context-
+specific notes, but not within one path. Runtime shares browser reading state by
+paper identity. Reading steps refer to existing cards instead of duplicating notes.
+Link lookup groups are derived from the cards and canonical source metadata.
 
 Use `{{cite:id}}` for claim support. On formally introducing a named method with
 canonical paper navigation, use `{{paper:id|Method Name}}` alongside its citation.
-Both tokens must match a citation declaration; ordinary citations need no paper
-navigation token. Runtime resolves canonical URLs and bibliography. The first
-paper token becomes a link; without one, the first citation links to the source.
-Later citations are numbered and locator details remain hidden from the surface.
+Both tokens must match a citation declaration. Runtime also inserts each card's
+formal citation while generating its Markdown. Markdown resolves canonical URLs
+and bibliography; HTML citations jump to existing paper cards, which show source
+links and expandable locator details. No extra bibliography of repeated large
+cards is appended to the page.
 
-Use ATX headings (`#`, `##`, `###`) and supported math delimiters (`$...$`, `$$...$$`,
-`\(...\)`, `\[...\]`). Presentation checks citation bindings, leaked stable refs,
-unsupported tokens, fences, math delimiters and configured MathJax parsing before
-Blind Read; code spans/blocks remain literal. It does not score prose or enforce a
-heading outline. `blind_reader_get_input` returns the rendered Reader Surface,
-never raw internal tokens. [DELIVERY_WORKFLOW.md](DELIVERY_WORKFLOW.md) owns sequencing.
+Keep short fields focused on their reader-facing purpose; put necessary tables,
+code and extended reasoning in card `details`. Supported math delimiters are
+`$...$`, `$$...$$`, `\(...\)` and `\[...\]`. Raw HTML is escaped. External images
+become source links in the offline page, so essential explanation stays in text;
+Markdown preserves the image references. Runtime checks structure, citation
+bindings, leaked internal refs, unsupported tokens and math before Blind Read;
+semantic quality belongs to the existing reviewers.
+
+`render_certified` adds `html_content_sha256` to its receipt; `publish_certified`
+returns `path`, `html_path` and both content hashes. CSS, JavaScript and mathematical
+SVG are embedded. The page needs no server or model. Publication, repair and old
+snapshot recovery are in [DELIVERY_WORKFLOW.md](DELIVERY_WORKFLOW.md#interactive-html-delivery).
 
 ## Wiki MCP
 

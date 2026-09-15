@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN" data-report-key="3e411055034d4bcc7c29">
+<html lang="zh-CN" data-report-key="3a541ffa4d89938e7722" data-presentation="reading-guide">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y747rzmjvyjASakhlwvK8ZG2IGw6cNWryxuZ0MxOVi8='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>大模型后训练：方法、证据与阅读顺序 · 文献调研</title><style>:root {
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cbcu9ynZY3bXcMdxc1hGLpcDLQckVWq813UZtiaIKmE='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>大模型后训练：发展路径与必读论文 · 论文阅读指南</title><style>:root {
   color-scheme: light;
   --sidebar-width: 264px;
   --page: #f6f7fb;
@@ -21,6 +21,7 @@
 }
 
 * { box-sizing: border-box; }
+.paper-label { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 500; vertical-align: middle; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 body {
   margin: 0;
@@ -258,6 +259,93 @@ body > .topbar { margin-left: var(--sidebar-width); }
 #empty-state p { margin: 0; font-size: 13px; }
 noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border-radius: 8px; background: #fff9ec; color: #75603c; font-size: 12px; }
 
+/* Reading guides follow the subject's development and its paper-level routes. */
+.guide-section { padding: 37px 0 40px; border-bottom: 1px solid var(--line); scroll-margin-top: 0; }
+.guide-section:last-of-type { border-bottom: 0; }
+.sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
+.sec-idx { flex: none; padding: 2px 8px; border: 1px solid #d8dcea; border-radius: 7px; color: var(--subtle); font: 650 11px/1.8 ui-monospace, Consolas, monospace; }
+.sec-head h2 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 720; line-height: 1.5; letter-spacing: -.025em; }
+.sec-sub { margin: 0 0 23px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.timeline { position: relative; margin-top: 7px; }
+.timeline-item { position: relative; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 18px; padding-bottom: 17px; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item::before { content: ""; position: absolute; left: 44px; top: 31px; bottom: -1px; width: 2px; background: var(--line); }
+.timeline-item:last-child::before { display: none; }
+.timeline-period { position: relative; z-index: 1; align-self: start; margin-top: 5px; padding: 2px 0; color: var(--muted); background: var(--page); text-align: right; font: 600 12px/1.75 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.timeline-body, .step-body { min-width: 0; padding: 14px 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px #23264003; }
+.timeline-body h3, .step-body h3 { margin: 0 0 4px; font-size: 14.5px; line-height: 1.65; font-weight: 680; }
+.timeline-body > p, .step-body > p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.85; }
+.timeline-body > .prose, .step-body > .prose, .path-logic > .prose, .change-item > div > .prose { color: var(--muted); font-size: 13px; line-height: 1.85; }
+.timeline-body > .prose > p, .step-body > .prose > p, .change-item > div > .prose > p { margin: 0; }
+.paper-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.paper-chip { display: inline-flex; align-items: center; max-width: 100%; padding: 3px 9px; border: 1px solid #e3e4f1; border-radius: 7px; background: #f7f7fc; color: #625695; font-size: 12px; line-height: 1.7; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; }
+.paper-chip:hover { color: var(--accent); border-color: #c4bdec; background: var(--accent-soft); }
+.paper-chips > .step-arrow, .paper-chips > .chip-arrow { color: #9298ab; font-size: 12px; }
+.changes { display: grid; margin-top: 23px; padding: 3px 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); counter-reset: change; }
+.change-item { display: grid; grid-template-columns: 27px minmax(0, 1fr); column-gap: 11px; padding: 13px 0; border-bottom: 1px solid #edf0f5; counter-increment: change; }
+.change-item:last-child { border-bottom: 0; }
+.change-item::before { content: counter(change); grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; align-self: start; width: 25px; height: 25px; margin-top: 1px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font: 650 12px/1 ui-monospace, Consolas, monospace; }
+.change-item:has(> .change-number)::before { display: none; }
+.change-number { grid-column: 1; grid-row: 1; display: grid; place-items: center; align-self: start; width: 25px; height: 25px; margin-top: 1px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font: 650 12px/1 ui-monospace, Consolas, monospace; }
+.change-item > div { grid-column: 2; min-width: 0; }
+.change-item > div > strong { display: block; margin-bottom: 2px; font-size: 13.5px; line-height: 1.7; font-weight: 650; }
+.change-item > strong { grid-column: 2; font-size: 13.5px; line-height: 1.7; font-weight: 650; }
+.change-item > p { grid-column: 2; margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+#pathsBox { display: flex; flex-direction: column; gap: 29px; }
+.guide-path { --section-accent: #5146c9; --section-soft: #eeedfb; scroll-margin-top: 12px; }
+.guide-path:nth-child(5n+1) { --section-accent: #5146c9; --section-soft: #eeedfb; }
+.guide-path:nth-child(5n+2) { --section-accent: #11786d; --section-soft: #e9f4f1; }
+.guide-path:nth-child(5n+3) { --section-accent: #ac5b25; --section-soft: #fbf0e7; }
+.guide-path:nth-child(5n+4) { --section-accent: #ab4465; --section-soft: #f9edf1; }
+.guide-path:nth-child(5n+5) { --section-accent: #7751a6; --section-soft: #f0eaf7; }
+.guide-path .section-disclosure { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.guide-path .section-disclosure > summary { min-height: 0; gap: 12px; padding: 0 1px 12px; border: 0; border-radius: 0; }
+.guide-path .section-disclosure > summary:hover { background: transparent; }
+.guide-path .section-disclosure > summary:hover .section-title { color: var(--section-accent); }
+.guide-path .section-disclosure > summary::after { margin-right: 5px; }
+.guide-path .section-disclosure:not([open]) > summary { padding-bottom: 0; }
+.path-number { display: grid; place-items: center; flex: 0 0 31px; height: 31px; border-radius: 9px; background: var(--section-accent); color: #fff; font: 700 12px/1 ui-monospace, Consolas, monospace; }
+.guide-path .section-title { font-size: 16.5px; font-weight: 700; line-height: 1.7; }
+.guide-path .section-count { font-size: 12px; }
+.guide-path .section-content { padding: 0; }
+.path-logic { margin-bottom: 13px; padding: 11px 14px; border: 1px dashed #d9dcea; border-radius: 10px; background: #fafbff; color: var(--muted); font-size: 13px; line-height: 1.85; overflow-wrap: anywhere; }
+.path-logic > strong { margin-right: 6px; color: var(--section-accent); font-weight: 650; }
+.path-logic p { margin: 4px 0 0; }
+.path-logic > p:first-child { margin-top: 0; }
+.path-papers, .ref-list { display: flex; flex-direction: column; gap: 10px; }
+.guide-section .paper-card { padding: 15px 17px 15px 45px; border-radius: 12px; box-shadow: 0 1px 2px #23264003; scroll-margin-top: 12px; }
+.guide-section .paper-card h3 { font-size: 14.5px; line-height: 1.65; font-weight: 680; }
+.guide-section .paper-number { color: #9095a6; }
+.guide-section .read-toggle { left: 16px; top: 19px; }
+.guide-section .paper-meta { margin-top: 4px; font-size: 12px; color: #758094; }
+.paper-focus { margin: 8px 0 0; color: #3a455c; font-size: 12.5px; font-weight: 600; line-height: 1.8; }
+.guide-section .paper-note { margin-top: 7px; color: #5b6377; font-size: 13px; line-height: 1.85; }
+.guide-section .paper-note p { margin-bottom: 7px; }
+.guide-section .paper-note p:last-child { margin-bottom: 0; }
+.paper-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.paper-actions .paper-link { margin-top: 0; padding: 4px 10px; }
+.guide-section .paper-evidence { margin-top: 10px; font-size: 12px; }
+.guide-section .paper-evidence > .prose { margin-top: 9px; padding: 11px 13px; border: 1px solid #e7eaf2; border-radius: 8px; background: #f8f9fd; font-size: 12.5px; line-height: 1.85; }
+.guide-section .ref-card { padding-top: 13px; padding-bottom: 13px; }
+.guide-section .ref-card .read-toggle { top: 17px; }
+.reading-steps { display: flex; flex-direction: column; margin-top: 5px; }
+.reading-step { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 15px; padding-bottom: 19px; }
+.reading-step:last-child { padding-bottom: 0; }
+.reading-step::before { content: ""; position: absolute; top: 43px; bottom: 0; left: 20px; width: 2px; background: var(--line); }
+.reading-step:last-child::before { display: none; }
+.step-number { position: relative; display: grid; place-items: center; height: 41px; border: 1px solid #d7dbea; border-radius: 11px; color: var(--accent); background: var(--surface); font: 750 15px/1 ui-monospace, Consolas, monospace; }
+.reading-step .paper-chip { font-weight: 600; }
+.lookup-group { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.lookup-group > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 15px; border-bottom: 1px solid #edf0f5; }
+.lookup-group h3 { margin: 0; font-size: 13.5px; font-weight: 650; line-height: 1.7; }
+.copy-links { flex: none; padding: 3px 9px; border: 1px solid #dfdcee; border-radius: 6px; color: #6557a2; background: #f6f4fc; font-size: 11px; line-height: 1.8; }
+.copy-links:hover { border-color: #b9afdF; color: var(--accent); background: var(--accent-soft); }
+.lookup-group pre { margin: 0; padding: 13px 15px; max-width: 100%; overflow-x: auto; color: #59637b; background: #fbfcff; font: 12px/1.95 ui-monospace, "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#copy-status { min-height: 1.8em; margin: 12px 0 0; color: var(--teal); font-size: 12px; }
+.empty-group { padding: 13px 16px; border: 1px dashed #d9ddea; border-radius: 10px; background: #fafbff; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.empty-group > p { margin: 0; }
+.guide-section :target, .guide-path:target > .section-disclosure > summary { outline: 2px solid #b5abdF; outline-offset: 5px; border-radius: 10px; }
+
 @media (min-width: 1500px) {
   :root { --sidebar-width: 280px; }
   .sidebar { padding-left: 25px; padding-right: 25px; }
@@ -287,7 +375,7 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
   .hero { padding-top: 35px; }
 }
 @media (max-width: 600px) {
-  body { font-size: 14px; }
+  body { font-size: 14.5px; }
   html { scroll-padding-top: 120px; }
   .topbar { flex-wrap: wrap; gap: 9px; padding: 10px 16px; }
   .search-box, .search-wrap { flex: 1; height: 39px; max-width: none; padding: 0 10px; }
@@ -332,6 +420,48 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
   #references { padding-top: 27px; }
   #references > h2, .reference-heading h2, .references-heading h2 { font-size: 18px; }
   .source-notice { padding-top: 23px; font-size: 10px; }
+  .guide-section { padding: 30px 0; scroll-margin-top: 0; }
+  .guide-path { scroll-margin-top: 8px; }
+  .sec-head { gap: 9px; margin-bottom: 8px; }
+  .sec-head h2 { font-size: 19px; }
+  .sec-idx { padding: 1px 6px; font-size: 10px; }
+  .sec-sub { margin-bottom: 18px; font-size: 13px; }
+  .timeline-item { grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding-bottom: 13px; }
+  .timeline-item::before { left: 30px; }
+  .timeline-period { font-size: 10.5px; }
+  .timeline-body, .step-body { padding: 11px 12px; border-radius: 10px; }
+  .timeline-body h3, .step-body h3 { font-size: 13.5px; }
+  .timeline-body > p, .step-body > p { font-size: 12.5px; }
+  .timeline-body > .prose, .step-body > .prose, .path-logic > .prose, .change-item > div > .prose { font-size: 12.5px; }
+  .paper-chip { padding: 3px 7px; font-size: 11px; }
+  .changes { margin-top: 18px; padding: 2px 12px; }
+  .change-item { grid-template-columns: 24px minmax(0, 1fr); gap: 0 9px; padding: 12px 0; }
+  .change-item::before { width: 23px; height: 23px; font-size: 11px; }
+  .change-number { width: 23px; height: 23px; font-size: 11px; }
+  .change-item > div > strong { font-size: 13px; }
+  .change-item > strong { font-size: 13px; }
+  .change-item > p { font-size: 12.5px; }
+  #pathsBox { gap: 25px; }
+  .guide-path .section-disclosure > summary { gap: 9px; padding: 0 0 11px; flex-wrap: wrap; }
+  .guide-path .section-disclosure > summary::after { right: 3px; top: 13px; margin: 0; }
+  .path-number { flex-basis: 29px; height: 29px; font-size: 11px; }
+  .guide-path .section-title { flex-basis: calc(100% - 64px); padding-right: 17px; font-size: 15px; }
+  .guide-path .section-count { margin: -5px 0 0 38px; font-size: 11px; }
+  .guide-path .section-content { padding: 0; }
+  .path-logic { margin-bottom: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .guide-section .paper-card { padding: 13px 13px 13px 39px; border-radius: 10px; }
+  .guide-section .paper-card h3 { font-size: 13.5px; line-height: 1.75; }
+  .guide-section .read-toggle { left: 12px; top: 17px; }
+  .guide-section .paper-meta { font-size: 11px; }
+  .guide-section .paper-note { font-size: 12.5px; line-height: 1.85; }
+  .paper-focus { font-size: 12px; }
+  .guide-section .paper-evidence, .guide-section .paper-evidence > .prose { font-size: 11.5px; }
+  .reading-step { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding-bottom: 15px; }
+  .reading-step::before { top: 35px; left: 15px; }
+  .step-number { height: 33px; border-radius: 9px; font-size: 13px; }
+  .lookup-group > header { padding: 10px 12px; }
+  .lookup-group h3 { font-size: 13px; }
+  .lookup-group pre { padding: 11px 12px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -372,96 +502,91 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
   .paper-link { color: #333; background: #fff; border-color: #ccc; }
   .paper-link::after { content: " (" attr(href) ")"; font-size: 7pt; font-weight: 400; overflow-wrap: anywhere; }
   .source-notice { margin-top: 20px !important; border-top: 1px solid #ddd; }
+  .guide-section, .guide-section[hidden], .guide-path[hidden], .timeline[hidden], .timeline-item[hidden], .changes[hidden], .change-item[hidden], .reading-steps[hidden], .reading-step[hidden], .lookup-group[hidden], .guide-section .empty-group[hidden] { display: block !important; }
+  .timeline-item, .timeline-item[hidden], .reading-step, .reading-step[hidden], .change-item, .change-item[hidden] { display: grid !important; }
+  .guide-section { padding: 22px 0; }
+  .sec-head { break-after: avoid; }
+  .sec-head h2 { font-size: 16pt; }
+  .sec-sub { font-size: 9pt; }
+  #pathsBox { gap: 19px; }
+  .guide-path .section-disclosure > summary { padding: 0 0 9px; break-after: avoid; }
+  .guide-path .section-title { font-size: 12pt; }
+  .guide-path .section-content { padding: 0; }
+  .path-number { color: #333; border: 1px solid #ccc; background: #f5f5f5; }
+  .path-logic { break-after: avoid; font-size: 9pt; }
+  .guide-section .paper-card { padding: 10px 12px; }
+  .guide-section .paper-card h3 { font-size: 10pt; }
+  .guide-section .paper-note, .guide-section .paper-meta, .paper-focus { font-size: 9pt; }
+  .timeline-body, .step-body, .lookup-group { box-shadow: none; break-inside: avoid; }
+  .copy-links, #copy-status { display: none !important; }
+  .lookup-group pre { font-size: 8pt; }
 }
 </style></head>
-<body><a class="skip-link" href="#main">跳到正文</a>
-<button id="sidebar-backdrop" class="sidebar-backdrop" aria-label="关闭目录" hidden></button>
-<aside id="sidebar" class="sidebar" aria-label="报告导航">
-<a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">研</span><span class="brand-text">文献调研<small>RESEARCH NOTES</small></span></a>
-<button id="sidebar-close" class="icon-button" aria-label="关闭目录">×</button>
-<div class="progress-card"><div class="progress-heading">阅读进度 <span id="progress-text">0 / 4</span></div><progress id="progress-bar" max="4" value="0" aria-label="论文阅读进度"></progress><p>按需阅读，随时回来。</p></div>
-<p class="nav-label">报告目录</p><nav class="sidebar-nav"><a href="#overview"><span>◎</span>概览</a><a href="#section-a7fd6b19de52ae6a657c-1"><span>01</span>先建立一张方法地图</a><a href="#section-15789dfec019c68abf57-1"><span>02</span>路径一 · 从人类反馈理解训练流程</a><a href="#section-3d3950f0fd7ff33a3351-1"><span>03</span>路径二 · 看偏好如何直接进入目标函数</a><a href="#section-175cbe3ce5c415b31018-1"><span>04</span>路径三 · 进入数学与推理训练</a><a href="#section-4c2271d94f929ff59e7c-1"><span>05</span>建议怎样读，以及哪些问题仍需核对</a><a href="#references"><span>↗</span>参考文献</a></nav>
-<div class="sidebar-footer"><button id="reset-progress">重置阅读进度</button><p id="storage-note">已读记录保存在当前浏览器。</p></div></aside>
-<main id="main"><header class="topbar"><button id="menu-toggle" class="icon-button" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录">☰</button>
-<div class="search-box"><span aria-hidden="true">⌕</span><label class="sr-only" for="search">搜索报告或论文</label><input id="search" type="search" placeholder="搜索报告、论文或关键词…" autocomplete="off"><button id="clear-search" aria-label="清空搜索">×</button><kbd>/</kbd></div>
-<button id="print-report" class="toolbar-button">打印 / PDF</button></header>
-<div class="page-content"><section class="hero" id="overview"><p class="eyebrow">LITERATURE REVIEW <span>文献调研</span></p><h1>大模型后训练：方法、证据与阅读顺序</h1>
-<div class="hero-summary prose"><p>从人类偏好到推理训练，先弄清训练信号从哪里来，再看模型如何利用这些信号。本页用四篇论文展示一种阅读方式：按问题展开，在关键判断旁保留原文入口。</p>
-<blockquote>
-<p><strong>界面示例</strong>：用于展示排版、搜索和阅读进度。论文简介依据原文摘要整理，不代表一次完成的系统调研。</p>
-</blockquote>
-</div><div class="stats"><div class="stat"><strong>05</strong><span>报告章节</span></div><div class="stat"><strong>04</strong><span>引用论文</span></div><div class="stat"><strong>离线</strong><span>随时阅读</span></div></div></section>
-<div class="report-toolbar"><div><label class="unread-filter"><input id="unread-only" type="checkbox"> 只看未读论文</label><span id="search-status" role="status" aria-live="polite"></span></div><div class="toolbar-actions"><button id="expand-all">展开全部</button><button id="collapse-all">收起全部</button></div></div>
-<div id="empty-state" hidden><h2>没有找到匹配内容</h2><p>试试更短的关键词，或清空搜索。</p></div>
-<div id="report-sections"><article class="report-section" id="section-a7fd6b19de52ae6a657c-1"><details class="section-disclosure" open><summary><span class="section-number">01</span><span class="section-title">先建立一张方法地图</span><span class="section-count">4 篇引用</span></summary><div class="section-content"><div class="prose"><p>读后训练论文时，可以先记下三件事：<strong>谁提供反馈、训练时更新什么、用什么结果检验效果</strong>。这三个问题能帮助读者把方法放在合适的位置，也便于之后核对实验条件。</p>
-<table>
-<thead>
-<tr>
-<th>阅读入口</th>
-<th>先看什么</th>
-<th>接着追问什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>人类反馈</td>
-<td>示范数据与回答排序如何采集</td>
-<td>标注者偏好覆盖了哪些使用场景？</td>
-</tr>
-<tr>
-<td>直接偏好优化</td>
-<td>偏好对如何进入训练目标</td>
-<td>数据中的偏好是否适合目标任务？</td>
-</tr>
-<tr>
-<td>推理训练</td>
-<td>奖励与训练任务如何设置</td>
-<td>提升出现在哪些基准和模型规模上？</td>
-</tr>
-</tbody>
-</table>
-<p>InstructGPT 展示了示范数据与人类反馈的使用方式；直接偏好优化调整了利用偏好数据的训练方法。DeepSeekMath 和 DeepSeek-R1 则提供了阅读数学与推理训练的入口。<a href="#paper-81125c1bcbaa0fea7c42">1</a><a href="#paper-3bdad22db8b074df35df">2</a><a href="#paper-636fb871904bc06f742c">3</a><a href="#paper-cecabff8e7252f59afb1">4</a></p>
-</div><div class="section-papers"><div class="paper-card" data-paper-key="81125c1bcbaa0fea7c42"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="81125c1bcbaa0fea7c42" aria-label="标记已读：Training language models to follow instructions with human feedback"><span>已读</span></label><span class="paper-number">[1]</span><h3>Training language models to follow instructions with human feedback</h3><p class="paper-meta">2022 · Long Ouyang et al. · arXiv 2203.02155</p><a class="paper-link" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="3bdad22db8b074df35df"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="3bdad22db8b074df35df" aria-label="标记已读：Direct Preference Optimization: Your Language Model is Secretly a Reward Model"><span>已读</span></label><span class="paper-number">[2]</span><h3>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</h3><p class="paper-meta">2023 · Rafael Rafailov et al. · arXiv 2305.18290</p><a class="paper-link" href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="636fb871904bc06f742c"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="636fb871904bc06f742c" aria-label="标记已读：DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"><span>已读</span></label><span class="paper-number">[3]</span><h3>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</h3><p class="paper-meta">2024 · Zhihong Shao et al. · arXiv 2402.03300</p><a class="paper-link" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="cecabff8e7252f59afb1"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="cecabff8e7252f59afb1" aria-label="标记已读：DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"><span>已读</span></label><span class="paper-number">[4]</span><h3>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</h3><p class="paper-meta">2025 · DeepSeek-AI · arXiv 2501.12948</p><a class="paper-link" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div></div></div></details></article><article class="report-section" id="section-15789dfec019c68abf57-1"><details class="section-disclosure" open><summary><span class="section-number">02</span><span class="section-title">路径一 · 从人类反馈理解训练流程</span><span class="section-count">1 篇引用</span></summary><div class="section-content"><div class="prose"><h3>把数据采集与模型训练放在一起读</h3>
-<p><a href="#paper-81125c1bcbaa0fea7c42">InstructGPT</a> 先用标注者提供的示范微调模型，再收集回答排序，使用人类反馈强化学习继续训练。这里的 RLHF 是 Reinforcement Learning from Human Feedback，即利用人类反馈训练模型。<a href="#paper-81125c1bcbaa0fea7c42">1</a></p>
-<p>阅读时先看示范和排序各自承担什么作用，再回到评估：论文中的偏好结果来自怎样的提示分布，标注者按什么标准判断回答。这样更容易理解结果适用的范围。</p>
-<blockquote>
-<p><strong>阅读重点</strong>：把“回答更受偏好”对应到具体的评价方式，保留评价人群和任务条件。</p>
-</blockquote>
-</div><div class="section-papers"><div class="paper-card" data-paper-key="81125c1bcbaa0fea7c42"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="81125c1bcbaa0fea7c42" aria-label="标记已读：Training language models to follow instructions with human feedback"><span>已读</span></label><span class="paper-number">[1]</span><h3>Training language models to follow instructions with human feedback</h3><p class="paper-meta">2022 · Long Ouyang et al. · arXiv 2203.02155</p><a class="paper-link" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div></div></div></details></article><article class="report-section" id="section-3d3950f0fd7ff33a3351-1"><details class="section-disclosure" open><summary><span class="section-number">03</span><span class="section-title">路径二 · 看偏好如何直接进入目标函数</span><span class="section-count">1 篇引用</span></summary><div class="section-content"><div class="prose"><p><a href="#paper-3bdad22db8b074df35df">直接偏好优化</a>（Direct Preference Optimization，DPO）通过对奖励模型重新参数化，将标准 RLHF 问题转为分类损失。论文在情感控制、摘要和单轮对话上报告了实验结果。<a href="#paper-3bdad22db8b074df35df">2</a></p>
-<h3>从目标函数回到数据</h3>
-<p>理解推导之后，继续检查偏好对的构造方式、参考模型和训练设置。这些条件决定了实验比较的含义。要把方法迁移到新任务，还需要核对新任务中的偏好数据与原实验有哪些差别。</p>
-</div><div class="section-papers"><div class="paper-card" data-paper-key="3bdad22db8b074df35df"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="3bdad22db8b074df35df" aria-label="标记已读：Direct Preference Optimization: Your Language Model is Secretly a Reward Model"><span>已读</span></label><span class="paper-number">[2]</span><h3>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</h3><p class="paper-meta">2023 · Rafael Rafailov et al. · arXiv 2305.18290</p><a class="paper-link" href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div></div></div></details></article><article class="report-section" id="section-175cbe3ce5c415b31018-1"><details class="section-disclosure" open><summary><span class="section-number">04</span><span class="section-title">路径三 · 进入数学与推理训练</span><span class="section-count">2 篇引用</span></summary><div class="section-content"><div class="prose"><p><a href="#paper-636fb871904bc06f742c">DeepSeekMath</a> 研究数学预训练与强化学习，并提出组相对策略优化（Group Relative Policy Optimization，GRPO）。论文介绍了这一方法的训练效率考虑。<a href="#paper-636fb871904bc06f742c">3</a></p>
-<p><a href="#paper-cecabff8e7252f59afb1">DeepSeek-R1</a> 报告了通过强化学习促进推理能力的研究，并介绍了结合冷启动数据与多阶段训练的流程。阅读时可以分别记录各训练阶段的目的，再核对评估设置。<a href="#paper-cecabff8e7252f59afb1">4</a></p>
-<h3>写清奖励的含义</h3>
-<p>在强化学习报告中，若 <span class="math-inline" role="math" aria-label="R"><svg style="vertical-align: -0.048ex;" width="1.717ex" height="1.593ex" role="img" focusable="false" viewBox="0 -683 759 704" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M230 637Q203 637 198 638T193 649Q193 676 204 682Q206 683 378 683Q550 682 564 680Q620 672 658 652T712 606T733 563T739 529Q739 484 710 445T643 385T576 351T538 338L545 333Q612 295 612 223Q612 212 607 162T602 80V71Q602 53 603 43T614 25T640 16Q668 16 686 38T712 85Q717 99 720 102T735 105Q755 105 755 93Q755 75 731 36Q693 -21 641 -21H632Q571 -21 531 4T487 82Q487 109 502 166T517 239Q517 290 474 313Q459 320 449 321T378 323H309L277 193Q244 61 244 59Q244 55 245 54T252 50T269 48T302 46H333Q339 38 339 37T336 19Q332 6 326 0H311Q275 2 180 2Q146 2 117 2T71 2T50 1Q33 1 33 10Q33 12 36 24Q41 43 46 45Q50 46 61 46H67Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628Q287 635 230 637ZM630 554Q630 586 609 608T523 636Q521 636 500 636T462 637H440Q393 637 386 627Q385 624 352 494T319 361Q319 360 388 360Q466 361 492 367Q556 377 592 426Q608 449 619 486T630 554Z"></path></g></g></g></svg></span> 表示一次完整动作序列结束后用于训练的数值信号，可称为<strong>最终奖励</strong>。例如，<span class="math-inline" role="math" aria-label="\mathbb{E}_{\tau\sim\pi_\theta}[R(\tau)]"><svg style="vertical-align: -0.591ex;" width="11.249ex" height="2.287ex" role="img" focusable="false" viewBox="0 -750 4971.9 1011.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><g><path d="M12 666Q12 675 24 683H582Q590 680 593 672V588Q593 514 591 502T575 490Q567 490 563 495T555 517Q552 556 517 590Q486 623 445 634T340 648H282Q266 636 264 620T260 492V370H277Q329 375 358 391T404 439Q420 480 420 506Q420 529 436 529Q445 529 451 521Q455 517 455 361Q455 333 455 298T456 253Q456 217 453 207T437 197Q420 196 420 217Q420 240 406 270Q377 328 284 335H260V201Q261 174 261 134Q262 73 264 61T278 38Q281 36 282 35H331Q400 35 449 50Q571 93 602 179Q605 203 622 203Q629 203 634 197T640 183Q638 181 624 95T604 3L600 -1H24Q12 5 12 16Q12 35 51 35Q92 38 97 52Q102 60 102 341T97 632Q91 645 51 648Q12 648 12 666ZM137 341Q137 131 136 89T130 37Q129 36 129 35H235Q233 41 231 48L226 61V623L231 635L235 648H129Q132 641 133 638T135 603T137 517T137 341ZM557 603V648H504Q504 646 515 639Q527 634 542 619L557 603ZM420 317V397L406 383Q394 370 380 363L366 355Q373 350 382 346Q400 333 409 328L420 317ZM582 61L586 88Q585 88 582 83Q557 61 526 46L511 37L542 35H577Q577 36 578 39T580 49T582 61Z"></path></g></g><g transform="translate(700,-150) scale(0.707)"><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(517,0)"><path d="M55 166Q55 241 101 304T222 367Q260 367 296 349T362 304T421 252T484 208T554 189Q616 189 655 236T694 338Q694 350 698 358T708 367Q722 367 722 334Q722 260 677 197T562 134H554Q517 134 481 152T414 196T355 248T292 293T223 311Q179 311 145 286Q109 257 96 218T80 156T69 133Q55 133 55 166Z"></path></g><g transform="translate(1295,0)"><g><path d="M132 -11Q98 -11 98 22V33L111 61Q186 219 220 334L228 358H196Q158 358 142 355T103 336Q92 329 81 318T62 297T53 285Q51 284 38 284Q19 284 19 294Q19 300 38 329T93 391T164 429Q171 431 389 431Q549 431 553 430Q573 423 573 402Q573 371 541 360Q535 358 472 358H408L405 341Q393 269 393 222Q393 170 402 129T421 65T431 37Q431 20 417 5T381 -10Q370 -10 363 -7T347 17T331 77Q330 86 330 121Q330 170 339 226T357 318T367 358H269L268 354Q268 351 249 275T206 114T175 17Q164 -11 132 -11Z"></path></g><g transform="translate(603,-150) scale(0.707)"><path d="M35 200Q35 302 74 415T180 610T319 704Q320 704 327 704T339 705Q393 701 423 656Q462 596 462 495Q462 380 417 261T302 66T168 -10H161Q125 -10 99 10T60 63T41 130T35 200ZM383 566Q383 668 330 668Q294 668 260 623T204 521T170 421T157 371Q206 370 254 370L351 371Q352 372 359 404T375 484T383 566ZM113 132Q113 26 166 26Q181 26 198 36T239 74T287 161T335 307L340 324H145Q145 321 136 286T120 208T113 132Z"></path></g></g></g></g><g transform="translate(2361.9,0)"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(2639.9,0)"><path d="M230 637Q203 637 198 638T193 649Q193 676 204 682Q206 683 378 683Q550 682 564 680Q620 672 658 652T712 606T733 563T739 529Q739 484 710 445T643 385T576 351T538 338L545 333Q612 295 612 223Q612 212 607 162T602 80V71Q602 53 603 43T614 25T640 16Q668 16 686 38T712 85Q717 99 720 102T735 105Q755 105 755 93Q755 75 731 36Q693 -21 641 -21H632Q571 -21 531 4T487 82Q487 109 502 166T517 239Q517 290 474 313Q459 320 449 321T378 323H309L277 193Q244 61 244 59Q244 55 245 54T252 50T269 48T302 46H333Q339 38 339 37T336 19Q332 6 326 0H311Q275 2 180 2Q146 2 117 2T71 2T50 1Q33 1 33 10Q33 12 36 24Q41 43 46 45Q50 46 61 46H67Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628Q287 635 230 637ZM630 554Q630 586 609 608T523 636Q521 636 500 636T462 637H440Q393 637 386 627Q385 624 352 494T319 361Q319 360 388 360Q466 361 492 367Q556 377 592 426Q608 449 619 486T630 554Z"></path></g><g transform="translate(3398.9,0)"><path d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g transform="translate(3787.9,0)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(4304.9,0)"><path d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g><g transform="translate(4693.9,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg></span> 表示策略产生的动作序列所获得的期望最终奖励。符号第一次出现时说明对象，有助于读者区分奖励、状态价值和动作价值。</p>
-</div><div class="section-papers"><div class="paper-card" data-paper-key="636fb871904bc06f742c"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="636fb871904bc06f742c" aria-label="标记已读：DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"><span>已读</span></label><span class="paper-number">[3]</span><h3>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</h3><p class="paper-meta">2024 · Zhihong Shao et al. · arXiv 2402.03300</p><a class="paper-link" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="cecabff8e7252f59afb1"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="cecabff8e7252f59afb1" aria-label="标记已读：DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"><span>已读</span></label><span class="paper-number">[4]</span><h3>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</h3><p class="paper-meta">2025 · DeepSeek-AI · arXiv 2501.12948</p><a class="paper-link" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div></div></div></details></article><article class="report-section" id="section-4c2271d94f929ff59e7c-1"><details class="section-disclosure" open><summary><span class="section-number">05</span><span class="section-title">建议怎样读，以及哪些问题仍需核对</span><span class="section-count">4 篇引用</span></summary><div class="section-content"><div class="prose"><ol>
-<li><strong>先读 InstructGPT</strong>，理解示范、排序和人类反馈各自的位置。<a href="#paper-81125c1bcbaa0fea7c42">1</a></li>
-<li><strong>接着读 DPO</strong>，比较偏好数据进入训练目标的方式。<a href="#paper-3bdad22db8b074df35df">2</a></li>
-<li><strong>再读 DeepSeekMath 与 DeepSeek-R1</strong>，记录数学和推理训练的阶段与评价设置。<a href="#paper-636fb871904bc06f742c">3</a><a href="#paper-cecabff8e7252f59afb1">4</a></li>
-</ol>
-<p>这条顺序便于建立概念联系。具体调研仍需要补充反例、后续工作和原文实验细节；四篇论文不足以覆盖后训练领域。</p>
-<h3>比较结果前，保留这些问题</h3>
-<ul>
-<li>基础模型、训练数据与推理预算是否接近？</li>
-<li>奖励所鼓励的行为与实际任务目标是否一致？</li>
-<li>报告的是单次回答质量、候选选择效果，还是额外计算带来的提升？</li>
-</ul>
-<p>这些问题应在调研中逐项回答。缺少证据时，在相应结论旁写明尚未核实的条件。</p>
-</div><div class="section-papers"><div class="paper-card" data-paper-key="81125c1bcbaa0fea7c42"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="81125c1bcbaa0fea7c42" aria-label="标记已读：Training language models to follow instructions with human feedback"><span>已读</span></label><span class="paper-number">[1]</span><h3>Training language models to follow instructions with human feedback</h3><p class="paper-meta">2022 · Long Ouyang et al. · arXiv 2203.02155</p><a class="paper-link" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="3bdad22db8b074df35df"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="3bdad22db8b074df35df" aria-label="标记已读：Direct Preference Optimization: Your Language Model is Secretly a Reward Model"><span>已读</span></label><span class="paper-number">[2]</span><h3>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</h3><p class="paper-meta">2023 · Rafael Rafailov et al. · arXiv 2305.18290</p><a class="paper-link" href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="636fb871904bc06f742c"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="636fb871904bc06f742c" aria-label="标记已读：DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"><span>已读</span></label><span class="paper-number">[3]</span><h3>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</h3><p class="paper-meta">2024 · Zhihong Shao et al. · arXiv 2402.03300</p><a class="paper-link" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="cecabff8e7252f59afb1"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="cecabff8e7252f59afb1" aria-label="标记已读：DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"><span>已读</span></label><span class="paper-number">[4]</span><h3>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</h3><p class="paper-meta">2025 · DeepSeek-AI · arXiv 2501.12948</p><a class="paper-link" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div></div></div></details></article></div>
-<section id="references" class="references-section"><div class="references-heading"><p class="eyebrow">REFERENCES</p><h2>参考文献</h2><p>编号与正文引用对应；同一篇论文共享已读状态。</p></div><div class="paper-card" data-paper-key="81125c1bcbaa0fea7c42" id="paper-81125c1bcbaa0fea7c42"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="81125c1bcbaa0fea7c42" aria-label="标记已读：Training language models to follow instructions with human feedback"><span>已读</span></label><span class="paper-number">[1]</span><h3>Training language models to follow instructions with human feedback</h3><p class="paper-meta">2022 · Long Ouyang et al. · arXiv 2203.02155</p><a class="paper-link" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="3bdad22db8b074df35df" id="paper-3bdad22db8b074df35df"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="3bdad22db8b074df35df" aria-label="标记已读：Direct Preference Optimization: Your Language Model is Secretly a Reward Model"><span>已读</span></label><span class="paper-number">[2]</span><h3>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</h3><p class="paper-meta">2023 · Rafael Rafailov et al. · arXiv 2305.18290</p><a class="paper-link" href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="636fb871904bc06f742c" id="paper-636fb871904bc06f742c"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="636fb871904bc06f742c" aria-label="标记已读：DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"><span>已读</span></label><span class="paper-number">[3]</span><h3>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</h3><p class="paper-meta">2024 · Zhihong Shao et al. · arXiv 2402.03300</p><a class="paper-link" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div><div class="paper-card" data-paper-key="cecabff8e7252f59afb1" id="paper-cecabff8e7252f59afb1"><label class="read-control"><input type="checkbox" class="read-toggle" data-paper-key="cecabff8e7252f59afb1" aria-label="标记已读：DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"><span>已读</span></label><span class="paper-number">[4]</span><h3>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</h3><p class="paper-meta">2025 · DeepSeek-AI · arXiv 2501.12948</p><a class="paper-link" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span></a><details class="paper-evidence"><summary>引用位置</summary><ul><li>章节: Abstract</li></ul></details></div></section>
-<footer class="source-notice">阅读时可搜索、折叠章节或标记论文。引用链接指向原始来源。</footer></div></main>
-<noscript><p class="noscript-note">当前浏览器未启用 JavaScript。正文、引用和章节折叠仍可使用。</p></noscript>
-<script>(() => {
+<body><a class="skip-link" href="#main">跳到正文</a><button id="sidebar-backdrop" class="sidebar-backdrop" aria-label="关闭目录" hidden></button>
+<aside id="sidebar" class="sidebar" aria-label="阅读指南导航"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">研</span><span class="brand-text">论文阅读指南<small>RESEARCH PATHS</small></span></a>
+<button id="sidebar-close" class="icon-button" aria-label="关闭目录">×</button><div class="progress-card"><div class="progress-heading">阅读进度 <span id="progress-text">0 / 9</span></div><progress id="progress-bar" max="9" value="0" aria-label="阅读进度"></progress><p>按问题选路径，按需读论文。</p></div>
+<p class="nav-label">目录</p><nav class="sidebar-nav"><a href="#evolution"><span>01</span>演进脉络</a><a href="#paths"><span>02</span>发展路径 × 必读论文</a><a href="#basics"><span>03</span>基础打底论文</a><a href="#review"><span>04</span>综述与博客</a><a href="#order"><span>05</span>推荐阅读顺序</a><a href="#lookup"><span>06</span>链接速查表</a></nav><div class="sidebar-footer"><button id="reset-progress">重置阅读进度</button><p id="storage-note">已读记录保存在当前浏览器。</p></div></aside>
+<main id="main"><header class="topbar"><button id="menu-toggle" class="icon-button" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录">☰</button><div class="search-box"><span aria-hidden="true">⌕</span><label class="sr-only" for="search">搜索论文、方法或关键词</label><input id="search" type="search" placeholder="搜索论文、方法或关键词…" autocomplete="off"><button id="clear-search" aria-label="清空搜索">×</button><kbd>/</kbd></div><button id="print-report" class="toolbar-button">打印 / PDF</button></header>
+<div class="page-content"><header class="hero" id="overview"><p class="eyebrow">READING PATHS <span>研究脉络与论文</span></p><h1>大模型后训练：发展路径与必读论文</h1><div class="hero-summary prose"><p>围绕偏好学习、推理训练、验证与计算分配，梳理 2022—2025 年的代表工作。先用演进脉络建立全貌，再按问题选择路径；刚接触这个领域，可以从基础论文和阅读顺序开始。</p>
+</div><div class="stats"><div class="stat"><strong>05</strong><span>发展路径</span></div><div class="stat"><strong>09</strong><span>阅读资料</span></div><div class="stat"><strong>04</strong><span>阅读阶段</span></div></div></header>
+<div class="report-toolbar"><div><label class="unread-filter"><input id="unread-only" type="checkbox"> 只看未读论文</label><span id="search-status" role="status" aria-live="polite"></span></div><div class="toolbar-actions"><button id="expand-all">展开路径</button><button id="collapse-all">收起路径</button></div></div>
+<div id="empty-state" hidden><h2>没有找到匹配内容</h2><p>试试更短的关键词，或清空搜索。</p></div><section class="guide-section" id="evolution"><div class="sec-head"><span class="sec-idx">01</span><h2>演进脉络</h2></div><p class="sec-sub">先看关键阶段，再理解不同研究方向的来由。</p><div class="timeline"><article class="timeline-item"><div class="timeline-period">2022</div><div class="timeline-body"><h3>用人类反馈改善指令遵循</h3><div class="prose"><p>InstructGPT 将示范微调、回答排序和人类反馈强化学习连成训练流程，让偏好成为模型更新的依据。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-81125c1bcbaa0fea7c42">InstructGPT</a></div></div></article><article class="timeline-item"><div class="timeline-period">2023</div><div class="timeline-body"><h3>重新考察偏好目标与示范数据</h3><div class="prose"><p>DPO 改写偏好优化目标；LIMA 用少量精选示范研究微调的作用。两项工作分别回答怎样利用偏好、需要怎样的数据。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-3bdad22db8b074df35df">DPO</a><a class="paper-chip" href="#paper-848f68d189a8e954928f">LIMA</a></div></div></article><article class="timeline-item"><div class="timeline-period">2024</div><div class="timeline-body"><h3>数学训练、验证与推理预算并行发展</h3><div class="prose"><p>DeepSeekMath 探索数学训练；GenRM 改善候选解验证；测试时计算研究则分析如何按题目难度分配预算。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-636fb871904bc06f742c">DeepSeekMath</a><a class="paper-chip" href="#paper-b31b622eb923d5eedddf">GenRM</a><a class="paper-chip" href="#paper-0f80938d9800c7185f91">Test-Time Compute</a></div></div></article><article class="timeline-item"><div class="timeline-period">2025</div><div class="timeline-body"><h3>推理训练与思考长度成为直接优化对象</h3><div class="prose"><p>DeepSeek-R1 研究大规模强化学习中的推理能力，s1 通过少量推理示范和预算控制改善数学题表现。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-cecabff8e7252f59afb1">DeepSeek-R1</a><a class="paper-chip" href="#paper-2a88818f7605b71cd016">s1</a></div></div></article></div><div class="changes"><article class="change-item"><span class="change-number">1</span><div><strong>训练目标</strong><div class="prose"><p>人类偏好既可通过奖励模型使用，也可进入直接偏好优化的损失函数。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-81125c1bcbaa0fea7c42">InstructGPT</a><a class="paper-chip" href="#paper-3bdad22db8b074df35df">DPO</a></div></div></article><article class="change-item"><span class="change-number">2</span><div><strong>数据选择</strong><div class="prose"><p>LIMA 和 s1 都使用少量精选数据，但任务、基础模型和训练内容不同，效果应放回各自设置理解。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-848f68d189a8e954928f">LIMA</a><a class="paper-chip" href="#paper-2a88818f7605b71cd016">s1</a></div></div></article><article class="change-item"><span class="change-number">3</span><div><strong>推理预算</strong><div class="prose"><p>增加推理计算的收益与题目难度、候选生成和验证方式有关；预算分配本身也是研究问题。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-0f80938d9800c7185f91">Test-Time Compute</a><a class="paper-chip" href="#paper-b31b622eb923d5eedddf">GenRM</a></div></div></article></div></section><section class="guide-section" id="paths"><div class="sec-head"><span class="sec-idx">02</span><h2>发展路径 × 必读论文</h2></div><p class="sec-sub">每条路径先说明核心逻辑，再给出代表论文与阅读重点。</p><div id="pathsBox"><article class="guide-path report-section" id="path-preference" data-path-id="preference"><details class="section-disclosure" open><summary><span class="path-number">P1</span><span class="section-title">偏好学习：让回答符合人的判断</span><span class="section-count">路径 1 · 2 篇</span></summary><div class="section-content"><div class="path-logic"><strong>核心逻辑</strong><div class="prose"><p>回答是否合适，常由人的偏好决定。这条路径从示范与排序出发，比较偏好信号如何进入训练流程，以及目标函数如何影响训练方式。</p>
+</div></div><div class="path-papers"><article class="paper-card" data-paper-key="81125c1bcbaa0fea7c42" id="paper-81125c1bcbaa0fea7c42"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="81125c1bcbaa0fea7c42" aria-label="标记已读：Training language models to follow instructions with human feedback"><span>已读</span></label><span class="paper-number">[1]</span><h3 class="paper-title">Training language models to follow instructions with human feedback<span class="paper-label">InstructGPT</span></h3><p class="paper-meta">Long Ouyang et al. · 2022</p><p class="paper-focus">示范与回答排序各自如何发挥作用</p><div class="paper-note prose"><p>先用标注者示范微调模型，再利用回答排序开展人类反馈强化学习（Reinforcement Learning from Human Feedback，RLHF）。人类评估中回答更受偏好，结果对应论文采集的提示分布。 <a href="#paper-81125c1bcbaa0fea7c42">1</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2203.02155 · 章节：Abstract</p></div></details></article><article class="paper-card" data-paper-key="3bdad22db8b074df35df" id="paper-3bdad22db8b074df35df"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="3bdad22db8b074df35df" aria-label="标记已读：Direct Preference Optimization: Your Language Model is Secretly a Reward Model"><span>已读</span></label><span class="paper-number">[2]</span><h3 class="paper-title">Direct Preference Optimization: Your Language Model is Secretly a Reward Model<span class="paper-label">DPO</span></h3><p class="paper-meta">Rafael Rafailov et al. · 2023</p><p class="paper-focus">直接利用偏好对优化模型</p><div class="paper-note prose"><p>直接偏好优化（Direct Preference Optimization，DPO）通过奖励模型的重新参数化，将标准 RLHF 目标转为分类损失。论文在情感控制、摘要和单轮对话任务中验证了效果；结论适用于这些实验设置。 <a href="#paper-3bdad22db8b074df35df">2</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2305.18290 · 章节：Abstract</p></div></details></article></div></div></details></article><article class="guide-path report-section" id="path-reasoning" data-path-id="reasoning"><details class="section-disclosure" open><summary><span class="path-number">P2</span><span class="section-title">推理训练：用强化学习改善解题能力</span><span class="section-count">路径 2 · 2 篇</span></summary><div class="section-content"><div class="path-logic"><strong>核心逻辑</strong><div class="prose"><p>数学推理把训练目标落实到具体解题表现。先看数学模型如何训练，再看强化学习如何促进推理行为，并区分纯强化学习实验与包含冷启动数据的完整流程。</p>
+</div></div><div class="path-papers"><article class="paper-card" data-paper-key="636fb871904bc06f742c" id="paper-636fb871904bc06f742c"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="636fb871904bc06f742c" aria-label="标记已读：DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"><span>已读</span></label><span class="paper-number">[4]</span><h3 class="paper-title">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</h3><p class="paper-meta">Zhihong Shao et al. · 2024</p><p class="paper-focus">数学能力与训练效率</p><div class="paper-note prose"><p>结合数学预训练、监督微调与强化学习，并提出组相对策略优化（Group Relative Policy Optimization，GRPO）。这篇论文是理解后续推理强化学习算法设置的重要起点。 <a href="#paper-636fb871904bc06f742c">4</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2402.03300 · 章节：Abstract</p></div></details></article><article class="paper-card" data-paper-key="cecabff8e7252f59afb1" id="paper-cecabff8e7252f59afb1"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="cecabff8e7252f59afb1" aria-label="标记已读：DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"><span>已读</span></label><span class="paper-number">[7]</span><h3 class="paper-title">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</h3><p class="paper-meta">DeepSeek-AI · 2025</p><p class="paper-focus">大规模强化学习能带来哪些推理行为</p><div class="paper-note prose"><p>R1-Zero 探索直接强化学习中的推理能力，R1 再结合冷启动数据与多阶段训练改善表现。阅读时应区分两者的数据和训练流程，避免把完整 R1 的结果全部归于纯强化学习。 <a href="#paper-cecabff8e7252f59afb1">7</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a><a class="paper-link code-link" href="https://github.com/deepseek-ai/DeepSeek-R1" target="_blank" rel="noopener noreferrer">代码仓库 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2501.12948 · 章节：Abstract</p></div></details></article></div></div></details></article><article class="guide-path report-section" id="path-verification" data-path-id="verification"><details class="section-disclosure" open><summary><span class="path-number">P3</span><span class="section-title">生成式验证：从多个候选中选出可靠答案</span><span class="section-count">路径 3 · 1 篇</span></summary><div class="section-content"><div class="path-logic"><strong>核心逻辑</strong><div class="prose"><p>模型生成多个解之后，还需要判断哪个更可靠。生成式验证利用模型的文本生成能力解释和判断答案，再把判断用于候选选择。</p>
+</div></div><div class="path-papers"><article class="paper-card" data-paper-key="b31b622eb923d5eedddf" id="paper-b31b622eb923d5eedddf"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="b31b622eb923d5eedddf" aria-label="标记已读：Generative Verifiers: Reward Modeling as Next-Token Prediction"><span>已读</span></label><span class="paper-number">[5]</span><h3 class="paper-title">Generative Verifiers: Reward Modeling as Next-Token Prediction<span class="paper-label">GenRM</span></h3><p class="paper-meta">Lunjun Zhang et al. · 2024</p><p class="paper-focus">把验证任务转为词元预测</p><div class="paper-note prose"><p>使用下一词元预测目标联合训练解答生成与验证，使验证器能够生成推理过程，并通过多数投票利用更多推理计算。论文的主要收益来自从多个候选中选答案（best-of-N），属于候选选择结果。 <a href="#paper-b31b622eb923d5eedddf">5</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2408.15240" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>生成多个候选与验证候选是两个可区分的环节。验证器变强可以改善最终选中的答案，但不能据此推断生成器单次作答的能力同比提升。</p>
+<p>arXiv 2408.15240 · 章节：Abstract</p></div></details></article></div></div></details></article><article class="guide-path report-section" id="path-compute" data-path-id="compute"><details class="section-disclosure" open><summary><span class="path-number">P4</span><span class="section-title">测试时计算：把额外预算用在合适的位置</span><span class="section-count">路径 4 · 2 篇</span></summary><div class="section-content"><div class="path-logic"><strong>核心逻辑</strong><div class="prose"><p>推理阶段可以增加搜索、验证或思考长度。不同题目从额外计算中获得的收益不同，因此需要同时考虑用多少计算、把计算分配给哪个环节。</p>
+</div></div><div class="path-papers"><article class="paper-card" data-paper-key="0f80938d9800c7185f91" id="paper-0f80938d9800c7185f91"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="0f80938d9800c7185f91" aria-label="标记已读：Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"><span>已读</span></label><span class="paper-number">[6]</span><h3 class="paper-title">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</h3><p class="paper-meta">Charlie Snell et al. · 2024</p><p class="paper-focus">根据题目难度分配计算</p><div class="paper-note prose"><p>分析基于验证器的搜索和回答分布调整两类方法，发现效果随题目难度变化。按题目分配预算的策略，相比论文中的 best-of-N 基线提高了计算效率。 <a href="#paper-0f80938d9800c7185f91">6</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2408.03314" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2408.03314 · 章节：Abstract</p></div></details></article><article class="paper-card" data-paper-key="2a88818f7605b71cd016" id="paper-2a88818f7605b71cd016"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="2a88818f7605b71cd016" aria-label="标记已读：s1: Simple test-time scaling"><span>已读</span></label><span class="paper-number">[8]</span><h3 class="paper-title">s1: Simple test-time scaling</h3><p class="paper-meta">Niklas Muennighoff et al. · 2025</p><p class="paper-focus">控制思考过程的长度</p><div class="paper-note prose"><p>用 1,000 条精选推理样本微调 Qwen2.5-32B-Instruct，并通过强制结束或追加“Wait”控制思考预算。论文在数学竞赛题上展示了增加推理计算的收益。 <a href="#paper-2a88818f7605b71cd016">8</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a><a class="paper-link code-link" href="https://github.com/simplescaling/s1" target="_blank" rel="noopener noreferrer">代码仓库 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2501.19393 · 章节：Abstract</p></div></details></article></div></div></details></article><article class="guide-path report-section" id="path-data" data-path-id="data"><details class="section-disclosure" open><summary><span class="path-number">P5</span><span class="section-title">精选示范：理解少量高质量数据的作用</span><span class="section-count">路径 5 · 2 篇</span></summary><div class="section-content"><div class="path-logic"><strong>核心逻辑</strong><div class="prose"><p>这条路径关注示范的选择与作用。LIMA 研究一般指令遵循，s1 研究数学推理；两者有助于理解少量示范如何引导已有模型能力，但不能合并成所有任务都只需少量数据的结论。</p>
+</div></div><div class="path-papers"><article class="paper-card" data-paper-key="848f68d189a8e954928f" id="paper-848f68d189a8e954928f"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="848f68d189a8e954928f" aria-label="标记已读：LIMA: Less Is More for Alignment"><span>已读</span></label><span class="paper-number">[3]</span><h3 class="paper-title">LIMA: Less Is More for Alignment</h3><p class="paper-meta">Chunting Zhou et al. · 2023</p><p class="paper-focus">少量精选示范能教会什么</p><div class="paper-note prose"><p>在 65B LLaMA 上用 1,000 条精选问答进行监督微调，研究对齐行为对示范数据的需求。论文展示了回答格式学习与未见任务上的泛化；这一结果依赖其预训练模型和评估设置。 <a href="#paper-848f68d189a8e954928f">3</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2305.11206" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2305.11206 · 章节：Abstract</p></div></details></article><article class="paper-card" data-paper-key="2a88818f7605b71cd016"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="2a88818f7605b71cd016" aria-label="标记已读：s1: Simple test-time scaling"><span>已读</span></label><span class="paper-number">[8]</span><h3 class="paper-title">s1: Simple test-time scaling</h3><p class="paper-meta">Niklas Muennighoff et al. · 2025</p><p class="paper-focus">难度、多样性与质量共同参与筛选</p><div class="paper-note prose"><p>s1K 根据难度、多样性和质量选择推理样本，并用消融研究这些标准。与预算路径合起来读，可以分别理解训练数据和测试时控制的作用。 <a href="#paper-2a88818f7605b71cd016">8</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a><a class="paper-link code-link" href="https://github.com/simplescaling/s1" target="_blank" rel="noopener noreferrer">代码仓库 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2501.19393 · 章节：Abstract</p></div></details></article></div></div></details></article></div></section><section class="guide-section" id="basics"><div class="sec-head"><span class="sec-idx">03</span><h2>基础打底论文</h2></div><p class="sec-sub">进入具体路径前，可先补齐这些共同基础。</p><div class="ref-list"><article class="paper-card ref-card" data-paper-key="81125c1bcbaa0fea7c42"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="81125c1bcbaa0fea7c42" aria-label="标记已读：Training language models to follow instructions with human feedback"><span>已读</span></label><span class="paper-number">[1]</span><h3 class="paper-title">Training language models to follow instructions with human feedback<span class="paper-label">InstructGPT</span></h3><p class="paper-meta">Long Ouyang et al. · 2022</p><div class="paper-note prose"><p>建立示范微调、偏好排序与 RLHF 的基本关系，为偏好学习路径打底。 <a href="#paper-81125c1bcbaa0fea7c42">1</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2203.02155 · 章节：Abstract</p></div></details></article><article class="paper-card ref-card" data-paper-key="3bdad22db8b074df35df"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="3bdad22db8b074df35df" aria-label="标记已读：Direct Preference Optimization: Your Language Model is Secretly a Reward Model"><span>已读</span></label><span class="paper-number">[2]</span><h3 class="paper-title">Direct Preference Optimization: Your Language Model is Secretly a Reward Model<span class="paper-label">DPO</span></h3><p class="paper-meta">Rafael Rafailov et al. · 2023</p><div class="paper-note prose"><p>理解偏好对、参考策略与直接优化目标，为比较训练方法补齐概念。 <a href="#paper-3bdad22db8b074df35df">2</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2305.18290 · 章节：Abstract</p></div></details></article><article class="paper-card ref-card" data-paper-key="636fb871904bc06f742c"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="636fb871904bc06f742c" aria-label="标记已读：DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"><span>已读</span></label><span class="paper-number">[4]</span><h3 class="paper-title">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</h3><p class="paper-meta">Zhihong Shao et al. · 2024</p><div class="paper-note prose"><p>了解数学训练流程和 GRPO，再进入 DeepSeek-R1 与后续推理训练工作。 <a href="#paper-636fb871904bc06f742c">4</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2402.03300 · 章节：Abstract</p></div></details></article></div></section><section class="guide-section" id="review"><div class="sec-head"><span class="sec-idx">04</span><h2>综述与博客</h2></div><p class="sec-sub">补充领域全貌、概念联系与研究背景。</p><div class="ref-list"><article class="paper-card ref-card" data-paper-key="5a0be84ae722d553d465" id="paper-5a0be84ae722d553d465"><label class="read-control"><input class="read-toggle" type="checkbox" data-paper-key="5a0be84ae722d553d465" aria-label="标记已读：A Survey of Large Language Models"><span>已读</span></label><span class="paper-number">[9]</span><h3 class="paper-title">A Survey of Large Language Models<span class="paper-label">LLM Survey</span></h3><p class="paper-meta">Wayne Xin Zhao et al. · 2023</p><div class="paper-note prose"><p>从预训练、适配、使用与能力评估四方面梳理大模型研究。适合查概念和补充领域全貌；具体方法的实验结论仍以对应原论文为准。 <a href="#paper-5a0be84ae722d553d465">9</a></p>
+</div><div class="paper-actions"><a class="paper-link" href="https://arxiv.org/abs/2303.18223" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a></div><details class="paper-evidence"><summary>细节与引用位置</summary><div class="prose"><p>arXiv 2303.18223 · 章节：Abstract</p></div></details></article></div></section><section class="guide-section" id="order"><div class="sec-head"><span class="sec-idx">05</span><h2>推荐阅读顺序</h2></div><p class="sec-sub">按知识依赖分步阅读，每一步都有具体目标。</p><div class="reading-steps"><article class="reading-step"><div class="step-number">1</div><div class="step-body"><h3>打底：理解示范、偏好和优化目标</h3><div class="prose"><p>先弄清训练数据与反馈各自承担什么作用，再比较两种利用偏好的方式。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-81125c1bcbaa0fea7c42">InstructGPT</a><span class="chip-arrow" aria-hidden="true">→</span><a class="paper-chip" href="#paper-3bdad22db8b074df35df">DPO</a></div></div></article><article class="reading-step"><div class="step-number">2</div><div class="step-body"><h3>主线：进入数学与推理训练</h3><div class="prose"><p>从数学模型的训练流程走向大规模推理强化学习，理解数据与训练阶段的区别。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-636fb871904bc06f742c">DeepSeekMath</a><span class="chip-arrow" aria-hidden="true">→</span><a class="paper-chip" href="#paper-cecabff8e7252f59afb1">DeepSeek-R1</a></div></div></article><article class="reading-step"><div class="step-number">3</div><div class="step-body"><h3>扩展：把验证与推理预算连起来</h3><div class="prose"><p>先理解候选选择，再看怎样分配额外计算，最后读思考长度控制的具体实现。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-b31b622eb923d5eedddf">GenRM</a><span class="chip-arrow" aria-hidden="true">→</span><a class="paper-chip" href="#paper-0f80938d9800c7185f91">Test-Time Compute</a><span class="chip-arrow" aria-hidden="true">→</span><a class="paper-chip" href="#paper-2a88818f7605b71cd016">s1</a></div></div></article><article class="reading-step"><div class="step-number">4</div><div class="step-body"><h3>回看数据：分清示范选择与预算控制</h3><div class="prose"><p>比较一般指令示范与推理示范的用途，用综述补齐本页之外的研究背景。</p>
+</div><div class="paper-chips"><a class="paper-chip" href="#paper-848f68d189a8e954928f">LIMA</a><span class="chip-arrow" aria-hidden="true">→</span><a class="paper-chip" href="#paper-2a88818f7605b71cd016">s1</a><span class="chip-arrow" aria-hidden="true">→</span><a class="paper-chip" href="#paper-5a0be84ae722d553d465">LLM Survey</a></div></div></article></div></section><section class="guide-section" id="lookup"><div class="sec-head"><span class="sec-idx">06</span><h2>链接速查表</h2></div><p class="sec-sub">按用途汇总原文与代码链接，可整组复制。</p><div class="lookup-group"><header><h3>核心论文</h3><button class="copy-links" data-copy-target="lookup-paths">复制链接</button></header><pre id="lookup-paths">InstructGPT  https://arxiv.org/abs/2203.02155
+DPO  https://arxiv.org/abs/2305.18290
+DeepSeekMath  https://arxiv.org/abs/2402.03300
+DeepSeek-R1  https://arxiv.org/abs/2501.12948  |  https://github.com/deepseek-ai/DeepSeek-R1
+GenRM  https://arxiv.org/abs/2408.15240
+Test-Time Compute  https://arxiv.org/abs/2408.03314
+s1  https://arxiv.org/abs/2501.19393  |  https://github.com/simplescaling/s1
+LIMA  https://arxiv.org/abs/2305.11206</pre></div><div class="lookup-group"><header><h3>基础论文</h3><button class="copy-links" data-copy-target="lookup-basics">复制链接</button></header><pre id="lookup-basics">InstructGPT  https://arxiv.org/abs/2203.02155
+DPO  https://arxiv.org/abs/2305.18290
+DeepSeekMath  https://arxiv.org/abs/2402.03300</pre></div><div class="lookup-group"><header><h3>综述与博客</h3><button class="copy-links" data-copy-target="lookup-review">复制链接</button></header><pre id="lookup-review">LLM Survey  https://arxiv.org/abs/2303.18223</pre></div><p id="copy-status" role="status" aria-live="polite"></p></section>
+<footer class="source-notice">按路径查找问题，按阅读顺序补齐基础。论文短评中的适用条件与引用位置可随原文核对。</footer></div></main>
+<noscript><p class="noscript-note">当前浏览器未启用 JavaScript。正文、引用和路径折叠仍可使用。</p></noscript><script>(() => {
   "use strict";
 
   const root = document.documentElement;
   root.classList.add("js");
   const byId = (id) => document.getElementById(id);
   const all = (selector, within = document) => Array.from(within.querySelectorAll(selector));
-  const sections = all("#report-sections .report-section");
+  const guideMode = Boolean(byId("pathsBox"));
+  const sections = all(guideMode ? "#pathsBox .guide-path" : "#report-sections .report-section");
+  const guideSections = all(".guide-section");
   const disclosures = all("details.section-disclosure");
   const cards = all(".paper-card[data-paper-key]");
-  const toggles = all(".read-toggle[data-paper-key]");
+  const toggles = all(".paper-card .read-toggle");
+  toggles.forEach((toggle) => {
+    if (!toggle.dataset.paperKey) toggle.dataset.paperKey = toggle.closest(".paper-card").dataset.paperKey;
+  });
   const keys = new Set(cards.map((card) => card.dataset.paperKey));
   const search = byId("search");
   const unreadOnly = byId("unread-only");
@@ -537,7 +662,7 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
     keys.forEach((key) => { if (readKeys.has(key)) count += 1; });
     toggles.forEach((toggle) => {
       toggle.checked = readKeys.has(toggle.dataset.paperKey);
-      const title = toggle.closest(".paper-card")?.querySelector("h3")?.textContent?.trim() || "这篇论文";
+      const title = toggle.closest(".paper-card")?.querySelector("h3")?.textContent?.trim() || (guideMode ? "这篇文献" : "这篇论文");
       toggle.setAttribute("aria-label", (toggle.checked ? "标记为未读：" : "标记为已读：") + title);
     });
     cards.forEach((card) => card.classList.toggle("is-read", readKeys.has(card.dataset.paperKey)));
@@ -545,9 +670,79 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
     if (byId("progress-bar")) {
       byId("progress-bar").max = Math.max(1, keys.size);
       byId("progress-bar").value = count;
-      byId("progress-bar").setAttribute("aria-label", "已读 " + count + " 篇，共 " + keys.size + " 篇论文");
+      byId("progress-bar").setAttribute("aria-label", "已读 " + count + " 篇，共 " + keys.size + (guideMode ? " 篇文献" : " 篇论文"));
     }
     if (byId("reset-progress")) byId("reset-progress").disabled = count === 0;
+  }
+
+  function filterGuide(matches, query, unread, visibleKeys) {
+    const pathSection = byId("paths");
+    let visiblePaths = 0;
+    sections.forEach((section) => {
+      const introduction = sectionText.get(section) || "";
+      const pathMatches = matches(introduction);
+      let visibleCards = 0;
+      all(".paper-card[data-paper-key]", section).forEach((card) => {
+        const relevant = pathMatches || matches(introduction + " " + searchableText(card));
+        card.hidden = !relevant || (unread && readKeys.has(card.dataset.paperKey));
+        if (!card.hidden) {
+          visibleCards += 1;
+          visibleKeys.add(card.dataset.paperKey);
+        }
+      });
+      section.hidden = visibleCards === 0 && (unread || !pathMatches);
+      if (!section.hidden) {
+        visiblePaths += 1;
+        if (filtering) section.querySelector("details.section-disclosure").open = true;
+      }
+    });
+    if (pathSection) pathSection.hidden = visiblePaths === 0;
+
+    ["basics", "review"].forEach((id) => {
+      const group = byId(id);
+      if (!group) return;
+      const heading = all(".sec-head, .sec-sub", group).map(searchableText).join(" ");
+      const groupCards = all(".paper-card[data-paper-key]", group);
+      let count = 0;
+      groupCards.forEach((card) => {
+        card.hidden = !matches(heading + " " + searchableText(card)) || (unread && readKeys.has(card.dataset.paperKey));
+        if (!card.hidden) {
+          count += 1;
+          visibleKeys.add(card.dataset.paperKey);
+        }
+      });
+      const empty = group.querySelector(".empty-group");
+      const emptyMatches = Boolean(empty && (!query || matches(heading + " " + searchableText(empty))));
+      group.hidden = count === 0 && !emptyMatches;
+      if (empty) empty.hidden = groupCards.length > 0 || !emptyMatches;
+    });
+
+    [
+      ["evolution", ".timeline-item, .change-item"],
+      ["order", ".reading-step"],
+      ["lookup", ".lookup-group"],
+    ].forEach(([id, selector]) => {
+      const group = byId(id);
+      if (!group) return;
+      const heading = all(".sec-head, .sec-sub", group).map(searchableText).join(" ");
+      const items = all(selector, group);
+      let count = 0;
+      items.forEach((item) => {
+        item.hidden = !matches(heading + " " + searchableText(item));
+        if (!item.hidden) count += 1;
+      });
+      all(".timeline, .changes, .reading-steps", group).forEach((container) => {
+        container.hidden = all(selector, container).every((item) => item.hidden);
+      });
+      const empty = group.querySelector(".empty-group");
+      const emptyMatches = Boolean(empty && (!query || matches(heading + " " + searchableText(empty))));
+      group.hidden = count === 0 && !emptyMatches;
+      if (empty) empty.hidden = items.length > 0 || !emptyMatches;
+    });
+    return {
+      visiblePaths,
+      visibleGroups: guideSections.filter((section) => !section.hidden).length,
+    };
   }
 
   function filterContent() {
@@ -557,13 +752,14 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
     const active = Boolean(query || unread);
     const matches = (text) => terms.every((term) => text.includes(term));
     const overview = document.querySelector('.hero');
-    const overviewMatches = Boolean(query && !unread && overview && matches(searchableText(overview)));
+    const overviewMatches = Boolean(query && overview && matches(searchableText(overview)));
     const previousFiltering = filtering;
     filtering = active;
     const visibleKeys = new Set();
     let visibleSections = 0;
 
-    sections.forEach((section) => {
+    const guideResult = guideMode ? filterGuide(matches, query, unread, visibleKeys) : null;
+    if (!guideMode) sections.forEach((section) => {
       const sectionCards = all(".paper-card[data-paper-key]", section);
       const proseMatches = matches(sectionText.get(section) || "");
       const sectionMatches = matches(searchableText(section));
@@ -581,7 +777,7 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
       if (detail && active && !section.hidden) detail.open = true;
     });
 
-    if (references) {
+    if (!guideMode && references) {
       let count = 0;
       all(".paper-card[data-paper-key]", references).forEach((card) => {
         card.hidden = !matches(searchableText(card)) || (unread && readKeys.has(card.dataset.paperKey));
@@ -596,10 +792,19 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
       disclosures.forEach((detail) => { detail.open = preferredOpen.get(detail) !== false; });
     }
     if (clearSearch) clearSearch.hidden = !query;
-    if (byId("empty-state")) byId("empty-state").hidden = overviewMatches || visibleSections > 0 || visibleKeys.size > 0;
-    if (status) status.textContent = active
-      ? (overviewMatches ? "概览匹配 · " : "") + "显示 " + visibleSections + " 个章节 · " + visibleKeys.size + " 篇论文"
-      : sections.length + " 个章节 · " + keys.size + " 篇论文";
+    if (byId("empty-state")) byId("empty-state").hidden = !active || overviewMatches || (guideResult?.visibleGroups || visibleSections) > 0 || visibleKeys.size > 0;
+    if (status) {
+      if (guideMode) {
+        status.textContent = query
+          ? (overviewMatches ? "概览匹配 · " : "") + "匹配 " + guideResult.visibleGroups + " 个栏目 · " + visibleKeys.size + " 篇文献"
+          : sections.length + " 条路径 · " + (unread ? visibleKeys.size + " 篇未读文献" : keys.size + " 篇文献");
+        if (unread) status.textContent += "；未读筛选仅作用于文献卡片";
+      } else {
+        status.textContent = active
+          ? (overviewMatches ? "概览匹配 · " : "") + "显示 " + visibleSections + " 个章节 · " + visibleKeys.size + " 篇论文"
+          : sections.length + " 个章节 · " + keys.size + " 篇论文";
+      }
+    }
     all(".sidebar-nav a[href^='#']").forEach((link) => {
       const target = byId(safeFragment(link.getAttribute("href")));
       link.classList.toggle("is-filtered", Boolean(target?.hidden));
@@ -678,23 +883,70 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
     catch (_) { return (href || "").slice(1); }
   }
 
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest?.("a[href^='#']");
-    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const target = byId(safeFragment(link.getAttribute("href")));
-    if (!target) return;
+  function revealTarget(target) {
     if (filtering || target.hidden || target.closest("[hidden]")) {
       if (search) search.value = "";
       if (unreadOnly) unreadOnly.checked = false;
       filterContent();
     }
-    const detail = target.closest("details") || target.querySelector("details.section-disclosure");
-    if (detail) {
-      detail.open = true;
-      if (!filtering) preferredOpen.set(detail, true);
+    const details = [];
+    let ancestor = target.closest("details");
+    while (ancestor) {
+      details.push(ancestor);
+      ancestor = ancestor.parentElement?.closest("details");
     }
+    const child = target.querySelector("details.section-disclosure");
+    if (child) details.push(child);
+    details.forEach((detail) => {
+      detail.open = true;
+      if (detail.classList.contains("section-disclosure")) preferredOpen.set(detail, true);
+    });
+    saveState();
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href^='#']");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = byId(safeFragment(link.getAttribute("href")));
+    if (!target) return;
+    revealTarget(target);
     if (sidebar?.contains(link)) setMenu(false);
   });
+
+  all(".copy-links[data-copy-target]").forEach((button) => button.addEventListener("click", async () => {
+    const target = byId(button.dataset.copyTarget);
+    if (!target) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(target.textContent || "");
+        copied = true;
+      }
+    } catch (_) { /* Local files can use the synchronous fallback below. */ }
+    if (!copied) {
+      const input = document.createElement("textarea");
+      input.value = target.textContent || "";
+      input.readOnly = true;
+      input.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(input);
+      input.select();
+      try { copied = document.execCommand("copy"); } catch (_) { /* Keep the links selectable. */ }
+      input.remove();
+      button.focus({ preventScroll: true });
+    }
+    if (!copied) {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    const copyStatus = byId("copy-status");
+    if (copyStatus) {
+      const groupTitle = button.closest(".lookup-group")?.querySelector("h3")?.textContent?.trim() || "本组";
+      copyStatus.textContent = copied ? groupTitle + "的链接已复制。" : "链接已选中，可使用系统复制快捷键。";
+    }
+  }));
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -751,6 +1003,13 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
     requestAnimationFrame(() => { scrollPending = false; updateActiveNavigation(); });
   }, { passive: true });
   window.addEventListener("resize", updateActiveNavigation, { passive: true });
+  window.addEventListener("hashchange", () => {
+    const target = byId(safeFragment(location.hash));
+    if (target) {
+      revealTarget(target);
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  });
 
   window.addEventListener("storage", (event) => {
     if (event.key !== storageKey) return;
@@ -775,8 +1034,7 @@ noscript { display: block; padding: 12px 18px; border: 1px solid #e3d9bf; border
   filterContent();
   const initialTarget = byId(safeFragment(location.hash));
   if (initialTarget) {
-    const detail = initialTarget.closest("details") || initialTarget.querySelector("details.section-disclosure");
-    if (detail) { detail.open = true; preferredOpen.set(detail, true); }
+    revealTarget(initialTarget);
     requestAnimationFrame(() => initialTarget.scrollIntoView());
   }
 })();

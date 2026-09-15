@@ -44,7 +44,13 @@ try {
   await settle();
   await evaluate('localStorage.clear(); location.reload()');
   await settle();
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("section.guide-section")].map(x=>x.id)'), ['evolution','paths','basics','review','order','lookup']);
+  assert.deepEqual(await evaluate('[...document.querySelectorAll(".sidebar-nav a")].map(x=>x.hash)'), ['#evolution','#paths','#basics','#review','#order','#lookup']);
   assert.equal(await evaluate('document.querySelectorAll(".report-section").length'), 5);
+  assert.equal(await evaluate('document.querySelectorAll("#pathsBox .paper-card").length'), 9);
+  assert.equal(await evaluate('document.querySelectorAll(".paper-card .paper-note").length'), 13);
+  assert.equal(await evaluate('document.getElementById("references")'), null, 'no duplicate appendix of large bibliography cards');
+  assert.deepEqual(await evaluate('[...document.querySelectorAll(".reading-step:first-child .paper-chip")].map(x=>x.textContent)'), ['InstructGPT','DPO']);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'desktop horizontal overflow');
   await screenshot('desktop-overview.png');
   const progress = await evaluate(`(() => {
@@ -53,7 +59,7 @@ try {
     return {total: document.getElementById('progress-bar').max, value: document.getElementById('progress-bar').value,
       shared: [...document.querySelectorAll('.read-toggle')].filter(x => x.dataset.paperKey === key).every(x => x.checked)};
   })()`);
-  assert.deepEqual(progress, {total: 4, value: 1, shared: true});
+  assert.deepEqual(progress, {total: 9, value: 1, shared: true});
   await call('Page.reload'); await settle();
   assert.equal(await evaluate('document.getElementById("progress-bar").value'), 1, 'reading state survives reload');
   await evaluate('document.getElementById("collapse-all").click()'); await settle();
@@ -64,21 +70,34 @@ try {
   assert.equal(await evaluate('document.querySelectorAll("details.section-disclosure[open]").length'), 0, 'search restores prior disclosure state');
   await evaluate(`document.getElementById('search').value='zzzz_no_results'; document.getElementById('search').dispatchEvent(new Event('input'))`);
   assert.equal(await evaluate('document.getElementById("empty-state").hidden'), false);
-  await evaluate(`document.getElementById('search').value='用四篇论文展示'; document.getElementById('search').dispatchEvent(new Event('input'))`);
+  await evaluate(`document.getElementById('search').value='先用演进脉络建立全貌'; document.getElementById('search').dispatchEvent(new Event('input'))`);
   assert.equal(await evaluate('document.getElementById("empty-state").hidden'), true, 'overview is searchable');
   assert.equal(await evaluate('document.getElementById("search-status").textContent.includes("概览匹配")'), true);
+  await evaluate(`document.getElementById('search').value='重新考察偏好目标'; document.getElementById('search').dispatchEvent(new Event('input'))`);
+  assert.equal(await evaluate('document.getElementById("evolution").hidden'), false, 'timeline is searchable');
+  await evaluate(`document.getElementById('search').value='回看数据'; document.getElementById('search').dispatchEvent(new Event('input'))`);
+  assert.equal(await evaluate('document.getElementById("order").hidden'), false, 'reading sequence is searchable');
+  await evaluate(`document.getElementById('search').value='偏好学习'; document.getElementById('search').dispatchEvent(new Event('input'))`);
+  assert.equal(await evaluate('[...document.querySelectorAll("#path-preference .paper-card")].filter(x=>!x.hidden).length'), 2, 'path title shows all papers in its group');
+  await evaluate(`document.getElementById('search').value='ＤＰＯ'; document.getElementById('search').dispatchEvent(new Event('input'))`);
+  assert.equal(await evaluate('[...document.querySelectorAll("#path-preference .paper-card")].filter(x=>!x.hidden).length'), 1, 'normalized paper query selects individual cards');
   await evaluate(`document.getElementById('search').value='zzzz_no_results'; document.getElementById('search').dispatchEvent(new Event('input'))`);
   await evaluate(`document.querySelector('.prose a[href^="#paper-"]').click()`); await settle();
   assert.equal(await evaluate('document.getElementById("search").value'), '', 'citation reveals filtered bibliography');
   await evaluate('document.getElementById("unread-only").click()');
   assert.equal(await evaluate('[...document.querySelectorAll(".paper-card.is-read")].every(x=>x.hidden)'), true);
+  assert.equal(await evaluate('!document.getElementById("evolution").hidden && !document.getElementById("order").hidden'), true, 'unread filter retains knowledge context');
   await evaluate('window.dispatchEvent(new Event("beforeprint"))');
   assert.equal(await evaluate('[...document.querySelectorAll("details.section-disclosure")].every(x=>x.open)'), true);
   await call('Emulation.setEmulatedMedia', {media: 'print'});
   assert.equal(await evaluate('[...document.querySelectorAll(".report-section,.paper-card")].every(x=>getComputedStyle(x).display!=="none")'), true, 'print includes filtered material');
   await call('Emulation.setEmulatedMedia', {media: ''});
-  await evaluate('window.dispatchEvent(new Event("afterprint")); document.getElementById("unread-only").click(); document.getElementById("expand-all").click(); document.querySelectorAll(".report-section")[1].scrollIntoView()');
+  await evaluate('window.dispatchEvent(new Event("afterprint")); document.getElementById("unread-only").click(); document.getElementById("expand-all").click(); document.getElementById("paths").scrollIntoView()');
   await settle(); await screenshot('desktop-route.png');
+  await evaluate('document.getElementById("order").scrollIntoView()'); await settle(); await screenshot('desktop-order.png');
+  await evaluate(`(() => { Object.defineProperty(navigator, 'clipboard', {value:undefined, configurable:true}); document.querySelector('.copy-links').click(); })()`);
+  await settle();
+  assert.notEqual(await evaluate('document.getElementById("copy-status").textContent'), '', 'copy has accessible success or selection feedback');
   await call('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
   await evaluate('window.scrollTo(0,0)'); await settle();
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'mobile horizontal overflow');
@@ -89,7 +108,7 @@ try {
   await screenshot('mobile-menu.png');
   await call('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
   assert.equal(await evaluate('document.getElementById("menu-toggle").getAttribute("aria-expanded")'), 'false');
-  await evaluate('document.querySelectorAll(".report-section")[2].scrollIntoView()'); await settle();
+  await evaluate('document.getElementById("paths").scrollIntoView()'); await settle();
   await screenshot('mobile-route.png');
   // Browser privacy modes may deny localStorage. The report must stay usable.
   const script = await call('Page.addScriptToEvaluateOnNewDocument', {source: `Object.defineProperty(window, 'localStorage', {get(){throw new DOMException('blocked', 'SecurityError')}})`});
